@@ -85,13 +85,17 @@
   min-width: 0;
   height: 100%;
   border: var(--wt-card-border);
-  border-radius: var(--step-radius);
   background: var(--bg);
   color: var(--text);
   font-size: 23px;
   font-weight: 600;
   line-height: 1;
   cursor: pointer;
+}
+
+.time-stepper-btn,
+.counter-btn {
+  border-radius: var(--step-radius);
 }
 
 .entry-details .date-stepper-btn {

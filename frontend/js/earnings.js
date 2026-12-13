@@ -25,9 +25,6 @@ function wtUpdateSalarySummary() {
   const salaryTile = requiredElement('salarySummaryTile');
   salaryTile.hidden = !salaryEnabled || tracker.currentView !== 'main';
   const caption=requiredElement('salaryPeriodSummaryLabel');
-  const isCurrentPeriod=period.unit==='all'||salaryOffset===0;
-  salaryTile.classList.toggle('wt-salary-current',isCurrentPeriod);
-  salaryTile.classList.toggle('wt-salary-other',!isCurrentPeriod);
   const periodKey=[period.unit,period.from||'',period.to||''].join('|');
   const periodChanged=caption.dataset.periodKey!==periodKey;
   if(periodChanged){
@@ -80,7 +77,6 @@ function wtUpdateSalarySummary() {
   const moneyText = salaryEnabled && hasRate ? formatTotals(totals.money) : '0 ' + wtCurrencySymbol();
   const oldAmount=amountNode.textContent;
   amountNode.textContent=moneyText;
-  amountNode.classList.toggle('salary-value-unset',!hasRate);
   if(oldAmount!==moneyText || periodChanged)wtAnimateValue(amountNode);
   const periodLabel=caption.textContent.replace(/\s+/g,' ').trim();
   salaryTile.setAttribute('aria-label','Зарплата за '+(periodLabel||'период')+': '+moneyText+(hasRate?'':'. Ставки не заданы'));

@@ -17,11 +17,6 @@
   box-sizing: border-box;
 }
 
-.entry-details .date-stepper {
-  grid-template-columns: var(--wt-button-w) minmax(0,1fr) var(--wt-button-w);
-  gap: var(--wt-control-gap);
-}
-
 .entry-details .entry-edit-time-fields {
   grid-template-columns: minmax(0,1fr);
 }
@@ -45,28 +40,9 @@
   -webkit-text-size-adjust: 100%;
 }
 
-.entry-details .date-stepper-center {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 2px;
-}
-
-.entry-details .date-stepper {
-  margin: 0 0 15px;
-}
-
 /* Work-day rows already have a gap on the journal editor itself. */
 :is(.is-day-off, .wt-period-entry-editor) :is(.entry-edit-order-row, .entry-edit-order-shift-row, .entry-edit-description) {
   margin-bottom: var(--wt-row-gap);
-}
-
-.entry-details .date-stepper-date {
-  font-size: clamp(12px,3.2vw,15px);
-}
-
-.entry-details .date-stepper-weekday {
-  font-size: 10px;
 }
 
 /* Expanded details feel attached to the card. */
@@ -88,11 +64,6 @@
     transition: none !important;
     animation: none !important;
   }
-}
-
-:is(.new-entry-card, .entry-details .wt-work-fields) .date-stepper-weekday.is-today {
-  color: var(--success) !important;
-  font-weight: 800;
 }
 
 /* Each edit stays usable, with 16px or larger computed font-size to avoid iOS zoom. */
@@ -185,10 +156,6 @@
   letter-spacing: -.3px;
 }
 
-.entry-details .date-stepper-date {
-  font-weight: 650;
-}
-
 .entry-details .entry-edit-description::placeholder {
   color: var(--text-sec);
   opacity: .85;
@@ -204,118 +171,79 @@
   }
 }
 
-:is(.new-entry-card .date-field-new, .entry-details .wt-work-fields) .date-stepper {
-  display: grid !important;
-  width: 100%;
-  margin: 0;
+.date-stepper-entry {
+  margin-bottom: 15px;
+}
+
+.wt-work-fields > .date-stepper-entry {
+  margin: 0 -11px;
+  align-self: stretch;
   border-radius: 19px 19px 16px 16px;
-  border: var(--wt-card-border);
-  background: var(--bg);
-  transition: background-color .28s ease,border-color .28s ease;
 }
 
-:is(.new-entry-card .date-field-new, .entry-details .wt-work-fields) .date-stepper.is-today {
-  background: color-mix(in srgb,var(--card) 44%,var(--success-light) 56%) !important;
-  border-color: color-mix(in srgb,var(--success) 36%,var(--border));
+#viewMain .wt-work-fields > .date-stepper-entry {
+  border-radius: var(--radius);
 }
 
-/* Buttons retain the original dimensions and neutral theme treatment. */
-:is(.new-entry-card .date-field-new, .entry-details .wt-work-fields) .date-stepper-btn {
-  height: var(--wt-field-h);
-  min-height: var(--wt-field-h);
-  max-height: var(--wt-field-h);
-  border: var(--wt-card-border);
-  flex-shrink: 0;
-  color: var(--text) !important;
-}
-
-:is(.new-entry-card .date-field-new, .entry-details .wt-work-fields) .date-stepper-btn:active {
-  background: var(--wt-neutral-button-active) !important;
-}
-
-:is(.new-entry-card .date-field-new, .entry-details .wt-work-fields) .date-stepper-center,
-:is(.new-entry-card .date-field-new, .entry-details .wt-work-fields) .date-stepper-center.is-today {
-  align-self: center;
-  width: 100%;
-  min-width: 0;
-  background: transparent !important;
+.date-stepper-entry .date-stepper-center {
   gap: 2px;
+  background: var(--wt-field-face, var(--bg));
 }
 
-:is(.new-entry-card .date-field-new, .entry-details .wt-work-fields) .date-stepper-date {
-  font-size: 18px !important;
-  line-height: 1.2 !important;
+.date-stepper-entry .date-stepper-center:focus-within {
+  border-color: var(--wt-field-focus);
+}
+
+.date-stepper-entry .date-stepper-center.is-today {
+  background: var(--wt-tier-face);
+  border-color: var(--wt-control-border);
+}
+
+html[data-theme="light"] .date-stepper-entry :is(.date-stepper-center, .date-stepper-btn) {
+  background: #fff;
+}
+
+.date-stepper-entry .date-stepper-date,
+.date-stepper-entry .date-stepper-weekday {
+  font-family: var(--wt-ui-font);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  line-height: 1.2;
+}
+
+.date-stepper-entry .date-stepper-date {
+  font-size: clamp(12px, 9cqi, 18px);
+  font-weight: 650;
+}
+
+.date-stepper-entry .date-stepper-weekday {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-sec);
+}
+
+.wt-work-fields .date-stepper-date {
   font-weight: 700;
   letter-spacing: -.35px;
 }
 
-:is(.new-entry-card .date-field-new, .entry-details .wt-work-fields) .date-stepper-weekday {
-  font-size: 12px !important;
-  line-height: 1.3 !important;
+.wt-work-fields .date-stepper-weekday {
+  line-height: 1.3;
 }
 
-@media (max-width:355px) {
-  :is(.new-entry-card .date-field-new, .entry-details .wt-work-fields) .date-stepper-date {
-    font-size: 16px !important;
-  }
+#viewMain .wt-work-fields .date-stepper-weekday {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
-/* The 46px button is inset by 10px on all four sides of the chooser.
-   Matching --bg/--border/--text gives exactly the salary arrows' neutral treatment. */
-:is(.new-entry-card .date-field-new, .entry-details .wt-work-fields) .date-stepper,
-:is(.new-entry-card .date-field-new, .entry-details .wt-work-fields) .date-stepper.is-today {
-  box-sizing: border-box;
-  min-height: 68px;
-  height: 68px;
-  max-height: 68px;
-  padding: 10px;
-  align-items: center;
-  grid-template-columns: 53px minmax(0,1fr) 53px;
-  gap: 10px;
+.wt-work-fields .date-stepper-weekday.is-today {
+  font-weight: 800;
+  color: var(--wt-control-border);
 }
 
-:is(.new-entry-card .date-field-new, .entry-details .wt-work-fields) .date-stepper-btn {
-  align-self: center;
-  background: var(--bg) !important;
-  border-color: var(--border);
-}
-
-:is(.new-entry-card .date-field-new, .entry-details .wt-work-fields) .date-stepper-center,
-:is(.new-entry-card .date-field-new, .entry-details .wt-work-fields) .date-stepper-center.is-today {
-  min-height: 46px;
-  height: 46px;
-  max-height: 46px;
-  padding: 2px 3px;
-}
-
-@media (max-width:355px) {
-  :is(.new-entry-card .date-field-new, .entry-details .wt-work-fields) .date-stepper,
-  :is(.new-entry-card .date-field-new, .entry-details .wt-work-fields) .date-stepper.is-today {
-    min-height: 68px;
-    height: 68px;
-    max-height: 68px;
-    padding: 10px;
-    grid-template-columns: 46px minmax(0,1fr) 46px;
-    gap: 8px;
-  }
-}
-
-:is(.new-entry-card .date-field-new, .entry-details .wt-work-fields) .date-stepper-btn {
-  width: 53px;
-  min-width: 53px;
-  max-width: 53px;
-}
-
-@media (max-width:355px) {
-  :is(.new-entry-card .date-field-new, .entry-details .wt-work-fields) .date-stepper-btn {
-    width: 46px;
-    min-width: 46px;
-    max-width: 46px;
-  }
-}
-
-#viewMain :is(.new-entry-card .date-field-new, .entry-details .wt-work-fields) .date-stepper:not(.is-today) {
-  background: var(--card) !important;
+html[data-theme="light"] .wt-work-fields .date-stepper-weekday.is-today {
+  color: color-mix(in srgb, var(--wt-control-border) 30%, #101820);
 }
 
 #viewMain .wt-work-fields .entry-edit-description {
@@ -481,45 +409,6 @@ html[data-theme="light"] #viewMain .swipe-row.wt-day-off > .day-card > .entry-de
   border-radius: var(--radius) !important;
 }
 
-#viewMain :is(.new-entry-card .date-field-new, .entry-details .wt-work-fields) .date-stepper,
-#viewMain :is(.new-entry-card .date-field-new, .entry-details .wt-work-fields) .date-stepper.is-today {
-  border-radius: var(--radius) !important;
-  overflow: hidden !important;
-  height: 68px;
-  min-height: 68px;
-  max-height: 68px;
-  padding: var(--wt-field-spacing);
-  column-gap: var(--wt-field-spacing);
-  row-gap: 0;
-  align-items: center;
-  box-sizing: border-box;
-}
-
-#viewMain :is(.new-entry-card .date-field-new, .entry-details .wt-work-fields) .date-stepper-btn {
-  border-radius: var(--wt-top-control-radius) !important;
-  overflow: hidden !important;
-  appearance: none;
-}
-
-#viewMain :is(.new-entry-card .date-field-new, .entry-details .wt-work-fields) .date-stepper-center,
-#viewMain :is(.new-entry-card .date-field-new, .entry-details .wt-work-fields) .date-stepper-center.is-today {
-  border-radius: 0 !important;
-}
-
-#viewMain :is(.new-entry-card .date-field-new, .entry-details .wt-work-fields) .date-stepper > .date-stepper-btn {
-  -webkit-box-shadow: none !important;
-  background-image: none !important;
-}
-
-#viewMain :is(.new-entry-card .date-field-new, .entry-details .wt-work-fields) .date-stepper > :is(.date-stepper-btn, .date-stepper-center) {
-  box-sizing: border-box;
-  height: 46px;
-  min-height: 46px;
-  max-height: 46px;
-  align-self: center;
-  margin: 0;
-}
-
 #viewMain .swipe-row > .day-card:not(.is-day-off) > .entry-details:not([hidden]) > .wt-work-fields {
   padding-top: calc(1px + var(--wt-divider-gap));
   padding-inline: 11px;
@@ -528,61 +417,12 @@ html[data-theme="light"] #viewMain .swipe-row.wt-day-off > .day-card > .entry-de
   border-top-right-radius: 0;
 }
 
-#viewMain .swipe-row > .day-card:not(.is-day-off) > .entry-details:not([hidden]) > .wt-work-fields > .date-stepper {
-  width: calc(100% + 22px);
-  margin-inline: -11px;
-  background: var(--wt-field-face,var(--bg)) !important;
-  border-color: var(--border);
-}
-
-#viewMain .wt-work-fields .date-stepper-center {
-  container-type: inline-size;
-}
-
-#viewMain .wt-work-fields .date-stepper-date {
-  font-size: clamp(12px,9cqi,18px) !important;
-}
-
-#viewMain .wt-work-fields .date-stepper-weekday {
-  max-width: 100%;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-
 html[data-theme="light"] #viewMain :is(.new-entry-card,.entry-details) :is(#newNotes,.entry-edit-description) {
-  background-color: var(--wt-field-face) !important;
-}
-
-/* Current dates retain their green surface in both journal forms. */
-html[data-theme="light"] #viewMain :is(.new-entry-card .date-field-new,.entry-details .wt-work-fields) .date-stepper:not(.is-today) {
   background-color: var(--wt-field-face) !important;
 }
 
 #viewMain #daysListContainer .day-card.wt-earnings-colored > .entry-details {
   background: var(--wt-tier-face) !important;
-}
-
-#viewMain #daysListContainer .wt-work-fields > .date-stepper.is-today {
-  background: var(--wt-tier-face) !important;
-  border-color: var(--wt-control-border);
-}
-
-#viewMain #daysListContainer .wt-work-fields .date-stepper-weekday.is-today {
-  color: var(--wt-control-border) !important;
-}
-
-html[data-theme="light"] #viewMain #daysListContainer .wt-work-fields .date-stepper-weekday.is-today {
-  color: color-mix(in srgb,var(--wt-control-border) 30%,#101820) !important;
-}
-
-@layer journal-navigation {
-  .wt-work-fields > .journal-nav {
-    width: auto !important;
-    align-self: stretch !important;
-    margin-inline: -11px !important;
-    overflow: visible !important;
-  }
 }
 
 html[data-theme] #viewMain #daysListContainer .swipe-row > .day-card > :is(.entry-details,.wt-day-group-body,.wt-day-group-head) {
@@ -592,13 +432,6 @@ html[data-theme] #viewMain #daysListContainer .swipe-row > .day-card > :is(.entr
 /* The nested editor is part of the same neutral card; keep open dividers. */
 html[data-theme] #viewMain #daysListContainer .swipe-row > .day-card > .entry-details:not([hidden]) > :is(.wt-work-fields, .entry-details-inner) {
   background: var(--wt-rarity-card) !important;
-}
-
-/* Remove any rarity-tinted field controls in expanded journal cards. */
-html[data-theme] #viewMain #daysListContainer .swipe-row .wt-work-fields > .date-stepper,
-html[data-theme] #viewMain #daysListContainer .swipe-row .wt-work-fields > .date-stepper.is-today,
-html[data-theme] #viewMain #daysListContainer .swipe-row .wt-work-fields .date-stepper > .date-stepper-center {
-  background: var(--wt-rarity-field) !important;
 }
 
 /* Structural wrappers must not paint over their parent's single solid fill. */
@@ -611,15 +444,8 @@ html[data-theme] #viewMain #daysListContainer .swipe-row:is(.wt-day-off,.wt-day-
 
 /* Light theme: white value fields everywhere except the two Journal overview
    panels (salary and main date selector), whose rarity-colored cores remain. */
-html[data-theme="light"] #viewMain #daysListContainer .entry-details :is(input[type=text],select,.date-stepper-center,.date-stepper-btn) {
+html[data-theme="light"] #viewMain #daysListContainer .entry-details :is(input[type=text],select) {
   background: #fff !important;
-}
-
-@layer journal-navigation {
-  html[data-theme="light"] #viewMain #daysListContainer .entry-details .date-stepper.date-stepper-entry.journal-nav > .date-stepper-center,
-  html[data-theme="light"] #viewMain #daysListContainer .entry-details .date-stepper.date-stepper-entry.journal-nav > .date-stepper-center.is-today {
-    background: #fff !important;
-  }
 }
 
 #viewMain #daysListContainer :is(.entry-details,.wt-day-group-body) {

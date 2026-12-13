@@ -624,3 +624,78 @@ test('Switches respect reduced motion and keyboard focus takes precedence over c
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   assert.deepEqual(await durations(), ['0.18s', '0.28s']);
 });
+
+test('Salary and calendar navigation stay aligned across widths and period changes', async t => {
+  const page = await openApp(t, { standalone: true, seed: example });
+  await page.clock.setFixedTime(new Date('2026-03-15T12:00:00Z'));
+  await page.evaluate(() => {
+    tracker.settings.hourlyRateEnabled = true;
+    tracker.settings.salaryPeriodUnit = 'week';
+    wtUpdateSalarySummary();
+  });
+
+  for (const width of [320, 355, 365, 390, 430]) {
+    await page.setViewportSize({ width, height: 844 });
+    const [salary, date] = await page.evaluate(() => {
+      const tracks = selector => [...document.querySelector(selector).children].map(el => {
+        const { x, width, height } = el.getBoundingClientRect();
+        return { x, width, height };
+      });
+      return [tracks('#salarySummaryTile .journal-nav'), tracks('.new-entry-card .journal-nav')];
+    });
+    assert.deepEqual(salary, date);
+    const [left, center, right] = salary;
+    assert.equal(left.width, width <= 355 ? 46 : 53);
+    assert.equal(left.width, right.width);
+    assert.equal(center.x - left.x - left.width, 10);
+    assert.equal(right.x - center.x - center.width, 10);
+    assert.ok(salary.every(track => track.height === 68));
+  }
+
+  const result = await page.evaluate(() => {
+    const start = $('newDate').value;
+    const caption = $('salaryPeriodSummaryLabel');
+    const original = caption.dataset.periodKey;
+    $('salaryPrevBtn').click();
+    const previous = caption.dataset.periodKey;
+    $('dateNextBtn').click();
+    const independent = caption.dataset.periodKey === previous && $('newDate').value !== start;
+    $('datePrevBtn').click();
+    $('salaryNextBtn').click();
+    const restored = caption.dataset.periodKey === original && $('newDate').value === start;
+    tracker.settings.salaryPeriodUnit = 'all';
+    wtUpdateSalarySummary();
+    const disabled = $('salaryPrevBtn').disabled && $('salaryNextBtn').disabled;
+    tracker.settings.hourlyRateEnabled = false;
+    wtUpdateSalarySummary();
+    return [previous !== original, independent, restored, disabled, $('salarySummaryTile').offsetHeight];
+  });
+  assert.deepEqual(result, [true, true, true, true, 0]);
+});
+
+test('Mixed-currency salary remains scrollable between fixed arrows on a narrow screen', async t => {
+  const entries = ['RUB', 'EUR', 'USD'].map((currency, index) => ({
+    id: String(index), date: '2026-03-0' + (index + 1), start: '08:00', end: '16:00',
+    compensation: { hourlyRate: 12345, orderPrice: 0, currency }
+  }));
+  const page = await openApp(t, { standalone: true, seed: {
+    settings: { hourlyRateEnabled: true, salaryPeriodUnit: 'all' }, entries
+  } });
+  await page.setViewportSize({ width: 320, height: 844 });
+  const result = await page.evaluate(() => {
+    const panel = document.querySelector('.journal-salary-value');
+    const range = document.createRange();
+    range.selectNodeContents($('totalEarningsDisplay'));
+    const bounds = panel.getBoundingClientRect();
+    const first = range.getBoundingClientRect().left >= bounds.left;
+    panel.scrollLeft = panel.scrollWidth;
+    const last = range.getBoundingClientRect().right <= bounds.right;
+    return {
+      first, last, scrolled: panel.scrollLeft > 0,
+      neutral: !$('salarySummaryTile').hasAttribute('data-dominant-tier'),
+      framed: $('salaryPrevBtn').getBoundingClientRect().right < bounds.left &&
+        $('salaryNextBtn').getBoundingClientRect().left > bounds.right
+    };
+  });
+  assert.deepEqual(result, { first: true, last: true, scrolled: true, neutral: true, framed: true });
+});

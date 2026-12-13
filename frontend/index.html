@@ -53,7 +53,7 @@
 
   <div class="wt-app-chrome">
     <div class="top-header">
-      <div class="app-brand"><div class="app-title">Work Tracker <span class="version-mark">6.55</span></div></div>
+      <div class="app-brand"><div class="app-title">Work Tracker <span class="version-mark">6.56</span></div></div>
       <div class="save-pill save-pill-ok" id="saveIndicator" role="status" aria-live="polite">Загрузка…</div>
     </div>
 
@@ -82,11 +82,11 @@
   </div>
 
   <div class="summary-grid" id="summaryGrid">
-    <div class="stat-tile">
+    <div class="stat-tile stat-tile-metric">
       <div class="stat-label">Время</div>
       <div class="stat-num" id="totalHoursDisplay">0ч 00м</div>
     </div>
-    <div class="stat-tile wt-orders-shifts-tile" id="ordersShiftsSummaryTile" aria-label="Заказы и смены">
+    <div class="stat-tile stat-tile-metric" id="ordersShiftsSummaryTile" aria-label="Заказы и смены">
       <div class="wt-orders-shifts-columns" id="ordersShiftsColumns">
         <div class="wt-orders-shifts-column">
           <div class="stat-label">Заказы</div>
@@ -99,21 +99,13 @@
       </div>
     </div>
     <div class="stat-tile stat-tile-salary" id="salarySummaryTile" aria-label="Расчёт заработка по часам и заказам">
-      <div class="wt-salary-content">
-        <div class="wt-salary-display-panel journal-nav">
-          <button type="button" class="wt-salary-arrow" id="salaryPrevBtn" aria-label="Предыдущий период">‹</button>
-          <div class="journal-salary-value">
-            <div class="wt-salary-amount-display">
-              <div class="stat-num" id="totalEarningsDisplay">0 ₽</div>
-            </div>
-            <div class="wt-salary-period-panel" aria-label="Выбранный период зарплаты">
-              <div class="wt-salary-period-stack">
-                <div class="wt-salary-period-hint" id="salaryPeriodSummaryLabel">Все записи журнала</div>
-              </div>
-            </div>
-          </div>
-          <button type="button" class="wt-salary-arrow" id="salaryNextBtn" aria-label="Следующий период">›</button>
+      <div class="wt-salary-display-panel journal-nav">
+        <button type="button" class="wt-salary-arrow" id="salaryPrevBtn" aria-label="Предыдущий период">‹</button>
+        <div class="journal-salary-value">
+          <div class="wt-salary-amount" id="totalEarningsDisplay">0 ₽</div>
+          <div class="wt-salary-period-hint" id="salaryPeriodSummaryLabel" aria-label="Выбранный период зарплаты">Все записи журнала</div>
         </div>
+        <button type="button" class="wt-salary-arrow" id="salaryNextBtn" aria-label="Следующий период">›</button>
       </div>
     </div>
   </div>

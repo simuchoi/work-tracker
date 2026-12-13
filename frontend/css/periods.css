@@ -338,35 +338,6 @@ html[data-theme] #viewPeriods .wt-period-pane .wt-agg-swipe:has(> .wt-agg-swipe-
   min-width: 0;
 }
 
-#viewPeriods .wt-period-entry-editor .date-stepper {
-  width: 100%;
-  display: grid;
-  grid-template-columns: 40px minmax(0,1fr) 40px;
-  gap: 7px;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  min-height: 54px;
-}
-
-#viewPeriods .wt-period-entry-editor .date-stepper > :is(.date-stepper-btn,.date-stepper-center) {
-  height: 54px !important;
-  min-height: 54px !important;
-  max-height: 54px;
-  width: 100%;
-  background: var(--bg);
-  border: var(--wt-card-border);
-  border-radius: 11px;
-}
-
-#viewPeriods .wt-period-entry-editor .date-stepper-date {
-  font-size: clamp(11px,3.2vw,14px);
-}
-
-#viewPeriods .wt-period-entry-editor .date-stepper-weekday {
-  font-size: 10px;
-}
-
 #viewPeriods .wt-period-entry-editor .entry-edit-time-fields {
   width: 100%;
   min-width: 0;
@@ -564,7 +535,7 @@ html[data-theme] #viewPeriods .wt-period-entry-editor.entry-details {
   background: transparent !important;
 }
 
-html[data-theme] #viewPeriods .wt-period-entry-editor :is(.date-stepper, .entry-edit-time-fields) {
+html[data-theme] #viewPeriods .wt-period-entry-editor .entry-edit-time-fields {
   min-width: 0;
 }
 
@@ -572,7 +543,7 @@ html[data-theme] #viewPeriods .wt-period-entry-editor :is(.date-stepper, .entry-
    panels (salary and main date selector), whose rarity-colored cores remain. */
 html[data-theme="light"] #viewPeriods .wt-period-pane .wt-agg-swipe > .wt-agg-swipe-card :is(.entry-chip,.wt-card-time-value),
 html[data-theme="light"] #viewPeriods .wt-period-entry :is(.entry-chip,.wt-card-time-value),
-html[data-theme="light"] #viewPeriods .wt-period-entry-editor :is(input[type=text],select,.date-stepper-center,.date-stepper-btn) {
+html[data-theme="light"] #viewPeriods .wt-period-entry-editor :is(input[type=text],select) {
   background: #fff !important;
 }
 
@@ -613,10 +584,4 @@ html[data-theme] #viewPeriods .wt-period-entry-head.entry-summary > .entry-summa
   width: 100%;
   min-width: 0;
   padding-right: 0 !important;
-}
-
-@layer journal-navigation {
-  html[data-theme="light"] #viewPeriods .wt-period-entry-editor .date-stepper.date-stepper-entry.journal-nav > .date-stepper-center {
-    background: #fff !important;
-  }
 }

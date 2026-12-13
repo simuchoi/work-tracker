@@ -29,15 +29,6 @@ body {
   margin: 0 auto;
 }
 
-.stat-label {
-  text-transform: uppercase;
-  color: var(--text-sec);
-}
-
-.stat-num {
-  color: var(--text);
-}
-
 .stat-sub {
   color: var(--text-sec);
 }
@@ -178,13 +169,6 @@ body {
   line-height: 1.4;
 }
 
-.stat-num {
-  font-size: 23px;
-  line-height: 1.22;
-  font-family: var(--wt-ui-font) !important;
-  margin-top: 6px !important;
-}
-
 .stat-sub {
   font-size: 11px;
   margin-top: 5px;
@@ -245,11 +229,6 @@ html[data-theme="dark"] .bottom-dock {
   padding: 15px 0 10px;
 }
 
-/* v1.5: даты, компактные настройки и свайпы без обрезания рамки */
-.date-field-new {
-  margin: 0 0 11px;
-}
-
 .new-note-field {
   margin: 0 0 14px;
 }
@@ -296,15 +275,14 @@ html[data-theme="dark"] .bottom-dock {
   background-color: var(--card);
 }
 
-/* Monospace for all UI text; native font fallback supports Cyrillic. */
-.stat-label {
-  font-family: var(--wt-ui-font) !important;
+button {
+  font-family: var(--wt-ui-font);
   font-variant-numeric: tabular-nums;
+  letter-spacing: -.5px;
 }
 
 html,
 body,
-button,
 input,
 textarea,
 select,
@@ -540,19 +518,9 @@ button:disabled {
   opacity: .45;
 }
 
-.stat-label,
 .box-title {
   letter-spacing: .25px;
   font-weight: 600;
-}
-
-.stat-label {
-  font-size: 11px;
-}
-
-.stat-num {
-  font-weight: 700;
-  letter-spacing: -.5px;
 }
 
 .bottom-dock {
@@ -615,11 +583,6 @@ button:is(.wt-pressed,:active)>.wt-press-label {
 
 .wt-press-label {
   transition: transform 560ms cubic-bezier(.18,1.35,.3,1) !important;
-}
-
-#summaryGrid {
-  margin-top: 0 !important;
-  margin-bottom: var(--wt-field-spacing) !important;
 }
 
 :is(#viewWeekly, #viewMonthly).wt-tab-enter {
@@ -691,43 +654,57 @@ html[data-theme="light"] #confirmTypedInput {
   background-color: var(--wt-field-face) !important;
 }
 
-@layer journal-navigation {
-  .journal-nav {
-    --nav-height: 68px;
-    --nav-side: var(--wt-nav-width);
-    --nav-gap: var(--wt-field-spacing);
-    display: grid !important;
-    grid-template-columns: var(--nav-side) minmax(0,1fr) var(--nav-side) !important;
-    grid-template-rows: var(--nav-height) !important;
-    align-items: stretch !important;
-    gap: 0 var(--nav-gap) !important;
-    padding: 0 var(--nav-gap) !important;
-    height: auto !important;
-    min-height: 0 !important;
-    max-height: none !important;
-    border: 0 !important;
-    background: transparent !important;
-    box-shadow: none !important;
-  }
+/* Salary and calendar controls share the same three tracks and touch targets. */
+.journal-nav {
+  display: grid;
+  grid-template-columns: var(--wt-nav-width) minmax(0, 1fr) var(--wt-nav-width);
+  grid-template-rows: 68px;
+  align-items: stretch;
+  column-gap: var(--wt-field-spacing);
+  padding-inline: var(--wt-field-spacing);
+  min-width: 0;
+}
 
-  .journal-nav > * {
-    position: relative !important;
-    inset: auto !important;
-    width: 100% !important;
-    min-width: 0 !important;
-    max-width: 100% !important;
-    height: 100% !important;
-    min-height: 0 !important;
-    max-height: 100% !important;
-    margin: 0 !important;
-    border-radius: 13px !important;
-  }
+.journal-nav > * {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  border-radius: 13px;
+}
 
-  .journal-nav > button {
-    padding: 0 !important;
-  }
+.journal-salary-value,
+.date-stepper-center {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 3px;
+  padding: 3px 6px;
+  border: var(--wt-card-border);
+  text-align: center;
+}
 
-  #summaryGrid {
-    gap: var(--wt-field-spacing) !important;
-  }
+.wt-salary-amount,
+.date-field-new .date-stepper-date {
+  font-family: var(--wt-ui-font);
+  font-size: clamp(17px, 5.15vw, 21px);
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.15;
+  letter-spacing: -.3px;
+  white-space: nowrap;
+}
+
+.journal-nav .wt-elastic-text {
+  font-family: inherit;
+}
+
+.wt-salary-period-hint,
+.date-field-new .date-stepper-weekday {
+  font-family: var(--wt-ui-font);
+  font-size: 11px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.25;
+  letter-spacing: 0;
 }
