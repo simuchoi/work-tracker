@@ -1,13 +1,17 @@
 "use strict";
 
-function mountEntryEditor(details, item, { dayOff = false, period = false } = {}) {
-  if (details.firstElementChild) return;
+/**
+ * @param {WorkEntry} item
+ * @param {{dayOff?:boolean, period?:boolean}} [options]
+ */
+function entryEditorMarkup(item, { dayOff = false, period = false } = {}) {
   const id = escapeHtml(item.id);
   const ordCnt = wtEntryOrderCount(item);
   const shiftsPerOrder = wtOrderShiftsPerOrder(item);
   const hasTime = Boolean(item.start || item.end);
   const hasOrders = Boolean(item.hasOrder || ordCnt>0);
   const todayClass = !period && !dayOff && item.date===formatDateLocal(new Date()) ? ' is-today' : '';
+  /** @param {"start"|"end"} field @param {string} label */
   const timeRow = (field, label) => `
       <div class="wt-entry-time-part" ${hasTime?'':'hidden'}><div class="entry-edit-step-row">
         <label class="field-label">${label}</label>
@@ -17,7 +21,7 @@ function mountEntryEditor(details, item, { dayOff = false, period = false } = {}
           <button type="button" class="time-stepper-btn" data-step-id="${id}" data-step-field="${field}" data-time-direction="1" aria-label="${label} на ${TIME_STEP} минут позже">+</button>
         </div>
       </div></div>`;
-  details.innerHTML=`
+  return `
     <div class="entry-details-inner${dayOff?'':' wt-work-fields'}">
     <div class="date-stepper date-stepper-entry journal-nav${todayClass}">
       <button type="button" class="date-stepper-btn" data-entry-day="${id}" data-day-delta="-1" aria-label="На день раньше">−</button>
@@ -62,17 +66,4 @@ function mountEntryEditor(details, item, { dayOff = false, period = false } = {}
     <input type="text" class="note-inline-input entry-edit-description" placeholder="Описание" value="${escapeHtml(item.notes||'')}" data-field="notes" data-id="${id}" aria-label="Описание">
     </div>
     `;
-  bindEntryControls(details);
-  wtPrepareButtons(details);
-}
-
-function bindEntryControls(root) {
-  root.querySelectorAll('input[data-field]').forEach(el=>el.addEventListener('change',()=>handleFieldChange(el.dataset.id,el.dataset.field,el.value)));
-  root.querySelectorAll('[data-step-id]').forEach(btn=>btn.addEventListener('click',()=>adjustEntryTime(btn.dataset.stepId,btn.dataset.stepField,Number(btn.dataset.timeDirection))));
-  root.querySelectorAll('[data-entry-day]').forEach(btn=>btn.addEventListener('click',()=>adjustEntryDate(btn)));
-  root.querySelectorAll('[data-date-input]').forEach(input=>input.addEventListener('change',()=>setEntryDate(input,input.value)));
-  root.querySelectorAll('[data-entry-track-time]').forEach(input=>input.addEventListener('change',()=>toggleEntryTime(input.dataset.entryTrackTime,input.checked)));
-  root.querySelectorAll('[data-entry-track-order]').forEach(input=>input.addEventListener('change',()=>setEntryOrder(input.dataset.entryTrackOrder,input.checked)));
-  root.querySelectorAll('[data-entry-qty]').forEach(btn=>btn.addEventListener('click',()=>adjustEntryQty(btn.dataset.entryQty,Number(btn.dataset.qtyDelta))));
-  root.querySelectorAll('[data-entry-order-shifts-qty]').forEach(btn=>btn.addEventListener('click',()=>adjustEntryOrderShifts(btn.dataset.entryOrderShiftsQty,Number(btn.dataset.shiftDelta))));
 }

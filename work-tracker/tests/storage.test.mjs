@@ -386,14 +386,20 @@ test('Typing a new rate preserves history nodes and existing compensation', asyn
   assert.deepEqual(result, [true, 123, 168]);
 });
 
-test('Collapsed history creates no editors and reopening does not duplicate handlers', async t => {
-  const page = await openApp(t, { standalone: true, seed: { entries: [] } });
-  const result = await page.evaluate(() => {
+async function populateHistory(page) {
+  await page.evaluate(() => {
     tracker.entries = Array.from({ length: 1000 }, (_, i) => ({
       id: String(i), date: addDaysLocal('2026-03-15', -i),
       start: '09:00', end: '18:00', orderCount: 1, hasOrder: true
     }));
     renderMain();
+  });
+}
+
+test('Collapsed history creates no editors and reopening does not duplicate handlers', async t => {
+  const page = await openApp(t, { standalone: true, seed: { entries: [] } });
+  await populateHistory(page);
+  const result = await page.evaluate(() => {
     const root = $('daysListContainer');
     const editors = () => root.querySelectorAll('.entry-details-inner').length;
     const before = [root.querySelectorAll('.entry-summary').length, editors()];
@@ -407,4 +413,51 @@ test('Collapsed history creates no editors and reopening does not duplicate hand
     return [...before, editors(), changes];
   });
   assert.deepEqual(result, [1000, 0, 1, 1]);
+});
+
+test('Editing one day preserves the other 999 rows and their open controls', async t => {
+  const page = await openApp(t, { standalone: true, seed: { entries: [] } });
+  await populateHistory(page);
+  const result = await page.evaluate(async () => {
+    const root = $('daysListContainer');
+    const before = [...root.children];
+    before[1].querySelector('.entry-summary').click();
+    const input = before[1].querySelector('[data-field="notes"]');
+    input.value = 'draft';
+    await handleFieldChange('0', 'notes', 'changed');
+    return [before.filter(row => row.isConnected).length, input.isConnected,
+      root.querySelector('[data-field="notes"]').value, root.querySelector('.entry-summary-note').textContent];
+  });
+  assert.deepEqual(result, [999, true, 'draft', 'changed']);
+});
+
+test('Moving, grouping, deleting and restoring entries preserves date order and the filter', async t => {
+  const page = await openApp(t, { standalone: true, seed: { entries: [
+    { id: 'a', date: '2026-03-03', start: '09:00', end: '12:00' },
+    { id: 'b', date: '2026-03-02', start: '12:00', end: '15:00' },
+    { id: 'c', date: '2026-02-01', orderCount: 2 }
+  ] } });
+  const result = await page.evaluate(async () => {
+    const root = $('daysListContainer');
+    const dates = () => [...root.children].map(row => row.dataset.date);
+    const other = root.lastElementChild;
+    root.querySelector('.entry-summary').click();
+    const move = date => setEntryDate(root.querySelector('[data-date-input="a"]'), date);
+    await move('2026-03-02');
+    const merged = [dates(), root.querySelector('.wt-day-group-head .hours').textContent];
+    await move('2026-03-01');
+    const split = [dates(), other.isConnected, !!root.querySelector('.wt-day-group')];
+    await handleSoftDelete('a');
+    const afterDelete = dates();
+    $('undoDeleteBtn').click();
+    await writeQueue;
+    await new Promise(resolve => requestAnimationFrame(resolve));
+    const restored = dates();
+    $('monthFilterSelect').value = '2026-02';
+    $('monthFilterSelect').dispatchEvent(new Event('change'));
+    return [merged, split, afterDelete, restored, dates()];
+  });
+  const all = ['2026-03-02', '2026-03-01', '2026-02-01'];
+  const pair = ['2026-03-02', '2026-02-01'];
+  assert.deepEqual(result, [[pair, '6ч 00м'], [all, true, false], pair, all, ['2026-02-01']]);
 });

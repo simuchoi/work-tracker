@@ -1,77 +1,5 @@
 "use strict";
 
-function formatFullWeekday(dateStr) {
-  const d=parseDate(dateStr);
-  if(!d)return '—';
-  return new Intl.DateTimeFormat('ru-RU',{weekday:'long'}).format(d);
-}
-function formatCompactDate(dateStr) {
-  const d=parseDate(dateStr);
-  if(!d)return 'Выберите дату';
-  return new Intl.DateTimeFormat('ru-RU',{day:'numeric',month:'long',year:'numeric'}).format(d).replace(/ г\.$/,'');
-}
-// Относительная дата по календарным дням, без ошибок перехода на летнее время.
-// Склонение для количественных дат. Сначала проверяем календарные месяцы,
-// затем точные недели, иначе показываем дни (без приближённых 30 дней/месяц).
-function wtCalendarDayStamp(d){return Date.UTC(d.getFullYear(),d.getMonth(),d.getDate());}
-function wtMonthShiftClamped(d,count){
-  const year=d.getFullYear(),month=d.getMonth()+count,day=d.getDate();
-  const last=new Date(year,month+1,0).getDate();
-  return new Date(year,month,Math.min(day,last));
-}
-// Небольшие, последовательные единицы: дни < 7, недели < 28,
-// далее месяцы и остаток в неделях. Вторая и последующие месячные
-// границы берутся по реальному календарю — без раннего округления.
-function wtRelativeDateLabel(dateStr, referenceDate){
-  const selected=parseDate(dateStr);
-  if(!selected)return 'выберите дату';
-  const now=(referenceDate instanceof Date && !Number.isNaN(referenceDate.getTime()))?referenceDate:new Date();
-  const today=new Date(now.getFullYear(),now.getMonth(),now.getDate());
-  const daysSigned=Math.round((wtCalendarDayStamp(selected)-wtCalendarDayStamp(today))/86400000);
-  const fixedLabels={0:'сегодня',1:'завтра',2:'послезавтра','-1':'вчера','-2':'позавчера'};
-  if(Object.prototype.hasOwnProperty.call(fixedLabels,daysSigned))return fixedLabels[daysSigned];
-  const future=daysSigned>0;
-  const days=Math.abs(daysSigned);
-  const ending=future?'':' назад';
-  const prefix=future?'через ':'';
-  if(days<7)return prefix+wtQuantity(days,'день','дня','дней')+ending;
-  if(days<28)return prefix+wtQuantity(Math.floor(days/7),'неделю','недели','недель')+ending;
-
-  // Расстояние до календарных годовщин от текущей даты в нужную сторону.
-  // 28 дней сразу отображаются как 1 месяц, но 2 месяца наступят только
-  // после двух полных календарных месяцев (например, не через 42 дня).
-  const direction=future?1:-1;
-  const monthDifference=Math.abs((selected.getFullYear()-today.getFullYear())*12
-    +selected.getMonth()-today.getMonth());
-  let wholeMonths=Math.min(monthDifference,12000);
-  while(wholeMonths>0 &&
-    Math.abs(Math.round((wtCalendarDayStamp(wtMonthShiftClamped(today,direction*wholeMonths))-
-      wtCalendarDayStamp(today))/86400000))>days){
-    wholeMonths--;
-  }
-  const months=Math.max(1,wholeMonths);
-  const boundary=wholeMonths<=1
-    ?28
-    :Math.abs(Math.round((wtCalendarDayStamp(wtMonthShiftClamped(today,direction*months))-
-       wtCalendarDayStamp(today))/86400000));
-  // До очередной календарной годовщины не пишем преждевременно «2 месяца».
-  // Число недель внутри месяца не превышает трёх.
-  const weeks=Math.min(3,Math.floor(Math.max(0,days-boundary)/7));
-  const years=Math.floor(months/12);
-  const remainingMonths=months%12;
-  // Между частями относительной даты — средняя точка, как перед днём недели:
-  // «через 1 год · 1 месяц · 1 неделю · пт».
-  const parts=[];
-  if(years){
-    parts.push(wtQuantity(years,'год','года','лет'));
-    if(remainingMonths)parts.push(wtQuantity(remainingMonths,'месяц','месяца','месяцев'));
-  }else{
-    parts.push(wtQuantity(months,'месяц','месяца','месяцев'));
-  }
-  if(weeks)parts.push(wtQuantity(weeks,'неделю','недели','недель'));
-  const phrase=parts.join(' · ');
-  return (prefix+phrase+ending).toLocaleLowerCase('ru-RU');
-}
 /* Work Tracker 6.10 — rarity of the date currently selected in the Journal.
    All shifts on the same calendar date form one day's earnings; an unrecorded
    date stays neutral, and an explicitly recorded day off stays red. */
@@ -110,6 +38,29 @@ function shiftNewDate(delta){
   wtAutofillNextShiftForDate();
   wtUpdateSalarySummary();
 }
+function mountEntryEditor(details, item, options) {
+  if (details.firstElementChild) return;
+  details.innerHTML = entryEditorMarkup(item, options);
+  wtPrepareButtons(details);
+  details.addEventListener('change', ({target}) => {
+    if (!(target instanceof HTMLInputElement)) return;
+    const data = target.dataset;
+    if (data.field) handleFieldChange(item.id, data.field, target.value);
+    else if (data.dateInput) setEntryDate(target, target.value);
+    else if (data.entryTrackTime) toggleEntryTime(item.id, target.checked);
+    else if (data.entryTrackOrder) setEntryOrder(item.id, target.checked);
+  });
+  details.addEventListener('click', event => {
+    const button = event.target.closest('button');
+    if (!button) return;
+    const data = button.dataset;
+    if (data.stepField) adjustEntryTime(item.id, data.stepField, Number(data.timeDirection));
+    else if (data.entryDay) adjustEntryDate(button);
+    else if (data.entryQty) adjustEntryQty(item.id, Number(data.qtyDelta));
+    else if (data.entryOrderShiftsQty) adjustEntryOrderShifts(item.id, Number(data.shiftDelta));
+  });
+}
+
 async function setEntryDate(input, date){
   const entry=tracker.entries.find(item=>item.id===input.dataset.dateInput && !item.deletedAt);
   if(!entry)return;
@@ -122,6 +73,7 @@ async function setEntryDate(input, date){
   if(date!==entry.date){
     const conflict=wtTimeConflict(tracker.entries, {...entry,date},entry.id);
     if(!conflict){
+      const previousDate=entry.date;
       entry.date=date;
       entry.updatedAt=Date.now();
       const filtered=$('monthFilterSelect').value!=='all';
@@ -131,7 +83,7 @@ async function setEntryDate(input, date){
         tracker.expandedDays.add(date);
       }
       const saving=persistEntry(entry);
-      renderMain();
+      renderMain(previousDate, date);
       if(!(await saving))showToast('Не удалось сохранить изменение. Проверьте место в хранилище и сделайте бэкап.', 'error');
       return;
     }
@@ -405,7 +357,7 @@ async function createAndSaveEntry(dateVal, reuseId=null) {
   // A second shift opens the date group; no new duplicate day header appears.
   tracker.expandedDays.add(dateVal);
   updateMonthFilterOptions();
-  renderMain();
+  renderMain(dateVal);
   if(ok){
     const added=Array.from(document.querySelectorAll('#daysListContainer .swipe-row'))
       .find(row=>row.dataset.entryId===entry.id);
@@ -468,148 +420,111 @@ const CARD_VALUES=[
   '.entry-details input[data-field="orderCount"]',
   '.entry-details input[data-field="orderShiftCount"]'
 ];
-function wtCaptureCardValues(root){
-  const values=new Map();
-  if(!root)return values;
-  root.querySelectorAll('.swipe-row[data-entry-id]').forEach(row=>{
-    const key=row.dataset.entryId;
-    CARD_VALUES.forEach((selector,index)=>{
-      const el=row.querySelector(selector);
-      if(el)values.set(key+':'+index,el.matches('input')?el.value:el.textContent);
+function animateDayChanges(row, previous) {
+  const values = new Map();
+  for (const card of [previous, ...previous.querySelectorAll('.swipe-row')]) {
+    values.set(card.dataset.entryId, CARD_VALUES.map(selector => {
+      const field = card.querySelector(selector);
+      return field?.value ?? field?.textContent;
+    }));
+  }
+  for (const card of [row, ...row.querySelectorAll('.swipe-row')]) {
+    const before = values.get(card.dataset.entryId);
+    if (!before) continue;
+    CARD_VALUES.forEach((selector, index) => {
+      const field = card.querySelector(selector);
+      if (field && before[index] !== undefined && before[index] !== (field.value ?? field.textContent)) {
+        wtAnimateValue(field);
+      }
     });
-  });
-  return values;
-}
-function wtAnimateCardChanges(root,previousValues){
-  if(!previousValues?.size)return;
-  root.querySelectorAll('.swipe-row[data-entry-id]').forEach(row=>{
-    const key=row.dataset.entryId;
-    CARD_VALUES.forEach((selector,index)=>{
-      const el=row.querySelector(selector),k=key+':'+index;
-      if(!el||!previousValues.has(k))return;
-      const now=el.matches('input')?el.value:el.textContent;
-      if(now!==previousValues.get(k))wtAnimateValue(el);
-    });
-  });
+  }
 }
 
 // One collapsed journal card per date, with separate editable records inside.
 // Rendering is non-destructive: legacy duplicates remain in JSON until the user edits them.
 
-function wtGroupEntriesByDay(container,list){
-  const groups=new Map();
-  for(const item of list){
-    if(!groups.has(item.date))groups.set(item.date,[]);
-    groups.get(item.date).push(item);
-  }
-  const rowById=new Map(Array.from(container.children).map(row=>[row.dataset.entryId,row]));
-  for(const [date,items] of groups){
-    if(items.length<2)continue;
-    const rows=items.map(item=>rowById.get(item.id)).filter(Boolean);
-    if(rows.length<2)continue;
-    const weekend=isWeekend(date),dayName=getDayName(date);
-    const { minutes, orders, orderShifts: shifts, money } = entryTotals(items, tracker.settings);
-    const dayHasWork = minutes > 0 || orders > 0;
-    const tier = wtEarningsTier(money.reduce((sum, [, amount]) => sum + amount, 0));
-    const intervals=items.filter(e=>e.start&&e.end&&getMinutesWorked(e.start,e.end)>0)
-      .map(e=>`${e.start} – ${e.end}`);
-    // A group is also a regular swipe card. Its drag deletes the entire day;
-    // nested swipe cards delete only the selected record.
-    const group=document.createElement('div');
-    group.className='swipe-row wt-full-card-swipe wt-day-group'+(!dayHasWork?' wt-day-group-off':'');
-    group.dataset.date=date;
-    group.dataset.entryId='day:'+date;
-    group.insertAdjacentHTML('afterbegin','<div class="swipe-back" aria-hidden="true">Удалить</div>');
-    const card=document.createElement('div');
-    card.className='day-card'+(weekend?' is-weekend':'')+(!dayHasWork?' is-day-off':'');
-    if(dayHasWork)card.classList.add('wt-earnings-colored','wt-earnings-'+tier);
-    group.appendChild(card);
-    const head=document.createElement('button');
-    head.type='button';head.className='wt-day-group-head entry-summary';
-    const opened=tracker.expandedDays.has(date);
-    head.setAttribute('aria-expanded',String(opened));
-    head.setAttribute('aria-label',`Записи за ${formatDisplayDate(date)}. ${items.length} ${wtEntryWord(items.length)}. ${opened?'Свернуть':'Раскрыть'}.`);
-    head.innerHTML=`
-      <div class="entry-summary-main"><div class="entry-summary-date">
-        <span class="day-badge ${weekend||!dayHasWork?'weekend-day':''}">${escapeHtml(dayName)}</span>
-        <span class="day-date-text">${escapeHtml(formatDisplayDate(date))}</span>
-      </div><span class="wt-history-disclosure"><span class="wt-history-tier-name">${dayHasWork?(WT_TIER_LABELS[tier]||'Обычный'):'Выходной'}</span><span class="entry-summary-caret" aria-hidden="true"><i></i></span></span></div>
-      ${intervals.length?`<div class="wt-card-time-top wt-group-time-top">${intervals.map(value=>`<span class="wt-card-time-value">${escapeHtml(value)}</span>`).join('')}</div>`:''}
-      <div class="entry-summary-metrics ${!dayHasWork?'wt-day-off-metrics':''}">
-        ${!dayHasWork?'<span class="entry-chip wt-day-off-label">выходной</span>':`
-        ${money.length?`<span class="entry-chip earnings">${escapeHtml(formatTotals(money))}</span>`:''}
-        ${minutes>0?`<span class="entry-chip hours">${escapeHtml(formatHM(minutes))}</span>`:''}
-        ${orders>0?`<span class="entry-chip orders">${orders} ${wtOrderWord(orders)}</span>`:''}
-        ${tracker.settings.orderShiftsEnabled!==false&&shifts>0?`<span class="entry-chip order-shifts">${shifts} ${wtShiftWord(shifts)}</span>`:''}`}
-        <span class="entry-chip wt-group-count">${items.length} ${wtEntryWord(items.length)}</span>
-      </div>`;
-    const body=document.createElement('div');
-    body.className='wt-day-group-body';body.hidden=!opened;
-    body.id='wt-day-details-'+date;head.setAttribute('aria-controls',body.id);
-    const inner=document.createElement('div');inner.className='wt-day-group-inner';body.appendChild(inner);
-    container.insertBefore(group,rows[0]);
-    card.append(head,body);
-    for(let index=0;index<rows.length;index++){
-      const row=rows[index],item=items[index];
-      row.classList.add('wt-day-subentry');
-      // Keep the full ordinary card styling, including its disclosure arrow,
-      // data chips and swipe handle. Only the repetitive date is replaced.
-      const dateEl=row.querySelector('.entry-summary-date');
-      if(dateEl){
-        // A compact number plus time (or a type), without repeating «Смена 1».
-        // The time is moved from the metric chip to the heading so the nested
-        // cards have the same hierarchy as regular journal entries, but fit.
-        const isTimed=Boolean(item.start && item.end);
-        const heading=isTimed ? `${item.start} – ${item.end}` :
-          (wtHasWorkingContent(item) ? 'заказ' : 'выходной');
-        const headingHtml=isTimed
-          ? `<span class="wt-card-time-value wt-subentry-interval">${escapeHtml(heading)}</span>`
-          : `<span class="day-date-text wt-subentry-heading">${escapeHtml(heading)}</span>`;
-        dateEl.innerHTML=`<span class="day-badge wt-subentry-badge">${index+1}</span>${headingHtml}`;
-        // The time is part of the headline here; it must never repeat below.
-        if(isTimed)row.querySelector('.wt-card-time-top')?.remove();
-        row.querySelector('.entry-summary')?.setAttribute('aria-label',
-          `Запись ${index+1} за ${formatDisplayDate(date)}. ${heading}. Раскрыть или свернуть. Для удаления смахните влево.`);
-      }
-      inner.appendChild(row);
+function groupDayRows(date, items, rows) {
+  const weekend=isWeekend(date),dayName=getDayName(date);
+  const { minutes, orders, orderShifts: shifts, money } = entryTotals(items, tracker.settings);
+  const dayHasWork = minutes > 0 || orders > 0;
+  const tier = wtEarningsTier(money.reduce((sum, [, amount]) => sum + amount, 0));
+  const intervals=items.filter(e=>e.start&&e.end&&getMinutesWorked(e.start,e.end)>0)
+    .map(e=>`${e.start} – ${e.end}`);
+  // A group is also a regular swipe card. Its drag deletes the entire day;
+  // nested swipe cards delete only the selected record.
+  const group=document.createElement('div');
+  group.className='swipe-row wt-full-card-swipe wt-day-group'+(!dayHasWork?' wt-day-group-off':'');
+  group.dataset.date=date;
+  group.dataset.entryId='day:'+date;
+  group.insertAdjacentHTML('afterbegin','<div class="swipe-back" aria-hidden="true">Удалить</div>');
+  const card=document.createElement('div');
+  card.className='day-card'+(weekend?' is-weekend':'')+(!dayHasWork?' is-day-off':'');
+  if(dayHasWork)card.classList.add('wt-earnings-colored','wt-earnings-'+tier);
+  group.appendChild(card);
+  const head=document.createElement('button');
+  head.type='button';head.className='wt-day-group-head entry-summary';
+  const opened=tracker.expandedDays.has(date);
+  head.setAttribute('aria-expanded',String(opened));
+  head.setAttribute('aria-label',`Записи за ${formatDisplayDate(date)}. ${items.length} ${wtEntryWord(items.length)}. ${opened?'Свернуть':'Раскрыть'}.`);
+  head.innerHTML=`
+    <div class="entry-summary-main"><div class="entry-summary-date">
+      <span class="day-badge ${weekend||!dayHasWork?'weekend-day':''}">${escapeHtml(dayName)}</span>
+      <span class="day-date-text">${escapeHtml(formatDisplayDate(date))}</span>
+    </div><span class="wt-history-disclosure"><span class="wt-history-tier-name">${dayHasWork?(WT_TIER_LABELS[tier]||'Обычный'):'Выходной'}</span><span class="entry-summary-caret" aria-hidden="true"><i></i></span></span></div>
+    ${intervals.length?`<div class="wt-card-time-top wt-group-time-top">${intervals.map(value=>`<span class="wt-card-time-value">${escapeHtml(value)}</span>`).join('')}</div>`:''}
+    <div class="entry-summary-metrics ${!dayHasWork?'wt-day-off-metrics':''}">
+      ${!dayHasWork?'<span class="entry-chip wt-day-off-label">выходной</span>':`
+      ${money.length?`<span class="entry-chip earnings">${escapeHtml(formatTotals(money))}</span>`:''}
+      ${minutes>0?`<span class="entry-chip hours">${escapeHtml(formatHM(minutes))}</span>`:''}
+      ${orders>0?`<span class="entry-chip orders">${orders} ${wtOrderWord(orders)}</span>`:''}
+      ${tracker.settings.orderShiftsEnabled!==false&&shifts>0?`<span class="entry-chip order-shifts">${shifts} ${wtShiftWord(shifts)}</span>`:''}`}
+      <span class="entry-chip wt-group-count">${items.length} ${wtEntryWord(items.length)}</span>
+    </div>`;
+  const body=document.createElement('div');
+  body.className='wt-day-group-body';body.hidden=!opened;
+  body.id='wt-day-details-'+date;head.setAttribute('aria-controls',body.id);
+  const inner=document.createElement('div');inner.className='wt-day-group-inner';body.appendChild(inner);
+  card.append(head,body);
+  for(let index=0;index<rows.length;index++){
+    const row=rows[index],item=items[index];
+    row.classList.add('wt-day-subentry');
+    // Keep the full ordinary card styling, including its disclosure arrow,
+    // data chips and swipe handle. Only the repetitive date is replaced.
+    const dateEl=row.querySelector('.entry-summary-date');
+    if(dateEl){
+      // A compact number plus time (or a type), without repeating «Смена 1».
+      // The time is moved from the metric chip to the heading so the nested
+      // cards have the same hierarchy as regular journal entries, but fit.
+      const isTimed=Boolean(item.start && item.end);
+      const heading=isTimed ? `${item.start} – ${item.end}` :
+        (wtHasWorkingContent(item) ? 'заказ' : 'выходной');
+      const headingHtml=isTimed
+        ? `<span class="wt-card-time-value wt-subentry-interval">${escapeHtml(heading)}</span>`
+        : `<span class="day-date-text wt-subentry-heading">${escapeHtml(heading)}</span>`;
+      dateEl.innerHTML=`<span class="day-badge wt-subentry-badge">${index+1}</span>${headingHtml}`;
+      // The time is part of the headline here; it must never repeat below.
+      if(isTimed)row.querySelector('.wt-card-time-top')?.remove();
+      row.querySelector('.entry-summary')?.setAttribute('aria-label',
+        `Запись ${index+1} за ${formatDisplayDate(date)}. ${heading}. Раскрыть или свернуть. Для удаления смахните влево.`);
     }
-    head.addEventListener('click',()=>{
-      const open=!tracker.expandedDays.has(date);
-      if(open)tracker.expandedDays.add(date);else tracker.expandedDays.delete(date);
-      head.setAttribute('aria-expanded',String(open));
-      head.setAttribute('aria-label',`Записи за ${formatDisplayDate(date)}. ${items.length} ${wtEntryWord(items.length)}. ${open?'Свернуть':'Раскрыть'}.`);
-      wtSetVisible(body,open,{duration:280});
-    });
+    inner.appendChild(row);
   }
+  head.addEventListener('click',()=>{
+    const open=!tracker.expandedDays.has(date);
+    if(open)tracker.expandedDays.add(date);else tracker.expandedDays.delete(date);
+    head.setAttribute('aria-expanded',String(open));
+    head.setAttribute('aria-label',`Записи за ${formatDisplayDate(date)}. ${items.length} ${wtEntryWord(items.length)}. ${open?'Свернуть':'Раскрыть'}.`);
+    wtSetVisible(body,open,{duration:280});
+  });
+  return group;
 }
 
-function renderMain() {
-  tracker.renderRevision++;
-  const root = $('daysListContainer');
-  const previousValues = wtShouldReduceMotion() ? null : wtCaptureCardValues(root);
-  const monthFilter = $('monthFilterSelect').value;
-  const container = document.createDocumentFragment();
-  const list = activeEntries()
-    .filter(e => monthFilter === 'all' || (e.date && e.date.startsWith(monthFilter)))
-    .sort((a,b) => {
-      const dates=(b.date||'').localeCompare(a.date||'');
-      if(dates)return dates;
-      const at=wtTimedInterval(a),bt=wtTimedInterval(b);
-      if(at&&bt)return at.from-bt.from || at.to-bt.to || (a.createdAt||0)-(b.createdAt||0);
-      if(at)return -1;
-      if(bt)return 1;
-      return (a.createdAt||0)-(b.createdAt||0);
-    });
-  let detailIndex=0;
-
-  if(!list.length) root.innerHTML='<div class="empty-state">Пока нет записей за этот период.<br>Добавь первую смену или заказ выше.</div>';
-
-  // If at least one entry contains hours or orders, the whole date is a workday.
-  const datesWithWork=new Set(list.filter(wtHasWorkingContent).map(e=>e.date));
-  for(const item of list) {
+function renderDay(date, items) {
+  const dayOff = !items.some(wtHasWorkingContent);
+  const rows = items.map((item, index) => {
     const { minutes: min, orders: ordCnt, orderShifts: shiftQty, earnings, currency } = entryMetrics(item, tracker.settings);
     const tier=wtEarningsTier(earnings);
-    const weekend=isWeekend(item.date), dayOff=!datesWithWork.has(item.date);
+    const weekend=isWeekend(date);
     const dayName=getDayName(item.date);
     const isExpanded=tracker.expandedEntries.has(item.id);
     const swipeRow=document.createElement('div');
@@ -641,7 +556,7 @@ function renderMain() {
     card.appendChild(summary);
     const details=document.createElement('div');
     details.className='entry-details';details.hidden=!isExpanded;
-    details.id='wt-entry-details-'+detailIndex++;
+    details.id='wt-entry-details-'+date+'-'+index;
     summary.setAttribute('aria-controls',details.id);
     if(isExpanded)mountEntryEditor(details, item, { dayOff });
     card.appendChild(details);
@@ -658,13 +573,23 @@ function renderMain() {
       summary.setAttribute('aria-expanded',String(expanded));
       summary.setAttribute('aria-label','Запись за '+formatDisplayDate(item.date)+'. '+(expanded?'Свернуть':'Раскрыть')+'. Для удаления смахни влево.');
     });
-    swipeRow.appendChild(card);container.appendChild(swipeRow);
+    swipeRow.appendChild(card);
+    return swipeRow;
+  });
+  const row = rows.length === 1 ? rows[0] : groupDayRows(date, items, rows);
+  row.dataset.date = date;
+  return row;
+}
+
+function renderMain(...dates) {
+  tracker.renderRevision++;
+  const root = $('daysListContainer');
+  const month = $('monthFilterSelect').value;
+  const changed = updateJournalDays(root, activeEntries(), month, dates, renderDay);
+  for (const { row, previous } of changed) {
+    if (tracker.expandedEntries.size) wtInitializeValueFields(row);
+    if (previous && !wtShouldReduceMotion()) animateDayChanges(row, previous);
   }
-  wtGroupEntriesByDay(container,list);
-  if(list.length) root.replaceChildren(container);
-  wtPrepareButtons(root);
-  if(tracker.expandedEntries.size) wtInitializeValueFields(root);
-  wtAnimateCardChanges(root,previousValues);
   // Main dashboard metrics follow the same calendar period as the salary tile,
   // independent of the journal's month filter.
   wtUpdateSalarySummary();
@@ -680,7 +605,7 @@ async function handleFieldChange(id, field, rawValue) {
     const conflict=wtTimeConflict(tracker.entries, candidate,id);
     if(conflict){
       // Recreate the original value in both native and mirrored inputs.
-      renderMain();
+      renderMain(entry.date);
       wtShowEntryTimeError(id,conflict);
       return;
     }
@@ -702,7 +627,7 @@ async function handleFieldChange(id, field, rawValue) {
 
   const ok = await persistEntry(entry);
   if (!ok) showToast('Не удалось сохранить изменение. Проверьте место в хранилище и сделайте бэкап.', 'error');
-  renderMain();
+  renderMain(entry.date);
 }
 
 async function toggleEntryTime(id,enabled) {
@@ -713,7 +638,7 @@ async function toggleEntryTime(id,enabled) {
     const end=entry.end||tracker.settings.defaultEnd || DEFAULT_END;
     const conflict=wtTimeConflict(tracker.entries, {...entry,start,end},id);
     if(conflict){
-      renderMain();
+      renderMain(entry.date);
       wtShowEntryTimeError(id,conflict);
       return;
     }
@@ -735,7 +660,7 @@ async function toggleEntryTime(id,enabled) {
   const rows=field?.querySelectorAll(':scope > .wt-entry-time-part');
   const motion=wtRevealStack(rows?.[0],rows?.[1],enabled);
   await Promise.all([persistEntry(entry),motion]);
-  renderMain();
+  renderMain(entry.date);
 }
 async function setEntryOrder(id,enabled) {
   const entry=tracker.entries.find(e=>e.id===id&&!e.deletedAt);
@@ -758,7 +683,7 @@ async function setEntryOrder(id,enabled) {
   }
   const motion=wtRevealStack(orderRow,shiftsRow,enabled,enabled&&tracker.settings.orderShiftsEnabled!==false);
   await Promise.all([persistEntry(entry),motion]);
-  renderMain();
+  renderMain(entry.date);
 }
 async function adjustEntryOrderShifts(id,delta){
   const entry=tracker.entries.find(e=>e.id===id&&!e.deletedAt);
@@ -769,7 +694,7 @@ async function adjustEntryOrderShifts(id,delta){
   entry.orderShiftCount=next;
   entry.updatedAt=Date.now();
   await persistEntry(entry);
-  renderMain();
+  renderMain(entry.date);
 }
 
 async function adjustEntryQty(id,delta) {
@@ -779,7 +704,7 @@ async function adjustEntryQty(id,delta) {
   if(next===entry.orderCount)return;
   entry.hasOrder=true;entry.orderCount=next;entry.orderDraftCount=next;entry.updatedAt=Date.now();
   await persistEntry(entry);
-  renderMain();
+  renderMain(entry.date);
 }
 
 // ---------- Корзина (мягкое удаление) ----------
@@ -800,7 +725,7 @@ async function handleSoftDelete(id) {
       return;
     }
     tracker.expandedDays.delete(date);
-    updateMonthFilterOptions();renderMain();
+    updateMonthFilterOptions();renderMain(date);
     showUndoDelete(toDelete.map(e=>e.id));
     return;
   }
@@ -809,7 +734,7 @@ async function handleSoftDelete(id) {
   entry.deletedAt=Date.now();entry.updatedAt=Date.now();
   tracker.expandedEntries.delete(id);
   if (!await persistEntry(entry)) return;
-  updateMonthFilterOptions();renderMain();
+  updateMonthFilterOptions();renderMain(entry.date);
   showUndoDelete(id);
 }
 
@@ -820,7 +745,7 @@ function restoreFromTrash(id) {
   entry.updatedAt = Date.now();
   persistEntry(entry).then(() => {
     updateMonthFilterOptions();
-    renderMain();
+    renderMain(entry.date);
     showTrashSheet();
   });
 }

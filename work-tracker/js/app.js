@@ -151,9 +151,9 @@ function bindEvents() {
     const now=Date.now();
     selected.forEach(entry=>{entry.deletedAt=null;entry.updatedAt=now;});
     await persistEntries(selected);
-    updateMonthFilterOptions();renderAll();
+    updateMonthFilterOptions();renderMain(...selected.map(entry => entry.date));
   });
-  $('monthFilterSelect').addEventListener('change', renderMain);
+  $('monthFilterSelect').addEventListener('change', () => renderMain());
 
   $('saveErrorExportBtn').addEventListener('click', exportJson);
   $('backupBannerBtn').addEventListener('click', exportJson);
