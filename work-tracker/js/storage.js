@@ -262,12 +262,12 @@ function setSaveIndicator(state) {
     el.className='save-pill save-pill-ok';
     el.textContent='Сохранено';
     errorBanner.style.display='none';
-    storageHealthy=true;
+    tracker.storageHealthy=true;
   }else{
     el.className='save-pill save-pill-error';
     el.textContent='Не сохранено';
     errorBanner.style.display='flex';
-    storageHealthy=false;
+    tracker.storageHealthy=false;
   }
 }
 
@@ -279,8 +279,8 @@ let writeQueue = Promise.resolve();
 const pendingEntries = new Map();
 
 function rememberCommittedState() {
-  committedEntries = new Map(entries.map(item => [item.id, structuredClone(item)]));
-  committedSettings = structuredClone(settings);
+  committedEntries = new Map(tracker.entries.map(item => [item.id, structuredClone(item)]));
+  committedSettings = structuredClone(tracker.settings);
 }
 
 function queueWrite(operation) {
@@ -309,7 +309,7 @@ function persistEntries(list) {
       console.error('Ошибка записи', error);
       if (await getStorageMode() !== 'memory') {
         const rollback = new Set(items.filter(item => pendingEntries.get(item.id) === item).map(item => item.id));
-        entries = entries.flatMap(item => {
+        tracker.entries = tracker.entries.flatMap(item => {
           if (!rollback.has(item.id)) return [item];
           const previous = committedEntries.get(item.id);
           return previous ? [structuredClone(previous)] : [];
@@ -330,7 +330,7 @@ function removeStoredEntries(ids) {
   return queueWrite(async () => {
     await writeChanges({ remove: ids });
     const removed = new Set(ids);
-    entries = entries.filter(item => !removed.has(item.id));
+    tracker.entries = tracker.entries.filter(item => !removed.has(item.id));
     for (const id of ids) committedEntries.delete(id);
     if (!wtFileWasPassed) mirrorSave([...committedEntries.values()]);
     wtMarkFileDirty();
@@ -364,19 +364,19 @@ async function loadInitialData() {
             showToast('Не удалось восстановить повреждённую копию.', 'error');
             return;
           }
-          freezeLegacyRates(migrated, settings);
+          freezeLegacyRates(migrated, tracker.settings);
           if (!await persistEntries(migrated)) return;
-          entries = migrated;
+          tracker.entries = migrated;
           renderAll();
         }
       });
     }
   }
 
-  entries = dbEntries;
+  tracker.entries = dbEntries;
 
   const savedSettings = await safeGetSettings();
-  if (savedSettings) settings = { ...defaultSettings(), ...savedSettings };
+  if (savedSettings) tracker.settings = { ...defaultSettings(), ...savedSettings };
 
   applyTheme();
 }
@@ -391,8 +391,8 @@ async function safeGetSettings() {
 }
 
 function persistSettings() {
-  const revision = ++wtSettingsRevision;
-  const preferences = structuredClone(settings);
+  const revision = ++tracker.settingsRevision;
+  const preferences = structuredClone(tracker.settings);
   return queueWrite(async () => {
     try {
       await writeChanges({ preferences });
@@ -402,8 +402,8 @@ function persistSettings() {
       return true;
     } catch (error) {
       console.error('Ошибка сохранения настроек', error);
-      if (revision === wtSettingsRevision && await getStorageMode() !== 'memory') {
-        settings = structuredClone(committedSettings);
+      if (revision === tracker.settingsRevision && await getStorageMode() !== 'memory') {
+        tracker.settings = structuredClone(committedSettings);
         applyTheme();
         renderAll();
       }

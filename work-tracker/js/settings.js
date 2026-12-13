@@ -7,7 +7,7 @@ async function fillCurrentMonth() {
   const year = now.getFullYear();
   const month = now.getMonth();
   const totalDays = new Date(year, month + 1, 0).getDate();
-  if (!getMinutesWorked(settings.defaultStart, settings.defaultEnd)) {
+  if (!getMinutesWorked(tracker.settings.defaultStart, tracker.settings.defaultEnd)) {
     showToast('Проверь начало и конец смены в настройках.', 'error');
     return;
   }
@@ -23,12 +23,12 @@ async function fillCurrentMonth() {
       id: generateId(),
       schemaVersion: SCHEMA_VERSION,
       date: dateStr,
-      start: weekend ? '' : settings.defaultStart,
-      end: weekend ? '' : settings.defaultEnd,
+      start: weekend ? '' : tracker.settings.defaultStart,
+      end: weekend ? '' : tracker.settings.defaultEnd,
       hasOrder: false,
       orderCount: 0,
       notes: weekend ? 'Выходной' : '',
-      compensation: wtCompensationSnapshot(),
+      compensation: wtCompensationSnapshot(tracker.settings),
       createdAt: now2,
       updatedAt: now2,
       deletedAt: null
@@ -40,7 +40,7 @@ async function fillCurrentMonth() {
     return;
   }
 
-  entries.push(...toAdd);
+  tracker.entries.push(...toAdd);
   const ok = await persistEntries(toAdd);
   updateMonthFilterOptions();
   renderMain();
@@ -60,10 +60,10 @@ async function addSampleData() {
     { date: `${y}-${m}-02`, start: '10:00', end: '19:30', hasOrder: true, orderCount: 1, notes: 'Пример: заказ №103' },
     { date: `${y}-${m}-03`, start: '09:00', end: '17:00', hasOrder: false, orderCount: 0, notes: 'Пример: смена без заказов' }
   ].map((s) => ({
-    id: generateId(), schemaVersion: SCHEMA_VERSION, createdAt: now, updatedAt: now, deletedAt: null, compensation: wtCompensationSnapshot(), ...s
+    id: generateId(), schemaVersion: SCHEMA_VERSION, createdAt: now, updatedAt: now, deletedAt: null, compensation: wtCompensationSnapshot(tracker.settings), ...s
   }));
 
-  entries.push(...samples);
+  tracker.entries.push(...samples);
   await persistEntries(samples);
   updateMonthFilterOptions();
   renderMain();
@@ -88,8 +88,8 @@ function handleClearAll() {
       const now = Date.now();
       const toUpdate = activeEntries().map((e) => ({ ...e, deletedAt: now, updatedAt: now }));
       for (const u of toUpdate) {
-        const idx = entries.findIndex((e) => e.id === u.id);
-        if (idx >= 0) entries[idx] = u;
+        const idx = tracker.entries.findIndex((e) => e.id === u.id);
+        if (idx >= 0) tracker.entries[idx] = u;
       }
       if (!await persistEntries(toUpdate)) return;
       updateMonthFilterOptions();
@@ -139,16 +139,16 @@ async function exportJson({ recordBackup = true } = {}) {
     exported = true; // запуск скачивания, но не подтверждение записи на диск
   }
   if (exported && recordBackup) {
-    settings.lastBackupAt = Date.now();
+    tracker.settings.lastBackupAt = Date.now();
     await persistSettings();
     maybeShowBackupReminder();
-    if (currentView === 'settings') renderSettings();
+    if (tracker.currentView === 'settings') renderSettings();
   }
   return exported;
 }
 
 function exportCsv() {
-  const csv = buildCsv(entries);
+  const csv = buildCsv(tracker.entries);
   const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
   triggerDownload(blob, `Смены_и_заказы_${formatDateLocal(new Date())}.csv`);
 }
@@ -156,25 +156,25 @@ function exportCsv() {
 // ---------- Настройки ----------
 
 function renderSettings() {
-  const salaryEnabled=settings.hourlyRateEnabled!==false;
+  const salaryEnabled=tracker.settings.hourlyRateEnabled!==false;
   $('hourlyRateEnabledCheckbox').checked=salaryEnabled;
   $('hourlyRateReveal').hidden=!salaryEnabled;
-  $('hourlyRateInput').value = wtConfiguredHourlyRate()?String(wtConfiguredHourlyRate()):'';
-  $('orderPriceInput').value = wtConfiguredOrderPrice()?String(wtConfiguredOrderPrice()):'';
-  $('orderCurrencySelect').value = WT_CURRENCY_SYMBOLS[settings.currency] ? settings.currency : 'RUB';
-  $('rateCurrencySelect').value = WT_CURRENCY_SYMBOLS[settings.currency] ? settings.currency : 'RUB';
-  $('salaryPeriodUnitSelect').value=['all','day','week','month','year'].includes(settings.salaryPeriodUnit)?settings.salaryPeriodUnit:'all';
+  $('hourlyRateInput').value = limitRate(tracker.settings.hourlyRate) || '';
+  $('orderPriceInput').value = limitRate(tracker.settings.orderPrice) || '';
+  $('orderCurrencySelect').value = WT_CURRENCY_SYMBOLS[tracker.settings.currency] ? tracker.settings.currency : 'RUB';
+  $('rateCurrencySelect').value = WT_CURRENCY_SYMBOLS[tracker.settings.currency] ? tracker.settings.currency : 'RUB';
+  $('salaryPeriodUnitSelect').value=SALARY_UNITS.includes(tracker.settings.salaryPeriodUnit)?tracker.settings.salaryPeriodUnit:'all';
   $('salaryPeriodReveal').hidden=!salaryEnabled;
-  $('weekStartSelect').value = settings.weekStart;
-  $('defaultStartInput').value = settings.defaultStart;
-  $('defaultEndInput').value = settings.defaultEnd;
-  $('defaultTrackTimeCheckbox').checked = settings.defaultTrackTime !== false;
-  $('defaultHasOrderCheckbox').checked = settings.defaultHasOrder;
-  $('orderShiftsEnabledCheckbox').checked=settings.orderShiftsEnabled!==false;
-  $('orderShiftsHint').hidden=settings.orderShiftsEnabled===false;
+  $('weekStartSelect').value = tracker.settings.weekStart;
+  $('defaultStartInput').value = tracker.settings.defaultStart;
+  $('defaultEndInput').value = tracker.settings.defaultEnd;
+  $('defaultTrackTimeCheckbox').checked = tracker.settings.defaultTrackTime !== false;
+  $('defaultHasOrderCheckbox').checked = tracker.settings.defaultHasOrder;
+  $('orderShiftsEnabledCheckbox').checked=tracker.settings.orderShiftsEnabled!==false;
+  $('orderShiftsHint').hidden=tracker.settings.orderShiftsEnabled===false;
   wtRenderRarityEditor();
-  $('backupReminderSelect').value = String(settings.backupReminderDays);
-  $('autoCleanTrashSelect').value = String(settings.autoCleanTrashDays);
+  $('backupReminderSelect').value = String(tracker.settings.backupReminderDays);
+  $('autoCleanTrashSelect').value = String(tracker.settings.autoCleanTrashDays);
   setText('trashCountLabel', String(trashEntries().length));
 
   applyTheme();
@@ -210,10 +210,10 @@ function renderInstallStatus() {
 // ---------- Напоминание о бэкапе ----------
 
 function maybeShowBackupReminder() {
-  if (!settings.backupReminderDays) { $('backupBanner').style.display = 'none'; return; }
-  const last = settings.lastBackupAt;
+  if (!tracker.settings.backupReminderDays) { $('backupBanner').style.display = 'none'; return; }
+  const last = tracker.settings.lastBackupAt;
   const daysSince = last ? (Date.now() - last) / 86400000 : Infinity;
-  if (daysSince >= settings.backupReminderDays) {
+  if (daysSince >= tracker.settings.backupReminderDays) {
     setText('backupBannerText', last
       ? `Последний бэкап был ${Math.floor(daysSince)} дн. назад. Рекомендуем сделать новый.`
       : 'Вы ещё ни разу не делали бэкап. Рекомендуем сделать его сейчас.');
@@ -226,8 +226,8 @@ function maybeShowBackupReminder() {
 // ---------- Автоочистка корзины (если включена пользователем) ----------
 
 async function autoCleanTrashIfNeeded() {
-  if (!settings.autoCleanTrashDays) return;
-  const thresholdMs = settings.autoCleanTrashDays * 86400000;
+  if (!tracker.settings.autoCleanTrashDays) return;
+  const thresholdMs = tracker.settings.autoCleanTrashDays * 86400000;
   const now = Date.now();
   const toHardDelete = trashEntries().filter((e) => (now - (e.deletedAt || 0)) > thresholdMs);
   if (toHardDelete.length === 0) return;

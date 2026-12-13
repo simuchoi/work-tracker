@@ -1,6 +1,6 @@
 "use strict";
 
-// ---------- PWA: установка и service worker ----------
+// ---------- PWA: установка ----------
 
 let deferredInstallPrompt = null;
 
@@ -16,11 +16,6 @@ window.addEventListener('beforeinstallprompt', (e) => {
     deferredInstallPrompt = null;
   }, { once: true });
 });
-
-function registerServiceWorker() {
-  // Одиночный файл не может зарегистрировать service worker без отдельного JS-адреса.
-  // Локальный HTML сам не обращается к сети и может открываться без интернета.
-}
 
 // ---------- Привязка обработчиков ----------
 
@@ -111,20 +106,25 @@ function wtInstallTactileFeedback(){
   },{passive:true});
 }
 
+function bindEntryControls(root) {
+  root.querySelectorAll('input[data-field]').forEach(el=>el.addEventListener('change',()=>handleFieldChange(el.dataset.id,el.dataset.field,el.value)));
+  root.querySelectorAll('[data-step-id]').forEach(btn=>btn.addEventListener('click',()=>adjustEntryTime(btn.dataset.stepId,btn.dataset.stepField,Number(btn.dataset.timeDirection))));
+  root.querySelectorAll('[data-entry-day]').forEach(btn=>btn.addEventListener('click',()=>adjustEntryDate(btn)));
+  root.querySelectorAll('[data-date-input]').forEach(input=>input.addEventListener('change',()=>setEntryDate(input,input.value)));
+  root.querySelectorAll('[data-entry-track-time]').forEach(input=>input.addEventListener('change',()=>toggleEntryTime(input.dataset.entryTrackTime,input.checked)));
+  root.querySelectorAll('[data-entry-track-order]').forEach(input=>input.addEventListener('change',()=>setEntryOrder(input.dataset.entryTrackOrder,input.checked)));
+  root.querySelectorAll('[data-entry-qty]').forEach(btn=>btn.addEventListener('click',()=>adjustEntryQty(btn.dataset.entryQty,Number(btn.dataset.qtyDelta))));
+  root.querySelectorAll('[data-entry-order-shifts-qty]').forEach(btn=>btn.addEventListener('click',()=>adjustEntryOrderShifts(btn.dataset.entryOrderShiftsQty,Number(btn.dataset.shiftDelta))));
+}
+
 function bindEvents() {
-  for(const [id,delta] of [['salaryPrevBtn',-1],['salaryNextBtn',1]])$(id).addEventListener('click',()=>{wtSalaryOffset+=delta;wtUpdateSalarySummary();wtUpdateDashboardPeriodMetrics();});
+  for(const [id,delta] of [['salaryPrevBtn',-1],['salaryNextBtn',1]])$(id).addEventListener('click',()=>{tracker.salaryOffset+=delta;wtUpdateSalarySummary();});
   wtInstallNavigation();
   wtInstallScreenTabSwipes();
   wtInstallSmoothDetails();
   wtInstallTactileFeedback();
   initSwipeGestures();
   initAggregateSwipeGestures();
-  $('tabBtnMain').addEventListener('click', () => switchView('main'));
-  $('tabBtnPeriods').addEventListener('click', () => switchView('periods'));
-  for(const [id,period] of [['periodBtnWeekly','weekly'],['periodBtnMonthly','monthly'],['periodBtnYearly','yearly'],['periodBtnAllTime','alltime']]){
-    $(id).addEventListener('click',()=>switchPeriod(period));
-  }
-  $('tabBtnSettings').addEventListener('click', () => switchView('settings'));
 
   $('newHasOrder').addEventListener('change', updateOrderToggleUi);
   $('newOrderShiftCount').addEventListener('change',()=>{
@@ -145,7 +145,10 @@ function bindEvents() {
   $('newDate').addEventListener('change',()=>{wtClearAddConfirmation();updateNewDateLabel();wtAutofillNextShiftForDate();wtUpdateSalarySummary();});
   $('datePrevBtn').addEventListener('click',()=>{wtClearAddConfirmation();shiftNewDate(-1);});
   $('dateNextBtn').addEventListener('click',()=>{wtClearAddConfirmation();shiftNewDate(1);});
-  document.querySelectorAll('[data-new-time]').forEach(btn => btn.addEventListener('click',()=>adjustNewTime(btn.dataset.newTime,Number(btn.dataset.minuteDelta))));
+  document.querySelectorAll('[data-new-time]').forEach(btn => {
+    btn.setAttribute('aria-label', btn.getAttribute('aria-label') + ' на ' + TIME_STEP + ' минут');
+    btn.addEventListener('click', () => adjustNewTime(btn.dataset.newTime, Number(btn.dataset.timeDirection)));
+  });
   $('qtyMinusBtn').addEventListener('click', () => adjustQty(-1));
   $('qtyPlusBtn').addEventListener('click', () => adjustQty(1));
   $('addEntryBtn').addEventListener('click', handleAddEntry);
@@ -154,7 +157,7 @@ function bindEvents() {
   $('undoDeleteBtn').addEventListener('click', async()=>{
     const ids=Array.isArray(lastUndoneId)?[...lastUndoneId]:[lastUndoneId];
     hideUndoDelete();
-    const selected=ids.map(id=>entries.find(e=>e.id===id)).filter(Boolean);
+    const selected=ids.map(id=>tracker.entries.find(e=>e.id===id)).filter(Boolean);
     if(!selected.length)return;
     const now=Date.now();
     selected.forEach(entry=>{entry.deletedAt=null;entry.updatedAt=now;});
@@ -204,45 +207,30 @@ function bindEvents() {
   const rarityTabs=Array.from(document.querySelectorAll('#wtRarityPeriodTabs [data-rarity-unit]'));
   function wtSelectRarityTab(index){
     const button=rarityTabs[index];
-    if(!button||wtRaritySettingsUnit===button.dataset.rarityUnit)return;
-    wtRaritySettingsUnit=button.dataset.rarityUnit;
+    if(!button||tracker.rarityUnit===button.dataset.rarityUnit)return;
+    tracker.rarityUnit=button.dataset.rarityUnit;
     wtRenderRarityEditor();
     const fields=$('wtEarningsThresholdFields');
     if(fields && !wtShouldReduceMotion() && fields.animate){
       try{fields.animate([{opacity:.8},{opacity:1}],{duration:155,easing:'ease-out'});}catch(_){}
     }
   }
-  rarityTabs.forEach((button,index)=>{
-    button.addEventListener('click',()=>wtSelectRarityTab(index));
-    button.addEventListener('keydown',event=>{
-      let next=index;
-      if(event.key==='ArrowRight')next=(index+1)%rarityTabs.length;
-      else if(event.key==='ArrowLeft')next=(index+rarityTabs.length-1)%rarityTabs.length;
-      else if(event.key==='Home')next=0;
-      else if(event.key==='End')next=rarityTabs.length-1;
-      else return;
-      event.preventDefault();
-      wtSelectRarityTab(next);
-      rarityTabs[next].focus({preventScroll:true});
-    });
-  });
+  bindTabs(rarityTabs, wtSelectRarityTab);
   $('wtWorkScheduleSelect').addEventListener('change',async(e)=>{
     const days=Number(e.target.value);
     if(!Number.isInteger(days)||days<1||days>7)return;
-    settings.workDaysPerWeek=days;
+    tracker.settings.workDaysPerWeek=days;
     wtRenderRarityEditor();
     await persistSettings();
     renderMain();
-    if(currentView==='periods')wtRenderCurrentPeriod();
   });
   $('wtRarityResetPeriodBtn').addEventListener('click',async()=>{
-    if(wtRaritySettingsUnit==='day')return;
-    settings.salaryRarityThresholds??={};
-    settings.salaryRarityThresholds[wtRaritySettingsUnit]=null;
+    if(tracker.rarityUnit==='day')return;
+    tracker.settings.salaryRarityThresholds??={};
+    tracker.settings.salaryRarityThresholds[tracker.rarityUnit]=null;
     wtRenderRarityEditor();
     await persistSettings();
     renderMain();
-    if(currentView==='periods')wtRenderCurrentPeriod();
   });
   WT_RARITY_FIELD_IDS.forEach((id,index)=>{
     $(id).addEventListener('change',async()=>{
@@ -253,134 +241,102 @@ function bindEvents() {
         wtShowRarityError('Введите неотрицательную сумму. Изменения не сохранены.');
         return;
       }
-      if(wtRaritySettingsUnit==='day'){
-        const next=wtEarningsThresholds().slice();
+      if(tracker.rarityUnit==='day'){
+        const next=wtEarningsThresholds(tracker.settings).slice();
         next[index]=value;
         if(!wtRarityThresholdsValid(next)){
           wtShowRarityError('Дневные пороги должны строго возрастать. Изменения не сохранены.');
           return;
         }
-        settings.earningsColorThresholds=next;
+        tracker.settings.earningsColorThresholds=next;
       }else{
-        const next=wtRarityCustomOverrides(wtRaritySettingsUnit);
+        const next=wtRarityCustomOverrides(tracker.settings, tracker.rarityUnit);
         next[index]=value;
         if(!wtRarityOverridesValid(next)){
           wtShowRarityError('Ручные пороги этого периода должны строго возрастать. Изменения не сохранены.');
           return;
         }
-        settings.salaryRarityThresholds??={};
+        tracker.settings.salaryRarityThresholds??={};
         // Only the edited tier becomes independent; all other unedited tiers
         // continue tracking daily thresholds, and the other period is untouched.
-        settings.salaryRarityThresholds[wtRaritySettingsUnit]=next;
+        tracker.settings.salaryRarityThresholds[tracker.rarityUnit]=next;
       }
       wtRenderRarityEditor();
       await persistSettings();
       renderMain();
-      if(currentView==='periods')wtRenderCurrentPeriod();
     });
   });
-  $('weekStartSelect').addEventListener('change', async (e) => { settings.weekStart = e.target.value; await persistSettings(); });
-  $('defaultStartInput').addEventListener('change', async (e) => { settings.defaultStart = e.target.value; await persistSettings(); });
-  $('defaultEndInput').addEventListener('change', async (e) => { settings.defaultEnd = e.target.value; await persistSettings(); });
+  $('weekStartSelect').addEventListener('change', async (e) => { tracker.settings.weekStart = e.target.value; await persistSettings(); wtUpdateSalarySummary(); });
+  $('defaultStartInput').addEventListener('change', async (e) => { tracker.settings.defaultStart = e.target.value; await persistSettings(); });
+  $('defaultEndInput').addEventListener('change', async (e) => { tracker.settings.defaultEnd = e.target.value; await persistSettings(); });
   $('hourlyRateEnabledCheckbox').addEventListener('change',async(e)=>{
-    settings.hourlyRateEnabled=e.target.checked;
-    if(!settings.hourlyRateEnabled && $('hourlyRateReveal').contains(document.activeElement)) {
+    tracker.settings.hourlyRateEnabled=e.target.checked;
+    if(!tracker.settings.hourlyRateEnabled && $('hourlyRateReveal').contains(document.activeElement)) {
       document.activeElement.blur();
     }
-    wtSetVisible($('hourlyRateReveal'),settings.hourlyRateEnabled,{duration:345});
-    wtSetVisible($('salaryPeriodReveal'),settings.hourlyRateEnabled,{duration:345});
+    wtSetVisible($('hourlyRateReveal'),tracker.settings.hourlyRateEnabled,{duration:345});
+    wtSetVisible($('salaryPeriodReveal'),tracker.settings.hourlyRateEnabled,{duration:345});
     renderMain();
-    if(currentView==='periods')wtRenderCurrentPeriod();
     await persistSettings();
   });
-  // Пересчёт в реальном времени; в JSON ставку записываем при завершении ввода.
-  const rateInput=$('hourlyRateInput');
-  function readHourlyRate(){
-    const parsed=Number(String(rateInput.value).replace(',','.'));
-    return Number.isFinite(parsed)&&parsed>0 ? Math.min(10000000,Math.round(parsed*100)/100) : 0;
+  // During typing only the summary needs updating. Saved entries keep their rates.
+  for (const key of ['hourlyRate', 'orderPrice']) {
+    const input = $(key + 'Input');
+    input.addEventListener('input', () => {
+      tracker.settings[key] = parseRateInput(input.value);
+      wtUpdateSalarySummary();
+    });
+    input.addEventListener('change', async () => {
+      const rate = parseRateInput(input.value);
+      tracker.settings[key] = rate;
+      if (rate) input.value = String(rate);
+      await persistSettings();
+      renderMain();
+    });
   }
-  rateInput.addEventListener('input',()=>{
-    settings.hourlyRate=readHourlyRate();
-    renderMain();
-    if(currentView==='periods')wtRenderCurrentPeriod();
-  });
-  rateInput.addEventListener('change',async()=>{
-    settings.hourlyRate=readHourlyRate();
-    if(settings.hourlyRate)rateInput.value=String(settings.hourlyRate);
-    await persistSettings();
-    renderMain();
-  });
-  // Стоимость заказа применяется к числу заказов или к числу смен внутри них.
-  // Изменение не затрагивает сами записи и не требует миграции их схемы.
-  const orderPriceInput=$('orderPriceInput');
-  function readOrderPrice(){
-    const parsed=Number(String(orderPriceInput.value).replace(',','.'));
-    return Number.isFinite(parsed)&&parsed>0?Math.min(10000000,Math.round(parsed*100)/100):0;
-  }
-  orderPriceInput.addEventListener('input',()=>{
-    settings.orderPrice=readOrderPrice();
-    renderMain();
-    if(currentView==='periods')wtRenderCurrentPeriod();
-  });
-  orderPriceInput.addEventListener('change',async()=>{
-    settings.orderPrice=readOrderPrice();
-    if(settings.orderPrice)orderPriceInput.value=String(settings.orderPrice);
-    await persistSettings();
-    renderMain();
-    if(currentView==='periods')wtRenderCurrentPeriod();
-  });
   async function updateCompensationCurrency(currency){
     // One shared currency for hours and orders: no hidden exchange conversion.
-    settings.currency=WT_CURRENCY_SYMBOLS[currency]?currency:'RUB';
-    $('rateCurrencySelect').value=settings.currency;
-    $('orderCurrencySelect').value=settings.currency;
+    tracker.settings.currency=WT_CURRENCY_SYMBOLS[currency]?currency:'RUB';
+    $('rateCurrencySelect').value=tracker.settings.currency;
+    $('orderCurrencySelect').value=tracker.settings.currency;
     wtRenderRarityEditor();
     await persistSettings();
     renderMain();
-    if(currentView==='periods')wtRenderCurrentPeriod();
   }
   $('rateCurrencySelect').addEventListener('change',e=>updateCompensationCurrency(e.target.value));
   $('orderCurrencySelect').addEventListener('change',e=>updateCompensationCurrency(e.target.value));
   $('salaryPeriodUnitSelect').addEventListener('change',async e=>{
-    settings.salaryPeriodUnit=e.target.value;wtSalaryOffset=0;
+    tracker.settings.salaryPeriodUnit=e.target.value;tracker.salaryOffset=0;
     wtUpdateSalarySummary();
-    wtUpdateDashboardPeriodMetrics();
+
     await persistSettings();
   });
-  $('defaultTrackTimeCheckbox').addEventListener('change', async (e) => { settings.defaultTrackTime = e.target.checked; await persistSettings(); });
-  $('defaultHasOrderCheckbox').addEventListener('change', async (e) => { settings.defaultHasOrder = e.target.checked; await persistSettings(); });
+  $('defaultTrackTimeCheckbox').addEventListener('change', async (e) => { tracker.settings.defaultTrackTime = e.target.checked; await persistSettings(); });
+  $('defaultHasOrderCheckbox').addEventListener('change', async (e) => { tracker.settings.defaultHasOrder = e.target.checked; await persistSettings(); });
   $('orderShiftsEnabledCheckbox').addEventListener('change',async(e)=>{
-    settings.orderShiftsEnabled=e.target.checked;
+    tracker.settings.orderShiftsEnabled=e.target.checked;
     $('orderShiftsHint').hidden=!e.target.checked;
     await persistSettings();
     updateOrderShiftsUi();
     renderMain();
-    if(currentView==='periods')wtRenderCurrentPeriod();
   });
-  $('backupReminderSelect').addEventListener('change', async (e) => { settings.backupReminderDays = Number(e.target.value); await persistSettings(); maybeShowBackupReminder(); });
-  $('autoCleanTrashSelect').addEventListener('change', async (e) => { settings.autoCleanTrashDays = Number(e.target.value); if (await persistSettings()) await autoCleanTrashIfNeeded(); renderSettings(); });
-}
-
-function shiftTimeBy30(value, delta, fallback) {
-  const source = /^([01]\d|2[0-3]):[0-5]\d$/.test(value||'') ? value : fallback;
-  const m=/^([01]\d|2[0-3]):([0-5]\d)$/.exec(source||'09:00');
-  const minutes=(Number(m[1])*60+Number(m[2])+delta+1440*4)%1440;
-  return String(Math.floor(minutes/60)).padStart(2,'0')+':'+String(minutes%60).padStart(2,'0');
+  $('backupReminderSelect').addEventListener('change', async (e) => { tracker.settings.backupReminderDays = Number(e.target.value); await persistSettings(); maybeShowBackupReminder(); });
+  $('autoCleanTrashSelect').addEventListener('change', async (e) => { tracker.settings.autoCleanTrashDays = Number(e.target.value); if (await persistSettings()) await autoCleanTrashIfNeeded(); renderSettings(); });
 }
 
 function adjustNewTime(id,delta) {
   const input=$(id);
   if(!input || input.disabled)return;
   const prev=input.value;
-  input.value=shiftTimeBy30(input.value,delta,id==='newStart'?settings.defaultStart:settings.defaultEnd);
+  input.value=shiftTime(input.value,delta,id==='newStart'?tracker.settings.defaultStart:tracker.settings.defaultEnd);
   if(input.value!==prev)wtAnimateValue(input);
 }
 
 async function adjustEntryTime(id,field,delta){
-  const entry=entries.find(e=>e.id===id&&!e.deletedAt);
+  const entry=tracker.entries.find(e=>e.id===id&&!e.deletedAt);
   if(!entry || (field!=='start'&&field!=='end'))return;
-  const fallback=field==='start'?settings.defaultStart:settings.defaultEnd;
-  const next=shiftTimeBy30(entry[field],delta,fallback);
+  const fallback=field==='start'?tracker.settings.defaultStart:tracker.settings.defaultEnd;
+  const next=shiftTime(entry[field],delta,fallback);
   await handleFieldChange(id,field,next);
 }
 
@@ -398,7 +354,7 @@ function adjustQty(delta) {
 }
 
 async function setTheme(theme) {
-  settings.theme = theme;
+  tracker.settings.theme = theme;
   applyTheme();
   await persistSettings();
 }
@@ -408,8 +364,7 @@ async function setTheme(theme) {
 function renderAll() {
   updateMonthFilterOptions();
   renderMain();
-  if (currentView === 'periods') wtRenderCurrentPeriod();
-  if (currentView === 'settings') renderSettings();
+  if (tracker.currentView === 'settings') renderSettings();
 }
 
 async function init() {
@@ -429,8 +384,8 @@ async function init() {
           showNotice('Черновик повреждён. Загружен исходный JSON.', 'error');
         }
       }
-      entries = source.entries;
-      settings = source.settings ?? defaultSettings();
+      tracker.entries = source.entries;
+      tracker.settings = source.settings ?? defaultSettings();
       wtFileWasPassed = true;
       applyTheme();
     } else {
@@ -446,7 +401,7 @@ async function init() {
   rememberCommittedState();
   resetAddForm();
   const mode = await getStorageMode();
-  setSaveIndicator(storageHealthy && mode !== 'memory' ? 'ok' : 'error');
+  setSaveIndicator(tracker.storageHealthy && mode !== 'memory' ? 'ok' : 'error');
   if ((location.protocol === 'file:' || mode !== 'indexeddb') && !wtSeed) {
     $('localFileBanner').style.display = 'flex';
     const notes = [];
@@ -458,7 +413,7 @@ async function init() {
   }
   // Legacy entries have no financial snapshot. Freeze their currently configured
   // compensation once, without changing dates, time, or order counts.
-  const legacy = freezeLegacyRates(entries, settings);
+  const legacy = freezeLegacyRates(tracker.entries, tracker.settings);
   if (legacy.length) {
     if (wtFileWasPassed) wtMarkFileDirty();
     else await persistEntries(legacy);
@@ -468,7 +423,6 @@ async function init() {
   document.dispatchEvent(new Event('wt:sections-ready'));
   maybeShowBackupReminder();
   await autoCleanTrashIfNeeded();
-  registerServiceWorker();
   wtFileInitialized=true;
   wtMotionReady=true;
   if (wtFileWasPassed) {
@@ -490,4 +444,3 @@ function wtRefreshTodayAtMidnight(){
   setTimeout(()=>{if(document.getElementById('newDate'))updateNewDateLabel();wtRefreshTodayAtMidnight();},next-now);
 }
 document.addEventListener('DOMContentLoaded',()=>{init();wtRefreshTodayAtMidnight();});
-

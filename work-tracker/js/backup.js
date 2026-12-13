@@ -6,10 +6,10 @@ function wtMakeSnapshot() {
     app: 'work-tracker',
     schemaVersion: SCHEMA_VERSION,
     exportedAt: new Date().toISOString(),
-    count: entries.length,
-    entries,
-    settings,
-    trash: entries.filter(entry => entry.deletedAt).map(entry => entry.id)
+    count: tracker.entries.length,
+    entries: tracker.entries,
+    settings: tracker.settings,
+    trash: tracker.entries.filter(entry => entry.deletedAt).map(entry => entry.id)
   };
 }
 
@@ -23,7 +23,7 @@ function readBackupSettings(raw) {
     theme: ['light', 'dark', 'system'],
     weekStart: ['mon', 'sun'],
     currency: Object.keys(WT_CURRENCY_SYMBOLS),
-    salaryPeriodUnit: ['all', 'day', 'week', 'month', 'year'],
+    salaryPeriodUnit: SALARY_UNITS,
     backupReminderDays: [0, 7, 14, 30],
     autoCleanTrashDays: [0, 1, 3, 7, 14, 30]
   };
@@ -39,7 +39,7 @@ function readBackupSettings(raw) {
         continue;
       }
     } else if (key === 'hourlyRate' || key === 'orderPrice') {
-      valid = Number.isFinite(value) && value >= 0 && value <= 10000000;
+      valid = Number.isFinite(value) && value >= 0 && value <= MAX_RATE;
     } else if (key === 'workDaysPerWeek') {
       valid = Number.isInteger(value) && value >= 1 && value <= 7;
     } else if (key === 'lastBackupAt') {

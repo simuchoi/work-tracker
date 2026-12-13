@@ -34,28 +34,28 @@ async function applyBackup(backup, replace) {
       return;
     }
     const preferences = replace ? backup.settings : null;
-    const items = replace ? backup.entries : mergeBackup(entries, backup.entries);
+    const items = replace ? backup.entries : mergeBackup(tracker.entries, backup.entries);
     if (!replace && !items.length) {
       showToast('Новых записей и обновлений нет.');
       return;
     }
-    freezeLegacyRates(items, backup.settings ?? settings);
+    freezeLegacyRates(items, backup.settings ?? tracker.settings);
     await queueWrite(async () => {
       await writeChanges({ items, preferences, replace });
       if (replace) {
-        entries = items;
+        tracker.entries = items;
       } else {
-        const merged = new Map(entries.map(item => [item.id, item]));
+        const merged = new Map(tracker.entries.map(item => [item.id, item]));
         for (const item of items) merged.set(item.id, item);
-        entries = [...merged.values()];
+        tracker.entries = [...merged.values()];
       }
       if (preferences) {
-        settings = preferences;
-        wtSettingsRevision++;
-        wtSalaryOffset = 0;
+        tracker.settings = preferences;
+        tracker.settingsRevision++;
+        tracker.salaryOffset = 0;
       }
       rememberCommittedState();
-      if (!wtFileWasPassed) mirrorSave(entries);
+      if (!wtFileWasPassed) mirrorSave(tracker.entries);
       wtMarkFileDirty();
       setSaveIndicator('ok');
     });
@@ -70,9 +70,9 @@ async function applyBackup(backup, replace) {
 
   hideUndoDelete();
   if (replace) {
-    expandedEntryIds.clear();
-    wtExpandedDayGroups.clear();
-    wtExpandedPeriods.clear();
+    tracker.expandedEntries.clear();
+    tracker.expandedDays.clear();
+    tracker.expandedPeriods.clear();
     $('monthFilterSelect').value = 'all';
     applyTheme();
     resetAddForm();
@@ -86,7 +86,7 @@ async function applyBackup(backup, replace) {
 function showImportPreviewSheet(backup) {
   const overlay = document.createElement('div');
   overlay.className = 'modal-overlay';
-  const changes = mergeBackup(entries, backup.entries);
+  const changes = mergeBackup(tracker.entries, backup.entries);
   const deleted = backup.entries.filter(item => item.deletedAt).length;
   const scope = backup.settings ? 'записи, корзину и настройки' : 'записи и корзину';
   overlay.innerHTML = `

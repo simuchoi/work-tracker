@@ -52,7 +52,7 @@
 
   <div class="wt-app-chrome">
     <div class="top-header">
-      <div class="app-brand"><div class="app-title">Work Tracker <span class="version-mark">6.48</span></div></div>
+      <div class="app-brand"><div class="app-title">Work Tracker <span class="version-mark">6.49</span></div></div>
       <div class="save-pill save-pill-ok" id="saveIndicator" role="status" aria-live="polite">Загрузка…</div>
     </div>
 
@@ -150,17 +150,17 @@
         <div class="wt-form-reveal wt-time-part" id="newStartReveal"><div class="field-unit compact-step-row">
           <label class="field-label" for="newStart">Начало</label>
           <div class="time-stepper">
-            <button type="button" class="time-stepper-btn" data-new-time="newStart" data-minute-delta="-30" aria-label="Уменьшить начало на 30 минут">−</button>
+            <button type="button" class="time-stepper-btn" data-new-time="newStart" data-time-direction="-1" aria-label="Уменьшить начало">−</button>
             <input type="time" id="newStart" aria-label="Время начала смены">
-            <button type="button" class="time-stepper-btn" data-new-time="newStart" data-minute-delta="30" aria-label="Увеличить начало на 30 минут">+</button>
+            <button type="button" class="time-stepper-btn" data-new-time="newStart" data-time-direction="1" aria-label="Увеличить начало">+</button>
           </div>
         </div></div><!-- /newStartReveal -->
         <div class="wt-form-reveal wt-time-part" id="newEndReveal"><div class="field-unit compact-step-row">
           <label class="field-label" for="newEnd">Конец</label>
           <div class="time-stepper">
-            <button type="button" class="time-stepper-btn" data-new-time="newEnd" data-minute-delta="-30" aria-label="Уменьшить конец на 30 минут">−</button>
+            <button type="button" class="time-stepper-btn" data-new-time="newEnd" data-time-direction="-1" aria-label="Уменьшить конец">−</button>
             <input type="time" id="newEnd" aria-label="Время конца смены">
-            <button type="button" class="time-stepper-btn" data-new-time="newEnd" data-minute-delta="30" aria-label="Увеличить конец на 30 минут">+</button>
+            <button type="button" class="time-stepper-btn" data-new-time="newEnd" data-time-direction="1" aria-label="Увеличить конец">+</button>
           </div>
         </div></div><!-- /newEndReveal -->
       </div>
@@ -352,7 +352,7 @@
       </div>
       <p class="wt-earnings-colors-hint" id="wtEarningsColorsHint" hidden aria-live="polite"></p>
       <button type="button" id="wtRarityResetPeriodBtn" class="wt-rarity-reset" hidden>Вернуть автоматический расчёт</button>
-      
+
     </div>
 
     <div class="card-box">
@@ -367,7 +367,7 @@
           <option value="30">Раз в 30 дней</option>
         </select>
       </div>
-      
+
       <div class="settings-inline-row">
         <label class="field-label" for="autoCleanTrashSelect">Очистка корзины</label>
         <select id="autoCleanTrashSelect">
@@ -440,11 +440,18 @@
   <div id="wtNotice" class="wt-notice" hidden role="status" aria-live="polite"></div>
   <div id="undoBar" class="undo-bar" hidden role="status" aria-live="polite"><span id="undoText">Запись перемещена в корзину</span><button type="button" id="undoDeleteBtn">Отменить</button></div>
 
+<script src="js/domain/config.js"></script>
+<script src="js/domain/time.js"></script>
+<script src="js/domain/entries.js"></script>
+<script src="js/domain/periods.js"></script>
+<script src="js/domain/tiers.js"></script>
+<script src="js/state.js"></script>
 <script src="js/shortcuts.js"></script>
 <script src="js/calculations.js"></script>
 <script src="js/backup.js"></script>
 <script src="js/storage.js"></script>
 <script src="js/interface.js"></script>
+<script src="js/navigation.js"></script>
 <script src="js/earnings.js"></script>
 <script src="js/journal.js"></script>
 <script src="js/periods.js"></script>

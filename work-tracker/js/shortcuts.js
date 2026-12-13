@@ -99,7 +99,7 @@ function wtCopyViaTextarea(str) {
 async function wtSaveThroughShortcuts() {
   // URL scheme официально принимает text или clipboard. Для большого JSON используем clipboard.
   const json=JSON.stringify(wtMakeSnapshot());
-  const revision = wtRenderRevision + ':' + wtSettingsRevision;
+  const revision = tracker.renderRevision + ':' + tracker.settingsRevision;
   const name='WT SAVE';
   let url='';
   if (encodeURIComponent(json).length <= 12000) {
@@ -116,7 +116,7 @@ async function wtSaveThroughShortcuts() {
     url='shortcuts://run-shortcut?name='+encodeURIComponent(name)+'&input=clipboard';
   }
   // The URL scheme has no acknowledgement of a successful write to Files.
-  if (revision !== wtRenderRevision + ':' + wtSettingsRevision) {
+  if (revision !== tracker.renderRevision + ':' + tracker.settingsRevision) {
     showNotice('Данные изменились. Нажми «Сохранить» ещё раз.', 'error');
     return;
   }

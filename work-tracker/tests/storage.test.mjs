@@ -90,7 +90,7 @@ for (const mode of ['indexeddb', 'localstorage']) {
     assert.equal(await page.evaluate(() => getStorageMode()), mode);
     await page.locator('#newNotes').fill('До замены');
     await page.locator('#addEntryBtn').click();
-    await page.waitForFunction(() => entries.length === 1);
+    await page.waitForFunction(() => tracker.entries.length === 1);
     const previous = page.waitForEvent('download');
     assert.match(await restore(page, example), /восстановлена/);
     const old = JSON.parse(await readFile(await (await previous).path(), 'utf8'));
@@ -103,7 +103,7 @@ for (const mode of ['indexeddb', 'localstorage']) {
     assert.equal(result.settings.theme, 'dark');
     assert.deepEqual(result.settings.salaryRarityThresholds, example.settings.salaryRarityThresholds);
     assert.equal(await page.locator('#newStart').inputValue(), '08:15');
-    assert.deepEqual(await page.evaluate(() => entries.map(wtEntryEarnings)), [168, 750]);
+    assert.deepEqual(await page.evaluate(() => tracker.entries.map(wtEntryEarnings)), [168, 750]);
     const file = page.waitForEvent('download');
     await page.evaluate(() => exportJson());
     const exported = JSON.parse(await readFile(await (await file).path(), 'utf8'));
@@ -179,15 +179,15 @@ test('Save errors roll back edits, settings and failed deletion', async t => {
   const page = await openApp(t);
   await page.evaluate(async () => {
     await handleAddEntry();
-    await handleSoftDelete(entries[0].id);
+    await handleSoftDelete(tracker.entries[0].id);
   });
   const before = await snapshot(page);
   await page.evaluate(async () => {
     writeChanges = async () => { throw Error('Injected'); };
     await setTheme('dark');
-    entries[0].notes = 'failed';
-    await persistEntry(entries[0]);
-    hardDeleteFromTrash(entries[0].id);
+    tracker.entries[0].notes = 'failed';
+    await persistEntry(tracker.entries[0]);
+    hardDeleteFromTrash(tracker.entries[0].id);
   });
   await page.locator('#confirmYesBtn').click();
   await page.locator('#toastOkBtn').click();
@@ -246,7 +246,7 @@ test('A failed pending edit cannot roll back a later successful edit', async t =
       if (++attempts === 1) throw Error('Injected');
       return write(change);
     };
-    const entry = entries[0];
+    const entry = tracker.entries[0];
     entry.notes = 'failed';
     const first = persistEntry(entry);
     entry.notes = 'success';
@@ -273,7 +273,7 @@ test('WT SAVE uses text and clipboard without claiming a confirmed file write', 
   assert.equal(await page.locator('#saveIndicator').innerText(), 'Проверь файл');
   await page.evaluate(async () => {
     wtCopyViaTextarea = data => { window.copied = data; return true; };
-    await handleFieldChange(entries[0].id, 'notes', 'я'.repeat(2500));
+    await handleFieldChange(tracker.entries[0].id, 'notes', 'я'.repeat(2500));
   });
   assert.equal(await page.locator('#saveIndicator').innerText(), 'Не сохранено');
   await page.locator('#wtSaveShortcutBtn').click();
@@ -335,15 +335,53 @@ test('Failed auto-clean keeps expired trash and its mirror intact', async t => {
   const page = await openApp(t);
   await page.evaluate(async () => {
     await handleAddEntry();
-    entries[0].deletedAt = 1;
-    await persistEntry(entries[0]);
+    tracker.entries[0].deletedAt = 1;
+    await persistEntry(tracker.entries[0]);
   });
   const result = await page.evaluate(async () => {
     const mirror = mirrorRead();
-    settings.autoCleanTrashDays = 1;
+    tracker.settings.autoCleanTrashDays = 1;
     writeChanges = async () => { throw Error('Injected'); };
     await autoCleanTrashIfNeeded();
     return [trashEntries().length, JSON.stringify(mirror) === JSON.stringify(mirrorRead())];
   });
   assert.deepEqual(result, [1, true]);
+});
+
+test('Journal and all report tabs share a single editor state in the iPhone build', async t => {
+  const page = await openApp(t, { standalone: true, seed: example });
+  await page.locator('#daysListContainer .entry-summary').first().click();
+  await page.locator('#daysListContainer [data-step-field="start"][data-time-direction="1"]').click();
+  await page.waitForFunction(() => $('totalHoursDisplay').textContent === '3ч 30м');
+  await page.locator('#tabBtnPeriods').click();
+  for (const id of ['Weekly', 'Monthly', 'Yearly', 'AllTime']) {
+    const button = page.locator('#periodBtn' + id);
+    if (id !== 'Weekly') await page.keyboard.press('ArrowRight');
+    assert.equal(await button.getAttribute('aria-selected'), 'true');
+    const report = page.locator('#view' + id);
+    assert.equal(await report.locator('.wt-period-summary .hours').textContent(), '3ч 30м');
+    await report.locator('.wt-period-summary').click();
+    assert.equal(await report.locator('[data-field="start"]').inputValue(), '23:00');
+    await button.focus();
+  }
+  await page.locator('#viewAllTime [data-step-field="end"][data-time-direction="-1"]').click();
+  await page.waitForFunction(() => $('totalHoursDisplay').textContent === '3ч 00м');
+  await page.locator('#tabBtnMain').click();
+  assert.equal(await page.locator('#daysListContainer [data-field="end"]').inputValue(), '02:00');
+  assert.equal(await page.evaluate(() => wtEntryEarnings(activeEntries()[0])), 126);
+});
+
+test('Typing a new rate preserves history nodes and existing compensation', async t => {
+  const page = await openApp(t, { standalone: true, seed: example });
+  await page.locator('#tabBtnSettings').click();
+  const result = await page.evaluate(() => {
+    const card = document.querySelector('#daysListContainer .day-card');
+    const input = $('hourlyRateInput');
+    for (const value of ['1', '12', '123']) {
+      input.value = value;
+      input.dispatchEvent(new Event('input'));
+    }
+    return [card.isConnected, tracker.settings.hourlyRate, wtEntryEarnings(activeEntries()[0])];
+  });
+  assert.deepEqual(result, [true, 123, 168]);
 });
