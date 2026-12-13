@@ -1,0 +1,93 @@
+.wt-theme-choices {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 7px;
+  min-width: 0;
+}
+
+.wt-theme-choice {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  height: var(--wt-settings-field-height);
+  min-height: var(--wt-settings-field-height);
+  max-height: var(--wt-settings-field-height);
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--wt-control-radius);
+  background: var(--bg);
+  outline: none;
+  cursor: pointer;
+  font-size: 16px;
+  font-weight: 600;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease;
+}
+
+.wt-theme-choice::after {
+  border-radius: inherit;
+  transition: opacity var(--wt-press-out) ease;
+}
+
+.wt-theme-choice input {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.wt-theme-choice > span {
+  display: block;
+  min-width: 0;
+  font-size: 14px;
+  font-weight: 700;
+  transition: transform 560ms var(--wt-text-spring), color .4s ease;
+}
+
+.wt-theme-choice:has(input:checked) {
+  border-color: var(--primary);
+  background: var(--primary-light);
+  color: var(--primary);
+}
+
+.wt-theme-choice:focus-within {
+  outline-offset: 2px;
+  border-color: var(--primary);
+}
+
+/* The visible focus ring belongs to the label around the transparent radio. */
+.wt-theme-choice input:focus-visible {
+  outline: none !important;
+}
+
+.wt-theme-choice:has(input:focus-visible) {
+  border-color: var(--wt-field-focus);
+  outline: 2px solid var(--text);
+  outline-offset: -4px;
+}
+
+.wt-theme-choice:active > span {
+  transform: scale(.93);
+}
+
+@media (max-width: 355px) {
+  .wt-theme-choice > span {
+    font-size: 13px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wt-theme-choice > span {
+    transition: none;
+  }
+
+  .wt-theme-choice:active > span {
+    transform: none;
+  }
+}

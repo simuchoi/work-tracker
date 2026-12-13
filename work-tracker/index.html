@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<script>
+(function () {
+  try {
+    var pref = localStorage.getItem('work_tracker_theme') || 'system';
+    var isDark = pref === 'dark' || (pref === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+    document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+    document.documentElement.setAttribute('data-theme-pref', pref);
+  } catch (e) { /* localStorage может быть недоступен — просто используем светлую тему по умолчанию */ }
+})();
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" id="themeColorMeta" content="#edf0f4">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Work Tracker">
+<meta name="description" content="Офлайн-трекер рабочих смен, часов и заказов с локальным хранением данных">
+<!-- Полностью автономная версия: манифест и service worker не требуются для просмотра файла. -->
+<link rel="apple-touch-icon" href="assets/icon.png">
+<link rel="icon" href="assets/icon.png" type="image/png">
+<link rel="stylesheet" href="css/shared.css">
+<link rel="stylesheet" href="css/earnings-tiers.css">
+<link rel="stylesheet" href="css/navigation.css">
+<link rel="stylesheet" href="css/dashboard.css">
+<link rel="stylesheet" href="css/salary-summary.css">
+<link rel="stylesheet" href="css/value-fields.css">
+<link rel="stylesheet" href="css/journal-form.css">
+<link rel="stylesheet" href="css/history.css">
+<link rel="stylesheet" href="css/history-swipe.css">
+<link rel="stylesheet" href="css/periods.css">
+<link rel="stylesheet" href="css/entry-disclosure.css">
+<link rel="stylesheet" href="css/settings.css">
+<link rel="stylesheet" href="css/theme-choice.css">
+<link rel="stylesheet" href="css/settings-rows.css">
+<link rel="stylesheet" href="css/settings-thresholds.css">
+<link rel="stylesheet" href="css/settings-help.css">
+<link rel="stylesheet" href="css/dialogs.css">
+<link rel="stylesheet" href="css/trash.css">
+<link rel="stylesheet" href="css/motion.css">
+<link rel="stylesheet" href="css/history-editor.css">
+<link rel="stylesheet" href="css/switches.css">
+<link rel="stylesheet" href="css/steppers.css">
+<link rel="stylesheet" href="css/history-badges.css">
+<title>Work Tracker — журнал</title>
+</head>
+<body>
+
+<div class="container">
+
+  <div class="wt-app-chrome">
+    <div class="top-header">
+      <div class="app-brand"><div class="app-title">Work Tracker <span class="version-mark">6.47</span></div></div>
+      <div class="save-pill save-pill-ok" id="saveIndicator" role="status" aria-live="polite">Загрузка…</div>
+    </div>
+
+    <div class="segmented-control wt-primary-tabs" role="tablist" aria-label="Разделы приложения">
+      <button class="segment-btn active" id="tabBtnMain" role="tab" aria-selected="true">Журнал</button>
+      <button class="segment-btn" id="tabBtnPeriods" role="tab" aria-selected="false">Периоды</button>
+      <button class="segment-btn" id="tabBtnSettings" role="tab" aria-selected="false">Настройки</button>
+    </div>
+  </div>
+
+  <div id="saveErrorBanner" class="banner banner-error" style="display:none;">
+    <span>⚠ Ошибка сохранения. Данные пока только в памяти — срочно сделайте бэкап.</span>
+    <button type="button" id="saveErrorExportBtn" class="banner-btn">Экспортировать</button>
+  </div>
+
+  <div id="localFileBanner" class="banner banner-warning" style="display:none;"><span id="localFileBannerText"></span></div>
+
+  <div id="backupBanner" class="banner banner-warning" style="display:none;">
+    <span id="backupBannerText"></span>
+    <button type="button" id="backupBannerBtn" class="banner-btn">Сделать бэкап</button>
+  </div>
+
+  <div id="updateBanner" class="banner banner-info" style="display:none;">
+    <span>Доступно обновление приложения</span>
+    <button type="button" id="updateBannerBtn" class="banner-btn">Обновить</button>
+  </div>
+
+  <div class="summary-grid" id="summaryGrid">
+    <div class="stat-tile">
+      <div class="stat-label">Время</div>
+      <div class="stat-num" id="totalHoursDisplay">0ч 00м</div>
+    </div>
+    <div class="stat-tile wt-orders-shifts-tile" id="ordersShiftsSummaryTile" aria-label="Заказы и смены">
+      <div class="wt-orders-shifts-columns" id="ordersShiftsColumns">
+        <div class="wt-orders-shifts-column">
+          <div class="stat-label">Заказы</div>
+          <div class="stat-num" id="totalOrdersDisplay">0</div>
+        </div>
+        <div class="wt-orders-shifts-column" id="orderShiftsSummaryColumn">
+          <div class="stat-label">Смены</div>
+          <div class="stat-num" id="totalOrderShiftsDisplay">0</div>
+        </div>
+      </div>
+    </div>
+    <div class="stat-tile stat-tile-salary" id="salarySummaryTile" aria-label="Расчёт заработка по часам и заказам">
+      <div class="wt-salary-content">
+        <div class="wt-salary-display-panel journal-nav">
+          <button type="button" class="wt-salary-arrow" id="salaryPrevBtn" aria-label="Предыдущий период">‹</button>
+          <div class="journal-salary-value">
+            <div class="wt-salary-amount-display">
+              <div class="stat-num" id="totalEarningsDisplay">0 ₽</div>
+            </div>
+            <div class="wt-salary-period-panel" aria-label="Выбранный период зарплаты">
+              <div class="wt-salary-period-stack">
+                <div class="wt-salary-period-hint" id="salaryPeriodSummaryLabel">Все записи журнала</div>
+              </div>
+            </div>
+          </div>
+          <button type="button" class="wt-salary-arrow" id="salaryNextBtn" aria-label="Следующий период">›</button>
+        </div>
+        <div id="salaryPeriodRangeLabel" hidden></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ВКЛАДКА: Журнал -->
+  <div id="viewMain" role="tabpanel">
+
+    <div class="card-box new-entry-card">
+
+      <div class="field-unit date-field-new">
+        <div class="date-stepper journal-nav">
+          <button type="button" class="date-stepper-btn" id="datePrevBtn" aria-label="Предыдущий день">−</button>
+          <label class="date-stepper-center" for="newDate" aria-label="Выбрать дату">
+            <span class="date-stepper-date" id="newDateText">—</span>
+            <span class="date-stepper-weekday" id="newDateWeekday">—</span>
+            <input type="date" id="newDate" aria-label="Выбрать дату">
+          </label>
+          <button type="button" class="date-stepper-btn" id="dateNextBtn" aria-label="Следующий день">+</button>
+        </div>
+      </div>
+
+      <div class="inline-toggle-row" role="group" aria-label="Параметры записи">
+        <label class="time-mode-toggle" for="newTrackTime">
+          <span class="ios-switch"><input type="checkbox" id="newTrackTime" checked aria-label="Учитывать время"><span class="slider"></span></span>
+          <span>Время</span>
+        </label>
+        <label class="order-toggle-bar" for="newHasOrder">
+          <span class="ios-switch"><input type="checkbox" id="newHasOrder" aria-label="Учитывать заказы"><span class="slider"></span></span>
+          <span id="orderToggleLabel">Заказ</span>
+        </label>
+      </div>
+
+      <div class="wt-time-reveal-layout" id="newTimeReveal"><div class="form-row compact-inputs" id="newTimeFields">
+        <div class="wt-form-reveal wt-time-part" id="newStartReveal"><div class="field-unit compact-step-row">
+          <label class="field-label" for="newStart">Начало</label>
+          <div class="time-stepper">
+            <button type="button" class="time-stepper-btn" data-new-time="newStart" data-minute-delta="-30" aria-label="Уменьшить начало на 30 минут">−</button>
+            <input type="time" id="newStart" aria-label="Время начала смены">
+            <button type="button" class="time-stepper-btn" data-new-time="newStart" data-minute-delta="30" aria-label="Увеличить начало на 30 минут">+</button>
+          </div>
+        </div></div><!-- /newStartReveal -->
+        <div class="wt-form-reveal wt-time-part" id="newEndReveal"><div class="field-unit compact-step-row">
+          <label class="field-label" for="newEnd">Конец</label>
+          <div class="time-stepper">
+            <button type="button" class="time-stepper-btn" data-new-time="newEnd" data-minute-delta="-30" aria-label="Уменьшить конец на 30 минут">−</button>
+            <input type="time" id="newEnd" aria-label="Время конца смены">
+            <button type="button" class="time-stepper-btn" data-new-time="newEnd" data-minute-delta="30" aria-label="Увеличить конец на 30 минут">+</button>
+          </div>
+        </div></div><!-- /newEndReveal -->
+      </div>
+
+      </div><!-- /newTimeReveal -->
+      <div class="wt-order-reveal-layout" id="newOrderFieldsReveal">
+      <div class="wt-form-reveal" id="newOrderReveal"><div class="order-count-row compact-step-row" id="orderCountRow">
+        <label class="field-label" for="newOrderCount" id="orderCountLabel">Заказы</label>
+        <div class="counter-wrap" id="counterWrap">
+          <button type="button" class="counter-btn" id="qtyMinusBtn" aria-label="Уменьшить количество заказов">−</button>
+          <input type="number" id="newOrderCount" class="counter-input" value="1" min="1" inputmode="numeric" aria-label="Количество заказов">
+          <button type="button" class="counter-btn" id="qtyPlusBtn" aria-label="Увеличить количество заказов">+</button>
+        </div>
+      </div>
+
+      </div><!-- /newOrderReveal -->
+      <div class="wt-form-reveal" id="newOrderShiftReveal" hidden>
+        <div class="order-count-row compact-step-row" id="orderShiftCountRow">
+          <label class="field-label" for="newOrderShiftCount">Смены</label>
+          <div class="counter-wrap">
+            <button type="button" class="counter-btn" id="shiftMinusBtn" aria-label="Уменьшить количество смен на заказ">−</button>
+            <input type="number" id="newOrderShiftCount" class="counter-input" value="1" min="1" inputmode="numeric" aria-label="Количество смен на один заказ">
+            <button type="button" class="counter-btn" id="shiftPlusBtn" aria-label="Увеличить количество смен на заказ">+</button>
+          </div>
+        </div>
+      </div>
+      </div><!-- /newOrderFieldsReveal -->
+      <p class="time-mode-hint" id="noTimeHint" hidden>Заказы учитываются без рабочих часов.</p>
+
+      <div class="field-unit new-note-field description-field">
+        <input type="text" id="newNotes" placeholder="Описание">
+        <span class="wt-description-touch-guard" aria-hidden="true"></span>
+      </div>
+
+      <div class="wt-add-anchor-slot" id="wtAddAnchorSlot"><div class="wt-add-anchor" id="wtAddAnchor"><button type="button" class="btn-submit" id="addEntryBtn">Добавить</button></div></div>
+    </div>
+
+    <select id="monthFilterSelect" hidden aria-hidden="true" tabindex="-1">
+      <option value="all">Все месяцы</option>
+    </select>
+
+    <div class="journal-section-head"><strong>История</strong></div>
+    <div id="daysListContainer"></div>
+  </div>
+
+  <!-- ВКЛАДКА: Периоды -->
+  <div id="viewPeriods" role="tabpanel" style="display:none;">
+    <div class="segmented-control wt-period-tabs" role="tablist" aria-label="Период статистики">
+      <button class="segment-btn active" id="periodBtnWeekly" role="tab" aria-selected="true">Недели</button>
+      <button class="segment-btn" id="periodBtnMonthly" role="tab" aria-selected="false">Месяцы</button>
+      <button class="segment-btn" id="periodBtnYearly" role="tab" aria-selected="false">Годы</button>
+      <button class="segment-btn" id="periodBtnAllTime" role="tab" aria-selected="false">Всё время</button>
+    </div>
+    <div id="viewWeekly" class="wt-period-pane" role="tabpanel"><div id="weeklyListContainer" class="wt-period-list"></div></div>
+    <div id="viewMonthly" class="wt-period-pane" role="tabpanel" style="display:none;"><div id="monthlyListContainer" class="wt-period-list"></div></div>
+    <div id="viewYearly" class="wt-period-pane" role="tabpanel" style="display:none;"><div id="yearlyListContainer" class="wt-period-list"></div></div>
+    <div id="viewAllTime" class="wt-period-pane" role="tabpanel" style="display:none;"><div id="allTimeListContainer" class="wt-period-list"></div></div>
+  </div>
+
+  <!-- ВКЛАДКА: Настройки -->
+  <div id="viewSettings" role="tabpanel" style="display:none;">
+
+    <div class="card-box">
+      <div class="box-title">Тема оформления</div>
+      <div class="wt-theme-choices" role="radiogroup" aria-label="Тема оформления">
+        <label class="wt-theme-choice"><input type="radio" name="theme" id="themeRadioSystem"><span>Система</span></label>
+        <label class="wt-theme-choice"><input type="radio" name="theme" id="themeRadioLight"><span>Светлая</span></label>
+        <label class="wt-theme-choice"><input type="radio" name="theme" id="themeRadioDark"><span>Тёмная</span></label>
+      </div>
+    </div>
+
+    <div class="card-box">
+      <div class="box-title">Параметры журнала</div>
+
+      <div class="settings-inline-row">
+        <label class="field-label" for="weekStartSelect">Начало недели</label>
+        <select id="weekStartSelect">
+          <option value="mon">Понедельник</option>
+          <option value="sun">Воскресенье</option>
+        </select>
+      </div>
+
+      <div class="settings-inline-row">
+        <label class="field-label" for="defaultStartInput">Начало смены</label>
+        <input type="time" id="defaultStartInput">
+      </div>
+      <div class="settings-inline-row">
+        <label class="field-label" for="defaultEndInput">Конец смены</label>
+        <input type="time" id="defaultEndInput">
+      </div>
+      <label class="settings-inline-row settings-toggle-row" for="hourlyRateEnabledCheckbox">
+        <span class="field-label">Расчёт зарплаты</span>
+        <span class="wt-settings-toggle-field"><span class="ios-switch"><input type="checkbox" id="hourlyRateEnabledCheckbox" aria-label="Расчёт зарплаты"><span class="slider"></span></span></span>
+      </label>
+      <div class="wt-settings-reveal" id="hourlyRateReveal">
+      <div class="settings-inline-row hourly-rate-row" id="hourlyRateRow">
+        <label class="field-label" for="hourlyRateInput">Ставка в час</label>
+        <div class="rate-entry-fields" role="group" aria-label="Ставка и валюта">
+          <input type="number" id="hourlyRateInput" min="0" step="0.01" inputmode="decimal" placeholder="0" aria-label="Ставка за час">
+          <select id="rateCurrencySelect" aria-label="Валюта ставки">
+            <option value="RUB">₽</option>
+            <option value="USD">$</option>
+            <option value="EUR">€</option>
+            <option value="KZT">₸</option>
+            <option value="BYN">Br</option>
+            <option value="AMD">֏</option>
+          </select>
+        </div>
+      </div>
+      <div class="settings-inline-row wt-order-price-row">
+        <label class="field-label" for="orderPriceInput">Стоимость заказа</label>
+        <div class="rate-entry-fields" role="group" aria-label="Стоимость заказа и валюта">
+          <input type="number" id="orderPriceInput" min="0" step="0.01" inputmode="decimal" placeholder="0" aria-label="Стоимость одного заказа">
+          <select id="orderCurrencySelect" aria-label="Валюта заказа">
+            <option value="RUB">₽</option>
+            <option value="USD">$</option>
+            <option value="EUR">€</option>
+            <option value="KZT">₸</option>
+            <option value="BYN">Br</option>
+            <option value="AMD">֏</option>
+          </select>
+        </div>
+      </div>
+    </div>
+      <div class="wt-settings-reveal" id="salaryPeriodReveal">
+        <div class="settings-inline-row wt-salary-period-row">
+          <label class="field-label" for="salaryPeriodUnitSelect">Период зарплаты</label>
+          <div class="wt-salary-period-fields" role="group" aria-label="Период зарплаты">
+            <select id="salaryPeriodUnitSelect" aria-label="Единица периода зарплаты">
+              <option value="all">Все записи</option>
+              <option value="day">День</option>
+              <option value="week">Неделя</option>
+              <option value="month">Месяц</option>
+              <option value="year">Год</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <label class="settings-inline-row settings-toggle-row" for="defaultTrackTimeCheckbox">
+        <span class="field-label">Время по умолчанию</span>
+        <span class="wt-settings-toggle-field"><span class="ios-switch"><input type="checkbox" id="defaultTrackTimeCheckbox" aria-label="Время по умолчанию"><span class="slider"></span></span></span>
+      </label>
+      <label class="settings-inline-row settings-toggle-row" for="defaultHasOrderCheckbox">
+        <span class="field-label">Заказ по умолчанию</span>
+        <span class="wt-settings-toggle-field"><span class="ios-switch"><input type="checkbox" id="defaultHasOrderCheckbox" aria-label="Заказ по умолчанию"><span class="slider"></span></span></span>
+      </label>
+      <label class="settings-inline-row settings-toggle-row" for="orderShiftsEnabledCheckbox">
+        <span class="field-label">Смены в заказах</span>
+        <span class="wt-settings-toggle-field"><span class="ios-switch"><input type="checkbox" id="orderShiftsEnabledCheckbox" aria-label="Показывать смены в заказах"><span class="slider"></span></span></span>
+      </label>
+      <p class="wt-order-shifts-hint" id="orderShiftsHint" hidden>По умолчанию 1 заказ = 1 смена. Количество смен можно изменить в записи.</p>
+    </div>
+
+    <div class="card-box wt-earnings-colors-settings">
+      <div class="box-title">Редкость добычи</div>
+      <p class="wt-earnings-colors-hint">Цвет определяется итоговой зарплатой за выбранный период.</p>
+      <div class="segmented-control wt-rarity-tabs" id="wtRarityPeriodTabs" role="tablist" aria-label="Настройки редкости по периоду">
+        <button type="button" class="segment-btn wt-rarity-tab active" data-rarity-unit="day" role="tab" aria-selected="true" aria-controls="wtEarningsThresholdFields">День</button>
+        <button type="button" class="segment-btn wt-rarity-tab" data-rarity-unit="week" role="tab" aria-selected="false" aria-controls="wtEarningsThresholdFields">Неделя</button>
+        <button type="button" class="segment-btn wt-rarity-tab" data-rarity-unit="month" role="tab" aria-selected="false" aria-controls="wtEarningsThresholdFields">Месяц</button>
+        <button type="button" class="segment-btn wt-rarity-tab" data-rarity-unit="year" role="tab" aria-selected="false" aria-controls="wtEarningsThresholdFields">Год</button>
+      </div>
+      <div class="wt-rarity-tab-captions" aria-label="Расчёт порогов по периодам">
+        <span>база</span>
+        <span id="wtRarityWeekCaption">день ×5</span>
+        <span id="wtRarityMonthCaption">день ×20</span>
+        <span>месяц ×12</span>
+      </div>
+      <div class="settings-inline-row wt-work-schedule-row">
+        <label class="field-label" for="wtWorkScheduleSelect">График работы:</label>
+        <select id="wtWorkScheduleSelect" aria-label="Рабочих дней в неделю">
+          <option value="7">7/0</option>
+          <option value="6">6/1</option>
+          <option value="5" selected>5/2</option>
+          <option value="4">4/3</option>
+          <option value="3">3/4</option>
+          <option value="2">2/5</option>
+          <option value="1">1/6</option>
+        </select>
+      </div>
+      <p class="wt-rarity-unit-hint" id="wtRarityUnitHint">Пороги других периодов рассчитываются от базового.<br>Другие пороги, изменённые вручную, не пересчитываются автоматически.</p>
+      <div class="wt-earnings-colors-list" id="wtEarningsThresholdFields">
+        <div class="settings-inline-row"><label class="field-label" for="wtEarningsGreen"><span class="wt-earnings-dot wt-earnings-green"></span>Необычный</label><input type="number" id="wtEarningsGreen" min="0" step="100" inputmode="numeric" aria-label="Порог: Необычный"></div>
+        <div class="settings-inline-row"><label class="field-label" for="wtEarningsBlue"><span class="wt-earnings-dot wt-earnings-blue"></span>Редкий</label><input type="number" id="wtEarningsBlue" min="0" step="100" inputmode="numeric" aria-label="Порог: Редкий"></div>
+        <div class="settings-inline-row"><label class="field-label" for="wtEarningsPurple"><span class="wt-earnings-dot wt-earnings-purple"></span>Эпический</label><input type="number" id="wtEarningsPurple" min="0" step="100" inputmode="numeric" aria-label="Порог: Эпический"></div>
+        <div class="settings-inline-row"><label class="field-label" for="wtEarningsOrange"><span class="wt-earnings-dot wt-earnings-orange"></span>Легендарный</label><input type="number" id="wtEarningsOrange" min="0" step="100" inputmode="numeric" aria-label="Порог: Легендарный"></div>
+        <div class="settings-inline-row"><label class="field-label" for="wtEarningsMythic"><span class="wt-earnings-dot wt-earnings-mythic"></span>Мифический</label><input type="number" id="wtEarningsMythic" min="0" step="100" inputmode="numeric" aria-label="Порог: Мифический"></div>
+      </div>
+      <p class="wt-earnings-colors-hint" id="wtEarningsColorsHint" hidden aria-live="polite"></p>
+      <button type="button" id="wtRarityResetPeriodBtn" class="wt-rarity-reset" hidden>Вернуть автоматический расчёт</button>
+      
+    </div>
+
+    <div class="card-box">
+      <div class="box-title">Данные и резервные копии</div>
+
+      <div class="settings-inline-row">
+        <label class="field-label" for="backupReminderSelect">Напоминать о копии</label>
+        <select id="backupReminderSelect">
+          <option value="0">Выключено</option>
+          <option value="7">Раз в 7 дней</option>
+          <option value="14">Раз в 14 дней</option>
+          <option value="30">Раз в 30 дней</option>
+        </select>
+      </div>
+      
+      <div class="settings-inline-row">
+        <label class="field-label" for="autoCleanTrashSelect">Очистка корзины</label>
+        <select id="autoCleanTrashSelect">
+          <option value="0">Выключено</option>
+          <option value="1">1 день</option>
+          <option value="3">3 дня</option>
+          <option value="7">7 дней</option>
+          <option value="14">14 дней</option>
+          <option value="30">30 дней</option>
+        </select>
+      </div>
+
+      <div class="wt-settings-action-grid" role="group" aria-label="Данные и резервные копии">
+        <button type="button" class="modal-item-btn" id="openTrashBtn">Корзина (<span id="trashCountLabel">0</span>)</button>
+        <button type="button" class="modal-item-btn" id="saveToFilesBtn">Копия в «Файлы»</button>
+        <button type="button" class="modal-item-btn" id="exportJsonBtn">Экспорт JSON</button>
+        <button type="button" class="modal-item-btn" id="exportCsvBtn">Экспорт CSV</button>
+        <button type="button" class="modal-item-btn" id="importBtn">Импорт JSON</button>
+        <button type="button" class="modal-item-btn" id="fillMonthBtn">Заполнить месяц</button>
+        <button type="button" class="modal-item-btn" id="addSamplesBtn">Добавить примеры</button>
+        <button type="button" class="modal-item-btn danger" id="clearAllBtn">Журнал в корзину</button>
+      </div>
+      <input type="file" id="importFile" accept=".json,application/json" style="display:none;">
+    </div>
+
+    <details class="card-box settings-extra-block"><summary class="box-title">Как сохранить резервную копию?</summary>
+      <p class="sheet-text">Чтобы сохранить резервную копию в «Файлы», нажми «Копия в „Файлы“» или «Экспорт JSON». Основной JSON обновляется кнопкой «Сохранить».</p>
+    </details>
+
+    <div class="card-box wt-storage-information">
+      <div class="stat-sub">Способ хранения: <span id="storageModeLabel">проверяется…</span></div>
+      <p class="settings-help" id="storageLocationHelp">Внутренняя память браузера; не отображается в приложении «Файлы». JSON-копия отдельно сохраняется вручную.</p>
+      <div class="stat-sub">Постоянное хранилище: <span id="persistStatusLabel">проверяется…</span></div>
+      <div class="stat-sub">Занято места: <span id="storageEstimateLabel">проверяется…</span></div>
+    </div>
+
+    <details class="card-box settings-extra-block"><summary class="box-title">Как открыть на iPhone</summary>
+      <div id="installHint">
+        <p class="sheet-text"><b>iPhone:</b> этот HTML можно хранить в «Файлах» и открывать без интернета. Для ярлыка веб-приложения Safari нужен доступный по HTTPS адрес; установленная таким образом одностраничная версия без service worker не гарантирует запуск без интернета.</p>
+        <p class="sheet-text"><b>Локальный ярлык:</b> в приложении «Команды» можно создать команду «Открыть файл» и добавить её на экран «Домой». Возможность запуска JavaScript и хранения данных зависит от просмотрщика.</p>
+        <button type="button" class="modal-item-btn" id="androidInstallBtn" style="display:none;">📲 Установить приложение</button>
+      </div>
+      <div id="installedNote" class="stat-sub" style="display:none;">✓ Приложение уже запущено в установленном режиме.</div>
+    </details>
+
+    <details class="card-box">
+      <summary class="box-title">О хранении данных</summary>
+      <p class="sheet-text">Рабочие записи хранятся во внутренней базе браузера IndexedDB или, если она недоступна, в localStorage. Это не папка «Файлы». При открытии локального HTML на iPhone постоянство хранилища не гарантируется.</p>
+      <p class="sheet-text">В файловой версии команда WT Open передаёт сохранённый JSON в страницу. После правок нажми «Сохранить». Автоматическая незаметная запись в папку из браузера недоступна.</p>
+      <p class="sheet-text">Мы <b>не можем</b> технически запретить удаление данных при сбросе телефона, удалении иконки приложения с экрана «Домой» или ручной очистке данных сайта в настройках устройства — так устроены все браузеры.</p>
+      <p class="sheet-text">Если приложение установлено на экран «Домой» на iPhone, его хранилище обычно отделено от хранилища Safari: очистка истории и данных сайтов в Safari, как правило, не затрагивает установленное приложение — но при удалении самой иконки приложения данные будут удалены вместе с ней.</p>
+      <p class="sheet-text"><b>Поэтому регулярно делайте экспорт JSON-бэкапа</b> — это единственный способ гарантированно не потерять данные при переустановке, смене телефона или сбросе.</p>
+    </details>
+
+    <div class="footer-note">Версия 6.40 · Shortcuts · Локальный JSON</div>
+  </div>
+
+</div>
+
+<div class="bottom-dock">
+  <div class="dock-inner">
+    <button type="button" class="dock-btn dock-btn-save wt-save-needs" id="wtSaveShortcutBtn"><span class="wt-save-label">Сохранить</span></button>
+    <button type="button" class="dock-btn dock-btn-more" id="dockActions">
+      Действия
+    </button>
+  </div>
+</div>
+
+<div id="sheetRoot"></div>
+  <div id="wtNotice" class="wt-notice" hidden role="status" aria-live="polite"></div>
+  <div id="undoBar" class="undo-bar" hidden role="status" aria-live="polite"><span id="undoText">Запись перемещена в корзину</span><button type="button" id="undoDeleteBtn">Отменить</button></div>
+
+<script src="js/shortcuts.js"></script>
+<script src="js/calculations.js"></script>
+<script src="js/storage.js"></script>
+<script src="js/interface.js"></script>
+<script src="js/earnings.js"></script>
+<script src="js/journal.js"></script>
+<script src="js/periods.js"></script>
+<script src="js/settings.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

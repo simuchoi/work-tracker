@@ -1,0 +1,106 @@
+.wt-value-shell {
+  position: relative;
+  display: block;
+  min-width: 0;
+  width: 100%;
+  isolation: isolate;
+}
+
+.wt-value-shell>input {
+  display: block;
+  width: 100% !important;
+  min-width: 0;
+}
+
+.wt-value-shell.wt-persistent {
+  height: 46px !important;
+  overflow: hidden;
+  border-radius: 14px;
+}
+
+.wt-value-shell.wt-persistent>input {
+  height: 100% !important;
+  min-height: 100% !important;
+  max-height: 100%;
+  display: block !important;
+  margin: 0 !important;
+}
+
+.wt-value-shell.wt-persistent:not(.wt-editing)>input {
+  color: transparent !important;
+  -webkit-text-fill-color: transparent;
+}
+
+.wt-value-shell.wt-persistent .wt-value-ghost {
+  position: absolute;
+  inset: 0;
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  padding: 0 6px;
+  line-height: 1.15;
+  white-space: nowrap;
+  user-select: none;
+  opacity: 1;
+  z-index: 1;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+  transform-origin: center;
+  text-align: center;
+  letter-spacing: -.3px !important;
+  color: var(--text);
+  font-family: var(--wt-ui-font) !important;
+  font-size: 16px !important;
+  font-weight: 650 !important;
+}
+
+.wt-value-shell.wt-persistent.wt-editing .wt-value-ghost {
+  opacity: 0 !important;
+}
+
+.wt-value-shell.wt-persistent.wt-editing>input {
+  color: var(--text) !important;
+  -webkit-text-fill-color: var(--text);
+}
+
+/* Keep the native time editor centered during keyboard input. */
+.wt-value-shell input[type=time] {
+  line-height: 46px !important;
+}
+
+.wt-value-shell input[type=time]::-webkit-date-and-time-value {
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.wt-value-shell input[type=time]::-webkit-datetime-edit {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  padding: 0 !important;
+}
+
+.wt-value-shell input[type=time]::-webkit-datetime-edit-fields-wrapper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  padding: 0 !important;
+}
+
+.new-entry-card .wt-value-shell.wt-persistent .wt-value-ghost,
+.entry-details .wt-value-shell.wt-persistent .wt-value-ghost {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 100%;
+  height: 100%;
+  inset: 0;
+  transform-origin: 50% 50%;
+  line-height: 1.15 !important;
+  text-align: center !important;
+}

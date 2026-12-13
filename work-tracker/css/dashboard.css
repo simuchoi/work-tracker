@@ -1,0 +1,318 @@
+.summary-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  margin-bottom: 12px !important;
+}
+
+.stat-tile {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  min-width: 0;
+  overflow: hidden;
+  position: relative;
+  padding: 12px 13px !important;
+  min-height: 76px;
+  backface-visibility: hidden;
+  background: var(--card);
+  box-shadow: var(--panel-shadow);
+}
+
+.summary-grid .stat-tile {
+  min-height: 91px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+}
+
+.summary-grid .stat-label {
+  font-size: 11px;
+  letter-spacing: .35px;
+  text-transform: none;
+  font-weight: 700;
+  color: var(--text-sec);
+}
+
+.summary-grid .stat-num {
+  font-size: clamp(22px,6vw,25px);
+  line-height: 1.15;
+  letter-spacing: -.6px;
+  font-variant-numeric: tabular-nums;
+}
+
+.stat-tile::after {
+  content: "";
+  position: absolute;
+  inset: auto -20% -30% auto;
+  width: 140px;
+  height: 140px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(118,160,255,.18), transparent 70%);
+  pointer-events: none;
+  display: none;
+}
+
+.summary-grid .stat-tile:nth-child(2)::after {
+  background: radial-gradient(circle, rgba(83,208,154,.18), transparent 70%);
+}
+
+.wt-orders-shifts-tile {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  padding: 0 !important;
+  overflow: hidden;
+}
+
+.wt-orders-shifts-columns {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  width: 100%;
+  align-items: stretch;
+  min-height: 100%;
+  gap: 0;
+}
+
+.wt-orders-shifts-column {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 14px 10px;
+  position: relative;
+}
+
+.wt-orders-shifts-column + .wt-orders-shifts-column::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 22%;
+  bottom: 22%;
+  width: 1px;
+  background: var(--border);
+}
+
+.wt-orders-shifts-column .stat-label {
+  font-size: clamp(10px,2.85vw,12px) !important;
+  line-height: 1.3;
+  letter-spacing: 0;
+  text-transform: none;
+  white-space: nowrap;
+}
+
+.wt-orders-shifts-column .stat-num {
+  font-size: clamp(19px,5.5vw,26px) !important;
+  line-height: 1.16;
+  white-space: nowrap;
+}
+
+.wt-orders-shifts-column:first-child .stat-num {
+  color: var(--success);
+}
+
+.wt-orders-shifts-column:last-child .stat-num {
+  color: var(--primary);
+}
+
+.wt-orders-shifts-column[hidden] {
+  display: none !important;
+}
+
+.wt-orders-shifts-columns:has(.wt-orders-shifts-column[hidden]) {
+  grid-template-columns: 1fr;
+}
+
+@media (max-width:355px) {
+  .wt-orders-shifts-column {
+    padding-inline: 8px;
+  }
+
+  .wt-orders-shifts-column .stat-label {
+    font-size: 10px !important;
+  }
+}
+
+.summary-grid {
+  gap: 10px;
+}
+
+/* The first row stays as two normal summary cards. */
+#summaryGrid > .stat-tile:not(.stat-tile-salary) {
+  position: relative;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 10px 12px !important;
+}
+
+#summaryGrid :is(#totalHoursDisplay, #totalOrdersDisplay, #totalOrderShiftsDisplay) {
+  position: static !important;
+  display: block !important;
+  width: auto !important;
+  overflow: visible !important;
+  clip: auto;
+  clip-path: none;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: none !important;
+  box-shadow: none !important;
+  white-space: nowrap !important;
+  font-family: -apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text",Roboto,Helvetica,Arial,sans-serif !important;
+  font-size: clamp(20px,6vw,26px) !important;
+  font-weight: 750 !important;
+  letter-spacing: -.55px !important;
+  text-shadow: none;
+  font-variant-numeric: tabular-nums;
+}
+
+#ordersShiftsSummaryTile .wt-orders-shifts-columns {
+  display: grid !important;
+  grid-template-columns: repeat(2,minmax(0,1fr)) !important;
+  width: 100% !important;
+  height: 100% !important;
+  min-height: 0 !important;
+  align-items: stretch !important;
+}
+
+#ordersShiftsSummaryTile .wt-orders-shifts-columns:has(> .wt-orders-shifts-column[hidden]) {
+  grid-template-columns: minmax(0,1fr) !important;
+}
+
+#ordersShiftsSummaryTile .wt-orders-shifts-column {
+  min-width: 0;
+  box-sizing: border-box;
+  height: 100% !important;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+  justify-content: center !important;
+}
+
+#ordersShiftsSummaryTile .wt-orders-shifts-column .stat-label {
+  margin: 0 !important;
+}
+
+#ordersShiftsSummaryTile :is(#totalOrdersDisplay, #totalOrderShiftsDisplay) {
+  font-size: clamp(19px,5.5vw,26px) !important;
+}
+
+@media (max-width:355px) {
+  #summaryGrid #totalHoursDisplay {
+    font-size: clamp(19px,5.5vw,24px) !important;
+  }
+
+  #ordersShiftsSummaryTile :is(#totalOrdersDisplay, #totalOrderShiftsDisplay) {
+    font-size: 20px !important;
+  }
+}
+
+/* Pair the top summary cards with the salary card in the same viewport.
+   The salary is 98 px normally and 92 px on narrow iPhones. */
+#summaryGrid > .stat-tile:not(.stat-tile-salary) {
+  justify-content: center !important;
+  height: 78px !important;
+  min-height: 78px !important;
+  max-height: 78px;
+}
+
+#summaryGrid :is(#totalHoursDisplay,#totalOrdersDisplay,#totalOrderShiftsDisplay) {
+  margin-top: 5px !important;
+}
+
+@media (max-width:355px) {
+  #summaryGrid > .stat-tile:not(.stat-tile-salary) {
+    height: 76px !important;
+    min-height: 76px !important;
+    max-height: 76px;
+  }
+}
+
+#summaryGrid > .stat-tile:first-child {
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: center !important;
+  align-items: flex-start !important;
+}
+
+#summaryGrid > .stat-tile:first-child > .stat-label,
+#ordersShiftsSummaryTile .wt-orders-shifts-column > .stat-label {
+  height: 16px !important;
+  min-height: 16px !important;
+  line-height: 16px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  display: block !important;
+}
+
+#summaryGrid > .stat-tile:first-child > .stat-num,
+#ordersShiftsSummaryTile .wt-orders-shifts-column > .stat-num {
+  height: 27px !important;
+  min-height: 27px !important;
+  line-height: 27px !important;
+  margin-top: 5px !important;
+  margin-bottom: 0 !important;
+  display: block !important;
+}
+
+/* Fixed value tracks keep both labels on the exact same baseline, regardless
+   of changing font size or the number of orders/shifts. */
+#summaryGrid :is(#totalHoursDisplay, #totalOrdersDisplay, #totalOrderShiftsDisplay) {
+  height: 27px !important;
+  min-height: 27px !important;
+  line-height: 27px !important;
+}
+
+#summaryGrid > .stat-tile {
+  box-sizing: border-box;
+  border: var(--wt-period-frame) !important;
+  border-radius: var(--wt-period-radius) !important;
+  background: var(--card) !important;
+  box-shadow: var(--wt-period-shadow) !important;
+}
+
+#ordersShiftsSummaryTile .wt-orders-shifts-column:first-child {
+  padding-left: 0 !important;
+  padding-right: 8px !important;
+}
+
+#ordersShiftsSummaryTile .wt-orders-shifts-column:nth-child(2) {
+  padding-left: 13px !important;
+  padding-right: 0 !important;
+}
+
+#summaryGrid > .stat-tile:first-child > .stat-label {
+  font-size: clamp(10px,2.85vw,12px) !important;
+}
+
+@media (max-width:355px) {
+  #summaryGrid > .stat-tile:first-child > .stat-label {
+    font-size: 10px !important;
+  }
+}
+
+#summaryGrid #totalHoursDisplay {
+  color: var(--primary) !important;
+}
+
+#summaryGrid #totalOrdersDisplay {
+  color: var(--danger) !important;
+}
+
+#summaryGrid #totalOrderShiftsDisplay {
+  color: var(--warning) !important;
+}
+
+#ordersShiftsSummaryTile .wt-orders-shifts-column:first-child .stat-num {
+  color: var(--danger) !important;
+}
+
+#ordersShiftsSummaryTile .wt-orders-shifts-column:last-child .stat-num {
+  color: var(--warning) !important;
+}
+
+/* Summary tiles, including the earnings and hours tiles */
+#summaryGrid > .stat-tile,
+#summaryGrid > #salarySummaryTile,
+.stat-tile {
+  border-width: 1px !important;
+  border-style: solid !important;
+}

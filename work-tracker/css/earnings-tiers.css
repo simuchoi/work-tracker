@@ -1,0 +1,81 @@
+:root {
+  --wt-tier-gray-edge: #a4a8b0;
+  --wt-tier-green-edge: #35e65a;
+  --wt-tier-blue-edge: #28a9ff;
+  --wt-tier-purple-edge: #bb65ff;
+  --wt-tier-orange-edge: #ff9c24;
+  --wt-tier-mythic-edge: #ffe12d;
+}
+
+/* Earnings tiers share their surface across the journal, history and periods. */
+html[data-theme="light"] {
+  --wt-tier-gray-surface: #dce2e9;
+  --wt-tier-green-surface: #bfe9cf;
+  --wt-tier-blue-surface: #c2e1ff;
+  --wt-tier-purple-surface: #dfceff;
+  --wt-tier-orange-surface: #ffd5a6;
+  --wt-tier-mythic-surface: #ffe89b;
+}
+
+html[data-theme="dark"] {
+  --wt-tier-gray-surface: #303640;
+  --wt-tier-green-surface: #17402b;
+  --wt-tier-blue-surface: #173c55;
+  --wt-tier-purple-surface: #3d2857;
+  --wt-tier-orange-surface: #533516;
+  --wt-tier-mythic-surface: #56491b;
+}
+
+html[data-theme] #salarySummaryTile[data-dominant-tier="gray"],
+html[data-theme] #viewPeriods .wt-agg-swipe-card[data-dominant-tier="gray"],
+html[data-theme] #viewMain #daysListContainer .swipe-row:has(> .day-card.wt-earnings-gray),
+html[data-theme] #viewMain .new-entry-card .date-stepper.journal-nav[data-day-tier="gray"],
+html[data-theme] #viewPeriods .wt-period-entry-gray {
+  --wt-solid-tier: var(--wt-tier-gray-surface);
+  --wt-tier-edge: var(--wt-tier-gray-edge);
+}
+
+html[data-theme] #salarySummaryTile[data-dominant-tier="green"],
+html[data-theme] #viewPeriods .wt-agg-swipe-card[data-dominant-tier="green"],
+html[data-theme] #viewMain #daysListContainer .swipe-row:has(> .day-card.wt-earnings-green),
+html[data-theme] #viewMain .new-entry-card .date-stepper.journal-nav[data-day-tier="green"],
+html[data-theme] #viewPeriods .wt-period-entry-green {
+  --wt-solid-tier: var(--wt-tier-green-surface);
+  --wt-tier-edge: var(--wt-tier-green-edge);
+}
+
+html[data-theme] #salarySummaryTile[data-dominant-tier="blue"],
+html[data-theme] #viewPeriods .wt-agg-swipe-card[data-dominant-tier="blue"],
+html[data-theme] #viewMain #daysListContainer .swipe-row:has(> .day-card.wt-earnings-blue),
+html[data-theme] #viewMain .new-entry-card .date-stepper.journal-nav[data-day-tier="blue"],
+html[data-theme] #viewPeriods .wt-period-entry-blue {
+  --wt-solid-tier: var(--wt-tier-blue-surface);
+  --wt-tier-edge: var(--wt-tier-blue-edge);
+}
+
+html[data-theme] #salarySummaryTile[data-dominant-tier="purple"],
+html[data-theme] #viewPeriods .wt-agg-swipe-card[data-dominant-tier="purple"],
+html[data-theme] #viewMain #daysListContainer .swipe-row:has(> .day-card.wt-earnings-purple),
+html[data-theme] #viewMain .new-entry-card .date-stepper.journal-nav[data-day-tier="purple"],
+html[data-theme] #viewPeriods .wt-period-entry-purple {
+  --wt-solid-tier: var(--wt-tier-purple-surface);
+  --wt-tier-edge: var(--wt-tier-purple-edge);
+}
+
+html[data-theme] #salarySummaryTile[data-dominant-tier="orange"],
+html[data-theme] #viewPeriods .wt-agg-swipe-card[data-dominant-tier="orange"],
+html[data-theme] #viewMain #daysListContainer .swipe-row:has(> .day-card.wt-earnings-orange),
+html[data-theme] #viewMain .new-entry-card .date-stepper.journal-nav[data-day-tier="orange"],
+html[data-theme] #viewPeriods .wt-period-entry-orange {
+  --wt-solid-tier: var(--wt-tier-orange-surface);
+  --wt-tier-edge: var(--wt-tier-orange-edge);
+}
+
+html[data-theme] #salarySummaryTile[data-dominant-tier="mythic"],
+html[data-theme] #viewPeriods .wt-agg-swipe-card[data-dominant-tier="mythic"],
+html[data-theme] #viewMain #daysListContainer .swipe-row:has(> .day-card.wt-earnings-mythic),
+html[data-theme] #viewMain .new-entry-card .date-stepper.journal-nav[data-day-tier="mythic"],
+html[data-theme] #viewPeriods .wt-period-entry-mythic {
+  --wt-solid-tier: var(--wt-tier-mythic-surface);
+  --wt-tier-edge: var(--wt-tier-mythic-edge);
+}

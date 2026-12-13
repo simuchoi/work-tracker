@@ -1,0 +1,67 @@
+#viewSettings > details.card-box {
+  --help-title-height: 52px;
+  overflow-anchor: none;
+  padding: 0 !important;
+  overflow: hidden;
+  border-radius: 18px;
+}
+
+#viewSettings .settings-extra-block {
+  --help-title-line-height: 1.3;
+}
+
+#viewSettings > details.card-box > summary.box-title {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 11px;
+  width: 100%;
+  height: var(--help-title-height);
+  min-height: var(--help-title-height);
+  max-height: var(--help-title-height);
+  margin: 0 !important;
+  padding: 0 15px;
+  cursor: pointer;
+  font-size: 12px !important;
+  line-height: var(--help-title-line-height, 1.25);
+  font-weight: 700 !important;
+  list-style: none;
+  user-select: none;
+}
+
+#viewSettings > details.card-box > summary.box-title::-webkit-details-marker {
+  display: none;
+}
+
+#viewSettings > details.card-box > summary.box-title::marker {
+  content: "";
+}
+
+#viewSettings > details.card-box > summary.box-title::before {
+  content: "";
+  display: block;
+  width: 8px;
+  height: 8px;
+  flex: 0 0 8px;
+  border: solid var(--text-sec);
+  border-width: 0 2px 2px 0;
+  border-radius: 1px;
+  transform: rotate(-45deg);
+  transform-origin: 50% 50%;
+  transition: transform .32s cubic-bezier(.2,.82,.25,1),border-color .2s ease;
+}
+
+#viewSettings > details.card-box > summary.box-title[aria-expanded="true"]::before {
+  transform: rotate(45deg);
+  border-color: var(--primary);
+}
+
+#viewSettings > details.card-box > .wt-native-details-content {
+  margin: 0 15px 14px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #viewSettings > details.card-box > summary.box-title::before {
+    transition: none;
+  }
+}

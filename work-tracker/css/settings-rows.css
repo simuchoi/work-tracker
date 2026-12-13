@@ -1,0 +1,78 @@
+#viewSettings .settings-inline-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--settings-field-column, minmax(132px, 48%));
+  row-gap: 12px !important;
+  margin: 0 0 8px !important;
+  border-radius: 14px !important;
+  background: var(--bg);
+  overflow: visible !important;
+}
+
+@media (max-width: 355px) {
+  #viewSettings .settings-inline-row {
+    --settings-field-column: 132px;
+    row-gap: 8px !important;
+  }
+}
+
+#viewSettings .wt-earnings-colors-list .settings-inline-row {
+  --settings-field-column: minmax(112px, 46%);
+}
+
+@layer journal-navigation {
+  #viewSettings .settings-inline-row {
+    column-gap: var(--wt-field-spacing) !important;
+    --field-inset: 5px;
+    --field-height: 50px;
+    --caption-line: 20px;
+    padding: var(--field-inset) !important;
+    border: 0 !important;
+    align-items: center !important;
+    min-height: calc(var(--field-height) + 2 * var(--field-inset)) !important;
+  }
+
+  #viewSettings .settings-inline-row > .field-label {
+    margin: 0 !important;
+    padding: 0 !important;
+    padding-inline-start: calc((var(--field-height) - var(--caption-line)) / 2) !important;
+    line-height: var(--caption-line) !important;
+    min-width: 0 !important;
+  }
+
+  #viewSettings .settings-inline-row > :is(input,select,.rate-entry-fields,.wt-salary-period-fields,.wt-settings-toggle-field,.wt-value-shell),
+  #viewSettings .settings-inline-row :is(.rate-entry-fields,.wt-salary-period-fields,.wt-value-shell) > :is(input,select,.wt-value-shell) {
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    min-height: var(--field-height) !important;
+    height: var(--field-height) !important;
+    max-height: var(--field-height) !important;
+    margin: 0 !important;
+  }
+}
+
+#viewSettings .wt-salary-period-fields {
+  position: relative;
+}
+
+#viewSettings #salaryPeriodUnitSelect {
+  display: block;
+  background: var(--card);
+  border: 1px solid var(--border);
+  color: var(--text);
+  font-weight: 650 !important;
+  padding: 0 23px !important;
+}
+
+#viewSettings .wt-salary-period-fields::after {
+  content: "";
+  position: absolute;
+  right: 12px;
+  top: 18px;
+  width: 6px;
+  height: 6px;
+  border-right: 1.5px solid var(--text-sec);
+  border-bottom: 1.5px solid var(--text-sec);
+  transform: rotate(45deg);
+  pointer-events: none;
+}

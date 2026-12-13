@@ -1,0 +1,672 @@
+.day-badge {
+  font-size: 12px;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: var(--border);
+  color: var(--text-sec);
+}
+
+.day-badge.weekend-day,
+.entry-summary-date .day-badge.weekend-day {
+  background: var(--danger-light);
+  color: var(--danger);
+}
+
+.entry-summary-date .day-badge {
+  font-size: 10px;
+  border-radius: 7px;
+  padding: 4px 6px;
+  background: var(--bg);
+  color: var(--text-sec);
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.entry-summary-metrics {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  margin-top: 8px;
+}
+
+.entry-chip {
+  font-weight: 700;
+  background: var(--bg);
+  color: var(--text-sec);
+  white-space: nowrap;
+  font-size: 10.5px;
+  padding: 5px 7px;
+  border-radius: 10px;
+  font-family: var(--wt-ui-font) !important;
+  letter-spacing: -.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+.entry-chip.hours {
+  color: var(--primary);
+  background: var(--primary-light);
+}
+
+.entry-chip.orders {
+  color: var(--success);
+  background: var(--success-light);
+}
+
+/* A subtle elastic reaction of the glyphs only, with constant button geometry. */
+.entry-summary .entry-chip {
+  display: inline-block;
+}
+
+.entry-summary.wt-pressed .entry-chip {
+  transform: scale(.92);
+}
+
+@media (prefers-reduced-motion:reduce) {
+  .entry-summary .entry-chip {
+    transform: none !important;
+  }
+}
+
+.entry-chip.earnings {
+  color: var(--primary);
+  background: var(--primary-light);
+  min-width: 0;
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  font-family: var(--wt-ui-font) !important;
+  font-variant-numeric: tabular-nums;
+}
+
+.entry-chip.order-shifts {
+  color: var(--primary);
+  background: var(--primary-light);
+}
+
+.swipe-row.wt-day-off .entry-summary-metrics {
+  min-height: 26px;
+}
+
+.swipe-row.wt-day-off .entry-chip.wt-day-off-label {
+  color: var(--danger);
+  background: var(--danger-light);
+  font-size: 12px;
+  font-weight: 750;
+  padding: 5px 10px;
+  margin-left: 0 !important;
+  margin-right: auto !important;
+}
+
+/* The day-off chip occupies the same bottom-left metrics slot as working hours. */
+.swipe-row.wt-day-off .entry-summary-metrics,
+.swipe-row.wt-day-off .entry-summary-metrics.wt-day-off-metrics {
+  justify-content: flex-start !important;
+  align-items: center;
+  text-align: left;
+}
+
+.swipe-row.wt-day-off .entry-chip.wt-day-off-label {
+  align-self: center;
+}
+
+.wt-day-group-head .entry-summary-metrics {
+  margin-top: 8px;
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.wt-day-subentry .entry-summary-metrics {
+  margin-top: 9px;
+}
+
+.wt-day-group .wt-day-subentry .entry-summary-metrics {
+  min-width: 0;
+  display: flex;
+  gap: 5px;
+  margin-top: 9px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.wt-day-group .wt-day-subentry .entry-summary-metrics .entry-chip {
+  max-width: 100%;
+  font-size: 11px;
+  padding: 5px 7px;
+}
+
+.entry-summary .wt-card-time-top {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 9px 0 0;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.entry-summary .wt-card-time-value {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 26px;
+  max-width: 100%;
+  padding: 4px 9px;
+  background: var(--primary-light);
+  color: var(--primary);
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+  white-space: nowrap;
+}
+
+.entry-summary .wt-card-time-top + .entry-summary-metrics {
+  margin-top: 7px;
+}
+
+@media (max-width:355px) {
+  .entry-summary .wt-card-time-top {
+    gap: 5px;
+  }
+
+  .entry-summary .wt-card-time-value {
+    padding: 4px 6px;
+  }
+}
+
+/* The weekday badge and work interval share the same spring as summary metrics.
+   Their boxes transform visually without changing the width/height of their row. */
+.entry-summary :is(.day-badge, .wt-card-time-value) {
+  -webkit-backface-visibility: hidden;
+  will-change: auto;
+}
+
+@media (prefers-reduced-motion:reduce) {
+  .entry-summary .wt-card-time-value {
+    transform: none !important;
+  }
+}
+
+/* Keep day and date still during expansion; other chips retain their spring. */
+.entry-summary:is(.wt-pressed,:active) .day-badge,
+.entry-summary .day-badge {
+  transform: none !important;
+}
+
+.entry-summary .entry-chip {
+  font-size: 11px !important;
+  font-weight: 600;
+  line-height: 1.35;
+  border-radius: 9px;
+  padding: 5px 8px;
+}
+
+.entry-summary .wt-card-time-value {
+  font-weight: 650;
+  font-size: 12px;
+  border-radius: 9px;
+}
+
+.entry-summary :is(.day-badge, .entry-chip, .wt-card-time-value) {
+  transition: transform 300ms var(--wt-spring),background-color 160ms ease !important;
+  transform-origin: center;
+}
+
+/* Elastic values and independent salary calendar navigation. */
+.entry-summary :is(.entry-chip, .wt-card-time-value) {
+  transform: scale(1);
+}
+
+.entry-summary:is(.wt-pressed,:active) :is(.day-badge,.day-date-text,.entry-chip,.wt-card-time-value) {
+  transform: scale(.90) !important;
+  transition-duration: 100ms !important;
+}
+
+@media (prefers-reduced-motion:reduce) {
+  .entry-summary:is(.wt-pressed,:active) :is(.day-badge,.day-date-text,.entry-chip,.wt-card-time-value) {
+    transform: none !important;
+  }
+}
+
+#viewMain .entry-summary .entry-chip.hours {
+  color: var(--wt-jchip-time-text) !important;
+  background: var(--wt-jchip-time-bg) !important;
+}
+
+#viewMain .entry-summary .entry-chip.earnings {
+  color: var(--wt-jchip-salary-text) !important;
+  background: var(--wt-jchip-salary-bg) !important;
+}
+
+#viewMain .entry-summary .entry-chip.orders {
+  color: var(--wt-jchip-orders-text) !important;
+  background: var(--wt-jchip-orders-bg) !important;
+}
+
+#viewMain .entry-summary .entry-chip.order-shifts {
+  color: var(--wt-jchip-shifts-text) !important;
+  background: var(--wt-jchip-shifts-bg) !important;
+}
+
+#viewMain .entry-summary .entry-chip.wt-group-count {
+  color: var(--wt-jchip-count-text) !important;
+  background: var(--wt-jchip-count-bg) !important;
+}
+
+#viewMain .entry-summary .wt-card-time-value {
+  color: var(--text-sec) !important;
+  background: color-mix(in srgb,var(--card) 58%,var(--border) 42%) !important;
+  font-family: var(--wt-ui-font) !important;
+  font-variant-numeric: tabular-nums !important;
+  letter-spacing: 0 !important;
+}
+
+#viewMain .swipe-row.wt-day-off .entry-summary-metrics,
+#viewMain .swipe-row.wt-day-off .entry-summary-metrics.wt-day-off-metrics {
+  gap: 7px !important;
+  align-items: center !important;
+  min-height: 26px !important;
+}
+
+#viewMain .swipe-row.wt-day-off .entry-chip.wt-day-off-label {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  min-height: 26px !important;
+  padding: 5px 8px !important;
+  border-radius: 9px !important;
+  font-size: 11px !important;
+  line-height: 1.35 !important;
+  font-weight: 600 !important;
+  margin: 0 !important;
+}
+
+#viewMain .swipe-row.wt-day-off .day-badge.weekend-day,
+#viewMain .day-card.is-day-off .entry-summary .day-badge {
+  background: color-mix(in srgb,var(--danger-light) 60%,var(--bg)) !important;
+  color: var(--danger) !important;
+}
+
+html[data-theme="dark"] #viewMain .swipe-row.wt-day-off .day-badge.weekend-day,
+html[data-theme="dark"] #viewMain .day-card.is-day-off .entry-summary .day-badge {
+  background: color-mix(in srgb,#47272d 78%,var(--bg)) !important;
+  color: #ff9ba5 !important;
+}
+
+#viewMain .wt-day-group .wt-day-subentry .entry-summary .wt-card-time-value,
+#viewMain .wt-day-subentry .entry-summary .wt-card-time-value {
+  color: var(--text-sec) !important;
+  background: color-mix(in srgb,var(--card) 58%,var(--border) 42%) !important;
+}
+
+/* Identical red typography and clearly defined chip boundaries for the weekday
+   and the off-day label, including grouped and nested day-off records. */
+#viewMain .swipe-row.wt-day-off .entry-summary .day-badge,
+#viewMain .swipe-row.wt-day-off .entry-chip.wt-day-off-label,
+html[data-theme="dark"] #viewMain .swipe-row.wt-day-off .entry-summary .day-badge,
+html[data-theme="dark"] #viewMain .swipe-row.wt-day-off .entry-chip.wt-day-off-label {
+  background: var(--wt-day-off-chip-bg) !important;
+  border: 1px solid var(--wt-day-off-chip-edge) !important;
+}
+
+#viewMain .wt-day-group .wt-day-subentry .entry-summary-date .wt-subentry-interval {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex: 0 1 auto !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  min-height: 26px !important;
+  padding: 4px 9px !important;
+  background: color-mix(in srgb,var(--card) 58%,var(--border) 42%) !important;
+  color: var(--text-sec) !important;
+  font-family: var(--wt-ui-font) !important;
+  font-size: 12px !important;
+  font-weight: 650 !important;
+  font-variant-numeric: tabular-nums !important;
+  letter-spacing: 0 !important;
+  line-height: 1.2 !important;
+  white-space: nowrap !important;
+  text-overflow: clip;
+  overflow: visible !important;
+}
+
+@media (max-width:355px) {
+  #viewMain .wt-day-group .wt-day-subentry .entry-summary-date .wt-subentry-interval {
+    font-size: 12px !important;
+    padding: 4px 6px !important;
+  }
+}
+
+#viewMain .entry-summary .entry-chip:not(.wt-day-off-label),
+#viewMain .entry-summary .wt-card-time-value,
+#viewMain .wt-day-group .wt-day-subentry .entry-summary-date .wt-subentry-interval {
+  box-shadow: inset 0 0 0 var(--wt-stroke-width) color-mix(in srgb,currentColor 12%,transparent) !important;
+}
+
+#viewMain .entry-summary .day-badge:not(.weekend-day) {
+  box-shadow: inset 0 0 0 var(--wt-stroke-width) color-mix(in srgb,currentColor 12%,transparent) !important;
+}
+
+/* Colored chips and badges that draw their outlines with inset shadows */
+#viewMain .entry-summary .entry-chip:not(.wt-day-off-label),
+#viewMain .entry-summary .wt-card-time-value,
+#viewMain .wt-day-group .wt-day-subentry .entry-summary-date .wt-subentry-interval,
+#viewMain .entry-summary .day-badge:not(.weekend-day) {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb,currentColor 12%,transparent) !important;
+}
+
+#viewMain .swipe-row.wt-day-off .entry-summary .day-badge,
+#viewMain .swipe-row.wt-day-off .entry-chip.wt-day-off-label,
+#viewMain .swipe-row:has(> .day-card.is-day-off) .entry-summary .day-badge,
+#viewMain .swipe-row:has(> .day-card.is-day-off) .entry-chip.wt-day-off-label,
+html[data-theme="dark"] #viewMain .swipe-row.wt-day-off .entry-summary .day-badge,
+html[data-theme="dark"] #viewMain .swipe-row.wt-day-off .entry-chip.wt-day-off-label,
+html[data-theme="dark"] #viewMain .swipe-row:has(> .day-card.is-day-off) .entry-summary .day-badge,
+html[data-theme="dark"] #viewMain .swipe-row:has(> .day-card.is-day-off) .entry-chip.wt-day-off-label {
+  background: color-mix(in srgb,var(--wt-tier-face,#783944) 72%,black) !important;
+  color: #ff7788 !important;
+  border: 1px solid color-mix(in srgb,#ff5b70 35%,transparent) !important;
+  box-shadow: none !important;
+  opacity: 1 !important;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+#viewMain .entry-summary-date > .day-badge:not(.wt-subentry-badge) {
+  box-sizing: border-box;
+  width: 44px !important;
+  min-width: 44px !important;
+  max-width: 44px !important;
+  flex: 0 0 44px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  text-align: center !important;
+  white-space: nowrap !important;
+}
+
+#viewMain .swipe-row.wt-day-off .entry-summary-date > .day-badge,
+#viewMain .swipe-row:has(> .day-card.is-day-off) .entry-summary-date > .day-badge,
+html[data-theme="dark"] #viewMain .swipe-row.wt-day-off .entry-summary-date > .day-badge,
+html[data-theme="dark"] #viewMain .swipe-row:has(> .day-card.is-day-off) .entry-summary-date > .day-badge {
+  background: var(--bg) !important;
+  color: var(--text-sec) !important;
+  border: 1px solid var(--border) !important;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb,currentColor 12%,transparent) !important;
+  opacity: 1 !important;
+}
+
+#viewMain .swipe-row :is(.entry-summary, .wt-day-group-head) :is(.day-badge,.wt-card-time-value,.entry-chip:not(.earnings)) {
+  background: var(--wt-mini-bg) !important;
+  color: var(--wt-mini-text) !important;
+  border: 1px solid var(--wt-mini-border) !important;
+  box-shadow: none !important;
+  opacity: 1 !important;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+/* The money badge has the same solid shape but carries the rarity accent. */
+#viewMain .swipe-row:has(> .day-card.wt-earnings-colored) :is(.entry-summary, .wt-day-group-head) .entry-chip.earnings {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+#viewMain .swipe-row :is(.entry-summary, .wt-day-group-head) .entry-chip.earnings,
+#viewMain .swipe-row:has(> .day-card.wt-earnings-colored) :is(.entry-summary, .wt-day-group-head) .entry-chip.earnings {
+  background: var(--wt-jchip-salary-bg) !important;
+  color: var(--wt-jchip-salary-text) !important;
+  border: 1px solid var(--wt-mini-border) !important;
+  box-shadow: none !important;
+  opacity: 1 !important;
+}
+
+#viewMain .swipe-row.wt-day-off .entry-summary .entry-summary-date > .day-badge,
+#viewMain .swipe-row.wt-day-off .entry-summary .entry-chip.wt-day-off-label,
+#viewMain .swipe-row:has(> .day-card.is-day-off) .entry-summary .entry-summary-date > .day-badge,
+#viewMain .swipe-row:has(> .day-card.is-day-off) .entry-summary .entry-chip.wt-day-off-label,
+#viewMain .wt-day-group-off > .day-card > .wt-day-group-head .day-badge,
+#viewMain .wt-day-group-off > .day-card > .wt-day-group-head .entry-chip.wt-day-off-label {
+  background: var(--wt-mini-bg, #252a33) !important;
+  border: 1px solid var(--wt-mini-border, #414853) !important;
+  box-shadow: none !important;
+  opacity: 1 !important;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+#viewMain .swipe-row.wt-day-off .entry-summary .entry-summary-date > .day-badge,
+#viewMain .swipe-row:has(> .day-card.is-day-off) .entry-summary .entry-summary-date > .day-badge,
+#viewMain .wt-day-group-off > .day-card > .wt-day-group-head .day-badge {
+  color: var(--wt-mini-text, #d5dae2) !important;
+}
+
+#viewMain .swipe-row.wt-day-off .entry-summary .entry-chip.wt-day-off-label,
+#viewMain .swipe-row:has(> .day-card.is-day-off) .entry-summary .entry-chip.wt-day-off-label,
+#viewMain .wt-day-group-off > .day-card > .wt-day-group-head .entry-chip.wt-day-off-label {
+  color: #ff7184 !important;
+}
+
+#viewMain .swipe-row.wt-day-off > .day-card > .entry-summary :is(.day-badge,.wt-day-off-label),
+#viewMain .swipe-row.wt-day-group-off > .day-card > .wt-day-group-head :is(.day-badge,.wt-day-off-label) {
+  background: #252a33 !important;
+  border: 1px solid #414853 !important;
+  box-shadow: none !important;
+  opacity: 1 !important;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+#viewMain .swipe-row.wt-day-off > .day-card > .entry-summary .day-badge,
+#viewMain .swipe-row.wt-day-group-off > .day-card > .wt-day-group-head .day-badge {
+  color: #d5dae2 !important;
+}
+
+html[data-theme="light"] #viewMain .swipe-row.wt-day-off > .day-card > .entry-summary :is(.day-badge,.wt-day-off-label),
+html[data-theme="light"] #viewMain .swipe-row.wt-day-group-off > .day-card > .wt-day-group-head :is(.day-badge,.wt-day-off-label) {
+  background: #e5e8ed !important;
+  border-color: #c5cbd4 !important;
+}
+
+html[data-theme="light"] #viewMain .swipe-row.wt-day-off > .day-card > .entry-summary .day-badge,
+html[data-theme="light"] #viewMain .swipe-row.wt-day-group-off > .day-card > .wt-day-group-head .day-badge {
+  color: #424b59 !important;
+}
+
+html #viewMain #daysListContainer .swipe-row.wt-day-off .day-card.is-day-off .entry-summary .entry-summary-metrics .entry-chip.wt-day-off-label,
+html #viewMain #daysListContainer .swipe-row.wt-day-group-off .day-card.is-day-off .wt-day-group-head.entry-summary .entry-summary-metrics .entry-chip.wt-day-off-label {
+  filter: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+html #viewMain #daysListContainer .swipe-row.wt-day-off .day-card.is-day-off .entry-summary .entry-summary-date .day-badge.weekend-day,
+html #viewMain #daysListContainer .swipe-row.wt-day-group-off .day-card.is-day-off .wt-day-group-head.entry-summary .entry-summary-date .day-badge.weekend-day {
+  background: var(--wt-mini-bg) !important;
+  border: 1px solid var(--wt-mini-border) !important;
+  box-shadow: none !important;
+  opacity: 1 !important;
+  filter: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  color: var(--wt-mini-text) !important;
+}
+
+#viewMain .swipe-row :is(.entry-summary, .wt-day-group-head) .entry-chip.wt-day-off-label,
+html #viewMain #daysListContainer .swipe-row.wt-day-off .day-card.is-day-off .entry-summary .entry-summary-metrics .entry-chip.wt-day-off-label,
+html #viewMain #daysListContainer .swipe-row.wt-day-group-off .day-card.is-day-off .wt-day-group-head.entry-summary .entry-summary-metrics .entry-chip.wt-day-off-label {
+  background: var(--wt-off-label-bg,#54252e) !important;
+  background-image: none !important;
+  border: 1px solid var(--wt-off-label-border,#9b4051) !important;
+  color: var(--wt-off-label-text,#ff7184) !important;
+  opacity: 1 !important;
+  box-shadow: none !important;
+}
+
+/* Previous press rules scaled time chips around their center, making their left
+   edge appear to move and leaving inconsistent spacing during expansion. */
+#viewMain .swipe-row :is(.entry-summary, .wt-day-group-head) .wt-card-time-top {
+  margin-left: 0 !important;
+  padding-left: 0 !important;
+  transform: none !important;
+  translate: none !important;
+  justify-content: flex-start !important;
+  align-self: stretch !important;
+}
+
+#viewMain .swipe-row :is(.entry-summary, .wt-day-group-head) .wt-card-time-value,
+#viewMain .swipe-row :is(.entry-summary, .wt-day-group-head):is(.wt-pressed,:active) .wt-card-time-value {
+  transform: none !important;
+  transform-origin: left center;
+  margin-left: 0 !important;
+}
+
+/* Do not let an expanded row acquire a different horizontal inset. */
+#viewMain .swipe-row :is(.entry-summary, .wt-day-group-head)[aria-expanded="true"] > .wt-card-time-top {
+  margin-inline: 0 !important;
+  padding-inline-start: 0 !important;
+}
+
+/* Keep the 'выходной' badge red but readable against the light surface. */
+html[data-theme="light"] #viewMain .swipe-row :is(.entry-summary, .wt-day-group-head) .entry-chip.wt-day-off-label {
+  background: #f9d6dc !important;
+  color: #b82943 !important;
+  border-color: #e88d9b !important;
+}
+
+/* Press feedback must never scale/reposition the time badges or their container. */
+#viewMain .swipe-row :is(.entry-summary, .wt-day-group-head):is(:active,.wt-pressed) .wt-card-time-value,
+#viewMain .swipe-row :is(.entry-summary, .wt-day-group-head)[aria-expanded="true"] .wt-card-time-value {
+  transform: none !important;
+  translate: none !important;
+  scale: 1;
+  margin-inline: 0 !important;
+}
+
+#viewMain .swipe-row :is(.entry-summary, .wt-day-group-head) > .wt-card-time-top {
+  position: relative !important;
+  left: 0 !important;
+  right: auto !important;
+  box-sizing: border-box;
+  width: 100% !important;
+  margin: 9px 0 0 !important;
+  padding: 0 !important;
+  transform: none !important;
+  translate: none !important;
+  justify-content: flex-start !important;
+}
+
+/* Avoid compositing every nested badge while a swipe or disclosure runs. */
+#viewMain .swipe-row .entry-summary :is(.entry-chip, .day-badge) {
+  transition: transform 150ms ease,background-color 150ms ease !important;
+}
+
+/* Mini rectangles: weekday, time, duration, orders, salary, off-day label. */
+#viewMain .swipe-row :is(.day-badge, .entry-chip, .wt-card-time-value),
+#viewMain .wt-day-group .wt-day-subentry .entry-summary-date .wt-subentry-interval {
+  border-radius: var(--wt-history-chip-r) !important;
+}
+
+html[data-theme="light"] #viewMain .wt-day-group .wt-day-subentry .entry-summary-date .wt-subentry-interval {
+  background-color: var(--wt-mini-bg) !important;
+  color: var(--wt-mini-text) !important;
+}
+
+#daysListContainer .wt-card-time-value {
+  --wt-badge-bg: var(--wt-interval-bg);
+  --wt-badge-edge: var(--wt-interval-edge);
+  --wt-badge-ink: var(--wt-interval-ink);
+}
+
+#daysListContainer :is(.entry-chip.hours) {
+  --wt-badge-bg: var(--wt-hours-bg);
+  --wt-badge-edge: var(--wt-hours-edge);
+  --wt-badge-ink: var(--wt-hours-ink);
+}
+
+#daysListContainer :is(.entry-chip.earnings) {
+  --wt-badge-bg: var(--wt-earnings-bg);
+  --wt-badge-edge: var(--wt-earnings-edge);
+  --wt-badge-ink: var(--wt-earnings-ink);
+}
+
+#daysListContainer :is(.entry-chip.orders) {
+  --wt-badge-bg: var(--wt-orders-bg);
+  --wt-badge-edge: var(--wt-orders-edge);
+  --wt-badge-ink: var(--wt-orders-ink);
+}
+
+#daysListContainer :is(.entry-chip.order-shifts) {
+  --wt-badge-bg: var(--wt-shifts-bg);
+  --wt-badge-edge: var(--wt-shifts-edge);
+  --wt-badge-ink: var(--wt-shifts-ink);
+}
+
+#daysListContainer :is(.entry-chip.wt-group-count) {
+  --wt-badge-bg: var(--wt-count-bg);
+  --wt-badge-edge: var(--wt-count-edge);
+  --wt-badge-ink: var(--wt-count-ink);
+}
+
+#daysListContainer :is(.day-badge) {
+  --wt-badge-bg: var(--wt-weekday-bg);
+  --wt-badge-edge: var(--wt-weekday-edge);
+  --wt-badge-ink: var(--wt-weekday-ink);
+}
+
+#viewMain #daysListContainer .entry-summary :is(.day-badge,.entry-chip,.wt-card-time-value,.wt-subentry-heading) {
+  font-family: var(--wt-ui-font) !important;
+  font-size: 12px !important;
+  font-weight: 650 !important;
+  line-height: 1.2 !important;
+}
+
+#viewMain #daysListContainer .entry-summary :is(.day-badge,.wt-card-time-value,.entry-chip:not(.wt-day-off-label)) {
+  background: var(--wt-badge-bg) !important;
+  border: 1px solid var(--wt-badge-edge) !important;
+  color: var(--wt-badge-ink) !important;
+  box-shadow: none !important;
+}
+
+/* The working-day salary mini-chip remains a small semantic earnings marker,
+   but loses its large saturated fill alongside the new neutral card faces. */
+html[data-theme] #viewMain #daysListContainer .swipe-row :is(.entry-summary, .wt-day-group-head) .entry-chip.earnings {
+  background: var(--wt-mini-bg,var(--wt-rarity-field)) !important;
+  border-color: var(--wt-mini-border,var(--border)) !important;
+  color: var(--text) !important;
+}
+
+/* Light theme: white value fields everywhere except the two Journal overview
+   panels (salary and main date selector), whose rarity-colored cores remain. */
+html[data-theme="light"] #viewMain #daysListContainer .entry-summary :is(.entry-chip,.wt-card-time-value) {
+  background: #fff !important;
+}
+
+html[data-theme="light"] #viewMain #daysListContainer .entry-summary .entry-chip.wt-day-off-label {
+  color: #be2536 !important;
+}
+
+@layer journal-navigation {
+  #daysListContainer .entry-summary :is(.wt-card-time-top, .entry-summary-metrics, .entry-summary-date, .wt-history-disclosure) {
+    gap: var(--wt-field-spacing) !important;
+  }
+
+  #daysListContainer .entry-summary > :is(.wt-card-time-top, .entry-summary-metrics, .entry-summary-note) {
+    margin: var(--wt-field-spacing) 0 0 !important;
+  }
+
+  #daysListContainer .wt-card-time-top {
+    flex-wrap: wrap !important;
+  }
+
+  #daysListContainer .entry-summary .wt-card-time-value {
+    flex: 0 0 auto;
+  }
+
+  #daysListContainer .entry-summary:is(.wt-pressed, :active) :is(.day-badge, .day-date-text, .entry-chip, .wt-card-time-value) {
+    transform: none !important;
+  }
+}

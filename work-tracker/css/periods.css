@@ -1,0 +1,696 @@
+.agg-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+  box-shadow: var(--panel-shadow);
+  margin-bottom: 14px;
+  backface-visibility: hidden;
+}
+
+.wt-period-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--wt-field-spacing) var(--wt-period-gap);
+  margin: 0;
+  padding: 0;
+}
+
+:is(#viewWeekly, #viewMonthly) > .wt-period-list {
+  min-width: 0;
+  align-content: start;
+}
+
+:is(#viewWeekly, #viewMonthly) .agg-card {
+  min-width: 0;
+  width: 100%;
+  margin: 0 !important;
+  padding: 15px !important;
+  border: 1px solid var(--border) !important;
+  border-radius: 20px !important;
+  background: var(--card) !important;
+  box-shadow: var(--panel-shadow);
+  overflow: hidden;
+  isolation: isolate;
+}
+
+@media (max-width:355px) {
+  :is(#viewWeekly, #viewMonthly) .agg-card {
+    padding: 13px !important;
+  }
+}
+
+/* 4.11 — compact swipe-to-trash summaries and consistent touch areas */
+.wt-agg-swipe {
+  margin-bottom: 11px !important;
+  border: 1px solid var(--border) !important;
+  overflow: hidden !important;
+  isolation: isolate;
+  background: var(--card) !important;
+  border-radius: 20px !important;
+}
+
+.wt-agg-swipe .wt-agg-swipe-card {
+  background: var(--card) !important;
+  border: 0 !important;
+  border-radius: 19px !important;
+  padding: 16px !important;
+  margin: 0 !important;
+  display: block !important;
+  position: relative;
+  min-width: 0;
+  width: 100%;
+}
+
+@media (max-width:355px) {
+  .wt-agg-swipe .wt-agg-swipe-card {
+    padding: 13px !important;
+  }
+}
+
+/* Give headings a real two-column layout instead of absolutely positioning
+   the handle over the week/month title or its date range. */
+.wt-agg-swipe .wt-agg-top {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) 42px;
+  align-items: stretch;
+  gap: 12px;
+  min-width: 0;
+  width: 100%;
+  margin: 0 0 12px;
+}
+
+@media (max-width:355px) {
+  .wt-agg-swipe .wt-agg-top {
+    grid-template-columns: minmax(0,1fr) 40px;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+}
+
+.wt-agg-swipe .wt-agg-top {
+  column-gap: 10px;
+}
+
+#viewPeriods .wt-period-list > .wt-agg-swipe {
+  box-sizing: border-box;
+  border: var(--wt-period-frame) !important;
+  border-radius: var(--wt-period-radius) !important;
+  background: var(--card) !important;
+  box-shadow: var(--wt-period-shadow) !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+}
+
+#viewPeriods .wt-agg-swipe > .wt-agg-swipe-card {
+  width: 100% !important;
+  padding: 12px !important;
+  margin: 0 !important;
+  border-radius: 19px !important;
+  background: var(--card) !important;
+  box-shadow: none !important;
+}
+
+#viewPeriods {
+  min-width: 0;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+#viewPeriods .wt-period-tabs {
+  position: relative !important;
+  top: auto !important;
+  z-index: 1 !important;
+  grid-template-columns: repeat(4,minmax(0,1fr)) !important;
+  margin: 0 0 var(--wt-period-gap,10px) !important;
+  box-shadow: none !important;
+  --tab-index: 0;
+}
+
+#viewPeriods .wt-period-tabs::before {
+  width: calc((100% - 12px)/4) !important;
+}
+
+#viewPeriods .wt-period-tabs > .segment-btn {
+  font-size: clamp(10px,2.75vw,12px) !important;
+  letter-spacing: -.25px !important;
+}
+
+#viewPeriods .wt-period-pane {
+  margin: 0 !important;
+  padding: 0 !important;
+  min-width: 0 !important;
+}
+
+@media (max-width:355px) {
+  #viewPeriods .wt-period-tabs > .segment-btn {
+    font-size: 10px !important;
+  }
+}
+
+/* Primary navigation and period navigation */
+#viewPeriods .wt-period-tabs {
+  border: 1px solid var(--border) !important;
+}
+
+/* Summary tiles, including the earnings and hours tiles */
+.agg-card {
+  border-width: 1px !important;
+  border-style: solid !important;
+}
+
+/* Periods: one frame on the swipe viewport, not on its moving face */
+#viewWeekly #weeklyListContainer > .wt-agg-swipe,
+#viewMonthly #monthlyListContainer > .wt-agg-swipe,
+#viewYearly #yearlyListContainer > .wt-agg-swipe,
+#viewAllTime #allTimeListContainer > .wt-agg-swipe {
+  border-width: 1px !important;
+  border-style: solid !important;
+}
+
+#viewPeriods .wt-agg-swipe > .wt-agg-swipe-card {
+  border: 0 !important;
+}
+
+/* One rarity palette for the salary's inner surface and Periods cards. */
+#viewPeriods .wt-agg-swipe-card {
+  --wt-dominant-face: var(--wt-field-face,var(--bg));
+  --wt-dominant-edge: var(--border);
+  --wt-dominant-accent: var(--text);
+}
+
+#viewPeriods .wt-agg-swipe-card[data-dominant-tier] {
+  background: var(--wt-dominant-face) !important;
+  border-color: var(--wt-dominant-edge) !important;
+}
+
+html[data-theme] #viewPeriods .wt-agg-swipe-card[data-dominant-tier] {
+  --wt-dominant-face: var(--wt-rarity-field);
+  --wt-dominant-edge: var(--wt-tier-edge,var(--border));
+  --wt-dominant-accent: var(--text);
+  --wt-edge-hue: var(--wt-tier-edge,var(--wt-tier-gray-edge));
+}
+
+/* The period ROW, not the animated inner front, owns the single rarity line. */
+html[data-theme] #viewPeriods .wt-agg-swipe:has(> .wt-agg-swipe-card[data-dominant-tier]) {
+  border-width: 1px !important;
+  border-style: solid !important;
+  position: relative !important;
+  isolation: isolate !important;
+}
+
+html[data-theme] #viewPeriods .wt-agg-swipe:has(> .wt-agg-swipe-card[data-dominant-tier="gray"]) {
+  --wt-rarity-outline: var(--wt-tier-gray-edge);
+}
+
+html[data-theme] #viewPeriods .wt-agg-swipe:has(> .wt-agg-swipe-card[data-dominant-tier="green"]) {
+  --wt-rarity-outline: var(--wt-tier-green-edge);
+}
+
+html[data-theme] #viewPeriods .wt-agg-swipe:has(> .wt-agg-swipe-card[data-dominant-tier="blue"]) {
+  --wt-rarity-outline: var(--wt-tier-blue-edge);
+}
+
+html[data-theme] #viewPeriods .wt-agg-swipe:has(> .wt-agg-swipe-card[data-dominant-tier="purple"]) {
+  --wt-rarity-outline: var(--wt-tier-purple-edge);
+}
+
+html[data-theme] #viewPeriods .wt-agg-swipe:has(> .wt-agg-swipe-card[data-dominant-tier="orange"]) {
+  --wt-rarity-outline: var(--wt-tier-orange-edge);
+}
+
+html[data-theme] #viewPeriods .wt-agg-swipe:has(> .wt-agg-swipe-card[data-dominant-tier="mythic"]) {
+  --wt-rarity-outline: var(--wt-tier-mythic-edge);
+}
+
+html[data-theme] #viewPeriods :is(#weeklyListContainer,#monthlyListContainer,#yearlyListContainer,#allTimeListContainer) > .wt-agg-swipe:has(> .wt-agg-swipe-card[data-dominant-tier]) {
+  border: 1px solid var(--wt-rarity-outline,var(--border)) !important;
+  background: var(--wt-rarity-card) !important;
+}
+
+html[data-theme] #viewPeriods .wt-agg-swipe:has(> .wt-agg-swipe-card[data-dominant-tier])::after {
+  content: none;
+}
+
+html[data-theme] #viewPeriods .wt-agg-swipe > .wt-agg-swipe-card[data-dominant-tier] {
+  border-color: transparent !important;
+}
+
+html[data-theme] #viewPeriods .wt-agg-swipe:has(> .wt-agg-swipe-card[data-dominant-tier]) {
+  background: var(--wt-rarity-card) !important;
+}
+
+/* Periods: whole card tinted, values remain opaque neutral theme surfaces. */
+html[data-theme] #viewPeriods .wt-agg-swipe > .wt-agg-swipe-card[data-dominant-tier] {
+  background: var(--wt-solid-tier) !important;
+}
+
+/* No residual pseudo glow on the newly solid surfaces. */
+html[data-theme] #viewPeriods .wt-agg-swipe::after {
+  content: none;
+}
+
+/* Period header now occupies only one column; no invisible slot for a grip. */
+html[data-theme] #viewPeriods .wt-agg-swipe .wt-agg-top {
+  display: block !important;
+  width: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  grid-template-columns: minmax(0,1fr) !important;
+}
+
+/* Same compact top/bottom rhythm on week, month, year, and all-time cards. */
+html[data-theme] #viewPeriods .wt-period-pane .wt-agg-swipe > .wt-agg-swipe-card[data-dominant-tier] {
+  box-sizing: border-box;
+  position: relative !important;
+  z-index: 2 !important;
+  margin: 0 !important;
+  width: 100% !important;
+  border: 0 !important;
+  border-radius: 19px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  transform: translate3d(0,0,0);
+  -webkit-backface-visibility: hidden;
+  touch-action: pan-y pinch-zoom;
+  gap: 0 !important;
+}
+
+html[data-theme] #viewPeriods .wt-period-pane .wt-agg-swipe > .wt-agg-swipe-card[data-dominant-tier].swiping {
+  transition: none !important;
+}
+
+html[data-theme] #viewPeriods .wt-period-pane .wt-agg-swipe > .wt-agg-swipe-card[data-dominant-tier].swipe-return {
+  transition: transform .32s cubic-bezier(.22,.78,.25,1) !important;
+}
+
+html[data-theme] #viewPeriods .wt-period-pane .wt-agg-swipe:has(> .wt-agg-swipe-card[data-dominant-tier]) {
+  position: relative !important;
+  isolation: isolate !important;
+  overflow: hidden !important;
+  border-radius: 20px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  contain: paint;
+}
+
+.wt-period-delete {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding-right: 20px;
+  background: var(--wt-delete-bg);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 750;
+  letter-spacing: 0;
+  white-space: nowrap;
+  text-align: right;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity .21s ease;
+}
+
+.wt-agg-swipe:is(.is-swiping, .swipe-ready, .wt-swipe-returning) > .wt-period-delete {
+  visibility: visible;
+}
+
+.wt-agg-swipe.swipe-ready > .wt-period-delete {
+  background: var(--wt-delete-ready-bg);
+}
+
+#viewPeriods .wt-agg-top {
+  display: flex !important;
+  flex-direction: column;
+  gap: 8px;
+}
+
+#viewPeriods .wt-period-tier-name {
+  font-size: 12px;
+  font-weight: 750;
+  color: var(--text);
+  line-height: 1.2;
+}
+
+#viewPeriods .wt-period-expand {
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+  border: 1px solid var(--wt-rarity-outline,var(--border));
+  background: var(--wt-rarity-control);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text);
+  flex-shrink: 0;
+  cursor: pointer;
+  padding: 0;
+}
+
+#viewPeriods .wt-period-days {
+  border-top: 1px solid var(--border);
+  padding-top: 10px;
+  margin-top: 2px;
+  min-width: 0;
+}
+
+#viewPeriods :is(.wt-period-days, .wt-period-entry-editor)[hidden] {
+  display: none !important;
+}
+
+#viewPeriods .wt-period-days-inner {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+#viewPeriods .wt-period-entry {
+  border: 1px solid var(--border);
+  background: var(--wt-rarity-field);
+  border-radius: 13px;
+  overflow: hidden;
+  min-width: 0;
+  border-color: var(--wt-entry-outline,var(--border)) !important;
+}
+
+#viewPeriods .wt-period-entry-head {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  text-align: left;
+  gap: 10px;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  padding: 9px 10px;
+  cursor: pointer;
+  min-height: 50px;
+}
+
+#viewPeriods .wt-period-entry-editor {
+  padding: 9px 10px 12px;
+  border-top: 1px solid var(--border);
+  min-width: 0;
+}
+
+#viewPeriods .wt-period-entry-editor .entry-details-inner {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  min-width: 0;
+}
+
+#viewPeriods .wt-period-entry-editor .date-stepper {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 40px minmax(0,1fr) 40px;
+  gap: 7px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  min-height: 54px;
+}
+
+#viewPeriods .wt-period-entry-editor .date-stepper > :is(.date-stepper-btn,.date-stepper-center) {
+  height: 54px !important;
+  min-height: 54px !important;
+  max-height: 54px;
+  width: 100%;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 11px;
+}
+
+#viewPeriods .wt-period-entry-editor .date-stepper-date {
+  font-size: clamp(11px,3.2vw,14px);
+}
+
+#viewPeriods .wt-period-entry-editor .date-stepper-weekday {
+  font-size: 10px;
+}
+
+#viewPeriods .wt-period-entry-editor .entry-edit-time-fields {
+  width: 100%;
+  min-width: 0;
+}
+
+#viewPeriods .wt-period-entry-editor input[type=time] {
+  min-width: 0;
+}
+
+#viewPeriods .wt-period-no-work {
+  font-size: 12px;
+  color: var(--text-sec);
+  padding: 8px 0;
+}
+
+#viewPeriods .wt-period-entry-gray {
+  --wt-entry-outline: var(--wt-tier-gray-edge);
+}
+
+#viewPeriods .wt-period-entry-green {
+  --wt-entry-outline: var(--wt-tier-green-edge);
+}
+
+#viewPeriods .wt-period-entry-blue {
+  --wt-entry-outline: var(--wt-tier-blue-edge);
+}
+
+#viewPeriods .wt-period-entry-purple {
+  --wt-entry-outline: var(--wt-tier-purple-edge);
+}
+
+#viewPeriods .wt-period-entry-orange {
+  --wt-entry-outline: var(--wt-tier-orange-edge);
+}
+
+#viewPeriods .wt-period-entry-mythic {
+  --wt-entry-outline: var(--wt-tier-mythic-edge);
+}
+
+/* The period cards have the same single, tappable disclosure header, familiar
+   compact value chips, rounded frame and animated chevron as Journal history. */
+html[data-theme] #viewPeriods .wt-period-pane .wt-agg-swipe > .wt-agg-swipe-card[data-dominant-tier] {
+  padding: 0 !important;
+  overflow: visible !important;
+}
+
+html[data-theme] #viewPeriods .wt-agg-swipe .wt-period-summary {
+  display: block !important;
+  position: relative !important;
+  width: 100% !important;
+  padding: 12px 11px !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  text-align: left !important;
+  border: 0 !important;
+  border-radius: 18px !important;
+  background: transparent !important;
+  color: var(--text) !important;
+  box-shadow: none !important;
+  cursor: pointer;
+  touch-action: pan-y pinch-zoom;
+}
+
+html[data-theme] #viewPeriods .wt-agg-swipe .wt-period-summary .entry-summary-main {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 8px !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  padding: 0 !important;
+}
+
+html[data-theme] #viewPeriods .wt-agg-swipe .wt-period-summary .entry-summary-date {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+}
+
+html[data-theme] #viewPeriods .wt-agg-swipe .wt-period-summary .entry-summary-date .day-date-text {
+  overflow: hidden !important;
+  text-overflow: ellipsis;
+  white-space: nowrap !important;
+  min-width: 0 !important;
+}
+
+html[data-theme] #viewPeriods .wt-agg-swipe .wt-period-summary .entry-summary-caret,
+html[data-theme] #viewPeriods .wt-period-entry .entry-summary-caret {
+  width: 32px !important;
+  height: 32px !important;
+  min-width: 32px !important;
+  min-height: 32px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  border: 1px solid var(--wt-rarity-outline,var(--border)) !important;
+  background: var(--wt-rarity-control,var(--bg)) !important;
+  color: var(--text) !important;
+  border-radius: 10px !important;
+  transform: none !important;
+  margin: 0 !important;
+}
+
+html[data-theme] #viewPeriods .wt-agg-swipe .wt-period-summary[aria-expanded="true"] .entry-summary-caret i,
+html[data-theme] #viewPeriods .wt-period-entry-head[aria-expanded="true"] .entry-summary-caret i {
+  transform: rotate(225deg) translate(-1px,-1px) !important;
+}
+
+html[data-theme] #viewPeriods .wt-agg-swipe .wt-period-summary :is(.wt-card-time-top,.entry-summary-metrics) {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 6px !important;
+  margin-top: 8px !important;
+}
+
+html[data-theme] #viewPeriods .wt-agg-swipe .wt-period-summary :is(.wt-card-time-value, .entry-chip) {
+  border-radius: 9px !important;
+  padding: 5px 8px !important;
+  white-space: normal !important;
+  font-size: 11px !important;
+  line-height: 1.35 !important;
+  font-weight: 650 !important;
+}
+
+html[data-theme] #viewPeriods .wt-agg-swipe .wt-period-days {
+  margin: 0 11px 10px !important;
+  padding: 10px 0 0 !important;
+  border-top: 1px solid var(--border) !important;
+}
+
+html[data-theme] #viewPeriods .wt-agg-swipe :is(.wt-period-days, .wt-period-entry-editor)[hidden] {
+  display: none !important;
+}
+
+/* Nested entries repeat the journal's summary hierarchy and expand in-place. */
+html[data-theme] #viewPeriods .wt-period-days-inner {
+  gap: 8px !important;
+}
+
+html[data-theme] #viewPeriods .wt-period-entry {
+  background: var(--wt-solid-tier,var(--wt-rarity-field)) !important;
+  border: 1px solid var(--wt-entry-outline,var(--border)) !important;
+  border-radius: 15px !important;
+  min-width: 0 !important;
+}
+
+html[data-theme] #viewPeriods .wt-period-entry-head.entry-summary {
+  display: block !important;
+  width: 100% !important;
+  min-height: 0 !important;
+  padding: 10px !important;
+  text-align: left !important;
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 14px !important;
+}
+
+html[data-theme] #viewPeriods .wt-period-entry-head .entry-summary-main {
+  display: flex !important;
+  justify-content: space-between !important;
+  align-items: center !important;
+  gap: 7px !important;
+  min-width: 0 !important;
+}
+
+html[data-theme] #viewPeriods .wt-period-entry-head .entry-summary-date {
+  min-width: 0 !important;
+  flex: 1 1 auto !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 7px !important;
+}
+
+html[data-theme] #viewPeriods .wt-period-entry-head :is(.entry-summary-metrics, .wt-card-time-top) {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  gap: 6px !important;
+  align-items: center !important;
+  margin-top: 7px !important;
+}
+
+html[data-theme] #viewPeriods .wt-period-entry-head :is(.wt-card-time-value,.entry-chip) {
+  font-size: 10.5px !important;
+  font-weight: 650 !important;
+  padding: 5px 8px !important;
+  line-height: 1.35 !important;
+  border-radius: 9px !important;
+}
+
+html[data-theme] #viewPeriods .wt-period-entry-editor.entry-details {
+  padding: 10px !important;
+  margin: 0 !important;
+  border-top: 1px solid var(--border) !important;
+  background: transparent !important;
+}
+
+html[data-theme] #viewPeriods .wt-period-entry-editor :is(.date-stepper, .entry-edit-time-fields) {
+  min-width: 0 !important;
+}
+
+/* Light theme: white value fields everywhere except the two Journal overview
+   panels (salary and main date selector), whose rarity-colored cores remain. */
+html[data-theme="light"] #viewPeriods .wt-period-pane .wt-agg-swipe > .wt-agg-swipe-card :is(.entry-chip,.wt-card-time-value),
+html[data-theme="light"] #viewPeriods .wt-period-entry :is(.entry-chip,.wt-card-time-value),
+html[data-theme="light"] #viewPeriods .wt-period-entry-editor :is(input:not([type="checkbox"]),select,.date-stepper-center,.date-stepper-btn,.time-stepper,.counter-wrap,.counter-btn) {
+  background: #fff !important;
+}
+
+html[data-theme="light"] #viewPeriods .wt-period-entry-off .entry-chip.wt-day-off-label {
+  color: #be2536 !important;
+}
+
+html[data-theme] :is(#viewMain #daysListContainer,#viewPeriods) .wt-history-disclosure > .entry-summary-caret {
+  position: static !important;
+  right: auto !important;
+  left: auto !important;
+  top: auto !important;
+  bottom: auto !important;
+  flex: 0 0 32px !important;
+  transform: none !important;
+  margin: 0 !important;
+  float: none;
+}
+
+html[data-theme] :is(#viewMain #daysListContainer,#viewPeriods) .wt-history-disclosure > :is(.wt-history-tier-name,.wt-period-tier-name) {
+  display: block !important;
+  flex: 0 0 auto !important;
+}
+
+html[data-theme="light"] #viewPeriods .wt-period-entry-off {
+  --wt-solid-tier: #f6ccd5;
+  --wt-entry-outline: #d84e62;
+}
+
+html[data-theme="dark"] #viewPeriods .wt-period-entry-off {
+  --wt-solid-tier: #49252c;
+  --wt-entry-outline: #e77a8b;
+}
+
+/* Preserve the full-right disclosure placement inside nested period entries;
+   older Journal swipe-handle spacing reserved an obsolete 55px right gutter. */
+html[data-theme] #viewPeriods .wt-period-entry-head.entry-summary > .entry-summary-main {
+  width: 100% !important;
+  min-width: 0 !important;
+  padding-right: 0 !important;
+}
+
+@layer journal-navigation {
+  html[data-theme="light"] #viewPeriods .wt-period-entry-editor .date-stepper.date-stepper-entry.journal-nav > .date-stepper-center {
+    background: #fff !important;
+  }
+}

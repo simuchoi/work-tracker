@@ -1,0 +1,70 @@
+html[data-theme] :is(#viewMain #daysListContainer,#viewPeriods) .wt-history-disclosure {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex: 0 0 auto;
+  gap: 8px;
+  min-width: 0;
+}
+
+html[data-theme] :is(#viewMain #daysListContainer,#viewPeriods) .wt-history-tier-name,
+html[data-theme] #viewPeriods .wt-period-tier-name {
+  font: 700 10px/1.2 var(--wt-ui-font,ui-monospace,monospace) !important;
+  color: var(--text-sec) !important;
+  white-space: nowrap !important;
+}
+
+html[data-theme] :is(#viewMain #daysListContainer,#viewPeriods)
+  .entry-summary:has(> .entry-summary-main > .wt-history-disclosure) {
+  position: relative !important;
+}
+
+html[data-theme] :is(#viewMain #daysListContainer,#viewPeriods)
+  .entry-summary:has(> .entry-summary-main > .wt-history-disclosure) > .entry-summary-main {
+  position: static !important;
+  width: 100% !important;
+  box-sizing: border-box;
+  padding-right: clamp(112px,30vw,130px) !important;
+}
+
+html[data-theme] :is(#viewMain #daysListContainer,#viewPeriods)
+  .entry-summary:has(> .entry-summary-main > .wt-history-disclosure) > .entry-summary-main .entry-summary-date {
+  min-width: 0 !important;
+}
+
+html[data-theme] :is(#viewMain #daysListContainer,#viewPeriods)
+  .entry-summary:has(> .entry-summary-main > .wt-history-disclosure) > .entry-summary-main .day-date-text {
+  min-width: 0 !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis;
+  white-space: nowrap !important;
+}
+
+html[data-theme] :is(#viewMain #daysListContainer,#viewPeriods)
+  .entry-summary:has(> .entry-summary-main > .wt-history-disclosure) > .entry-summary-main > .wt-history-disclosure {
+  display: flex !important;
+  position: absolute !important;
+  top: 10px !important;
+  right: 10px !important;
+  bottom: auto !important;
+  left: auto !important;
+  transform: none !important;
+  align-items: center !important;
+  justify-content: flex-end !important;
+  gap: 8px !important;
+  margin: 0 !important;
+  z-index: 2 !important;
+}
+
+html[data-theme] :is(#viewMain #daysListContainer,#viewPeriods)
+  .entry-summary > .entry-summary-main > .wt-history-disclosure > .entry-summary-caret {
+  position: static !important;
+  width: 32px !important;
+  min-width: 32px !important;
+  height: 32px !important;
+  min-height: 32px !important;
+  margin: 0 !important;
+  inset: auto !important;
+  transform: none !important;
+  flex: 0 0 32px !important;
+}
