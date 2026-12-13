@@ -14,7 +14,7 @@
 .modal-item-btn {
   text-align: center;
   width: 100%;
-  border: 1px solid var(--border);
+  border: var(--wt-card-border);
   background: var(--bg);
   cursor: pointer;
   gap: 8px;
@@ -199,7 +199,7 @@
 }
 
 .modal-item-btn {
-  border-radius: 12px !important;
+  border-radius: var(--wt-control-radius) !important;
   min-height: 48px;
   height: auto;
   font-size: 14px;

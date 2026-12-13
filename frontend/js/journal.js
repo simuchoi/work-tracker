@@ -122,8 +122,8 @@ function wtAutofillNextShiftForDate() {
   // Reset both fields to avoid carrying a suggestion from a different date.
   $('newStart').value=!suggestion?(tracker.settings.defaultStart || DEFAULT_START):(suggestion.available?suggestion.start:'');
   $('newEnd').value=!suggestion?(tracker.settings.defaultEnd || DEFAULT_END):(suggestion.available?suggestion.end:'');
-  $('newStart')._wtUpdateGhost?.();
-  $('newEnd')._wtUpdateGhost?.();
+  syncValue($('newStart'));
+  syncValue($('newEnd'));
 }
 
 function resetAddForm(nextDate,{keepMode=false}={}) {
@@ -160,8 +160,8 @@ function updateNewTimeUi() {
     if (!$('newEnd').value) $('newEnd').value = tracker.settings.defaultEnd;
     wtAutofillNextShiftForDate();
   }
-  $('newStart')._wtUpdateGhost?.();
-  $('newEnd')._wtUpdateGhost?.();
+  syncValue($('newStart'));
+  syncValue($('newEnd'));
 }
 
 function updateOrderToggleUi() {
@@ -176,7 +176,7 @@ function updateOrderToggleUi() {
   $('orderCountLabel').textContent = 'Заказы';
   wtSetVisible($('noTimeHint'),!$('newTrackTime').checked && checked,{duration:345});
   input.disabled = !checked;
-  input._wtUpdateGhost?.();
+  syncValue(input);
   updateOrderShiftsUi();
 }
 
@@ -222,7 +222,7 @@ function updateOrderShiftsUi(){
   if(active&&(!Number.isFinite(Number($('newOrderShiftCount').value)) || Number($('newOrderShiftCount').value)<1)){
     $('newOrderShiftCount').value=1;
   }
-  $('newOrderShiftCount')._wtUpdateGhost?.();
+  syncValue($('newOrderShiftCount'));
 }
 
 function adjustOrderShifts(delta){

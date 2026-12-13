@@ -119,7 +119,7 @@ function bindEvents() {
   $('newOrderShiftCount').addEventListener('change',()=>{
     const el=$('newOrderShiftCount');
     el.value=String(Math.max(1,Math.floor(Number(el.value)||1)));
-    el._wtUpdateGhost?.();
+    syncValue(el);
   });
   $('shiftMinusBtn').addEventListener('click',()=>adjustOrderShifts(-1));
   $('shiftPlusBtn').addEventListener('click',()=>adjustOrderShifts(1));
@@ -128,7 +128,7 @@ function bindEvents() {
   $('newOrderCount').addEventListener('change',()=>{
     const input=$('newOrderCount');
     input.value=String(Math.max(1,Math.floor(Number(input.value)||1)));
-    input._wtUpdateGhost?.();
+    syncValue(input);
   });
   $('newTrackTime').addEventListener('change', updateNewTimeUi);
   $('newDate').addEventListener('change',()=>{wtClearAddConfirmation();updateNewDateLabel();wtAutofillNextShiftForDate();wtUpdateSalarySummary();});

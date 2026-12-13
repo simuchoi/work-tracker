@@ -54,7 +54,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  border: 1px solid var(--border);
+  border: var(--wt-card-border);
   border-radius: 13px;
   background: var(--bg);
   color: var(--text);
@@ -76,7 +76,7 @@
   flex-direction: column;
   justify-content: center;
   align-items: center;
-  border: 1px solid var(--border);
+  border: var(--wt-card-border);
   border-radius: 13px;
   background: var(--bg);
   cursor: pointer;
@@ -166,7 +166,7 @@
 
 .new-entry-card #noTimeHint {
   font-size: 11px;
-  margin: 0 0 var(--wt-vertical-gap) !important;
+  margin: 0 0 var(--wt-field-spacing) !important;
 }
 
 .new-entry-card #newTimeFields>.field-unit {
@@ -218,7 +218,7 @@
 
 .new-entry-card .field-label {
   margin-bottom: 7px !important;
-  font-weight: 600 !important;
+  font-weight: 600;
 }
 
 .new-entry-card .inline-toggle-row :is(.time-mode-toggle, .order-toggle-bar):active,
@@ -266,7 +266,7 @@
   height: 50px !important;
   border-radius: 14px !important;
   font-size: 15px !important;
-  font-weight: 650 !important;
+  font-weight: 650;
   box-shadow: 0 3px 10px rgba(32,132,89,.12) !important;
 }
 
@@ -358,7 +358,7 @@
   max-width: 100%;
   margin: 0;
   box-sizing: border-box;
-  border: 1px solid var(--border);
+  border: var(--wt-card-border);
   background: var(--bg);
   color: var(--text);
   text-align: left;
@@ -594,14 +594,9 @@ html:has(#newNotes:focus) {
 
 .new-entry-card {
   overflow-anchor: none;
-  border-radius: 20px !important;
+  border-radius: var(--radius) !important;
   padding: 14px;
   background: var(--card);
-  --wt-field-h: 46px;
-  --wt-button-w: 44px;
-  --wt-control-gap: 8px;
-  --wt-row-gap: 10px;
-  --wt-vertical-gap: 10px;
 }
 
 .new-entry-card #newTimeFields {
@@ -615,7 +610,7 @@ html:has(#newNotes:focus) {
 .new-entry-card #newTimeFields > .wt-time-part {
   display: flow-root;
   box-sizing: border-box;
-  margin: 0 0 var(--wt-vertical-gap,9px) !important;
+  margin: 0 0 var(--wt-field-spacing) !important;
   padding: 0;
   min-width: 0;
   min-height: 0 !important;
@@ -679,9 +674,6 @@ html:has(#newNotes:focus) {
     letter-spacing: -.45px;
   }
 
-  .new-entry-card {
-    --wt-control-gap: 6px;
-  }
 }
 
 .new-entry-card :is(.time-stepper-btn,.date-stepper-btn,.counter-btn,.date-stepper-center),
@@ -771,16 +763,10 @@ html:has(#newNotes:focus) {
 }
 
 #viewMain .new-entry-card {
-  --wt-journal-gap: 10px;
   --wt-journal-inline-trim: 3px;
   border-width: 1px !important;
   border-style: solid !important;
-  --wt-top-outer-radius: 20px;
-  --wt-top-inner-radius: 19px;
-  --wt-nav-gap: 10px;
-  --wt-nav-width: 53px;
-  --wt-top-control-radius: calc(var(--wt-top-inner-radius) - var(--wt-nav-gap));
-  border-radius: var(--wt-top-outer-radius) !important;
+  border-radius: var(--radius) !important;
   --wt-date-horizontal-inset: 14px;
 }
 
@@ -795,7 +781,7 @@ html:has(#newNotes:focus) {
 
 /* Consistent reveal gaps while keeping the existing single-panel animations. */
 #viewMain .new-entry-card #newTimeFields > .wt-time-part:not(:last-child) {
-  margin-bottom: var(--wt-journal-gap) !important;
+  margin-bottom: var(--wt-field-spacing) !important;
 }
 
 #viewMain .new-entry-card #newTimeFields > .wt-time-part:last-child {
@@ -805,7 +791,6 @@ html:has(#newNotes:focus) {
 @media (max-width:355px) {
   #viewMain .new-entry-card {
     --wt-journal-inline-trim: 1px;
-    --wt-nav-width: 46px;
     --wt-date-horizontal-inset: 12px;
   }
 }
@@ -1005,7 +990,7 @@ input[type="date"]:not(.date-stepper-center input),
     --wt-selected-date-edge: var(--wt-tier-edge,var(--wt-tier-gray-edge));
     --wt-edge-hue: var(--wt-selected-date-hue,var(--wt-tier-gray-edge));
     background: var(--card) !important;
-    border: 1px solid var(--border) !important;
+    border: var(--wt-card-border) !important;
   }
 }
 

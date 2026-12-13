@@ -58,7 +58,7 @@
 #viewSettings #salaryPeriodUnitSelect {
   display: block;
   background: var(--card);
-  border: 1px solid var(--border);
+  border: var(--wt-card-border);
   color: var(--text);
   font-weight: 650 !important;
   padding: 0 23px !important;

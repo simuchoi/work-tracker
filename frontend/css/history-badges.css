@@ -387,7 +387,7 @@ html[data-theme="dark"] #viewMain .swipe-row.wt-day-off .entry-summary-date > .d
 html[data-theme="dark"] #viewMain .swipe-row:has(> .day-card.is-day-off) .entry-summary-date > .day-badge {
   background: var(--bg) !important;
   color: var(--text-sec) !important;
-  border: 1px solid var(--border);
+  border: var(--wt-card-border);
   box-shadow: inset 0 0 0 1px color-mix(in srgb,currentColor 12%,transparent);
   opacity: 1 !important;
 }

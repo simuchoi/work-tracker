@@ -461,3 +461,42 @@ test('Moving, grouping, deleting and restoring entries preserves date order and 
   const pair = ['2026-03-02', '2026-02-01'];
   assert.deepEqual(result, [[pair, '6ч 00м'], [all, true, false], pair, all, ['2026-02-01']]);
 });
+
+test('iPhone fields stay in sync and period captions replace previous dates', async t => {
+  const page = await openApp(t, { standalone: true, seed: example });
+  const result = await page.evaluate(() => {
+    wtInitializeValueFields();
+    wtInitializeValueFields();
+    const start = $('newStart');
+    start.value = '10:15';
+    start.dispatchEvent(new Event('input', { bubbles: true }));
+    const counts = ['day', 'week', 'all', 'day'].map(unit => {
+      tracker.settings.salaryPeriodUnit = unit;
+      wtUpdateSalarySummary();
+      return [$('salaryPeriodSummaryLabel').querySelectorAll('time').length, $('salaryNextBtn').disabled];
+    });
+    return {
+      nested: !!start.closest('.wt-value-shell .wt-value-shell'),
+      text: start.parentElement.querySelector('.wt-value-ghost').textContent,
+      counts
+    };
+  });
+  assert.deepEqual(result, {
+    nested: false, text: '10:15', counts: [[1, false], [2, false], [0, true], [1, false]]
+  });
+});
+
+test('Period cards inherit the press tint of the selected theme', async t => {
+  const page = await openApp(t, { standalone: true, seed: example });
+  const tints = await page.evaluate(() => {
+    switchView('periods');
+    const card = document.querySelector('#weeklyListContainer .swipe-row');
+    return ['dark', 'light', 'dark'].map(theme => {
+      setTheme(theme);
+      return getComputedStyle(card).getPropertyValue('--wt-pressed-tint').replace(/\s/g, '');
+    });
+  });
+  assert.equal(tints[0], tints[2]);
+  assert.notEqual(tints[0], tints[1]);
+  assert.ok(tints.every(Boolean));
+});

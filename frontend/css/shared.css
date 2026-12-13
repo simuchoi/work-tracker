@@ -1,114 +1,3 @@
-:root {
-  --warning: #ff9500;
-  --warning-light: #fff2e0;
-  --safe-bottom: env(safe-area-inset-bottom, 16px);
-  color-scheme: light;
-  --bg: #f5f6f8;
-  --card: #fff;
-  --primary: #3267eb;
-  --primary-light: #eef3ff;
-  --text: #16181e;
-  --border: #e8eaf0;
-  --success: #1f9b63;
-  --success-light: #e9f7f0;
-  --danger: #de4152;
-  --danger-light: #fff0f1;
-  --wt-field-h: 48px;
-  --wt-row-gap: 12px;
-  --wt-label-w: 72px;
-  --wt-button-w: 42px;
-  --wt-control-gap: 8px;
-  --wt-pressed-tint: rgba(118,160,255,.17);
-  --wt-action-blue: #365fbd;
-  --wt-action-green: #22855e;
-  --wt-delete-bg: #d72e45;
-  --wt-delete-ready-bg: #bf2630;
-  --wt-save-red: #c33d52;
-  --wt-save-green: #22855e;
-  --wt-ui-font: "SFMono-Regular","SF Mono",Menlo,Monaco,"DejaVu Sans Mono",Consolas,"Liberation Mono",monospace;
-  --wt-motion-fast: 120ms;
-  --wt-motion-slow: 340ms;
-  --wt-spring: cubic-bezier(.22,1.16,.36,1);
-  --wt-decel: cubic-bezier(.2,.8,.2,1);
-  --wt-text-spring: var(--wt-spring);
-  --wt-ease-out: var(--wt-decel);
-  --wt-press-in: 70ms;
-  --wt-press-out: 230ms;
-  --text-sec: #697282;
-  --radius: 20px;
-  --wt-control-radius: 12px;
-  --panel-shadow: 0 2px 8px rgba(20,28,48,.025);
-  --wt-neutral-button-active: color-mix(in srgb,var(--bg) 85%,var(--text) 15%);
-  --wt-period-radius: 20px;
-  --wt-period-shadow: 0 2px 14px rgba(19,29,54,.025);
-  --wt-period-gap: 10px;
-  --wt-field-focus: #80b9f3;
-  --wt-field-focus-glow: color-mix(in srgb,var(--wt-field-focus) 22%,transparent);
-  --wt-jchip-time-text: #2868ad;
-  --wt-jchip-time-bg: #eaf3ff;
-  --wt-jchip-salary-text: #247d48;
-  --wt-jchip-salary-bg: #e9f7ee;
-  --wt-jchip-count-text: #69717c;
-  --wt-jchip-count-bg: #f0f2f5;
-  --wt-jchip-orders-text: #b53b46;
-  --wt-jchip-orders-bg: #fde9eb;
-  --wt-jchip-shifts-text: #b96a12;
-  --wt-jchip-shifts-bg: #fff0dc;
-  --wt-day-off-chip-bg: color-mix(in srgb,var(--danger-light) 82%,var(--danger) 18%);
-  --wt-day-off-chip-edge: color-mix(in srgb,var(--danger) 26%,var(--border));
-  --wt-nested-bg: #e8eaed;
-  --wt-nested-border: #d9dce1;
-  --wt-nested-shadow: 0 2px 8px rgba(24,29,37,.045);
-  --wt-stroke-width: 1px;
-  --wt-period-frame: 1px solid var(--border);
-  --wt-rarity-card: #e7eaee;
-  --wt-rarity-field: #dfe4eb;
-  --wt-rarity-control: #d9dfe7;
-  --wt-field-spacing: 10px;
-}
-
-html[data-theme="dark"] {
-  --warning: #ff9f0a;
-  --warning-light: #33230a;
-  color-scheme: dark;
-  --bg: #101216;
-  --card: #1c2027;
-  --primary: #76a0ff;
-  --primary-light: #222e47;
-  --text: #f2f4f8;
-  --border: #303640;
-  --success: #53d09a;
-  --success-light: #17372a;
-  --danger: #ff6c7d;
-  --danger-light: #41242c;
-  --wt-action-blue: #365fbd;
-  --wt-action-green: #258963;
-  --wt-save-red: #b83b53;
-  --wt-save-green: #258963;
-  --text-sec: #aab1bd;
-  --panel-shadow: none;
-  --wt-field-focus: #78b8f4;
-  --wt-field-focus-glow: color-mix(in srgb,var(--wt-field-focus) 24%,transparent);
-  --wt-jchip-time-text: #95c7fa;
-  --wt-jchip-time-bg: #203247;
-  --wt-jchip-salary-text: #87d7a1;
-  --wt-jchip-salary-bg: #1c3427;
-  --wt-jchip-count-text: #babdc4;
-  --wt-jchip-count-bg: #2c2e32;
-  --wt-jchip-orders-text: #ff9ba5;
-  --wt-jchip-orders-bg: #47272d;
-  --wt-jchip-shifts-text: #ffc06a;
-  --wt-jchip-shifts-bg: #43311a;
-  --wt-day-off-chip-bg: color-mix(in srgb,var(--danger-light) 78%,var(--danger) 22%);
-  --wt-day-off-chip-edge: color-mix(in srgb,var(--danger) 34%,var(--border));
-  --wt-nested-bg: #14171c;
-  --wt-nested-border: #353940;
-  --wt-nested-shadow: 0 2px 9px rgba(0,0,0,.12);
-  --wt-rarity-card: #242a33;
-  --wt-rarity-field: #303640;
-  --wt-rarity-control: #303742;
-}
-
 * {
   box-sizing: border-box;
   margin: 0;
@@ -169,7 +58,7 @@ input[type="number"],
 input[type="text"],
 select {
   width: 100%;
-  border: 1px solid var(--border);
+  border: var(--wt-card-border);
   font-size: 16px;
   outline: none;
   appearance: none;
@@ -274,7 +163,7 @@ body {
 }
 
 .card-box {
-  border: 1px solid var(--border);
+  border: var(--wt-card-border);
   border-radius: var(--radius);
   padding: 17px;
   margin-bottom: 14px;
@@ -318,7 +207,7 @@ input[type="number"],
 input[type="text"],
 select {
   height: 44px;
-  border-radius: 12px;
+  border-radius: var(--wt-control-radius);
   background: var(--bg);
   border-color: var(--border);
   min-width: 0;
@@ -395,7 +284,7 @@ html[data-theme="dark"] .bottom-dock {
   min-width: 0;
   justify-content: center;
   min-height: 40px !important;
-  align-items: center !important;
+  align-items: center;
 }
 
 #monthFilterSelect {
@@ -447,14 +336,6 @@ select:focus-visible {
   outline-offset: 2px;
 }
 
-@media (max-width:365px) {
-  :root {
-    --wt-label-w: 62px;
-    --wt-button-w: 38px;
-    --wt-control-gap: 6px;
-  }
-}
-
 @media (hover:hover) {
   .btn-submit:hover {
     filter: brightness(1.055);
@@ -477,10 +358,6 @@ button:active:not(:disabled) {
 
 .btn-submit:active:not(:disabled) {
   transform: scale(.977);
-}
-
-html:not([data-theme="dark"]) {
-  --wt-pressed-tint: rgba(50,103,235,.12);
 }
 
 /* Prevent accidental long-press text selection, but keep actual inputs usable. */
@@ -580,15 +457,9 @@ body {
 }
 
 /* Keep the dock state meaningful with no marker, pulse, or misleading blue. */
-#wtSaveShortcutBtn,
-#wtSaveShortcutBtn.needs-save {
+#wtSaveShortcutBtn {
   color: #fff !important;
   border: 0 !important;
-}
-
-#wtSaveShortcutBtn.wt-save-needs.needs-save {
-  background: var(--wt-save-red) !important;
-  box-shadow: 0 6px 18px rgba(170,45,68,.18) !important;
 }
 
 #wtSaveShortcutBtn.wt-save-needs {
@@ -596,8 +467,8 @@ body {
   box-shadow: 0 3px 10px rgba(170,45,68,.1) !important;
 }
 
-#wtSaveShortcutBtn:is(.wt-save-saved, .wt-save-confirmed) {
-  background: var(--wt-save-green) !important;
+#wtSaveShortcutBtn.wt-save-saved {
+  background: var(--wt-action-green) !important;
   box-shadow: 0 3px 10px rgba(28,127,87,.1) !important;
 }
 
@@ -610,7 +481,7 @@ body {
 
 .wt-currency-glyph {
   font-family: var(--wt-ui-font) !important;
-  font-weight: 800 !important;
+  font-weight: 800;
   font-variant-numeric: tabular-nums;
   font-size: 1em;
   line-height: inherit;
@@ -700,7 +571,7 @@ button:disabled {
 }
 
 #monthFilterSelect {
-  border-radius: 12px !important;
+  border-radius: var(--wt-control-radius) !important;
 }
 
 button:not(:disabled) {
@@ -752,7 +623,7 @@ button:is(.wt-pressed,:active)>.wt-press-label {
 
 #summaryGrid {
   margin-top: 0 !important;
-  margin-bottom: var(--wt-period-gap) !important;
+  margin-bottom: var(--wt-field-spacing) !important;
 }
 
 :is(#viewWeekly, #viewMonthly).wt-tab-enter {
@@ -765,9 +636,9 @@ button:is(.wt-pressed,:active)>.wt-press-label {
 
 #ordersShiftsSummaryTile {
   display: flex !important;
-  flex-direction: column !important;
-  align-items: stretch !important;
-  justify-content: center !important;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: center;
 }
 
 #viewWeekly,
@@ -816,30 +687,6 @@ select,
 }
 
 /* Light appearance: neutral recessed values, saturated semantic accents. */
-html[data-theme="light"] {
-  --bg: #edf0f4;
-  --card: #ffffff;
-  --text: #192333;
-  --text-sec: #505c6d;
-  --border: #c9d1dc;
-  --primary: #135bc9;
-  --primary-light: #dceaff;
-  --success: #067747;
-  --success-light: #ceefdc;
-  --danger: #bb2946;
-  --danger-light: #ffdce3;
-  --warning: #985000;
-  --warning-light: #ffdfad;
-  --wt-off-label-bg: #ffc1ce;
-  --wt-off-label-text: #92243c;
-  --wt-off-label-border: #db8d9e;
-  --wt-field-face: #dfe5ec;
-  --wt-field-focus: #3874bc;
-  --wt-pressed-tint: rgba(44,48,54,.11);
-  --wt-history-press: var(--wt-pressed-tint);
-  --wt-neutral-button-active: #d5dbe1;
-}
-
 html[data-theme="light"] ::selection {
   color: var(--text);
   background: #cbd1d8;
@@ -852,8 +699,8 @@ html[data-theme="light"] #confirmTypedInput {
 @layer journal-navigation {
   .journal-nav {
     --nav-height: 68px;
-    --nav-side: 53px;
-    --nav-gap: 10px;
+    --nav-side: var(--wt-nav-width);
+    --nav-gap: var(--wt-field-spacing);
     display: grid !important;
     grid-template-columns: var(--nav-side) minmax(0,1fr) var(--nav-side) !important;
     grid-template-rows: var(--nav-height) !important;
@@ -866,12 +713,6 @@ html[data-theme="light"] #confirmTypedInput {
     border: 0 !important;
     background: transparent !important;
     box-shadow: none !important;
-  }
-
-  @media (max-width:355px) {
-    .journal-nav {
-      --nav-side: 46px;
-    }
   }
 
   .journal-nav > * {

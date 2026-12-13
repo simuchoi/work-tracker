@@ -5,7 +5,7 @@
 }
 
 .stat-tile {
-  border: 1px solid var(--border);
+  border: var(--wt-card-border);
   border-radius: var(--radius);
   min-width: 0;
   overflow: hidden;
@@ -159,7 +159,7 @@
   white-space: nowrap !important;
   font-family: -apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text",Roboto,Helvetica,Arial,sans-serif !important;
   font-size: clamp(20px,6vw,26px) !important;
-  font-weight: 750 !important;
+  font-weight: 750;
   letter-spacing: -.55px !important;
   text-shadow: none;
   font-variant-numeric: tabular-nums;
@@ -263,8 +263,8 @@
 
 #summaryGrid > .stat-tile {
   box-sizing: border-box;
-  border: var(--wt-period-frame) !important;
-  border-radius: var(--wt-period-radius) !important;
+  border: var(--wt-card-border) !important;
+  border-radius: var(--radius) !important;
   background: var(--card) !important;
   box-shadow: var(--wt-period-shadow) !important;
 }

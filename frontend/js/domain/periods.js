@@ -1,7 +1,8 @@
 "use strict";
 
 /** Calendar salary ranges follow the configured week start. Reports use ISO weeks.
- * @param {ReturnType<typeof defaultSettings>} preferences @param {number} offset @param {Date} today */
+ * @param {ReturnType<typeof defaultSettings>} preferences @param {number} offset @param {Date} today
+ * @returns {{unit:'all', from:null, to:null} | {unit:Exclude<SalaryUnit,'all'>, from:string, to:string}} */
 function salaryPeriod(preferences, offset, today) {
   const unit = preferences.salaryPeriodUnit;
   const y = today.getFullYear(), m = today.getMonth(), d = today.getDate();

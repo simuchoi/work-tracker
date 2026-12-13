@@ -11,7 +11,7 @@
 
 .counter-btn,
 .time-stepper-btn {
-  border: 1px solid var(--border);
+  border: var(--wt-card-border);
   font-weight: 600;
   display: flex;
   align-items: center;
@@ -138,7 +138,7 @@
   padding: 0;
   margin: 0;
   background: var(--bg);
-  border: 1px solid var(--border);
+  border: var(--wt-card-border);
   font-size: 23px;
 }
 
@@ -189,7 +189,7 @@
   padding: 0 8px;
   margin: 0;
   box-sizing: border-box;
-  border: 1px solid var(--border) !important;
+  border: var(--wt-card-border) !important;
   border-radius: 13px !important;
   background: var(--bg) !important;
   color: var(--text);
@@ -240,7 +240,7 @@ html[data-theme="light"] #viewMain .new-entry-card :is(.time-stepper,.counter-wr
   padding: 0 !important;
   margin: 0 !important;
   background: var(--bg);
-  border: 1px solid var(--border);
+  border: var(--wt-card-border);
   color: var(--text);
   font-size: 23px;
 }
@@ -256,7 +256,7 @@ html[data-theme="light"] #viewMain .new-entry-card :is(.time-stepper,.counter-wr
   padding: 0 8px !important;
   margin: 0 !important;
   box-sizing: border-box;
-  border: 1px solid var(--border) !important;
+  border: var(--wt-card-border) !important;
   border-radius: 13px !important;
   background: var(--bg) !important;
   color: var(--text);

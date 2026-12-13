@@ -21,6 +21,7 @@
 <!-- Полностью автономная версия: манифест и service worker не требуются для просмотра файла. -->
 <link rel="apple-touch-icon" href="assets/icon.png">
 <link rel="icon" href="assets/icon.png" type="image/png">
+<link rel="stylesheet" href="css/tokens.css">
 <link rel="stylesheet" href="css/shared.css">
 <link rel="stylesheet" href="css/earnings-tiers.css">
 <link rel="stylesheet" href="css/navigation.css">
@@ -52,7 +53,7 @@
 
   <div class="wt-app-chrome">
     <div class="top-header">
-      <div class="app-brand"><div class="app-title">Work Tracker <span class="version-mark">6.52</span></div></div>
+      <div class="app-brand"><div class="app-title">Work Tracker <span class="version-mark">6.53</span></div></div>
       <div class="save-pill save-pill-ok" id="saveIndicator" role="status" aria-live="polite">Загрузка…</div>
     </div>
 
@@ -113,7 +114,6 @@
           </div>
           <button type="button" class="wt-salary-arrow" id="salaryNextBtn" aria-label="Следующий период">›</button>
         </div>
-        <div id="salaryPeriodRangeLabel" hidden></div>
       </div>
     </div>
   </div>
@@ -451,6 +451,7 @@
 <script src="js/backup.js"></script>
 <script src="js/database.js"></script>
 <script src="js/storage.js"></script>
+<script src="js/values.js"></script>
 <script src="js/interface.js"></script>
 <script src="js/navigation.js"></script>
 <script src="js/earnings.js"></script>

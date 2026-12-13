@@ -132,7 +132,7 @@
 /* Settings: every row uses a full-size, inset control rather than separator lines. */
 #viewSettings .card-box {
   padding: 16px !important;
-  border-radius: 20px;
+  border-radius: var(--radius);
   margin-bottom: 14px;
 }
 
@@ -199,7 +199,7 @@
 
 #viewSettings .settings-inline-row :is(select,input[type=time]),
 #viewSettings .settings-inline-row :is(.wt-settings-toggle-field, .rate-entry-fields) {
-  border-radius: 12px !important;
+  border-radius: var(--wt-control-radius) !important;
 }
 
 #viewSettings .settings-inline-row > :is(select,input[type=time],.wt-settings-toggle-field,.rate-entry-fields,.wt-value-shell) {
@@ -290,7 +290,7 @@ html:has(#hourlyRateInput:focus) {
 
 #viewSettings .hourly-rate-row #rateCurrencySelect option {
   font-family: var(--wt-ui-font) !important;
-  font-weight: 800 !important;
+  font-weight: 800;
   font-variant-numeric: tabular-nums;
 }
 
@@ -400,9 +400,9 @@ html:has(#hourlyRateInput:focus) {
 }
 
 #viewSettings .settings-inline-row :is(select,input[type=time],input[type=number]) {
-  border-radius: 12px !important;
+  border-radius: var(--wt-control-radius) !important;
   font-size: 16px !important;
-  font-weight: 600 !important;
+  font-weight: 600;
 }
 
 #viewSettings .wt-settings-toggle-field:focus-within {
@@ -420,27 +420,27 @@ html:has(#hourlyRateInput:focus) {
 /* Larger left-side descriptors and truly centered text regardless of Safari arrows. */
 #viewSettings .settings-inline-row>.field-label {
   font-size: 14px !important;
-  font-weight: 600 !important;
+  font-weight: 600;
 }
 
 #viewSettings :is(.settings-inline-row, .wt-salary-period-fields)>select {
-  text-align: center !important;
+  text-align: center;
   text-align-last: center;
   padding-left: 9px !important;
   padding-right: 9px !important;
   letter-spacing: 0 !important;
   font-size: 16px !important;
-  font-weight: 600 !important;
+  font-weight: 600;
 }
 
 #viewSettings .hourly-rate-row #hourlyRateInput {
-  text-align: center !important;
+  text-align: center;
   padding-left: 6px !important;
   padding-right: 6px !important;
 }
 
 #viewSettings .settings-inline-row>input[type="time"] {
-  text-align: center !important;
+  text-align: center;
   padding-left: 10px !important;
   padding-right: 10px !important;
   font-variant-numeric: tabular-nums;
@@ -468,7 +468,7 @@ html:has(#hourlyRateInput:focus) {
 }
 
 #viewSettings .settings-inline-row>.wt-value-shell>input[type="time"] {
-  text-align: center !important;
+  text-align: center;
 }
 
 @media (max-width:355px) {
@@ -484,7 +484,7 @@ html:has(#hourlyRateInput:focus) {
 }
 
 #viewSettings .rate-entry-fields > :is(input, select) {
-  border: 1px solid var(--border);
+  border: var(--wt-card-border);
   border-radius: var(--wt-control-radius);
   background: var(--card);
   color: var(--text);
@@ -565,7 +565,7 @@ html:has(#hourlyRateInput:focus) {
   width: 100% !important;
   height: 46px !important;
   min-height: 46px !important;
-  border-radius: 12px !important;
+  border-radius: var(--wt-control-radius) !important;
   background: var(--card) !important;
   transition: background-color .25s ease,border-color .25s ease,box-shadow .25s ease !important;
 }

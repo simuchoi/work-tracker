@@ -1,6 +1,6 @@
 .agg-card {
   background: var(--card);
-  border: 1px solid var(--border);
+  border: var(--wt-card-border);
   border-radius: var(--radius);
   padding: 16px;
   box-shadow: var(--panel-shadow);
@@ -11,7 +11,7 @@
 .wt-period-list {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: var(--wt-field-spacing) var(--wt-period-gap);
+  gap: var(--wt-field-spacing);
   margin: 0;
   padding: 0;
 }
@@ -26,8 +26,8 @@
   width: 100%;
   margin: 0;
   padding: 15px !important;
-  border: 1px solid var(--border) !important;
-  border-radius: 20px !important;
+  border: var(--wt-card-border) !important;
+  border-radius: var(--radius) !important;
   background: var(--card) !important;
   box-shadow: var(--panel-shadow);
   overflow: hidden;
@@ -43,11 +43,11 @@
 /* 4.11 — compact swipe-to-trash summaries and consistent touch areas */
 .wt-agg-swipe {
   margin-bottom: 11px;
-  border: 1px solid var(--border) !important;
+  border: var(--wt-card-border) !important;
   overflow: hidden !important;
   isolation: isolate;
   background: var(--card) !important;
-  border-radius: 20px !important;
+  border-radius: var(--radius) !important;
 }
 
 .wt-agg-swipe .wt-agg-swipe-card {
@@ -68,34 +68,10 @@
   }
 }
 
-/* Give headings a real two-column layout instead of absolutely positioning
-   the handle over the week/month title or its date range. */
-.wt-agg-swipe .wt-agg-top {
-  display: grid;
-  grid-template-columns: minmax(0,1fr) 42px;
-  align-items: stretch;
-  gap: 12px;
-  min-width: 0;
-  width: 100%;
-  margin: 0 0 12px;
-}
-
-@media (max-width:355px) {
-  .wt-agg-swipe .wt-agg-top {
-    grid-template-columns: minmax(0,1fr) 40px;
-    gap: 8px;
-    margin-bottom: 10px;
-  }
-}
-
-.wt-agg-swipe .wt-agg-top {
-  column-gap: 10px;
-}
-
 #viewPeriods .wt-period-list > .wt-agg-swipe {
   box-sizing: border-box;
-  border: var(--wt-period-frame) !important;
-  border-radius: var(--wt-period-radius) !important;
+  border: var(--wt-card-border) !important;
+  border-radius: var(--radius) !important;
   background: var(--card) !important;
   box-shadow: var(--wt-period-shadow) !important;
   width: 100%;
@@ -125,7 +101,7 @@
   top: auto;
   z-index: 1 !important;
   grid-template-columns: repeat(4,minmax(0,1fr));
-  margin: 0 0 var(--wt-period-gap,10px);
+  margin: 0 0 var(--wt-field-spacing);
   box-shadow: none !important;
   --tab-index: 0;
 }
@@ -153,7 +129,7 @@
 
 /* Primary navigation and period navigation */
 #viewPeriods .wt-period-tabs {
-  border: 1px solid var(--border) !important;
+  border: var(--wt-card-border) !important;
 }
 
 /* The stationary row owns the border during a swipe. */
@@ -222,15 +198,6 @@ html[data-theme] #viewPeriods .wt-agg-swipe::after {
   content: none;
 }
 
-/* Period header now occupies only one column; no invisible slot for a grip. */
-html[data-theme] #viewPeriods .wt-agg-swipe .wt-agg-top {
-  display: block !important;
-  width: 100%;
-  margin: 0;
-  padding: 0 !important;
-  grid-template-columns: minmax(0,1fr);
-}
-
 /* Same compact top/bottom rhythm on week, month, year, and all-time cards. */
 html[data-theme] #viewPeriods .wt-period-pane .wt-agg-swipe > .wt-agg-swipe-card[data-dominant-tier] {
   box-sizing: border-box;
@@ -260,7 +227,7 @@ html[data-theme] #viewPeriods .wt-period-pane .wt-agg-swipe:has(> .wt-agg-swipe-
   position: relative !important;
   isolation: isolate;
   overflow: hidden !important;
-  border-radius: 20px !important;
+  border-radius: var(--radius) !important;
   padding: 0 !important;
   margin: 0;
   contain: paint;
@@ -292,12 +259,6 @@ html[data-theme] #viewPeriods .wt-period-pane .wt-agg-swipe:has(> .wt-agg-swipe-
 
 .wt-agg-swipe.swipe-ready > .wt-period-delete {
   background: var(--wt-delete-ready-bg);
-}
-
-#viewPeriods .wt-agg-top {
-  display: flex !important;
-  flex-direction: column;
-  gap: 8px;
 }
 
 #viewPeriods .wt-period-tier-name {
@@ -341,7 +302,7 @@ html[data-theme] #viewPeriods .wt-period-pane .wt-agg-swipe:has(> .wt-agg-swipe-
 }
 
 #viewPeriods .wt-period-entry {
-  border: 1px solid var(--border);
+  border: var(--wt-card-border);
   background: var(--wt-rarity-field);
   border-radius: 13px;
   overflow: hidden;
@@ -394,7 +355,7 @@ html[data-theme] #viewPeriods .wt-period-pane .wt-agg-swipe:has(> .wt-agg-swipe-
   max-height: 54px;
   width: 100%;
   background: var(--bg);
-  border: 1px solid var(--border);
+  border: var(--wt-card-border);
   border-radius: 11px;
 }
 
@@ -532,7 +493,7 @@ html[data-theme] #viewPeriods .wt-agg-swipe .wt-period-summary :is(.wt-card-time
   white-space: normal !important;
   font-size: 11px !important;
   line-height: 1.35 !important;
-  font-weight: 650 !important;
+  font-weight: 650;
 }
 
 html[data-theme] #viewPeriods .wt-agg-swipe .wt-period-days {
@@ -594,7 +555,7 @@ html[data-theme] #viewPeriods .wt-period-entry-head :is(.entry-summary-metrics, 
 
 html[data-theme] #viewPeriods .wt-period-entry-head :is(.wt-card-time-value,.entry-chip) {
   font-size: 10.5px !important;
-  font-weight: 650 !important;
+  font-weight: 650;
   padding: 5px 8px !important;
   line-height: 1.35 !important;
   border-radius: 9px !important;

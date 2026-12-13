@@ -15,7 +15,7 @@
   min-height: var(--wt-settings-field-height);
   max-height: var(--wt-settings-field-height);
   overflow: hidden;
-  border: 1px solid var(--border);
+  border: var(--wt-card-border);
   border-radius: var(--wt-control-radius);
   background: var(--bg);
   outline: none;

@@ -1,5 +1,12 @@
 "use strict";
 
+/** @param {string} id */
+function requiredElement(id) {
+  const node = $(id);
+  if (!node) throw Error('Missing element #' + id);
+  return node;
+}
+
 function wtUpdateSalarySummary() {
   const { settings, salaryOffset } = tracker;
   const period = salaryPeriod(settings, salaryOffset, new Date());
@@ -8,19 +15,17 @@ function wtUpdateSalarySummary() {
     active.filter(item => item.date >= period.from && item.date <= period.to);
   const totals = entryTotals(selected, settings);
   setText('totalHoursDisplay',formatHM(totals.minutes));
-  setText('totalDecimalDisplay',formatDec(totals.minutes)+' дес. ч.');
   setText('totalOrdersDisplay',String(totals.orders));
-  $('orderShiftsSummaryColumn').hidden=settings.orderShiftsEnabled===false;
+  requiredElement('orderShiftsSummaryColumn').hidden=settings.orderShiftsEnabled===false;
   setText('totalOrderShiftsDisplay',String(totals.orderShifts));
-  setText('daysOrdersDisplay', totals.orderDays + ' дн. с заказами');
 
   const salaryEnabled = settings.hourlyRateEnabled !== false;
   const hasRate = (salaryEnabled && (limitRate(settings.hourlyRate) || limitRate(settings.orderPrice))) ||
     active.some(item => wtEntryEarnings(item) > 0);
-  $('salarySummaryTile').hidden = !salaryEnabled || tracker.currentView !== 'main';
-  const caption=$('salaryPeriodSummaryLabel');
+  const salaryTile = requiredElement('salarySummaryTile');
+  salaryTile.hidden = !salaryEnabled || tracker.currentView !== 'main';
+  const caption=requiredElement('salaryPeriodSummaryLabel');
   const isCurrentPeriod=period.unit==='all'||salaryOffset===0;
-  const salaryTile=$('salarySummaryTile');
   salaryTile.classList.toggle('wt-salary-current',isCurrentPeriod);
   salaryTile.classList.toggle('wt-salary-other',!isCurrentPeriod);
   const periodKey=[period.unit,period.from||'',period.to||''].join('|');
@@ -42,34 +47,30 @@ function wtUpdateSalarySummary() {
     }else{
       const range=document.createElement('span');
       range.className='wt-salary-date-range';
-      const lineFrom=document.createElement('span');
-      lineFrom.className='wt-salary-date-line';
-      const dateFrom=document.createElement('time');
-      dateFrom.dateTime=period.from;
-      dateFrom.textContent=formatDisplayDate(period.from);
-      lineFrom.appendChild(dateFrom);
-      const sep=document.createElement('span');
-      sep.className='wt-salary-range-sep';
-      sep.textContent='—';
-      const lineTo=document.createElement('span');
-      lineTo.className='wt-salary-date-line';
-      const dateTo=document.createElement('time');
-      dateTo.dateTime=period.to;
-      dateTo.textContent=formatDisplayDate(period.to);
-      lineTo.appendChild(dateTo);
-      range.append(lineFrom,sep,lineTo);
+      const line = (/** @type {string} */ value) => {
+        const node = document.createElement('span');
+        node.className = 'wt-salary-date-line';
+        const time = document.createElement('time');
+        time.dateTime = value;
+        time.textContent = formatDisplayDate(value);
+        node.append(time);
+        return node;
+      };
+      const sep = document.createElement('span');
+      sep.className = 'wt-salary-range-sep';
+      sep.textContent = '—';
+      range.append(line(period.from), sep, line(period.to));
       caption.replaceChildren(range);
       caption.setAttribute('aria-label','Период: '+formatCompactDate(period.from)+' — '+formatCompactDate(period.to));
     }
     wtAnimateDateCaption(caption);
   }
-  const range=$('salaryPeriodRangeLabel');
-  range.textContent='';
-  range.hidden=true;
-  $('salaryPrevBtn').disabled=period.unit==='all';
-  $('salaryNextBtn').disabled=period.unit==='all';
+  for (const id of ['salaryPrevBtn', 'salaryNextBtn']) {
+    const button = $(id);
+    if (button instanceof HTMLButtonElement) button.disabled = period.unit === 'all';
+  }
   caption.title=period.from ? formatDisplayDate(period.from)+' — '+formatDisplayDate(period.to) : 'Все записи журнала';
-  const amountNode=$('totalEarningsDisplay');
+  const amountNode=requiredElement('totalEarningsDisplay');
   const rarity=salaryRarity(totals, period.unit, settings);
   if(rarity.tier)salaryTile.dataset.dominantTier=rarity.tier;
   else salaryTile.removeAttribute('data-dominant-tier');
@@ -87,41 +88,46 @@ function wtUpdateSalarySummary() {
 
 const WT_RARITY_FIELD_IDS = TIER_NAMES.slice(1).map(name => 'wtEarnings' + name[0].toUpperCase() + name.slice(1));
 
+/** @param {number} amount */
 function wtEarningsTier(amount) {
   return wtEarningsTierWithThresholds(amount, wtEarningsThresholds(tracker.settings));
 }
 
+/** @param {WorkEntry} item */
 function wtEntryEarnings(item) {
   return entryMetrics(item, tracker.settings).earnings;
 }
 
+/** @param {string} message */
 function wtShowRarityError(message){
-  const hint=$('wtEarningsColorsHint');
+  const hint=requiredElement('wtEarningsColorsHint');
   hint.textContent=message;
   hint.hidden=false;
   hint.classList.add('wt-earnings-error');
 }
 function wtRenderRarityEditor(){
   const unit=tracker.rarityUnit;
-  const rarityTabs=$('wtRarityPeriodTabs');
+  const rarityTabs=requiredElement('wtRarityPeriodTabs');
   rarityTabs.style.setProperty('--tab-index',String(SALARY_UNITS.slice(1).indexOf(unit)));
   document.querySelectorAll('#wtRarityPeriodTabs [data-rarity-unit]').forEach(button=>{
+    if (!(button instanceof HTMLElement)) return;
     const active=button.dataset.rarityUnit===unit;
     button.classList.toggle('active',active);
     button.setAttribute('aria-selected',String(active));
     button.tabIndex=active?0:-1;
   });
   const workDays=wtWorkDaysPerWeek(tracker.settings);
-  $('wtWorkScheduleSelect').value=String(workDays);
-  $('wtRarityWeekCaption').textContent=`день ×${workDays}`;
-  $('wtRarityMonthCaption').textContent=`день ×${workDays*WEEKS_PER_PAY_MONTH}`;
+  const schedule = $('wtWorkScheduleSelect');
+  if (schedule instanceof HTMLSelectElement) schedule.value = String(workDays);
+  requiredElement('wtRarityWeekCaption').textContent=`день ×${workDays}`;
+  requiredElement('wtRarityMonthCaption').textContent=`день ×${workDays*WEEKS_PER_PAY_MONTH}`;
   const thresholds=wtSalaryRarityThresholds(tracker.settings, unit);
   const overrides=wtRarityCustomOverrides(tracker.settings, unit);
   WT_RARITY_FIELD_IDS.forEach((id,index)=>{
     const input=$(id);
-    if(!input)return;
+    if(!(input instanceof HTMLInputElement))return;
     input.value=String(thresholds[index]);
-    input._wtUpdateGhost?.();
+    syncValue(input);
     const isManual=overrides[index]!==null;
     input.dataset.rarityManual=String(isManual);
     input.title=unit==='day'?'Базовый порог':isManual?'Порог задан вручную для этого периода':'Автоматический расчёт от базового порога';
@@ -129,7 +135,7 @@ function wtRenderRarityEditor(){
   });
   const isCustom=overrides.some(value=>value!==null);
   // A short explanation of the automatic scale and manual exceptions.
-  $('wtRarityResetPeriodBtn').hidden=unit==='day'||!isCustom;
-  const hint=$('wtEarningsColorsHint');
+  requiredElement('wtRarityResetPeriodBtn').hidden=unit==='day'||!isCustom;
+  const hint=requiredElement('wtEarningsColorsHint');
   hint.hidden=true;hint.textContent='';hint.classList.remove('wt-earnings-error');
 }

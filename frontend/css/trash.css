@@ -7,7 +7,7 @@
   font-weight: 750;
   cursor: pointer;
   flex-shrink: 0;
-  border-radius: 12px;
+  border-radius: var(--wt-control-radius);
   padding: 0 11px;
 }
 
@@ -71,7 +71,7 @@
   line-height: 1;
   flex-shrink: 0;
   cursor: pointer;
-  border-radius: 12px;
+  border-radius: var(--wt-control-radius);
   color: var(--text);
   font-size: 22px;
 }
@@ -92,7 +92,7 @@
   align-items: center;
   gap: 8px;
   min-width: 0;
-  border: 1px solid var(--border);
+  border: var(--wt-card-border);
   box-shadow: 0 2px 12px rgba(19,29,54,.025);
   padding: 13px 11px;
   margin: 0 0 9px;

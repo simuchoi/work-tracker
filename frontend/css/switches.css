@@ -25,7 +25,7 @@
   display: block;
   position: absolute;
   inset: 0;
-  border-radius: 20px;
+  border-radius: var(--radius);
   background-color: var(--border);
   cursor: pointer;
   transition: background-color 180ms ease !important;
@@ -77,7 +77,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  border: 1px solid var(--border);
+  border: var(--wt-card-border);
   background: var(--bg);
   border-radius: 13px;
   border-color: var(--border);
@@ -178,8 +178,8 @@
 #viewMain .new-entry-card .inline-toggle-row {
   box-sizing: border-box;
   display: grid !important;
-  grid-template-columns: repeat(2,minmax(0,1fr)) !important;
-  align-items: stretch !important;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  align-items: stretch;
   gap: 8px !important;
   margin: 0 0 10px !important;
   min-width: 0 !important;
@@ -388,7 +388,7 @@
   min-height: 48px !important;
   max-height: 48px;
   padding: 0 11px !important;
-  border-radius: 12px !important;
+  border-radius: var(--wt-control-radius) !important;
   background: var(--bg) !important;
   background-clip: padding-box !important;
 }

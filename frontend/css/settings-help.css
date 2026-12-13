@@ -24,7 +24,7 @@
   cursor: pointer;
   font-size: 12px !important;
   line-height: var(--help-title-line-height, 1.25);
-  font-weight: 700 !important;
+  font-weight: 700;
   list-style: none;
   user-select: none;
 }

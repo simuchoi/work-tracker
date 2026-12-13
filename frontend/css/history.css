@@ -141,7 +141,7 @@ html[data-theme="dark"] .day-card.is-weekend {
 }
 
 .swipe-row {
-  border: 1px solid var(--border);
+  border: var(--wt-card-border);
   margin-bottom: 12px;
 }
 
@@ -461,7 +461,7 @@ html[data-theme="dark"] .swipe-row.wt-day-off .day-card {
 }
 
 .wt-day-group {
-  border: 1px solid var(--border);
+  border: var(--wt-card-border);
   background: var(--card);
   border-radius: 21px;
   overflow: hidden;
@@ -479,7 +479,7 @@ html[data-theme="dark"] .swipe-row.wt-day-off .day-card {
   display: block;
   margin: 0;
   border: 0;
-  border-radius: 20px;
+  border-radius: var(--radius);
   padding: 14px 16px 15px;
   color: var(--text);
   text-align: left;
@@ -544,7 +544,7 @@ html[data-theme="dark"] .swipe-row.wt-day-off .day-card {
   display: block;
   padding: 0;
   overflow: hidden !important;
-  border: 1px solid var(--border);
+  border: var(--wt-card-border);
   border-radius: 21px !important;
   box-shadow: var(--panel-shadow,0 4px 16px rgba(0,0,0,.06));
   margin-bottom: 12px;
@@ -557,7 +557,7 @@ html[data-theme="dark"] .swipe-row.wt-day-off .day-card {
   margin: 0;
   padding: 0;
   border: 0;
-  border-radius: 20px !important;
+  border-radius: var(--radius) !important;
   background: var(--card) !important;
 }
 
@@ -571,7 +571,7 @@ html[data-theme="dark"] .swipe-row.wt-day-off .day-card {
   width: 100%;
   padding: 14px 65px 15px 15px;
   position: relative;
-  border-radius: 20px;
+  border-radius: var(--radius);
   background: transparent;
 }
 
@@ -586,7 +586,7 @@ html[data-theme="dark"] .swipe-row.wt-day-off .day-card {
 
 .wt-day-subentry.swipe-row {
   margin: 0;
-  border: 1px solid var(--border);
+  border: var(--wt-card-border);
   border-radius: 18px !important;
   background: var(--danger-light) !important;
   box-shadow: none;
@@ -648,7 +648,7 @@ html[data-theme="dark"] .swipe-row.wt-day-off .day-card {
   width: 100%;
   position: relative;
   margin: 0;
-  border: 1px solid var(--border);
+  border: var(--wt-card-border);
   border-radius: 18px !important;
   overflow: hidden !important;
   background: var(--card) !important;
@@ -797,7 +797,7 @@ html[data-theme="dark"] .swipe-row.wt-day-off .day-card {
   background: var(--card) !important;
   overflow: hidden !important;
   isolation: isolate;
-  border-radius: 20px !important;
+  border-radius: var(--radius) !important;
 }
 
 .entry-summary {

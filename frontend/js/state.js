@@ -7,7 +7,7 @@ const tracker = {
   currentView: 'main',
   currentPeriod: 'weekly',
   salaryOffset: 0,
-  rarityUnit: 'day',
+  rarityUnit: /** @type {Exclude<SalaryUnit, 'all'>} */ ('day'),
   expandedEntries: /** @type {Set<string>} */ (new Set()),
   expandedDays: /** @type {Set<string>} */ (new Set()),
   expandedPeriods: /** @type {Set<string>} */ (new Set()),

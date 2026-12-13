@@ -14,7 +14,7 @@ const WT_TIER_LABELS = {
   gray: 'Обычный', green: 'Необычный', blue: 'Редкий',
   purple: 'Эпический', orange: 'Легендарный', mythic: 'Мифический'
 };
-const TIER_NAMES = Object.keys(WT_TIER_LABELS);
+const TIER_NAMES = /** @type {(keyof typeof WT_TIER_LABELS)[]} */ (Object.keys(WT_TIER_LABELS));
 
 function defaultSettings() {
   return {
