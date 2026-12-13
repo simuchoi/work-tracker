@@ -699,3 +699,58 @@ test('Mixed-currency salary remains scrollable between fixed arrows on a narrow 
   });
   assert.deepEqual(result, { first: true, last: true, scrolled: true, neutral: true, framed: true });
 });
+
+test('Grouped journal entries preserve off-day colors and fit narrow time intervals', async t => {
+  const page = await openApp(t, { standalone: true, seed: { entries: [
+    { id: 'early', date: '2026-03-15', start: '08:15', end: '16:30' },
+    { id: 'late', date: '2026-03-15', start: '17:00', end: '18:30' },
+    { id: 'off1', date: '2026-03-14' },
+    { id: 'off2', date: '2026-03-14' }
+  ] } });
+  await page.setViewportSize({ width: 320, height: 844 });
+  await page.locator('.wt-day-group:not(.wt-day-group-off) .wt-day-group-head').first().click();
+  const interval = page.locator('.wt-subentry-interval').first();
+  await interval.waitFor();
+  assert.ok(await interval.evaluate(el => {
+    const row = el.parentElement;
+    return row.scrollWidth <= row.clientWidth && el.scrollWidth <= el.clientWidth;
+  }));
+
+  for (const [theme, count, label] of [
+    ['light', 'rgb(82, 55, 115)', 'rgb(255, 193, 206)'],
+    ['dark', 'rgb(231, 204, 255)', 'rgb(84, 37, 46)']
+  ]) {
+    await page.evaluate(theme => setTheme(theme), theme);
+    const head = page.locator('.wt-day-group-off .wt-day-group-head').first();
+    assert.deepEqual(await head.evaluate(el => ({
+      count: getComputedStyle(el.querySelector('.wt-group-count')).color,
+      label: getComputedStyle(el.querySelector('.wt-day-off-label')).backgroundColor
+    })), { count, label });
+  }
+});
+
+test('Only period summaries shrink individual values on press and respect reduced motion', async t => {
+  const page = await openApp(t, { standalone: true, seed: example });
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  const pressedScales = locator => locator.evaluate(async el => {
+    el.classList.add('wt-pressed');
+    const values = [...el.querySelectorAll('.day-badge, .day-date-text, .wt-card-time-value, .entry-chip')];
+    for (const value of values) {
+      for (const animation of value.getAnimations()) animation.finish();
+    }
+    const scales = values.map(value => {
+      const { transform } = getComputedStyle(value);
+      return transform === 'none' ? 1 : new DOMMatrixReadOnly(transform).a;
+    });
+    el.classList.remove('wt-pressed');
+    return scales;
+  });
+  const journal = await pressedScales(page.locator('#daysListContainer .entry-summary').first());
+  assert.ok(journal.length >= 4 && journal.every(scale => scale === 1));
+  await page.evaluate(() => switchView('periods'));
+  const summary = page.locator('#viewWeekly .wt-period-summary').first();
+  const periods = await pressedScales(summary);
+  assert.ok(periods.length >= 4 && periods.every(scale => Math.abs(scale - .9) < .001));
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  assert.ok((await pressedScales(summary)).every(scale => scale === 1));
+});

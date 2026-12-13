@@ -110,11 +110,6 @@ select {
   transform: scale(.965);
 }
 
-.day-date-text {
-  font-size: 15px;
-  font-weight: 700;
-}
-
 .bottom-dock {
   position: fixed;
   bottom: 0;
@@ -287,8 +282,7 @@ input,
 textarea,
 select,
 option,
-.field-label,
-.day-date-text {
+.field-label {
   font-family: var(--wt-ui-font) !important;
   font-variant-numeric: tabular-nums;
   letter-spacing: -.5px;
@@ -473,11 +467,6 @@ body {
 
 .wt-native-details-content[hidden] {
   display: none !important;
-}
-
-.wt-group-count {
-  background: var(--primary-light) !important;
-  color: var(--primary) !important;
 }
 
 .wt-entry-time-error {

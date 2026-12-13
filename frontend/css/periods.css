@@ -408,19 +408,8 @@ html[data-theme] #viewPeriods .wt-agg-swipe .wt-period-summary .entry-summary-ma
   padding: 0 !important;
 }
 
-html[data-theme] #viewPeriods .wt-agg-swipe .wt-period-summary .entry-summary-date {
-  flex: 1 1 auto;
-  min-width: 0;
-  display: flex !important;
-  align-items: center;
+.wt-period-summary .entry-summary-date {
   gap: 8px;
-}
-
-html[data-theme] #viewPeriods .wt-agg-swipe .wt-period-summary .entry-summary-date .day-date-text {
-  overflow: hidden !important;
-  text-overflow: ellipsis;
-  white-space: nowrap !important;
-  min-width: 0;
 }
 
 html[data-theme] #viewPeriods .wt-agg-swipe .wt-period-summary .entry-summary-caret,
@@ -443,24 +432,6 @@ html[data-theme] #viewPeriods .wt-period-entry .entry-summary-caret {
 html[data-theme] #viewPeriods .wt-agg-swipe .wt-period-summary[aria-expanded="true"] .entry-summary-caret i,
 html[data-theme] #viewPeriods .wt-period-entry-head[aria-expanded="true"] .entry-summary-caret i {
   transform: rotate(225deg) translate(-1px,-1px) !important;
-}
-
-html[data-theme] #viewPeriods .wt-agg-swipe .wt-period-summary :is(.wt-card-time-top,.entry-summary-metrics) {
-  display: flex !important;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: flex-start;
-  gap: 6px;
-  margin-top: 8px;
-}
-
-html[data-theme] #viewPeriods .wt-agg-swipe .wt-period-summary :is(.wt-card-time-value, .entry-chip) {
-  border-radius: 9px !important;
-  padding: 5px 8px !important;
-  white-space: normal !important;
-  font-size: 11px !important;
-  line-height: 1.35 !important;
-  font-weight: 650;
 }
 
 html[data-theme] #viewPeriods .wt-agg-swipe .wt-period-days {
@@ -504,28 +475,8 @@ html[data-theme] #viewPeriods .wt-period-entry-head .entry-summary-main {
   min-width: 0;
 }
 
-html[data-theme] #viewPeriods .wt-period-entry-head .entry-summary-date {
-  min-width: 0;
-  flex: 1 1 auto;
-  display: flex !important;
-  align-items: center;
+.wt-period-entry-head .entry-summary-date {
   gap: 7px;
-}
-
-html[data-theme] #viewPeriods .wt-period-entry-head :is(.entry-summary-metrics, .wt-card-time-top) {
-  display: flex !important;
-  flex-wrap: wrap;
-  gap: 6px;
-  align-items: center;
-  margin-top: 7px;
-}
-
-html[data-theme] #viewPeriods .wt-period-entry-head :is(.wt-card-time-value,.entry-chip) {
-  font-size: 10.5px !important;
-  font-weight: 650;
-  padding: 5px 8px !important;
-  line-height: 1.35 !important;
-  border-radius: 9px !important;
 }
 
 html[data-theme] #viewPeriods .wt-period-entry-editor.entry-details {
@@ -541,14 +492,8 @@ html[data-theme] #viewPeriods .wt-period-entry-editor .entry-edit-time-fields {
 
 /* Light theme: white value fields everywhere except the two Journal overview
    panels (salary and main date selector), whose rarity-colored cores remain. */
-html[data-theme="light"] #viewPeriods .wt-period-pane .wt-agg-swipe > .wt-agg-swipe-card :is(.entry-chip,.wt-card-time-value),
-html[data-theme="light"] #viewPeriods .wt-period-entry :is(.entry-chip,.wt-card-time-value),
 html[data-theme="light"] #viewPeriods .wt-period-entry-editor :is(input[type=text],select) {
   background: #fff !important;
-}
-
-html[data-theme="light"] #viewPeriods .wt-period-entry-off .entry-chip.wt-day-off-label {
-  color: #be2536 !important;
 }
 
 html[data-theme] :is(#viewMain #daysListContainer,#viewPeriods) .wt-history-disclosure > .entry-summary-caret {

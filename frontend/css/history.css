@@ -95,15 +95,32 @@ html[data-theme="dark"] .day-card.is-weekend {
 .entry-summary-date {
   display: flex;
   align-items: center;
-  flex-wrap: nowrap;
+  min-width: 0;
+  max-width: 100%;
+  flex: 1 1 auto;
+  gap: var(--wt-field-spacing);
 }
 
-.entry-summary-date .day-date-text {
-  font-weight: 750;
+.day-date-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-family: var(--wt-ui-font);
+  font-variant-numeric: tabular-nums;
+  font-weight: 650;
   font-size: 14px;
   letter-spacing: -.45px;
   white-space: nowrap;
   flex-shrink: 0;
+}
+
+.wt-day-subentry .entry-summary-date {
+  width: 100%;
+}
+
+.wt-day-subentry .wt-subentry-heading {
+  color: var(--primary);
+  letter-spacing: -.25px;
 }
 
 .entry-summary-caret {
@@ -115,8 +132,9 @@ html[data-theme="dark"] .day-card.is-weekend {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 11px;
-  margin-top: 6px;
+  font-size: 12px;
+  line-height: 1.45;
+  margin-top: var(--wt-field-spacing);
 }
 
 .entry-summary-caret {
@@ -132,12 +150,6 @@ html[data-theme="dark"] .day-card.is-weekend {
 
 .swipe-row.is-swiping {
   box-shadow: 0 2px 10px rgba(0,0,0,.04);
-}
-
-@media (max-width:365px) {
-  .entry-summary-date .day-date-text {
-    font-size: 13px;
-  }
 }
 
 .swipe-row {
@@ -211,12 +223,6 @@ html[data-theme="dark"] .day-card.is-weekend {
   background: var(--primary-light);
 }
 
-.entry-summary-date {
-  gap: 6px;
-  max-width: 100%;
-  min-width: 0;
-}
-
 .entry-summary-date .entry-summary-caret {
   margin-left: 2px;
   display: inline-flex;
@@ -244,14 +250,6 @@ html[data-theme="dark"] .day-card.is-weekend {
 }
 
 @media (max-width:355px) {
-  .entry-summary-date {
-    gap: 4px;
-  }
-
-  .entry-summary-date .day-date-text {
-    font-size: 13px;
-  }
-
   .entry-summary-date .entry-summary-caret {
     min-width: 24px;
     width: 24px;
@@ -390,26 +388,11 @@ html[data-theme="dark"] .day-card.is-weekend {
 }
 
 /* A subtle elastic reaction of the glyphs only, with constant button geometry. */
-.entry-summary .day-date-text {
-  display: inline-block;
-  font-size: 14px;
-  font-weight: 650;
-  transform-origin: center;
-}
-
 .swipe-row .entry-summary-main {
   position: relative;
   min-width: 0;
   display: flex;
   width: 100%;
-}
-
-.swipe-row .entry-summary-date {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  max-width: 100%;
-  min-width: 0;
 }
 
 .swipe-row .entry-summary-caret {
@@ -425,17 +408,9 @@ html[data-theme="dark"] .day-card.is-weekend {
   transform: none !important;
 }
 
-.swipe-row .entry-summary-date .day-date-text {
-  white-space: nowrap;
-}
-
 @media (max-width:355px) {
   .swipe-row .entry-summary {
     padding-right: 62px !important;
-  }
-
-  .swipe-row .entry-summary-date {
-    gap: 5px;
   }
 }
 
@@ -494,11 +469,6 @@ html[data-theme="dark"] .swipe-row.wt-day-off .day-card {
 
 .wt-day-group-head:active {
   background: color-mix(in srgb,var(--primary) 7%,transparent);
-}
-
-.wt-day-group-off .wt-day-off-label {
-  color: var(--danger);
-  background: color-mix(in srgb,var(--danger) 12%,transparent);
 }
 
 .wt-day-group-body {
@@ -608,21 +578,6 @@ html[data-theme="dark"] .swipe-row.wt-day-off .day-card {
   min-height: 0;
 }
 
-.wt-day-subentry .entry-summary-date .day-date-text {
-  font-size: 15px !important;
-  font-weight: 750;
-  color: var(--text);
-}
-
-.wt-day-subentry .wt-subentry-badge {
-  min-width: 24px;
-  display: inline-flex;
-  justify-content: center;
-  align-items: center;
-  background: var(--primary-light);
-  color: var(--primary);
-}
-
 @media (max-width:355px) {
   .wt-day-group .wt-day-group-head {
     padding-left: 11px;
@@ -712,33 +667,6 @@ html[data-theme="dark"] .swipe-row.wt-day-off .day-card {
   padding-right: 0;
 }
 
-.wt-day-group .wt-day-subentry .entry-summary-date {
-  display: flex;
-  align-items: center;
-  min-width: 0;
-  width: 100%;
-  gap: 8px;
-}
-
-.wt-day-group .wt-day-subentry .wt-subentry-badge {
-  min-width: 28px;
-  height: 28px;
-  padding: 0 6px;
-  border-radius: 9px;
-  flex-shrink: 0;
-  font-size: 12px;
-}
-
-.wt-day-group .wt-day-subentry .wt-subentry-heading {
-  min-width: 0;
-  font-size: 13px !important;
-  font-weight: 700;
-  white-space: nowrap;
-  letter-spacing: -.25px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
 .wt-day-group .wt-day-subentry .entry-summary-caret {
   right: 0;
   top: 0;
@@ -759,23 +687,6 @@ html[data-theme="dark"] .swipe-row.wt-day-off .day-card {
   .wt-day-group .wt-day-subentry .entry-summary {
     padding: 11px 57px 12px 10px;
   }
-
-  .wt-day-group .wt-day-subentry .entry-summary-date {
-    gap: 5px;
-  }
-
-  .wt-day-group .wt-day-subentry .wt-subentry-heading {
-    font-size: 12px !important;
-  }
-}
-
-.wt-day-group-head .wt-group-time-top {
-  padding-right: 5px;
-}
-
-.wt-day-group .wt-day-subentry .entry-summary-date .wt-subentry-heading {
-  color: var(--primary);
-  font-variant-numeric: tabular-nums;
 }
 
 .swipe-row > .day-card,
@@ -783,12 +694,6 @@ html[data-theme="dark"] .swipe-row.wt-day-off .day-card {
   transform: none !important;
   transition: none !important;
   will-change: auto !important;
-}
-
-/* Keep day and date still during expansion; other chips retain their spring. */
-.entry-summary:is(.wt-pressed,:active) .day-date-text,
-.entry-summary .day-date-text {
-  transform: none !important;
 }
 
 .swipe-row {
@@ -805,11 +710,6 @@ html[data-theme="dark"] .swipe-row.wt-day-off .day-card {
   padding-bottom: 14px;
 }
 
-.entry-summary .entry-summary-note {
-  font-size: 12px;
-  line-height: 1.45;
-}
-
 .entry-summary .entry-summary-caret {
   background: var(--bg);
   color: var(--text-sec);
@@ -817,10 +717,6 @@ html[data-theme="dark"] .swipe-row.wt-day-off .day-card {
 
 .entry-summary .entry-summary-caret i {
   transition: transform 280ms var(--wt-spring) !important;
-}
-
-.entry-summary .day-date-text {
-  transition: transform 300ms var(--wt-spring),background-color 160ms ease !important;
 }
 
 .swipe-row.wt-just-added {
@@ -850,13 +746,6 @@ html[data-theme="dark"] #viewMain .day-card.is-day-off {
   border-color: color-mix(in srgb,var(--danger) 30%,var(--border));
 }
 
-/* Identical red typography and clearly defined chip boundaries for the weekday
-   and the off-day label, including grouped and nested day-off records. */
-#viewMain .wt-day-group-off > .day-card > .wt-day-group-head .wt-day-off-label {
-  background: var(--wt-day-off-chip-bg) !important;
-  border: 1px solid var(--wt-day-off-chip-edge);
-}
-
 /* Limit the tint to work entries nested within a day's group. Day-off rows
    keep their red treatment; don't tint the red delete layer during a swipe. */
 #viewMain .wt-day-group .wt-day-subentry.swipe-row:not(.wt-day-off) {
@@ -878,9 +767,6 @@ html[data-theme="dark"] #viewMain .day-card.is-day-off {
 #viewMain .swipe-row {
   border-width: 1px;
   border-style: solid;
-  --wt-mini-bg: #252a33;
-  --wt-mini-border: #414853;
-  --wt-mini-text: #d5dae2;
   border-radius: var(--wt-history-card-r) !important;
   overflow: hidden !important;
 }
@@ -983,25 +869,10 @@ html[data-theme="dark"] #viewMain .swipe-row:has(> .day-card.is-day-off) {
   outline: 0;
 }
 
-#viewMain .wt-day-group-off > .day-card > .wt-day-group-head .wt-day-off-label {
-  background: color-mix(in srgb,var(--wt-tier-face,#783944) 72%,black) !important;
-  color: #ff7788 !important;
-  border: 1px solid color-mix(in srgb,#ff5b70 35%,transparent);
-  box-shadow: none;
-  opacity: 1 !important;
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
-}
-
 /* The same color follows the expanded grouped-day panel. */
 #viewMain .wt-day-group:has(> .day-card.wt-earnings-colored) > .day-card > .wt-day-group-body,
 #viewMain .wt-day-group.wt-day-group-off > .day-card > .wt-day-group-body {
   border-top-color: var(--wt-control-border);
-}
-
-#viewMain .swipe-row.wt-day-off > .day-card > .entry-summary .wt-day-off-label,
-#viewMain .swipe-row.wt-day-group-off > .day-card > .wt-day-group-head .wt-day-off-label {
-  color: #ff7184 !important;
 }
 
 /* A 15% white press overlay, not a change to the opaque base. */
@@ -1077,11 +948,6 @@ html[data-theme="light"] #viewMain .swipe-row:is(.wt-day-off, .wt-day-group-off)
   box-shadow: none;
 }
 
-/* Avoid compositing every nested badge while a swipe or disclosure runs. */
-#viewMain .swipe-row .entry-summary .day-date-text {
-  transition: transform 150ms ease,background-color 150ms ease !important;
-}
-
 /* One edge-to-edge divider between the summary and the expanded panel. */
 #viewMain .wt-day-group > .day-card > .wt-day-group-body:not([hidden])::before {
   content: "";
@@ -1142,11 +1008,6 @@ html[data-theme="light"] #viewMain .swipe-row:is(.wt-day-off, .wt-day-group-off)
   border-radius: var(--wt-history-caret-r) !important;
 }
 
-/* Mini rectangles: weekday, time, duration, orders, salary, off-day label. */
-#viewMain .wt-day-group .wt-day-subentry .wt-subentry-badge {
-  border-radius: var(--wt-history-chip-r) !important;
-}
-
 /* Make grouped subentry inner paddings visually balanced with the new radii. */
 #viewMain .wt-day-group .wt-day-subentry .entry-summary {
   padding-top: 12px;
@@ -1155,63 +1016,6 @@ html[data-theme="light"] #viewMain .swipe-row:is(.wt-day-off, .wt-day-group-off)
 
 #viewMain .wt-day-group.swipe-row > .day-card > .wt-day-group-body:not([hidden]) > .wt-day-group-inner {
   padding-top: calc(1px + var(--wt-divider-gap));
-}
-
-html[data-theme="light"] #viewMain .swipe-row {
-  --wt-mini-bg: #cfd7e1;
-  --wt-mini-border: #afbcca;
-  --wt-mini-text: #303e50;
-  --wt-jchip-salary-bg: #bce4cb;
-  --wt-jchip-salary-text: #165333;
-}
-
-/* Journal value badges use semantic colors independently of the earnings tier. */
-html[data-theme="light"] #daysListContainer {
-  --wt-interval-bg: #c8e1fc;
-  --wt-interval-edge: #6e9fcf;
-  --wt-interval-ink: #224967;
-  --wt-hours-bg: #bce7e7;
-  --wt-hours-edge: #5fa8a9;
-  --wt-hours-ink: #154e54;
-  --wt-earnings-bg: #147359;
-  --wt-earnings-edge: #0b5944;
-  --wt-earnings-ink: #ffffff;
-  --wt-orders-bg: #f8cbd9;
-  --wt-orders-edge: #cb829d;
-  --wt-orders-ink: #732440;
-  --wt-shifts-bg: #ffdbac;
-  --wt-shifts-edge: #c49455;
-  --wt-shifts-ink: #633b0a;
-  --wt-count-bg: #e0d3f8;
-  --wt-count-edge: #a089c7;
-  --wt-count-ink: #523773;
-  --wt-weekday-bg: #d5dce7;
-  --wt-weekday-edge: #99a9be;
-  --wt-weekday-ink: #334357;
-}
-
-html[data-theme="dark"] #daysListContainer {
-  --wt-interval-bg: #1d3952;
-  --wt-interval-edge: #4c7da2;
-  --wt-interval-ink: #c6e6ff;
-  --wt-hours-bg: #183d43;
-  --wt-hours-edge: #42808a;
-  --wt-hours-ink: #ace9ea;
-  --wt-earnings-bg: #16634f;
-  --wt-earnings-edge: #4cab89;
-  --wt-earnings-ink: #e9fff4;
-  --wt-orders-bg: #482536;
-  --wt-orders-edge: #a35979;
-  --wt-orders-ink: #ffc8dd;
-  --wt-shifts-bg: #48331f;
-  --wt-shifts-edge: #976e40;
-  --wt-shifts-ink: #ffdbac;
-  --wt-count-bg: #3b2b4c;
-  --wt-count-edge: #816298;
-  --wt-count-ink: #e7ccff;
-  --wt-weekday-bg: #2e3847;
-  --wt-weekday-edge: #66758e;
-  --wt-weekday-ink: #dee5ef;
 }
 
 #viewMain #daysListContainer .wt-day-subentry:has(> .wt-earnings-colored) {
@@ -1364,14 +1168,6 @@ html[data-theme] #viewMain #daysListContainer .swipe-row .entry-summary-main > .
   min-width: 32px !important;
   height: 32px !important;
   z-index: 3 !important;
-}
-
-html[data-theme] #viewMain #daysListContainer .entry-summary-main .entry-summary-date {
-  flex: 1 1 auto !important;
-  min-width: 0 !important;
-  display: flex !important;
-  align-items: center !important;
-  gap: 8px !important;
 }
 
 /* Every history row takes its natural place in normal flow. Avoid accidental

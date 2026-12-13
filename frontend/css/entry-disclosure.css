@@ -1,10 +1,14 @@
-html[data-theme] :is(#viewMain #daysListContainer,#viewPeriods) .wt-history-disclosure {
+.wt-history-disclosure {
   display: inline-flex;
   align-items: center;
   justify-content: flex-end;
   flex: 0 0 auto;
   gap: 8px;
   min-width: 0;
+}
+
+#daysListContainer .wt-history-disclosure {
+  gap: var(--wt-field-spacing);
 }
 
 html[data-theme] :is(#viewMain #daysListContainer,#viewPeriods) .wt-history-tier-name,
@@ -28,19 +32,6 @@ html[data-theme] :is(#viewMain #daysListContainer,#viewPeriods)
 }
 
 html[data-theme] :is(#viewMain #daysListContainer,#viewPeriods)
-  .entry-summary:has(> .entry-summary-main > .wt-history-disclosure) > .entry-summary-main .entry-summary-date {
-  min-width: 0;
-}
-
-html[data-theme] :is(#viewMain #daysListContainer,#viewPeriods)
-  .entry-summary:has(> .entry-summary-main > .wt-history-disclosure) > .entry-summary-main .day-date-text {
-  min-width: 0;
-  overflow: hidden !important;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-html[data-theme] :is(#viewMain #daysListContainer,#viewPeriods)
   .entry-summary:has(> .entry-summary-main > .wt-history-disclosure) > .entry-summary-main > .wt-history-disclosure {
   display: flex !important;
   position: absolute !important;
@@ -51,7 +42,6 @@ html[data-theme] :is(#viewMain #daysListContainer,#viewPeriods)
   transform: none !important;
   align-items: center;
   justify-content: flex-end;
-  gap: 8px;
   margin: 0;
   z-index: 2 !important;
 }
