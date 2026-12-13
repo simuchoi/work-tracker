@@ -8,9 +8,9 @@ const tracker = {
   currentPeriod: 'weekly',
   salaryOffset: 0,
   rarityUnit: 'day',
-  expandedEntries: new Set(),
-  expandedDays: new Set(),
-  expandedPeriods: new Set(),
+  expandedEntries: /** @type {Set<string>} */ (new Set()),
+  expandedDays: /** @type {Set<string>} */ (new Set()),
+  expandedPeriods: /** @type {Set<string>} */ (new Set()),
   renderRevision: 0,
   settingsRevision: 0,
   storageHealthy: true

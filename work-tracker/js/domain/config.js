@@ -6,8 +6,9 @@ const DEFAULT_END = '18:00';
 const TIME_STEP = 30;
 const MAX_RATE = 10000000;
 const DEFAULT_WORK_DAYS = 5;
+const WEEKS_PER_PAY_MONTH = 4;
 const DEFAULT_THRESHOLDS = [4000, 6000, 8000, 10000, 12000];
-const SALARY_UNITS = ['all', 'day', 'week', 'month', 'year'];
+const SALARY_UNITS = /** @type {const} */ (['all', 'day', 'week', 'month', 'year']);
 const WT_CURRENCY_SYMBOLS = { RUB: '₽', USD: '$', EUR: '€', KZT: '₸', BYN: 'Br', AMD: '֏' };
 const WT_TIER_LABELS = {
   gray: 'Обычный', green: 'Необычный', blue: 'Редкий',
@@ -32,7 +33,7 @@ function defaultSettings() {
     /** @type {Record<'week' | 'month' | 'year', ManualThresholds>} */
     salaryRarityThresholds: { week: null, month: null, year: null },
     workDaysPerWeek: DEFAULT_WORK_DAYS,
-    salaryPeriodUnit: 'all',
+    salaryPeriodUnit: /** @type {SalaryUnit} */ ('all'),
     backupReminderDays: 0,
     autoCleanTrashDays: 0,
     /** @type {number | null} */

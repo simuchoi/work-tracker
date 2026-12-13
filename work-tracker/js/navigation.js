@@ -51,7 +51,6 @@ function wtInstallScreenTabSwipes(){
   let gesture=null,settling=false;
   let clickBlock=null,clickBlockUntil=0;
   let preparedPeriodRevision=-1,preparedSettingsRevision='';
-  const reduce=()=>window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const isControl=el=>Boolean(el.closest(
     'input,textarea,select,a,label,[contenteditable],[role="slider"],'+
     '.date-stepper,.time-stepper,.counter-wrap,.wt-primary-tabs,.wt-period-tabs,'+
@@ -213,7 +212,7 @@ function wtInstallScreenTabSwipes(){
       }
       settling=false;
     };
-    if(reduce()){finish();return;}
+    if(wtShouldReduceMotion()){finish();return;}
     const targetX=complete?-g.direction*g.width:0;
     const duration=complete?240:205;
     const easing='cubic-bezier(.20,.78,.25,1)';

@@ -475,7 +475,6 @@ window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () 
 
 // One synchronized motion system for optional journal fields, settings and card details.
 // Height and opacity share a clock/easing: text never disappears ahead of the panel.
-const wtReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 let wtMotionReady = false;
 const wtVisibilityAnimations = new WeakMap();
 const WT_REVEAL_MS = 260;
@@ -520,7 +519,7 @@ function wtSetVisible(node, show, {duration=WT_REVEAL_MS, after}={}){
     node.hidden=!show;
     after?.();
   };
-  if(!wtMotionReady || wtReducedMotion() || typeof requestAnimationFrame!=='function' || !node.isConnected){
+  if(!wtMotionReady || wtShouldReduceMotion() || typeof requestAnimationFrame!=='function' || !node.isConnected){
     wtVisibilityAnimations.delete(node);done=true;cleanup();resolve(true);return finished;
   }
   node.style.setProperty('min-height','0px','important');

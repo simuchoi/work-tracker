@@ -1,3 +1,4 @@
+type SalaryUnit = typeof SALARY_UNITS[number];
 type Currency = keyof typeof WT_CURRENCY_SYMBOLS;
 type ManualThresholds = (number | null)[] | null;
 

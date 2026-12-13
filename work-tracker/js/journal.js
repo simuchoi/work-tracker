@@ -82,7 +82,7 @@ function wtUpdateSelectedDateRarity(){
   const date=dateInput.value;
   const sameDay=date?activeEntries().filter(item=>item.date===date):[];
   const worked=sameDay.filter(wtHasWorkingContent);
-  const tier=worked.length?wtEarningsTier(wtSumEarnings(worked)):(sameDay.length?'off':'empty');
+  const tier=worked.length?wtEarningsTier(worked.reduce((sum, item) => sum + wtEntryEarnings(item), 0)):(sameDay.length?'off':'empty');
   stepper.dataset.dayTier=tier;
 }
 // Short weekday appears to the RIGHT of the relative date in the
@@ -487,7 +487,6 @@ function initSwipeGestures(){
   const root=$('daysListContainer');
   const ignore='input,select,textarea,label,a,[contenteditable],button:not(.entry-summary),.date-stepper,.time-stepper,.counter-wrap,.wt-value-shell';
   const findRow=target=>target instanceof Element?target.closest('.swipe-row'):null;
-  const reduced=()=>window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const queueDraw=()=>{if(!swipeFrame)swipeFrame=requestAnimationFrame(draw);};
   function begin(x,y,target,kind,touchId){
     const row=findRow(target);
@@ -551,7 +550,7 @@ function initSwipeGestures(){
       g.row.classList.add('is-swiping','swipe-ready','swipe-completing');
       // Start from the exact finger position; a separate flight continues after release.
       g.card.style.setProperty('transform',`translate3d(${g.dx.toFixed(2)}px,0,0)`,'important');
-      if(reduced()){void handleSoftDelete(g.id);return;}
+      if(wtShouldReduceMotion()){void handleSoftDelete(g.id);return;}
       g.card.classList.add('swipe-dismiss');
       g.card.style.setProperty('transition','transform 220ms cubic-bezier(.25,.75,.30,1)','important');
       const destination=-(g.width+36);
@@ -600,7 +599,7 @@ function initSwipeGestures(){
       };
       const onReturnEnd=e=>{if(e.target===g.card&&e.propertyName==='transform')cleanup();};
       g.card.addEventListener('transitionend',onReturnEnd);
-      setTimeout(cleanup,reduced()?0:360);
+      setTimeout(cleanup,wtShouldReduceMotion()?0:360);
     }else{
       g.row.classList.remove('is-swiping','swipe-ready');
     }
@@ -701,10 +700,10 @@ function wtGroupEntriesByDay(container,list){
     if(items.length<2)continue;
     const rows=items.map(item=>rowById.get(item.id)).filter(Boolean);
     if(rows.length<2)continue;
-    const dayHasWork=items.some(wtHasWorkingContent);
     const weekend=isWeekend(date),dayName=getDayName(date);
-    const { minutes, orders, orderShifts: shifts } = entryTotals(items);
-    const earnings = wtSumEarnings(items);
+    const { minutes, orders, orderShifts: shifts, money } = entryTotals(items, tracker.settings);
+    const dayHasWork = minutes > 0 || orders > 0;
+    const tier = wtEarningsTier(money.reduce((sum, [, amount]) => sum + amount, 0));
     const intervals=items.filter(e=>e.start&&e.end&&getMinutesWorked(e.start,e.end)>0)
       .map(e=>`${e.start} – ${e.end}`);
     // A group is also a regular swipe card. Its drag deletes the entire day;
@@ -716,7 +715,7 @@ function wtGroupEntriesByDay(container,list){
     group.insertAdjacentHTML('afterbegin','<div class="swipe-back" aria-hidden="true">Удалить</div>');
     const card=document.createElement('div');
     card.className='day-card'+(weekend?' is-weekend':'')+(!dayHasWork?' is-day-off':'');
-    if(dayHasWork)wtSetEarningsColor(card,earnings);
+    if(dayHasWork)card.classList.add('wt-earnings-colored','wt-earnings-'+tier);
     group.appendChild(card);
     const head=document.createElement('button');
     head.type='button';head.className='wt-day-group-head entry-summary';
@@ -727,11 +726,11 @@ function wtGroupEntriesByDay(container,list){
       <div class="entry-summary-main"><div class="entry-summary-date">
         <span class="day-badge ${weekend||!dayHasWork?'weekend-day':''}">${escapeHtml(dayName)}</span>
         <span class="day-date-text">${escapeHtml(formatDisplayDate(date))}</span>
-      </div><span class="wt-history-disclosure"><span class="wt-history-tier-name">${dayHasWork?(WT_TIER_LABELS[wtEarningsTier(earnings)]||'Обычный'):'Выходной'}</span><span class="entry-summary-caret" aria-hidden="true"><i></i></span></span></div>
+      </div><span class="wt-history-disclosure"><span class="wt-history-tier-name">${dayHasWork?(WT_TIER_LABELS[tier]||'Обычный'):'Выходной'}</span><span class="entry-summary-caret" aria-hidden="true"><i></i></span></span></div>
       ${intervals.length?`<div class="wt-card-time-top wt-group-time-top">${intervals.map(value=>`<span class="wt-card-time-value">${escapeHtml(value)}</span>`).join('')}</div>`:''}
       <div class="entry-summary-metrics ${!dayHasWork?'wt-day-off-metrics':''}">
         ${!dayHasWork?'<span class="entry-chip wt-day-off-label">выходной</span>':`
-        ${earnings>0?`<span class="entry-chip earnings">${wtMoneyEntriesMarkup(items)}</span>`:''}
+        ${money.length?`<span class="entry-chip earnings">${escapeHtml(formatTotals(money))}</span>`:''}
         ${minutes>0?`<span class="entry-chip hours">${escapeHtml(formatHM(minutes))}</span>`:''}
         ${orders>0?`<span class="entry-chip orders">${orders} ${wtOrderWord(orders)}</span>`:''}
         ${tracker.settings.orderShiftsEnabled!==false&&shifts>0?`<span class="entry-chip order-shifts">${shifts} ${wtShiftWord(shifts)}</span>`:''}`}
@@ -802,11 +801,9 @@ function renderMain() {
   // If at least one entry contains hours or orders, the whole date is a workday.
   const datesWithWork=new Set(list.filter(wtHasWorkingContent).map(e=>e.date));
   for(const item of list) {
-    const min=getMinutesWorked(item.start,item.end);
-    const ordCnt=wtEntryOrderCount(item);
-    const earnings=wtEntryEarnings(item);
+    const { minutes: min, orders: ordCnt, orderShifts: shiftQty, earnings, currency } = entryMetrics(item, tracker.settings);
     const shiftsPerOrder=wtOrderShiftsPerOrder(item);
-    const shiftQty=wtOrderShiftTotal(item);
+    const tier=wtEarningsTier(earnings);
     const weekend=isWeekend(item.date), dayOff=!datesWithWork.has(item.date);
     const dayName=getDayName(item.date);
     const isExpanded=tracker.expandedEntries.has(item.id);
@@ -816,7 +813,7 @@ function renderMain() {
     swipeRow.innerHTML='<div class="swipe-back" aria-hidden="true">Удалить</div>';
     const card=document.createElement('div');
     card.className='day-card'+(weekend?' is-weekend':'')+(dayOff?' is-day-off':'');
-    if(!dayOff)wtSetEarningsColor(card,earnings);
+    if(!dayOff)card.classList.add('wt-earnings-colored','wt-earnings-'+tier);
     const summary=document.createElement('button');
     summary.className='entry-summary';summary.type='button';
     summary.setAttribute('aria-expanded',String(isExpanded));
@@ -826,11 +823,11 @@ function renderMain() {
       <div class="entry-summary-main"><div class="entry-summary-date">
         <span class="day-badge ${weekend||dayOff?'weekend-day':''}">${escapeHtml(dayName)}</span>
         <span class="day-date-text">${escapeHtml(formatDisplayDate(item.date))}</span>
-      </div><span class="wt-history-disclosure"><span class="wt-history-tier-name">${dayOff?'Выходной':(WT_TIER_LABELS[wtEarningsTier(earnings)]||'Обычный')}</span><span class="entry-summary-caret" aria-hidden="true"><i></i></span></span></div>
+      </div><span class="wt-history-disclosure"><span class="wt-history-tier-name">${dayOff?'Выходной':(WT_TIER_LABELS[tier]||'Обычный')}</span><span class="entry-summary-caret" aria-hidden="true"><i></i></span></span></div>
       ${item.start&&item.end?`<div class="wt-card-time-top"><span class="wt-card-time-value">${escapeHtml(timeLabel)}</span></div>`:''}
       <div class="entry-summary-metrics ${dayOff?'wt-day-off-metrics':''}">
         ${dayOff?'<span class="entry-chip wt-day-off-label">выходной</span>':`
-        ${earnings>0?`<span class="entry-chip earnings">${wtMoneyEntryMarkup(item)}</span>`:''}
+        ${earnings>0?`<span class="entry-chip earnings">${escapeHtml(formatMoney(earnings, currency))}</span>`:''}
         ${min>0?`<span class="entry-chip hours">${escapeHtml(formatHM(min))}</span>`:''}
         ${item.hasOrder||ordCnt>0?`<span class="entry-chip orders">${ordCnt} ${wtOrderWord(ordCnt)}</span>`:''}
         ${tracker.settings.orderShiftsEnabled!==false&&shiftQty?`<span class="entry-chip order-shifts">${shiftQty} ${wtShiftWord(shiftQty)}</span>`:''}`}

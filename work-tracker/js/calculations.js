@@ -20,29 +20,16 @@ function formatDec(minutes) {
   return (min / 60).toFixed(2);
 }
 
-function wtEntryEarnings(item) {
-  return entryPay(item, item.compensation ?? wtCompensationSnapshot(tracker.settings));
+const moneyNumber = new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 2 });
+
+function formatMoney(amount, currency) {
+  return moneyNumber.format(amount) + '\u00a0' + (WT_CURRENCY_SYMBOLS[currency] || currency);
 }
 
-function wtSumEarnings(list) {
-  return Math.round(list.reduce((sum, item) => sum + wtEntryEarnings(item), 0) * 100) / 100;
+function formatTotals(money) {
+  return money.length ? money.map(([currency, amount]) => formatMoney(amount, currency)).join(' + ') : '0 ' + wtCurrencySymbol();
 }
 
-function wtEarningsByCurrency(list) {
-  const totals = new Map();
-  for (const item of list) {
-    const terms = item.compensation ?? wtCompensationSnapshot(tracker.settings);
-    totals.set(terms.currency, (totals.get(terms.currency) || 0) + entryPay(item, terms));
-  }
-  return [...totals].filter(([, amount]) => Math.abs(amount) > 0.0001);
-}
-
-function wtFormatEarningsByCurrency(list){
-  const totals=wtEarningsByCurrency(list);
-  return totals.length?totals.map(([currency,amount])=>new Intl.NumberFormat('ru-RU',{maximumFractionDigits:2}).format(amount)+'\u00a0'+(WT_CURRENCY_SYMBOLS[currency]||currency)).join(' + '):'0 '+wtCurrencySymbol();
-}
-function wtMoneyEntryMarkup(item){return escapeHtml(wtFormatEarningsByCurrency([item]));}
-function wtMoneyEntriesMarkup(list){return escapeHtml(wtFormatEarningsByCurrency(list));}
 function wtCurrencySymbol() {
   return WT_CURRENCY_SYMBOLS[tracker.settings.currency] || WT_CURRENCY_SYMBOLS.RUB;
 }
@@ -62,91 +49,6 @@ function escapeHtml(str) {
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&#39;');
-}
-
-/** Проверка и нормализация одной записи при импорте/миграции. */
-function validateEntry(raw) {
-  if (!raw || typeof raw !== 'object') return { ok: false, error: 'Запись не является объектом' };
-  if (typeof raw.date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(raw.date) || !parseDate(raw.date)) {
-    return { ok: false, error: 'Некорректная или отсутствующая дата' };
-  }
-  if (raw.schemaVersion != null && ![1, SCHEMA_VERSION].includes(raw.schemaVersion)) {
-    return { ok: false, error: 'Неизвестная версия записи' };
-  }
-  if ((raw.id != null && typeof raw.id !== 'string') ||
-      (raw.notes != null && typeof raw.notes !== 'string') ||
-      ['hasOrder', 'hasOrderShifts'].some(key => raw[key] != null && typeof raw[key] !== 'boolean')) {
-    return { ok: false, error: 'Повреждены поля записи' };
-  }
-  const times = [raw.start ?? '', raw.end ?? ''];
-  if (times.some(t => typeof t !== 'string' || (t !== '' && parseTimeToMinutes(t) === null))) {
-    return { ok: false, error: 'Некорректное время смены' };
-  }
-  const [start, end] = times.map(t => t ? t.trim().padStart(5, '0') : '');
-  if (Boolean(start) !== Boolean(end) || (start && start === end)) {
-    return { ok: false, error: 'Проверьте начало и конец смены' };
-  }
-  for (const key of ['orderCount', 'orderDraftCount', 'orderShiftCount', 'createdAt', 'updatedAt', 'deletedAt']) {
-    const n = raw[key];
-    if (n == null) continue;
-    const value = typeof n === 'string' && /^\d+$/.test(n) ? Number(n) : n;
-    if (!Number.isSafeInteger(value) || value < 0) {
-      return { ok: false, error: 'Некорректное значение ' + key };
-    }
-  }
-  const terms = raw.compensation;
-  if (terms != null) {
-    const validRates = [terms.hourlyRate, terms.orderPrice].every(rate => {
-      const value = typeof rate === 'string' && rate.trim() ? Number(rate) : rate;
-      return Number.isFinite(value) && value >= 0;
-    });
-    if (!validRates ||
-        (terms.orderShiftsEnabled != null && typeof terms.orderShiftsEnabled !== 'boolean') ||
-        (terms.currency != null && !Object.hasOwn(WT_CURRENCY_SYMBOLS, terms.currency))) {
-      return { ok: false, error: 'Повреждены условия оплаты' };
-    }
-  }
-  const notes = typeof raw.notes === 'string' ? raw.notes : '';
-  const orderCountNum = Number(raw.orderCount);
-  const orderCount = Number.isFinite(orderCountNum) ? Math.max(0, Math.floor(orderCountNum)) : 0;
-  const hasOrder = Boolean(raw.hasOrder) || orderCount > 0;
-  const draftCount=Number(raw.orderDraftCount);
-  const orderDraftCount=Number.isFinite(draftCount)&&draftCount>=1
-    ? Math.floor(draftCount) : (orderCount>0?orderCount:1);
-  const rawShiftCount=Number(raw.orderShiftCount);
-  const hasOrderShifts=typeof raw.hasOrderShifts==='boolean' ? raw.hasOrderShifts : (Number.isFinite(rawShiftCount)&&rawShiftCount>0);
-  const orderShiftCount=(Number.isFinite(rawShiftCount)&&rawShiftCount>0) ? Math.max(1,Math.floor(rawShiftCount)) : (hasOrderShifts ? 1 : 0);
-  const now = Date.now();
-  const entry = {
-    id: typeof raw.id === 'string' && raw.id ? raw.id : generateId(),
-    schemaVersion: SCHEMA_VERSION,
-    date: raw.date,
-    start,
-    end,
-    hasOrder,
-    orderCount: hasOrder ? (orderCount || 1) : 0,
-    // Draft quantity is not payable when the order switch is off.
-    orderDraftCount,
-    hasOrderShifts,
-    orderShiftCount,
-    notes,
-    compensation: terms ? {
-      hourlyRate: Number(terms.hourlyRate),
-      orderPrice: Number(terms.orderPrice),
-      currency: terms.currency ?? 'RUB',
-      orderShiftsEnabled: terms.orderShiftsEnabled !== false
-    } : null,
-    createdAt: Number(raw.createdAt ?? now),
-    updatedAt: Number(raw.updatedAt ?? now),
-    deletedAt: raw.deletedAt == null ? null : Number(raw.deletedAt)
-  };
-  return { ok: true, entry };
-}
-
-/** Миграция записи старой схемы (без доп. полей) к текущей. Возвращает null при явном мусоре. */
-function migrateEntry(raw) {
-  const res = validateEntry(raw);
-  return res.ok ? res.entry : null;
 }
 
 function csvEscapeCell(value) {

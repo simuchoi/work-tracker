@@ -37,11 +37,15 @@ function wtOrderShiftTotal(item) {
   return wtEntryOrderCount(item) * wtOrderShiftsPerOrder(item);
 }
 
-/** @param {WorkEntry} item @param {Compensation} terms */
-function entryPay(item, terms) {
+/** @param {WorkEntry} item @param {Compensation} fallback */
+function entryMetrics(item, fallback) {
+  const terms = item.compensation ?? fallback;
   const minutes = getMinutesWorked(item.start, item.end);
-  const units = terms.orderShiftsEnabled === false ? wtEntryOrderCount(item) : wtOrderShiftTotal(item);
-  return Math.round((minutes * terms.hourlyRate / 60 + units * terms.orderPrice) * 100) / 100;
+  const orders = wtEntryOrderCount(item);
+  const orderShifts = orders * wtOrderShiftsPerOrder(item);
+  const units = terms.orderShiftsEnabled === false ? orders : orderShifts;
+  const earnings = Math.round((minutes * terms.hourlyRate / 60 + units * terms.orderPrice) * 100) / 100;
+  return { minutes, orders, orderShifts, earnings, currency: terms.currency };
 }
 
 /** @param {WorkEntry} item */
@@ -62,16 +66,22 @@ function wtEntrySignature(item) {
     orders ? wtOrderShiftsPerOrder(item) : 0, (item.notes || '').trim()]);
 }
 
-/** @param {WorkEntry[]} items */
-function entryTotals(items) {
+/** @param {WorkEntry[]} items @param {Compensation} preferences */
+function entryTotals(items, preferences) {
   let minutes = 0, orders = 0, orderShifts = 0;
-  const orderDates = new Set();
+  const orderDates = new Set(), workMonths = new Set();
+  /** @type {Map<Currency, number>} */
+  const amounts = new Map();
+  const fallback = wtCompensationSnapshot(preferences);
   for (const item of items) {
-    minutes += getMinutesWorked(item.start, item.end);
-    const count = wtEntryOrderCount(item);
-    if (count) orderDates.add(item.date);
-    orders += count;
-    orderShifts += count * wtOrderShiftsPerOrder(item);
+    const row = entryMetrics(item, fallback);
+    if (row.orders) orderDates.add(item.date);
+    if (row.orders || row.minutes) workMonths.add(item.date.slice(0, 7));
+    minutes += row.minutes;
+    orders += row.orders;
+    orderShifts += row.orderShifts;
+    amounts.set(row.currency, (amounts.get(row.currency) || 0) + row.earnings);
   }
-  return { minutes, orders, orderShifts, orderDays: orderDates.size };
+  const money = [...amounts].filter(([, amount]) => amount > 0);
+  return { minutes, orders, orderShifts, orderDays: orderDates.size, workMonths: workMonths.size, money };
 }

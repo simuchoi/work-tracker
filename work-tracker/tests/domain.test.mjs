@@ -32,8 +32,8 @@ test('Frozen hourly and per-order rates, rounding and per-shift billing', () => 
   const entry = { ...night, orderCount: 2, orderShiftCount: 3 };
   const terms = rules.wtCompensationSnapshot(settings);
   settings.hourlyRate = 999;
-  assert.equal(rules.entryPay(entry, terms), 850);
-  assert.equal(rules.entryPay(entry, { ...terms, orderShiftsEnabled: false }), 550);
+  assert.equal(rules.entryMetrics(entry, terms).earnings, 850);
+  assert.equal(rules.entryMetrics(entry, { ...terms, orderShiftsEnabled: false }).earnings, 550);
   assert.equal(rules.parseRateInput('12,346'), 12.35);
   assert.equal(rules.parseRateInput('-1'), 0);
   assert.equal(rules.parseRateInput('10000001'), 10000000);
@@ -41,13 +41,13 @@ test('Frozen hourly and per-order rates, rounding and per-shift billing', () => 
 
 test('ISO weeks and deletion target the same entries at a year boundary', () => {
   const rows = [night, next, { ...next, deletedAt: 10 }];
-  const weeks = rules.aggregate(rows, 'week');
+  const weeks = rules.aggregate(rows, 'week', rules.defaultSettings());
   assert.equal(weeks.length, 1);
   assert.equal(weeks[0].key, '2020-W53');
   assert.equal(weeks[0].minutes, 330);
   assert.deepEqual(rows.map(row => rules.wtAggregateMatches(row, 'week', weeks[0].key)), [true, true, false]);
-  assert.equal(rules.aggregate(rows, 'year').length, 2);
-  assert.equal(rules.aggregate(rows, 'all')[0].earningEntries.length, 2);
+  assert.equal(rules.aggregate(rows, 'year', rules.defaultSettings()).length, 2);
+  assert.equal(rules.aggregate(rows, 'all', rules.defaultSettings())[0].earningEntries.length, 2);
 });
 
 test('Salary weeks follow preferences and months handle leap days', () => {
@@ -73,4 +73,19 @@ test('Manual thresholds survive schedule changes without sharing settings', () =
   const fresh = rules.defaultSettings();
   assert.equal(fresh.earningsColorThresholds[0], 4000);
   assert.equal(fresh.salaryRarityThresholds.week, null);
+});
+
+test('Money stays grouped by currency, with no cross-currency salary tier', () => {
+  const settings = { ...rules.defaultSettings(), hourlyRate: 100, orderPrice: 10 };
+  const foreign = { ...next, orderCount: 2, orderShiftCount: 3,
+    compensation: { ...rules.wtCompensationSnapshot(settings), currency: 'EUR' } };
+  const totals = rules.entryTotals([night, foreign, { ...next, orderCount: 1 }], settings);
+  assert.deepEqual(Object.fromEntries(totals.money), { RUB: 560, EUR: 210 });
+  assert.equal(totals.orderDays, 1);
+  assert.equal(totals.orderShifts, 7);
+  assert.equal(totals.workMonths, 2);
+  assert.equal(rules.salaryRarity(totals, 'all', settings).reason, 'currency');
+  const same = rules.entryTotals([night], settings);
+  assert.equal(rules.salaryRarity(same, 'week', settings).tier, 'gray');
+  assert.equal(rules.salaryRarity(rules.entryTotals([], settings), 'day', settings).tier, null);
 });

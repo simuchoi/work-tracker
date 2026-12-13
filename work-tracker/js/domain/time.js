@@ -13,8 +13,8 @@ function parseTimeToMinutes(t) {
   return h * 60 + m;
 }
 
-/** Количество отработанных минут между start и end (HH:MM), с учётом перехода через полночь. */
-/** @param {string} start @param {string} end */
+/** Количество отработанных минут между start и end (HH:MM), с учётом перехода через полночь.
+ * @param {string} start @param {string} end */
 function getMinutesWorked(start, end) {
   if (!start || !end) return 0;
   const sm = parseTimeToMinutes(start);
@@ -64,8 +64,8 @@ function isWeekend(dateStr) {
   return name === 'Сб' || name === 'Вс';
 }
 
-/** ISO-8601 номер недели и ISO-год (может отличаться от календарного года для 29-31 дек. и 1-3 янв.). */
-/** @param {string} dateStr */
+/** ISO-8601 номер недели и ISO-год (может отличаться от календарного года для 29-31 дек. и 1-3 янв.).
+ * @param {string} dateStr */
 function getIsoWeek(dateStr) {
   const dt = parseDate(dateStr);
   if (!dt) return { isoYear: 0, isoWeek: 0 };
@@ -111,11 +111,12 @@ function wtTimedInterval(item) {
 /** @param {WorkEntry[]} items @param {string} date */
 function wtNextShiftSuggestion(items, date) {
   if (!parseDate(date)) return null;
+  const origin = dayStartMinutes(date);
   let latest = 0;
   for (const item of items) {
     if (item.date !== date || item.deletedAt) continue;
     const interval = wtTimedInterval(item);
-    if (interval) latest = Math.max(latest, interval.to - dayStartMinutes(date));
+    if (interval) latest = Math.max(latest, interval.to - origin);
   }
   if (!latest) return null;
   if (latest >= MINUTES_PER_DAY) return { available: false };

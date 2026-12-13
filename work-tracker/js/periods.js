@@ -5,7 +5,6 @@ function wtPeriodOpen(kind,key){return tracker.expandedPeriods.has(wtPeriodKey(k
 function wtPeriodSummaryMarkup(kind,key,group,heading,dateRange,tier){
   const expanded=wtPeriodOpen(kind,key);
   const badge={week:'НЕД',month:'МЕС',year:'ГОД',all:'ВСЁ'}[kind]||'ДАТ';
-  const earnings=wtSumEarnings(group.earningEntries);
   const shifts=tracker.settings.orderShiftsEnabled!==false && group.orderShifts>0;
   return `<button type="button" class="entry-summary wt-period-summary" data-wt-expand-kind="${escapeHtml(kind)}" data-wt-expand-key="${escapeHtml(key)}"
     aria-expanded="${expanded}" aria-controls="wt-period-days-${(kind+':'+key).replace(/[^a-zA-Z0-9:_-]/g,'')}"
@@ -16,7 +15,7 @@ function wtPeriodSummaryMarkup(kind,key,group,heading,dateRange,tier){
       </div>
       <div class="wt-card-time-top"><span class="wt-card-time-value">${escapeHtml(dateRange)}</span></div>
       <div class="entry-summary-metrics">
-        ${earnings>0?`<span class="entry-chip earnings">${wtMoneyEntriesMarkup(group.earningEntries)}</span>`:''}
+        ${group.money.length?`<span class="entry-chip earnings">${escapeHtml(formatTotals(group.money))}</span>`:''}
         <span class="entry-chip hours">${formatHM(group.minutes)}</span>
         <span class="entry-chip orders">${group.orders} ${wtOrderWord(group.orders)}</span>
         ${shifts?`<span class="entry-chip order-shifts">${group.orderShifts} ${wtShiftWord(group.orderShifts)}</span>`:''}
@@ -24,7 +23,7 @@ function wtPeriodSummaryMarkup(kind,key,group,heading,dateRange,tier){
     </button>`;
 }
 function wtPeriodCard(kind,key,group,heading,dateRange){
-  const tier=wtSalaryRarityForEntries(group.earningEntries,kind).tier||'gray';
+  const tier=salaryRarity(group, kind, tracker.settings).tier||'gray';
   return `<div class="swipe-row wt-agg-swipe" data-agg-kind="${escapeHtml(kind)}" data-agg-key="${escapeHtml(key)}">
     <div class="wt-period-delete" aria-hidden="true">Удалить</div>
     <div class="day-card agg-card wt-agg-swipe-card" data-dominant-tier="${tier}">
@@ -42,15 +41,12 @@ function wtRenderPeriodEntry(item, periodScope){
   const id=escapeHtml(item.id);
   const editorId='wt-period-edit-'+(periodScope+'-'+item.id).replace(/[^a-zA-Z0-9_-]/g,'-');
   const open=tracker.expandedEntries.has(item.id);
-  const time=getMinutesWorked(item.start,item.end);
-  const earning=wtEntryEarnings(item);
-  const orders=wtEntryOrderCount(item);
+  const { minutes: time, earnings: earning, orders, orderShifts: shifts, currency } = entryMetrics(item, tracker.settings);
   const hasTime=Boolean(item.start||item.end);
   const hasOrders=Boolean(item.hasOrder||orders>0);
-  const off=!wtHasWorkingContent(item);
+  const off=!orders && !time;
   const tier=off?'gray':wtEarningsTier(earning);
   const weekday=escapeHtml(getDayName(item.date));
-  const shifts=wtOrderShiftTotal(item);
   return `<div class="wt-period-entry wt-period-entry-${tier}${off?' wt-period-entry-off':''}" data-wt-period-entry="${id}">
     <button type="button" class="wt-period-entry-head entry-summary" data-wt-entry-expand="${id}" aria-expanded="${open}" aria-controls="${editorId}">
       <div class="entry-summary-main"><div class="entry-summary-date">
@@ -59,7 +55,7 @@ function wtRenderPeriodEntry(item, periodScope){
       </div><span class="wt-history-disclosure"><span class="wt-history-tier-name">${off?'Выходной':(WT_TIER_LABELS[tier]||'Обычный')}</span><span class="entry-summary-caret" aria-hidden="true"><i></i></span></span></div>
       ${hasTime?`<div class="wt-card-time-top"><span class="wt-card-time-value">${escapeHtml((item.start||'—')+' – '+(item.end||'—'))}</span></div>`:''}
       <div class="entry-summary-metrics">
-        ${off?'<span class="entry-chip wt-day-off-label">выходной</span>':`${earning>0?`<span class="entry-chip earnings">${wtMoneyEntryMarkup(item)}</span>`:''}
+        ${off?'<span class="entry-chip wt-day-off-label">выходной</span>':`${earning>0?`<span class="entry-chip earnings">${escapeHtml(formatMoney(earning, currency))}</span>`:''}
         ${time>0?`<span class="entry-chip hours">${formatHM(time)}</span>`:''}
         ${hasOrders?`<span class="entry-chip orders">${orders} ${wtOrderWord(orders)}</span>`:''}
         ${tracker.settings.orderShiftsEnabled!==false&&shifts?`<span class="entry-chip order-shifts">${shifts} ${wtShiftWord(shifts)}</span>`:''}`}
@@ -207,7 +203,7 @@ function reportCard(kind, group) {
 
 function renderReport({ pane, kind }) {
   const container = $(pane).querySelector('.wt-period-list');
-  const groups = aggregate(tracker.entries, kind);
+  const groups = aggregate(tracker.entries, kind, tracker.settings);
   container.innerHTML = groups.length ? groups.map(group => reportCard(kind, group)).join('') :
     '<div class="empty-state">Нет данных</div>';
   wtSetupPeriodDisclosure(container);
@@ -245,7 +241,6 @@ function initAggregateSwipeGestures(){
   let gesture=null;
   let frame=0;
   let suppressClickUntil=0;
-  const reduce=()=>window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const redraw=()=>{
     frame=0;
     if(!gesture||gesture.axis!=='x')return;
@@ -304,7 +299,7 @@ function initAggregateSwipeGestures(){
       g.row.classList.remove('wt-swipe-returning');
       g.card.style.removeProperty('transform');
     };
-    setTimeout(clean,reduce()?0:350);
+    setTimeout(clean,wtShouldReduceMotion()?0:350);
     if(ready)wtConfirmAggregateDelete(g.row.dataset.aggKind,g.row.dataset.aggKey);
   };
   for(const root of roots){

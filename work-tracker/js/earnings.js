@@ -6,7 +6,7 @@ function wtUpdateSalarySummary() {
   const active = activeEntries();
   const selected = period.unit === 'all' ? active :
     active.filter(item => item.date >= period.from && item.date <= period.to);
-  const totals = entryTotals(selected);
+  const totals = entryTotals(selected, settings);
   setText('totalHoursDisplay',formatHM(totals.minutes));
   setText('totalDecimalDisplay',formatDec(totals.minutes)+' дес. ч.');
   setText('totalOrdersDisplay',String(totals.orders));
@@ -70,13 +70,13 @@ function wtUpdateSalarySummary() {
   $('salaryNextBtn').disabled=period.unit==='all';
   caption.title=period.from ? formatDisplayDate(period.from)+' — '+formatDisplayDate(period.to) : 'Все записи журнала';
   const amountNode=$('totalEarningsDisplay');
-  const rarity=wtSalaryRarityForEntries(selected,period.unit);
+  const rarity=salaryRarity(totals, period.unit, settings);
   if(rarity.tier)salaryTile.dataset.dominantTier=rarity.tier;
   else salaryTile.removeAttribute('data-dominant-tier');
   salaryTile.title=rarity.reason==='currency'
     ?'Невозможно сравнить заработок в разных валютах без пересчёта'
     :'Редкость зависит от общей зарплаты за выбранный период';
-  const moneyText = salaryEnabled && hasRate ? wtFormatEarningsByCurrency(selected) : '0 ' + wtCurrencySymbol();
+  const moneyText = salaryEnabled && hasRate ? formatTotals(totals.money) : '0 ' + wtCurrencySymbol();
   const oldAmount=amountNode.textContent;
   amountNode.textContent=moneyText;
   amountNode.classList.toggle('salary-value-unset',!hasRate);
@@ -91,20 +91,10 @@ function wtEarningsTier(amount) {
   return wtEarningsTierWithThresholds(amount, wtEarningsThresholds(tracker.settings));
 }
 
-function wtSalaryRarityForEntries(items,unit){
-  const work=(Array.isArray(items)?items:[]).filter(item=>item && !item.deletedAt && item.date && wtHasWorkingContent(item));
-  if(!work.length)return {tier:null,reason:'empty'};
-  const currencies=new Set(work.filter(item=>wtEntryEarnings(item)>0).map(item=>item.compensation?.currency || tracker.settings.currency || 'RUB'));
-  if(currencies.size>1 || (currencies.size===1 && !currencies.has(tracker.settings.currency||'RUB'))){
-    return {tier:null,reason:'currency'};
-  }
-  let thresholds;
-  if(unit==='all'){
-    const monthCount=new Set(work.map(item=>item.date.slice(0,7))).size;
-    thresholds=wtSalaryRarityThresholds(tracker.settings, 'month').map(value=>value*monthCount);
-  }else thresholds=wtSalaryRarityThresholds(tracker.settings, unit);
-  return {tier:wtEarningsTierWithThresholds(wtSumEarnings(work),thresholds),reason:'amount'};
+function wtEntryEarnings(item) {
+  return entryMetrics(item, tracker.settings).earnings;
 }
+
 function wtShowRarityError(message){
   const hint=$('wtEarningsColorsHint');
   hint.textContent=message;
@@ -124,7 +114,7 @@ function wtRenderRarityEditor(){
   const workDays=wtWorkDaysPerWeek(tracker.settings);
   $('wtWorkScheduleSelect').value=String(workDays);
   $('wtRarityWeekCaption').textContent=`день ×${workDays}`;
-  $('wtRarityMonthCaption').textContent=`день ×${workDays*4}`;
+  $('wtRarityMonthCaption').textContent=`день ×${workDays*WEEKS_PER_PAY_MONTH}`;
   const thresholds=wtSalaryRarityThresholds(tracker.settings, unit);
   const overrides=wtRarityCustomOverrides(tracker.settings, unit);
   WT_RARITY_FIELD_IDS.forEach((id,index)=>{
@@ -143,8 +133,3 @@ function wtRenderRarityEditor(){
   const hint=$('wtEarningsColorsHint');
   hint.hidden=true;hint.textContent='';hint.classList.remove('wt-earnings-error');
 }
-
-function wtSetEarningsColor(card,amount){
-  card.classList.add('wt-earnings-colored','wt-earnings-'+wtEarningsTier(amount));
-}
-

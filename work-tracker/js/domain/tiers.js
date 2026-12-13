@@ -7,7 +7,10 @@ function wtEarningsThresholds(preferences) {
   const values = preferences.earningsColorThresholds;
   const parsed = Array.isArray(values) ? values.map(Number) : [];
   // Legacy backups have four thresholds. Keep the existing fifth-tier migration.
-  if (parsed.length === 4) parsed.push(Math.max(parsed[3] + 2000, DEFAULT_THRESHOLDS[4]));
+  if (parsed.length === 4) {
+    const step = DEFAULT_THRESHOLDS[4] - DEFAULT_THRESHOLDS[3];
+    parsed.push(Math.max(parsed[3] + step, DEFAULT_THRESHOLDS[4]));
+  }
   return wtRarityThresholdsValid(parsed) ? parsed : [...DEFAULT_THRESHOLDS];
 }
 
@@ -17,9 +20,9 @@ function wtRarityThresholdsValid(values){
     values.every(v=>Number.isFinite(v) && v >= 0) &&
     values.every((v,i)=>i===0||v > values[i-1]);
 }
-/** @param {Preferences} preferences @param {'week'|'month'|'year'} unit @returns {(number|null)[]} */
+/** @param {Preferences} preferences @param {Exclude<SalaryUnit, 'all'>} unit @returns {(number|null)[]} */
 function wtRarityCustomOverrides(preferences, unit){
-  const saved=preferences.salaryRarityThresholds?.[unit];
+  const saved=unit === 'day' ? null : preferences.salaryRarityThresholds?.[unit];
   if(!Array.isArray(saved)||saved.length !== DEFAULT_THRESHOLDS.length)return DEFAULT_THRESHOLDS.map(() => null);
   return saved.map(v=>(v == null)?null:
     (Number.isFinite(Number(v))&&Number(v)>=0?Number(v):null));
@@ -36,19 +39,23 @@ function wtRarityOverridesValid(values){
   }
   return true;
 }
+/** @param {number} value */
+function validWorkDays(value) {
+  return Number.isInteger(value) && value >= 1 && value <= 7;
+}
+
 /** @param {Preferences} preferences */
 function wtWorkDaysPerWeek(preferences){
-  const value=Number(preferences.workDaysPerWeek);
-  return Number.isInteger(value)&&value>=1&&value<=7? value : DEFAULT_WORK_DAYS;
+  return validWorkDays(preferences.workDaysPerWeek) ? preferences.workDaysPerWeek : DEFAULT_WORK_DAYS;
 }
-/** @param {Preferences} preferences @param {'day'|'week'|'month'|'year'} unit @returns {number[]} */
+/** @param {Preferences} preferences @param {Exclude<SalaryUnit, 'all'>} unit @returns {number[]} */
 function wtSalaryRarityThresholds(preferences, unit){
   if(unit==='day')return wtEarningsThresholds(preferences);
   if(unit==='week'||unit==='month'||unit==='year'){
     const workDays=wtWorkDaysPerWeek(preferences);
     const baseline=unit==='year'
       ?wtSalaryRarityThresholds(preferences, 'month').map(value=>value*12)
-      :wtEarningsThresholds(preferences).map(value=>value*(unit==='week'?workDays:workDays*4));
+      :wtEarningsThresholds(preferences).map(value=>value*(unit==='week'?workDays:workDays*WEEKS_PER_PAY_MONTH));
     const manual=wtRarityCustomOverrides(preferences, unit);
     if(!wtRarityOverridesValid(manual))return baseline;
     const effective=baseline.slice();
@@ -76,8 +83,20 @@ function wtSalaryRarityThresholds(preferences, unit){
 }
 /** @param {number} amount @param {number[]} thresholds */
 function wtEarningsTierWithThresholds(amount, thresholds){
-  const numeric=Number(amount)||0;
+  const numeric = Math.round(amount * 100) / 100;
   let tier=0;
   for(const threshold of thresholds){if(numeric>=threshold)tier++;else break;}
   return TIER_NAMES[tier];
+}
+
+/** @param {ReturnType<typeof entryTotals>} totals @param {SalaryUnit} unit @param {Preferences} preferences */
+function salaryRarity({ money, workMonths }, unit, preferences) {
+  if (!workMonths) return { tier: null, reason: 'empty' };
+  if (money.length > 1 || (money.length && money[0][0] !== preferences.currency)) {
+    return { tier: null, reason: 'currency' };
+  }
+  const thresholds = unit === 'all'
+    ? wtSalaryRarityThresholds(preferences, 'month').map(value => value * workMonths)
+    : wtSalaryRarityThresholds(preferences, unit);
+  return { tier: wtEarningsTierWithThresholds(money[0]?.[1] ?? 0, thresholds), reason: 'amount' };
 }

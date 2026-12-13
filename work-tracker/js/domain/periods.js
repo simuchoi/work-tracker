@@ -39,8 +39,8 @@ function wtAggregateMatches(entry, kind, key) {
   return !entry.deletedAt && !!entry.date && periodKey(entry.date, kind) === key;
 }
 
-/** @param {WorkEntry[]} entries @param {string} kind */
-function aggregate(entries, kind) {
+/** @param {WorkEntry[]} entries @param {string} kind @param {Compensation} preferences */
+function aggregate(entries, kind, preferences) {
   /** @type {Map<string, WorkEntry[]>} */
   const groups = new Map();
   for (const entry of entries) {
@@ -51,6 +51,6 @@ function aggregate(entries, kind) {
     else groups.set(key, [entry]);
   }
   return [...groups].map(([key, earningEntries]) => ({
-    key, earningEntries, ...entryTotals(earningEntries)
+    key, earningEntries, ...entryTotals(earningEntries, preferences)
   })).sort((a, b) => b.key.localeCompare(a.key));
 }

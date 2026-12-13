@@ -10892,8 +10892,9 @@ const DEFAULT_END = '18:00';
 const TIME_STEP = 30;
 const MAX_RATE = 10000000;
 const DEFAULT_WORK_DAYS = 5;
+const WEEKS_PER_PAY_MONTH = 4;
 const DEFAULT_THRESHOLDS = [4000, 6000, 8000, 10000, 12000];
-const SALARY_UNITS = ['all', 'day', 'week', 'month', 'year'];
+const SALARY_UNITS = /** @type {const} */ (['all', 'day', 'week', 'month', 'year']);
 const WT_CURRENCY_SYMBOLS = { RUB: '₽', USD: '$', EUR: '€', KZT: '₸', BYN: 'Br', AMD: '֏' };
 const WT_TIER_LABELS = {
   gray: 'Обычный', green: 'Необычный', blue: 'Редкий',
@@ -10918,7 +10919,7 @@ function defaultSettings() {
     /** @type {Record<'week' | 'month' | 'year', ManualThresholds>} */
     salaryRarityThresholds: { week: null, month: null, year: null },
     workDaysPerWeek: DEFAULT_WORK_DAYS,
-    salaryPeriodUnit: 'all',
+    salaryPeriodUnit: /** @type {SalaryUnit} */ ('all'),
     backupReminderDays: 0,
     autoCleanTrashDays: 0,
     /** @type {number | null} */
@@ -10941,8 +10942,8 @@ function parseTimeToMinutes(t) {
   return h * 60 + m;
 }
 
-/** Количество отработанных минут между start и end (HH:MM), с учётом перехода через полночь. */
-/** @param {string} start @param {string} end */
+/** Количество отработанных минут между start и end (HH:MM), с учётом перехода через полночь.
+ * @param {string} start @param {string} end */
 function getMinutesWorked(start, end) {
   if (!start || !end) return 0;
   const sm = parseTimeToMinutes(start);
@@ -10992,8 +10993,8 @@ function isWeekend(dateStr) {
   return name === 'Сб' || name === 'Вс';
 }
 
-/** ISO-8601 номер недели и ISO-год (может отличаться от календарного года для 29-31 дек. и 1-3 янв.). */
-/** @param {string} dateStr */
+/** ISO-8601 номер недели и ISO-год (может отличаться от календарного года для 29-31 дек. и 1-3 янв.).
+ * @param {string} dateStr */
 function getIsoWeek(dateStr) {
   const dt = parseDate(dateStr);
   if (!dt) return { isoYear: 0, isoWeek: 0 };
@@ -11039,11 +11040,12 @@ function wtTimedInterval(item) {
 /** @param {WorkEntry[]} items @param {string} date */
 function wtNextShiftSuggestion(items, date) {
   if (!parseDate(date)) return null;
+  const origin = dayStartMinutes(date);
   let latest = 0;
   for (const item of items) {
     if (item.date !== date || item.deletedAt) continue;
     const interval = wtTimedInterval(item);
-    if (interval) latest = Math.max(latest, interval.to - dayStartMinutes(date));
+    if (interval) latest = Math.max(latest, interval.to - origin);
   }
   if (!latest) return null;
   if (latest >= MINUTES_PER_DAY) return { available: false };
@@ -11106,11 +11108,15 @@ function wtOrderShiftTotal(item) {
   return wtEntryOrderCount(item) * wtOrderShiftsPerOrder(item);
 }
 
-/** @param {WorkEntry} item @param {Compensation} terms */
-function entryPay(item, terms) {
+/** @param {WorkEntry} item @param {Compensation} fallback */
+function entryMetrics(item, fallback) {
+  const terms = item.compensation ?? fallback;
   const minutes = getMinutesWorked(item.start, item.end);
-  const units = terms.orderShiftsEnabled === false ? wtEntryOrderCount(item) : wtOrderShiftTotal(item);
-  return Math.round((minutes * terms.hourlyRate / 60 + units * terms.orderPrice) * 100) / 100;
+  const orders = wtEntryOrderCount(item);
+  const orderShifts = orders * wtOrderShiftsPerOrder(item);
+  const units = terms.orderShiftsEnabled === false ? orders : orderShifts;
+  const earnings = Math.round((minutes * terms.hourlyRate / 60 + units * terms.orderPrice) * 100) / 100;
+  return { minutes, orders, orderShifts, earnings, currency: terms.currency };
 }
 
 /** @param {WorkEntry} item */
@@ -11131,18 +11137,24 @@ function wtEntrySignature(item) {
     orders ? wtOrderShiftsPerOrder(item) : 0, (item.notes || '').trim()]);
 }
 
-/** @param {WorkEntry[]} items */
-function entryTotals(items) {
+/** @param {WorkEntry[]} items @param {Compensation} preferences */
+function entryTotals(items, preferences) {
   let minutes = 0, orders = 0, orderShifts = 0;
-  const orderDates = new Set();
+  const orderDates = new Set(), workMonths = new Set();
+  /** @type {Map<Currency, number>} */
+  const amounts = new Map();
+  const fallback = wtCompensationSnapshot(preferences);
   for (const item of items) {
-    minutes += getMinutesWorked(item.start, item.end);
-    const count = wtEntryOrderCount(item);
-    if (count) orderDates.add(item.date);
-    orders += count;
-    orderShifts += count * wtOrderShiftsPerOrder(item);
+    const row = entryMetrics(item, fallback);
+    if (row.orders) orderDates.add(item.date);
+    if (row.orders || row.minutes) workMonths.add(item.date.slice(0, 7));
+    minutes += row.minutes;
+    orders += row.orders;
+    orderShifts += row.orderShifts;
+    amounts.set(row.currency, (amounts.get(row.currency) || 0) + row.earnings);
   }
-  return { minutes, orders, orderShifts, orderDays: orderDates.size };
+  const money = [...amounts].filter(([, amount]) => amount > 0);
+  return { minutes, orders, orderShifts, orderDays: orderDates.size, workMonths: workMonths.size, money };
 }
 </script>
 <script>"use strict";
@@ -11186,8 +11198,8 @@ function wtAggregateMatches(entry, kind, key) {
   return !entry.deletedAt && !!entry.date && periodKey(entry.date, kind) === key;
 }
 
-/** @param {WorkEntry[]} entries @param {string} kind */
-function aggregate(entries, kind) {
+/** @param {WorkEntry[]} entries @param {string} kind @param {Compensation} preferences */
+function aggregate(entries, kind, preferences) {
   /** @type {Map<string, WorkEntry[]>} */
   const groups = new Map();
   for (const entry of entries) {
@@ -11198,7 +11210,7 @@ function aggregate(entries, kind) {
     else groups.set(key, [entry]);
   }
   return [...groups].map(([key, earningEntries]) => ({
-    key, earningEntries, ...entryTotals(earningEntries)
+    key, earningEntries, ...entryTotals(earningEntries, preferences)
   })).sort((a, b) => b.key.localeCompare(a.key));
 }
 </script>
@@ -11211,7 +11223,10 @@ function wtEarningsThresholds(preferences) {
   const values = preferences.earningsColorThresholds;
   const parsed = Array.isArray(values) ? values.map(Number) : [];
   // Legacy backups have four thresholds. Keep the existing fifth-tier migration.
-  if (parsed.length === 4) parsed.push(Math.max(parsed[3] + 2000, DEFAULT_THRESHOLDS[4]));
+  if (parsed.length === 4) {
+    const step = DEFAULT_THRESHOLDS[4] - DEFAULT_THRESHOLDS[3];
+    parsed.push(Math.max(parsed[3] + step, DEFAULT_THRESHOLDS[4]));
+  }
   return wtRarityThresholdsValid(parsed) ? parsed : [...DEFAULT_THRESHOLDS];
 }
 
@@ -11221,9 +11236,9 @@ function wtRarityThresholdsValid(values){
     values.every(v=>Number.isFinite(v) && v >= 0) &&
     values.every((v,i)=>i===0||v > values[i-1]);
 }
-/** @param {Preferences} preferences @param {'week'|'month'|'year'} unit @returns {(number|null)[]} */
+/** @param {Preferences} preferences @param {Exclude<SalaryUnit, 'all'>} unit @returns {(number|null)[]} */
 function wtRarityCustomOverrides(preferences, unit){
-  const saved=preferences.salaryRarityThresholds?.[unit];
+  const saved=unit === 'day' ? null : preferences.salaryRarityThresholds?.[unit];
   if(!Array.isArray(saved)||saved.length !== DEFAULT_THRESHOLDS.length)return DEFAULT_THRESHOLDS.map(() => null);
   return saved.map(v=>(v == null)?null:
     (Number.isFinite(Number(v))&&Number(v)>=0?Number(v):null));
@@ -11240,19 +11255,23 @@ function wtRarityOverridesValid(values){
   }
   return true;
 }
+/** @param {number} value */
+function validWorkDays(value) {
+  return Number.isInteger(value) && value >= 1 && value <= 7;
+}
+
 /** @param {Preferences} preferences */
 function wtWorkDaysPerWeek(preferences){
-  const value=Number(preferences.workDaysPerWeek);
-  return Number.isInteger(value)&&value>=1&&value<=7? value : DEFAULT_WORK_DAYS;
+  return validWorkDays(preferences.workDaysPerWeek) ? preferences.workDaysPerWeek : DEFAULT_WORK_DAYS;
 }
-/** @param {Preferences} preferences @param {'day'|'week'|'month'|'year'} unit @returns {number[]} */
+/** @param {Preferences} preferences @param {Exclude<SalaryUnit, 'all'>} unit @returns {number[]} */
 function wtSalaryRarityThresholds(preferences, unit){
   if(unit==='day')return wtEarningsThresholds(preferences);
   if(unit==='week'||unit==='month'||unit==='year'){
     const workDays=wtWorkDaysPerWeek(preferences);
     const baseline=unit==='year'
       ?wtSalaryRarityThresholds(preferences, 'month').map(value=>value*12)
-      :wtEarningsThresholds(preferences).map(value=>value*(unit==='week'?workDays:workDays*4));
+      :wtEarningsThresholds(preferences).map(value=>value*(unit==='week'?workDays:workDays*WEEKS_PER_PAY_MONTH));
     const manual=wtRarityCustomOverrides(preferences, unit);
     if(!wtRarityOverridesValid(manual))return baseline;
     const effective=baseline.slice();
@@ -11280,10 +11299,22 @@ function wtSalaryRarityThresholds(preferences, unit){
 }
 /** @param {number} amount @param {number[]} thresholds */
 function wtEarningsTierWithThresholds(amount, thresholds){
-  const numeric=Number(amount)||0;
+  const numeric = Math.round(amount * 100) / 100;
   let tier=0;
   for(const threshold of thresholds){if(numeric>=threshold)tier++;else break;}
   return TIER_NAMES[tier];
+}
+
+/** @param {ReturnType<typeof entryTotals>} totals @param {SalaryUnit} unit @param {Preferences} preferences */
+function salaryRarity({ money, workMonths }, unit, preferences) {
+  if (!workMonths) return { tier: null, reason: 'empty' };
+  if (money.length > 1 || (money.length && money[0][0] !== preferences.currency)) {
+    return { tier: null, reason: 'currency' };
+  }
+  const thresholds = unit === 'all'
+    ? wtSalaryRarityThresholds(preferences, 'month').map(value => value * workMonths)
+    : wtSalaryRarityThresholds(preferences, unit);
+  return { tier: wtEarningsTierWithThresholds(money[0]?.[1] ?? 0, thresholds), reason: 'amount' };
 }
 </script>
 <script>"use strict";
@@ -11296,9 +11327,9 @@ const tracker = {
   currentPeriod: 'weekly',
   salaryOffset: 0,
   rarityUnit: 'day',
-  expandedEntries: new Set(),
-  expandedDays: new Set(),
-  expandedPeriods: new Set(),
+  expandedEntries: /** @type {Set<string>} */ (new Set()),
+  expandedDays: /** @type {Set<string>} */ (new Set()),
+  expandedPeriods: /** @type {Set<string>} */ (new Set()),
   renderRevision: 0,
   settingsRevision: 0,
   storageHealthy: true
@@ -11467,29 +11498,16 @@ function formatDec(minutes) {
   return (min / 60).toFixed(2);
 }
 
-function wtEntryEarnings(item) {
-  return entryPay(item, item.compensation ?? wtCompensationSnapshot(tracker.settings));
+const moneyNumber = new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 2 });
+
+function formatMoney(amount, currency) {
+  return moneyNumber.format(amount) + '\u00a0' + (WT_CURRENCY_SYMBOLS[currency] || currency);
 }
 
-function wtSumEarnings(list) {
-  return Math.round(list.reduce((sum, item) => sum + wtEntryEarnings(item), 0) * 100) / 100;
+function formatTotals(money) {
+  return money.length ? money.map(([currency, amount]) => formatMoney(amount, currency)).join(' + ') : '0 ' + wtCurrencySymbol();
 }
 
-function wtEarningsByCurrency(list) {
-  const totals = new Map();
-  for (const item of list) {
-    const terms = item.compensation ?? wtCompensationSnapshot(tracker.settings);
-    totals.set(terms.currency, (totals.get(terms.currency) || 0) + entryPay(item, terms));
-  }
-  return [...totals].filter(([, amount]) => Math.abs(amount) > 0.0001);
-}
-
-function wtFormatEarningsByCurrency(list){
-  const totals=wtEarningsByCurrency(list);
-  return totals.length?totals.map(([currency,amount])=>new Intl.NumberFormat('ru-RU',{maximumFractionDigits:2}).format(amount)+'\u00a0'+(WT_CURRENCY_SYMBOLS[currency]||currency)).join(' + '):'0 '+wtCurrencySymbol();
-}
-function wtMoneyEntryMarkup(item){return escapeHtml(wtFormatEarningsByCurrency([item]));}
-function wtMoneyEntriesMarkup(list){return escapeHtml(wtFormatEarningsByCurrency(list));}
 function wtCurrencySymbol() {
   return WT_CURRENCY_SYMBOLS[tracker.settings.currency] || WT_CURRENCY_SYMBOLS.RUB;
 }
@@ -11509,6 +11527,70 @@ function escapeHtml(str) {
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&#39;');
+}
+
+function csvEscapeCell(value) {
+  const str = String(value ?? '');
+  if (/[";\n\r]/.test(str)) {
+    return '"' + str.replace(/"/g, '""') + '"';
+  }
+  return str;
+}
+
+/** Построение CSV (UTF-8 с BOM, разделитель ";" для русской локали Excel) из списка записей. */
+function buildCsv(entries) {
+  const header = ['Дата', 'День', 'ISO-неделя', 'Начало', 'Конец', 'Отработано (ЧЧ:ММ)', 'Десятичные часы', 'Был заказ', 'Кол-во заказов', 'Смен на заказ', 'Всего смен в заказах', 'Примечание'];
+  const rows = [header];
+  const sorted = [...entries].filter((e) => !e.deletedAt).sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+  for (const i of sorted) {
+    const min = getMinutesWorked(i.start, i.end);
+    const { isoWeek } = getIsoWeek(i.date);
+    rows.push([
+      i.date || '',
+      getDayName(i.date),
+      String(isoWeek),
+      i.start || '',
+      i.end || '',
+      formatHM(min),
+      formatDec(min),
+      i.hasOrder ? 'Да' : 'Нет',
+      String(i.orderCount || 0),
+      String(i.hasOrder?wtOrderShiftsPerOrder(i):0),
+      String(wtOrderShiftTotal(i)),
+      i.notes || ''
+    ]);
+  }
+  const csvBody = rows.map((r) => r.map(csvEscapeCell).join(';')).join('\r\n');
+  return '\uFEFF' + csvBody;
+}
+
+function quantityWord(n, one, few, many) {
+  const last = n % 10, pair = n % 100;
+  if (pair >= 11 && pair <= 14) return many;
+  return last === 1 ? one : last >= 2 && last <= 4 ? few : many;
+}
+
+function wtQuantity(n, one, few, many) {
+  return n + ' ' + quantityWord(n, one, few, many);
+}
+
+function wtEntryWord(n) { return quantityWord(n, 'запись', 'записи', 'записей'); }
+function wtShiftWord(n) { return quantityWord(n, 'смена', 'смены', 'смен'); }
+function wtOrderWord(n) { return quantityWord(n, 'заказ', 'заказа', 'заказов'); }
+</script>
+<script>"use strict";
+
+// JSON exported from Settings and JSON passed to WT SAVE have the same schema.
+function wtMakeSnapshot() {
+  return {
+    app: 'work-tracker',
+    schemaVersion: SCHEMA_VERSION,
+    exportedAt: new Date().toISOString(),
+    count: tracker.entries.length,
+    entries: tracker.entries,
+    settings: tracker.settings,
+    trash: trashEntries().map(entry => entry.id)
+  };
 }
 
 /** Проверка и нормализация одной записи при импорте/миграции. */
@@ -11596,70 +11678,6 @@ function migrateEntry(raw) {
   return res.ok ? res.entry : null;
 }
 
-function csvEscapeCell(value) {
-  const str = String(value ?? '');
-  if (/[";\n\r]/.test(str)) {
-    return '"' + str.replace(/"/g, '""') + '"';
-  }
-  return str;
-}
-
-/** Построение CSV (UTF-8 с BOM, разделитель ";" для русской локали Excel) из списка записей. */
-function buildCsv(entries) {
-  const header = ['Дата', 'День', 'ISO-неделя', 'Начало', 'Конец', 'Отработано (ЧЧ:ММ)', 'Десятичные часы', 'Был заказ', 'Кол-во заказов', 'Смен на заказ', 'Всего смен в заказах', 'Примечание'];
-  const rows = [header];
-  const sorted = [...entries].filter((e) => !e.deletedAt).sort((a, b) => (a.date || '').localeCompare(b.date || ''));
-  for (const i of sorted) {
-    const min = getMinutesWorked(i.start, i.end);
-    const { isoWeek } = getIsoWeek(i.date);
-    rows.push([
-      i.date || '',
-      getDayName(i.date),
-      String(isoWeek),
-      i.start || '',
-      i.end || '',
-      formatHM(min),
-      formatDec(min),
-      i.hasOrder ? 'Да' : 'Нет',
-      String(i.orderCount || 0),
-      String(i.hasOrder?wtOrderShiftsPerOrder(i):0),
-      String(wtOrderShiftTotal(i)),
-      i.notes || ''
-    ]);
-  }
-  const csvBody = rows.map((r) => r.map(csvEscapeCell).join(';')).join('\r\n');
-  return '\uFEFF' + csvBody;
-}
-
-function quantityWord(n, one, few, many) {
-  const last = n % 10, pair = n % 100;
-  if (pair >= 11 && pair <= 14) return many;
-  return last === 1 ? one : last >= 2 && last <= 4 ? few : many;
-}
-
-function wtQuantity(n, one, few, many) {
-  return n + ' ' + quantityWord(n, one, few, many);
-}
-
-function wtEntryWord(n) { return quantityWord(n, 'запись', 'записи', 'записей'); }
-function wtShiftWord(n) { return quantityWord(n, 'смена', 'смены', 'смен'); }
-function wtOrderWord(n) { return quantityWord(n, 'заказ', 'заказа', 'заказов'); }
-</script>
-<script>"use strict";
-
-// JSON exported from Settings and JSON passed to WT SAVE have the same schema.
-function wtMakeSnapshot() {
-  return {
-    app: 'work-tracker',
-    schemaVersion: SCHEMA_VERSION,
-    exportedAt: new Date().toISOString(),
-    count: tracker.entries.length,
-    entries: tracker.entries,
-    settings: tracker.settings,
-    trash: tracker.entries.filter(entry => entry.deletedAt).map(entry => entry.id)
-  };
-}
-
 function readBackupSettings(raw) {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
     throw Error('Повреждены настройки резервной копии.');
@@ -11688,7 +11706,7 @@ function readBackupSettings(raw) {
     } else if (key === 'hourlyRate' || key === 'orderPrice') {
       valid = Number.isFinite(value) && value >= 0 && value <= MAX_RATE;
     } else if (key === 'workDaysPerWeek') {
-      valid = Number.isInteger(value) && value >= 1 && value <= 7;
+      valid = validWorkDays(value);
     } else if (key === 'lastBackupAt') {
       valid = value === null || (Number.isFinite(value) && value >= 0);
     } else if (key === 'earningsColorThresholds') {
@@ -11696,9 +11714,9 @@ function readBackupSettings(raw) {
         value.every((n, i) => Number.isFinite(n) && n >= 0 && (!i || n > value[i - 1]));
     } else if (key === 'salaryRarityThresholds') {
       valid = value && typeof value === 'object' && !Array.isArray(value) &&
-        ['week', 'month', 'year'].every(unit => {
+        Object.keys(defaults.salaryRarityThresholds).every(unit => {
           const tiers = value[unit];
-          return tiers == null || (Array.isArray(tiers) && tiers.length === 5 && wtRarityOverridesValid(tiers));
+          return tiers == null || (Array.isArray(tiers) && tiers.length === DEFAULT_THRESHOLDS.length && wtRarityOverridesValid(tiers));
         });
     }
     if (!valid) throw Error('Некорректная настройка «' + key + '».');
@@ -11844,26 +11862,6 @@ async function idb_getSettings() {
   });
 }
 
-async function idb_getMeta(key) {
-  const db = await openDb();
-  return new Promise((resolve, reject) => {
-    const t = tx(db, [STORE_META], 'readonly');
-    const req = t.objectStore(STORE_META).get(key);
-    req.onsuccess = () => resolve(req.result ? req.result.value : null);
-    req.onerror = () => reject(req.error);
-  });
-}
-
-async function idb_setMeta(key, value) {
-  const db = await openDb();
-  return new Promise((resolve, reject) => {
-    const t = tx(db, [STORE_META], 'readwrite');
-    t.objectStore(STORE_META).put({ key, value });
-    t.oncomplete = () => resolve();
-    t.onerror = () => reject(t.error);
-  });
-}
-
 /** Зеркало последнего снимка в localStorage — не основное хранилище, а страховка. */
 function mirrorSave(entries) {
   try {
@@ -11981,19 +11979,6 @@ async function getSettings() {
   if (mode === 'localstorage') return fallbackReadAll().settings;
   return null;
 }
-async function getMeta(key) {
-  const mode = await getStorageMode();
-  if (mode === 'indexeddb') return idb_getMeta(key);
-  if (mode === 'localstorage') return fallbackReadAll().meta[key] ?? null;
-  return null;
-}
-async function setMeta(key, value) {
-  const mode = await getStorageMode();
-  if (mode === 'indexeddb') return idb_setMeta(key, value);
-  if (mode === 'localstorage') return fallbackUpdate(s => { s.meta[key] = value; });
-  throw new Error('Постоянное хранилище недоступно');
-}
-
 // ---------- Индикатор сохранения (честно отражает реальный результат) ----------
 
 function setSaveIndicator(state) {
@@ -12639,7 +12624,6 @@ window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () 
 
 // One synchronized motion system for optional journal fields, settings and card details.
 // Height and opacity share a clock/easing: text never disappears ahead of the panel.
-const wtReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 let wtMotionReady = false;
 const wtVisibilityAnimations = new WeakMap();
 const WT_REVEAL_MS = 260;
@@ -12684,7 +12668,7 @@ function wtSetVisible(node, show, {duration=WT_REVEAL_MS, after}={}){
     node.hidden=!show;
     after?.();
   };
-  if(!wtMotionReady || wtReducedMotion() || typeof requestAnimationFrame!=='function' || !node.isConnected){
+  if(!wtMotionReady || wtShouldReduceMotion() || typeof requestAnimationFrame!=='function' || !node.isConnected){
     wtVisibilityAnimations.delete(node);done=true;cleanup();resolve(true);return finished;
   }
   node.style.setProperty('min-height','0px','important');
@@ -12866,7 +12850,6 @@ function wtInstallScreenTabSwipes(){
   let gesture=null,settling=false;
   let clickBlock=null,clickBlockUntil=0;
   let preparedPeriodRevision=-1,preparedSettingsRevision='';
-  const reduce=()=>window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const isControl=el=>Boolean(el.closest(
     'input,textarea,select,a,label,[contenteditable],[role="slider"],'+
     '.date-stepper,.time-stepper,.counter-wrap,.wt-primary-tabs,.wt-period-tabs,'+
@@ -13028,7 +13011,7 @@ function wtInstallScreenTabSwipes(){
       }
       settling=false;
     };
-    if(reduce()){finish();return;}
+    if(wtShouldReduceMotion()){finish();return;}
     const targetX=complete?-g.direction*g.width:0;
     const duration=complete?240:205;
     const easing='cubic-bezier(.20,.78,.25,1)';
@@ -13198,7 +13181,7 @@ function wtUpdateSalarySummary() {
   const active = activeEntries();
   const selected = period.unit === 'all' ? active :
     active.filter(item => item.date >= period.from && item.date <= period.to);
-  const totals = entryTotals(selected);
+  const totals = entryTotals(selected, settings);
   setText('totalHoursDisplay',formatHM(totals.minutes));
   setText('totalDecimalDisplay',formatDec(totals.minutes)+' дес. ч.');
   setText('totalOrdersDisplay',String(totals.orders));
@@ -13262,13 +13245,13 @@ function wtUpdateSalarySummary() {
   $('salaryNextBtn').disabled=period.unit==='all';
   caption.title=period.from ? formatDisplayDate(period.from)+' — '+formatDisplayDate(period.to) : 'Все записи журнала';
   const amountNode=$('totalEarningsDisplay');
-  const rarity=wtSalaryRarityForEntries(selected,period.unit);
+  const rarity=salaryRarity(totals, period.unit, settings);
   if(rarity.tier)salaryTile.dataset.dominantTier=rarity.tier;
   else salaryTile.removeAttribute('data-dominant-tier');
   salaryTile.title=rarity.reason==='currency'
     ?'Невозможно сравнить заработок в разных валютах без пересчёта'
     :'Редкость зависит от общей зарплаты за выбранный период';
-  const moneyText = salaryEnabled && hasRate ? wtFormatEarningsByCurrency(selected) : '0 ' + wtCurrencySymbol();
+  const moneyText = salaryEnabled && hasRate ? formatTotals(totals.money) : '0 ' + wtCurrencySymbol();
   const oldAmount=amountNode.textContent;
   amountNode.textContent=moneyText;
   amountNode.classList.toggle('salary-value-unset',!hasRate);
@@ -13283,20 +13266,10 @@ function wtEarningsTier(amount) {
   return wtEarningsTierWithThresholds(amount, wtEarningsThresholds(tracker.settings));
 }
 
-function wtSalaryRarityForEntries(items,unit){
-  const work=(Array.isArray(items)?items:[]).filter(item=>item && !item.deletedAt && item.date && wtHasWorkingContent(item));
-  if(!work.length)return {tier:null,reason:'empty'};
-  const currencies=new Set(work.filter(item=>wtEntryEarnings(item)>0).map(item=>item.compensation?.currency || tracker.settings.currency || 'RUB'));
-  if(currencies.size>1 || (currencies.size===1 && !currencies.has(tracker.settings.currency||'RUB'))){
-    return {tier:null,reason:'currency'};
-  }
-  let thresholds;
-  if(unit==='all'){
-    const monthCount=new Set(work.map(item=>item.date.slice(0,7))).size;
-    thresholds=wtSalaryRarityThresholds(tracker.settings, 'month').map(value=>value*monthCount);
-  }else thresholds=wtSalaryRarityThresholds(tracker.settings, unit);
-  return {tier:wtEarningsTierWithThresholds(wtSumEarnings(work),thresholds),reason:'amount'};
+function wtEntryEarnings(item) {
+  return entryMetrics(item, tracker.settings).earnings;
 }
+
 function wtShowRarityError(message){
   const hint=$('wtEarningsColorsHint');
   hint.textContent=message;
@@ -13316,7 +13289,7 @@ function wtRenderRarityEditor(){
   const workDays=wtWorkDaysPerWeek(tracker.settings);
   $('wtWorkScheduleSelect').value=String(workDays);
   $('wtRarityWeekCaption').textContent=`день ×${workDays}`;
-  $('wtRarityMonthCaption').textContent=`день ×${workDays*4}`;
+  $('wtRarityMonthCaption').textContent=`день ×${workDays*WEEKS_PER_PAY_MONTH}`;
   const thresholds=wtSalaryRarityThresholds(tracker.settings, unit);
   const overrides=wtRarityCustomOverrides(tracker.settings, unit);
   WT_RARITY_FIELD_IDS.forEach((id,index)=>{
@@ -13335,11 +13308,6 @@ function wtRenderRarityEditor(){
   const hint=$('wtEarningsColorsHint');
   hint.hidden=true;hint.textContent='';hint.classList.remove('wt-earnings-error');
 }
-
-function wtSetEarningsColor(card,amount){
-  card.classList.add('wt-earnings-colored','wt-earnings-'+wtEarningsTier(amount));
-}
-
 </script>
 <script>"use strict";
 
@@ -13425,7 +13393,7 @@ function wtUpdateSelectedDateRarity(){
   const date=dateInput.value;
   const sameDay=date?activeEntries().filter(item=>item.date===date):[];
   const worked=sameDay.filter(wtHasWorkingContent);
-  const tier=worked.length?wtEarningsTier(wtSumEarnings(worked)):(sameDay.length?'off':'empty');
+  const tier=worked.length?wtEarningsTier(worked.reduce((sum, item) => sum + wtEntryEarnings(item), 0)):(sameDay.length?'off':'empty');
   stepper.dataset.dayTier=tier;
 }
 // Short weekday appears to the RIGHT of the relative date in the
@@ -13830,7 +13798,6 @@ function initSwipeGestures(){
   const root=$('daysListContainer');
   const ignore='input,select,textarea,label,a,[contenteditable],button:not(.entry-summary),.date-stepper,.time-stepper,.counter-wrap,.wt-value-shell';
   const findRow=target=>target instanceof Element?target.closest('.swipe-row'):null;
-  const reduced=()=>window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const queueDraw=()=>{if(!swipeFrame)swipeFrame=requestAnimationFrame(draw);};
   function begin(x,y,target,kind,touchId){
     const row=findRow(target);
@@ -13894,7 +13861,7 @@ function initSwipeGestures(){
       g.row.classList.add('is-swiping','swipe-ready','swipe-completing');
       // Start from the exact finger position; a separate flight continues after release.
       g.card.style.setProperty('transform',`translate3d(${g.dx.toFixed(2)}px,0,0)`,'important');
-      if(reduced()){void handleSoftDelete(g.id);return;}
+      if(wtShouldReduceMotion()){void handleSoftDelete(g.id);return;}
       g.card.classList.add('swipe-dismiss');
       g.card.style.setProperty('transition','transform 220ms cubic-bezier(.25,.75,.30,1)','important');
       const destination=-(g.width+36);
@@ -13943,7 +13910,7 @@ function initSwipeGestures(){
       };
       const onReturnEnd=e=>{if(e.target===g.card&&e.propertyName==='transform')cleanup();};
       g.card.addEventListener('transitionend',onReturnEnd);
-      setTimeout(cleanup,reduced()?0:360);
+      setTimeout(cleanup,wtShouldReduceMotion()?0:360);
     }else{
       g.row.classList.remove('is-swiping','swipe-ready');
     }
@@ -14044,10 +14011,10 @@ function wtGroupEntriesByDay(container,list){
     if(items.length<2)continue;
     const rows=items.map(item=>rowById.get(item.id)).filter(Boolean);
     if(rows.length<2)continue;
-    const dayHasWork=items.some(wtHasWorkingContent);
     const weekend=isWeekend(date),dayName=getDayName(date);
-    const { minutes, orders, orderShifts: shifts } = entryTotals(items);
-    const earnings = wtSumEarnings(items);
+    const { minutes, orders, orderShifts: shifts, money } = entryTotals(items, tracker.settings);
+    const dayHasWork = minutes > 0 || orders > 0;
+    const tier = wtEarningsTier(money.reduce((sum, [, amount]) => sum + amount, 0));
     const intervals=items.filter(e=>e.start&&e.end&&getMinutesWorked(e.start,e.end)>0)
       .map(e=>`${e.start} – ${e.end}`);
     // A group is also a regular swipe card. Its drag deletes the entire day;
@@ -14059,7 +14026,7 @@ function wtGroupEntriesByDay(container,list){
     group.insertAdjacentHTML('afterbegin','<div class="swipe-back" aria-hidden="true">Удалить</div>');
     const card=document.createElement('div');
     card.className='day-card'+(weekend?' is-weekend':'')+(!dayHasWork?' is-day-off':'');
-    if(dayHasWork)wtSetEarningsColor(card,earnings);
+    if(dayHasWork)card.classList.add('wt-earnings-colored','wt-earnings-'+tier);
     group.appendChild(card);
     const head=document.createElement('button');
     head.type='button';head.className='wt-day-group-head entry-summary';
@@ -14070,11 +14037,11 @@ function wtGroupEntriesByDay(container,list){
       <div class="entry-summary-main"><div class="entry-summary-date">
         <span class="day-badge ${weekend||!dayHasWork?'weekend-day':''}">${escapeHtml(dayName)}</span>
         <span class="day-date-text">${escapeHtml(formatDisplayDate(date))}</span>
-      </div><span class="wt-history-disclosure"><span class="wt-history-tier-name">${dayHasWork?(WT_TIER_LABELS[wtEarningsTier(earnings)]||'Обычный'):'Выходной'}</span><span class="entry-summary-caret" aria-hidden="true"><i></i></span></span></div>
+      </div><span class="wt-history-disclosure"><span class="wt-history-tier-name">${dayHasWork?(WT_TIER_LABELS[tier]||'Обычный'):'Выходной'}</span><span class="entry-summary-caret" aria-hidden="true"><i></i></span></span></div>
       ${intervals.length?`<div class="wt-card-time-top wt-group-time-top">${intervals.map(value=>`<span class="wt-card-time-value">${escapeHtml(value)}</span>`).join('')}</div>`:''}
       <div class="entry-summary-metrics ${!dayHasWork?'wt-day-off-metrics':''}">
         ${!dayHasWork?'<span class="entry-chip wt-day-off-label">выходной</span>':`
-        ${earnings>0?`<span class="entry-chip earnings">${wtMoneyEntriesMarkup(items)}</span>`:''}
+        ${money.length?`<span class="entry-chip earnings">${escapeHtml(formatTotals(money))}</span>`:''}
         ${minutes>0?`<span class="entry-chip hours">${escapeHtml(formatHM(minutes))}</span>`:''}
         ${orders>0?`<span class="entry-chip orders">${orders} ${wtOrderWord(orders)}</span>`:''}
         ${tracker.settings.orderShiftsEnabled!==false&&shifts>0?`<span class="entry-chip order-shifts">${shifts} ${wtShiftWord(shifts)}</span>`:''}`}
@@ -14145,11 +14112,9 @@ function renderMain() {
   // If at least one entry contains hours or orders, the whole date is a workday.
   const datesWithWork=new Set(list.filter(wtHasWorkingContent).map(e=>e.date));
   for(const item of list) {
-    const min=getMinutesWorked(item.start,item.end);
-    const ordCnt=wtEntryOrderCount(item);
-    const earnings=wtEntryEarnings(item);
+    const { minutes: min, orders: ordCnt, orderShifts: shiftQty, earnings, currency } = entryMetrics(item, tracker.settings);
     const shiftsPerOrder=wtOrderShiftsPerOrder(item);
-    const shiftQty=wtOrderShiftTotal(item);
+    const tier=wtEarningsTier(earnings);
     const weekend=isWeekend(item.date), dayOff=!datesWithWork.has(item.date);
     const dayName=getDayName(item.date);
     const isExpanded=tracker.expandedEntries.has(item.id);
@@ -14159,7 +14124,7 @@ function renderMain() {
     swipeRow.innerHTML='<div class="swipe-back" aria-hidden="true">Удалить</div>';
     const card=document.createElement('div');
     card.className='day-card'+(weekend?' is-weekend':'')+(dayOff?' is-day-off':'');
-    if(!dayOff)wtSetEarningsColor(card,earnings);
+    if(!dayOff)card.classList.add('wt-earnings-colored','wt-earnings-'+tier);
     const summary=document.createElement('button');
     summary.className='entry-summary';summary.type='button';
     summary.setAttribute('aria-expanded',String(isExpanded));
@@ -14169,11 +14134,11 @@ function renderMain() {
       <div class="entry-summary-main"><div class="entry-summary-date">
         <span class="day-badge ${weekend||dayOff?'weekend-day':''}">${escapeHtml(dayName)}</span>
         <span class="day-date-text">${escapeHtml(formatDisplayDate(item.date))}</span>
-      </div><span class="wt-history-disclosure"><span class="wt-history-tier-name">${dayOff?'Выходной':(WT_TIER_LABELS[wtEarningsTier(earnings)]||'Обычный')}</span><span class="entry-summary-caret" aria-hidden="true"><i></i></span></span></div>
+      </div><span class="wt-history-disclosure"><span class="wt-history-tier-name">${dayOff?'Выходной':(WT_TIER_LABELS[tier]||'Обычный')}</span><span class="entry-summary-caret" aria-hidden="true"><i></i></span></span></div>
       ${item.start&&item.end?`<div class="wt-card-time-top"><span class="wt-card-time-value">${escapeHtml(timeLabel)}</span></div>`:''}
       <div class="entry-summary-metrics ${dayOff?'wt-day-off-metrics':''}">
         ${dayOff?'<span class="entry-chip wt-day-off-label">выходной</span>':`
-        ${earnings>0?`<span class="entry-chip earnings">${wtMoneyEntryMarkup(item)}</span>`:''}
+        ${earnings>0?`<span class="entry-chip earnings">${escapeHtml(formatMoney(earnings, currency))}</span>`:''}
         ${min>0?`<span class="entry-chip hours">${escapeHtml(formatHM(min))}</span>`:''}
         ${item.hasOrder||ordCnt>0?`<span class="entry-chip orders">${ordCnt} ${wtOrderWord(ordCnt)}</span>`:''}
         ${tracker.settings.orderShiftsEnabled!==false&&shiftQty?`<span class="entry-chip order-shifts">${shiftQty} ${wtShiftWord(shiftQty)}</span>`:''}`}
@@ -14515,7 +14480,6 @@ function wtPeriodOpen(kind,key){return tracker.expandedPeriods.has(wtPeriodKey(k
 function wtPeriodSummaryMarkup(kind,key,group,heading,dateRange,tier){
   const expanded=wtPeriodOpen(kind,key);
   const badge={week:'НЕД',month:'МЕС',year:'ГОД',all:'ВСЁ'}[kind]||'ДАТ';
-  const earnings=wtSumEarnings(group.earningEntries);
   const shifts=tracker.settings.orderShiftsEnabled!==false && group.orderShifts>0;
   return `<button type="button" class="entry-summary wt-period-summary" data-wt-expand-kind="${escapeHtml(kind)}" data-wt-expand-key="${escapeHtml(key)}"
     aria-expanded="${expanded}" aria-controls="wt-period-days-${(kind+':'+key).replace(/[^a-zA-Z0-9:_-]/g,'')}"
@@ -14526,7 +14490,7 @@ function wtPeriodSummaryMarkup(kind,key,group,heading,dateRange,tier){
       </div>
       <div class="wt-card-time-top"><span class="wt-card-time-value">${escapeHtml(dateRange)}</span></div>
       <div class="entry-summary-metrics">
-        ${earnings>0?`<span class="entry-chip earnings">${wtMoneyEntriesMarkup(group.earningEntries)}</span>`:''}
+        ${group.money.length?`<span class="entry-chip earnings">${escapeHtml(formatTotals(group.money))}</span>`:''}
         <span class="entry-chip hours">${formatHM(group.minutes)}</span>
         <span class="entry-chip orders">${group.orders} ${wtOrderWord(group.orders)}</span>
         ${shifts?`<span class="entry-chip order-shifts">${group.orderShifts} ${wtShiftWord(group.orderShifts)}</span>`:''}
@@ -14534,7 +14498,7 @@ function wtPeriodSummaryMarkup(kind,key,group,heading,dateRange,tier){
     </button>`;
 }
 function wtPeriodCard(kind,key,group,heading,dateRange){
-  const tier=wtSalaryRarityForEntries(group.earningEntries,kind).tier||'gray';
+  const tier=salaryRarity(group, kind, tracker.settings).tier||'gray';
   return `<div class="swipe-row wt-agg-swipe" data-agg-kind="${escapeHtml(kind)}" data-agg-key="${escapeHtml(key)}">
     <div class="wt-period-delete" aria-hidden="true">Удалить</div>
     <div class="day-card agg-card wt-agg-swipe-card" data-dominant-tier="${tier}">
@@ -14552,15 +14516,12 @@ function wtRenderPeriodEntry(item, periodScope){
   const id=escapeHtml(item.id);
   const editorId='wt-period-edit-'+(periodScope+'-'+item.id).replace(/[^a-zA-Z0-9_-]/g,'-');
   const open=tracker.expandedEntries.has(item.id);
-  const time=getMinutesWorked(item.start,item.end);
-  const earning=wtEntryEarnings(item);
-  const orders=wtEntryOrderCount(item);
+  const { minutes: time, earnings: earning, orders, orderShifts: shifts, currency } = entryMetrics(item, tracker.settings);
   const hasTime=Boolean(item.start||item.end);
   const hasOrders=Boolean(item.hasOrder||orders>0);
-  const off=!wtHasWorkingContent(item);
+  const off=!orders && !time;
   const tier=off?'gray':wtEarningsTier(earning);
   const weekday=escapeHtml(getDayName(item.date));
-  const shifts=wtOrderShiftTotal(item);
   return `<div class="wt-period-entry wt-period-entry-${tier}${off?' wt-period-entry-off':''}" data-wt-period-entry="${id}">
     <button type="button" class="wt-period-entry-head entry-summary" data-wt-entry-expand="${id}" aria-expanded="${open}" aria-controls="${editorId}">
       <div class="entry-summary-main"><div class="entry-summary-date">
@@ -14569,7 +14530,7 @@ function wtRenderPeriodEntry(item, periodScope){
       </div><span class="wt-history-disclosure"><span class="wt-history-tier-name">${off?'Выходной':(WT_TIER_LABELS[tier]||'Обычный')}</span><span class="entry-summary-caret" aria-hidden="true"><i></i></span></span></div>
       ${hasTime?`<div class="wt-card-time-top"><span class="wt-card-time-value">${escapeHtml((item.start||'—')+' – '+(item.end||'—'))}</span></div>`:''}
       <div class="entry-summary-metrics">
-        ${off?'<span class="entry-chip wt-day-off-label">выходной</span>':`${earning>0?`<span class="entry-chip earnings">${wtMoneyEntryMarkup(item)}</span>`:''}
+        ${off?'<span class="entry-chip wt-day-off-label">выходной</span>':`${earning>0?`<span class="entry-chip earnings">${escapeHtml(formatMoney(earning, currency))}</span>`:''}
         ${time>0?`<span class="entry-chip hours">${formatHM(time)}</span>`:''}
         ${hasOrders?`<span class="entry-chip orders">${orders} ${wtOrderWord(orders)}</span>`:''}
         ${tracker.settings.orderShiftsEnabled!==false&&shifts?`<span class="entry-chip order-shifts">${shifts} ${wtShiftWord(shifts)}</span>`:''}`}
@@ -14717,7 +14678,7 @@ function reportCard(kind, group) {
 
 function renderReport({ pane, kind }) {
   const container = $(pane).querySelector('.wt-period-list');
-  const groups = aggregate(tracker.entries, kind);
+  const groups = aggregate(tracker.entries, kind, tracker.settings);
   container.innerHTML = groups.length ? groups.map(group => reportCard(kind, group)).join('') :
     '<div class="empty-state">Нет данных</div>';
   wtSetupPeriodDisclosure(container);
@@ -14755,7 +14716,6 @@ function initAggregateSwipeGestures(){
   let gesture=null;
   let frame=0;
   let suppressClickUntil=0;
-  const reduce=()=>window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const redraw=()=>{
     frame=0;
     if(!gesture||gesture.axis!=='x')return;
@@ -14814,7 +14774,7 @@ function initAggregateSwipeGestures(){
       g.row.classList.remove('wt-swipe-returning');
       g.card.style.removeProperty('transform');
     };
-    setTimeout(clean,reduce()?0:350);
+    setTimeout(clean,wtShouldReduceMotion()?0:350);
     if(ready)wtConfirmAggregateDelete(g.row.dataset.aggKind,g.row.dataset.aggKey);
   };
   for(const root of roots){
@@ -15427,7 +15387,7 @@ function bindEvents() {
   bindTabs(rarityTabs, wtSelectRarityTab);
   $('wtWorkScheduleSelect').addEventListener('change',async(e)=>{
     const days=Number(e.target.value);
-    if(!Number.isInteger(days)||days<1||days>7)return;
+    if(!validWorkDays(days))return;
     tracker.settings.workDaysPerWeek=days;
     wtRenderRarityEditor();
     await persistSettings();
@@ -15451,7 +15411,7 @@ function bindEvents() {
         return;
       }
       if(tracker.rarityUnit==='day'){
-        const next=wtEarningsThresholds(tracker.settings).slice();
+        const next=wtEarningsThresholds(tracker.settings);
         next[index]=value;
         if(!wtRarityThresholdsValid(next)){
           wtShowRarityError('Дневные пороги должны строго возрастать. Изменения не сохранены.');
@@ -15517,7 +15477,6 @@ function bindEvents() {
   $('salaryPeriodUnitSelect').addEventListener('change',async e=>{
     tracker.settings.salaryPeriodUnit=e.target.value;tracker.salaryOffset=0;
     wtUpdateSalarySummary();
-
     await persistSettings();
   });
   $('defaultTrackTimeCheckbox').addEventListener('change', async (e) => { tracker.settings.defaultTrackTime = e.target.checked; await persistSettings(); });

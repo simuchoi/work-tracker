@@ -95,26 +95,6 @@ async function idb_getSettings() {
   });
 }
 
-async function idb_getMeta(key) {
-  const db = await openDb();
-  return new Promise((resolve, reject) => {
-    const t = tx(db, [STORE_META], 'readonly');
-    const req = t.objectStore(STORE_META).get(key);
-    req.onsuccess = () => resolve(req.result ? req.result.value : null);
-    req.onerror = () => reject(req.error);
-  });
-}
-
-async function idb_setMeta(key, value) {
-  const db = await openDb();
-  return new Promise((resolve, reject) => {
-    const t = tx(db, [STORE_META], 'readwrite');
-    t.objectStore(STORE_META).put({ key, value });
-    t.oncomplete = () => resolve();
-    t.onerror = () => reject(t.error);
-  });
-}
-
 /** Зеркало последнего снимка в localStorage — не основное хранилище, а страховка. */
 function mirrorSave(entries) {
   try {
@@ -232,19 +212,6 @@ async function getSettings() {
   if (mode === 'localstorage') return fallbackReadAll().settings;
   return null;
 }
-async function getMeta(key) {
-  const mode = await getStorageMode();
-  if (mode === 'indexeddb') return idb_getMeta(key);
-  if (mode === 'localstorage') return fallbackReadAll().meta[key] ?? null;
-  return null;
-}
-async function setMeta(key, value) {
-  const mode = await getStorageMode();
-  if (mode === 'indexeddb') return idb_setMeta(key, value);
-  if (mode === 'localstorage') return fallbackUpdate(s => { s.meta[key] = value; });
-  throw new Error('Постоянное хранилище недоступно');
-}
-
 // ---------- Индикатор сохранения (честно отражает реальный результат) ----------
 
 function setSaveIndicator(state) {

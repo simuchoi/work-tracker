@@ -218,7 +218,7 @@ function bindEvents() {
   bindTabs(rarityTabs, wtSelectRarityTab);
   $('wtWorkScheduleSelect').addEventListener('change',async(e)=>{
     const days=Number(e.target.value);
-    if(!Number.isInteger(days)||days<1||days>7)return;
+    if(!validWorkDays(days))return;
     tracker.settings.workDaysPerWeek=days;
     wtRenderRarityEditor();
     await persistSettings();
@@ -242,7 +242,7 @@ function bindEvents() {
         return;
       }
       if(tracker.rarityUnit==='day'){
-        const next=wtEarningsThresholds(tracker.settings).slice();
+        const next=wtEarningsThresholds(tracker.settings);
         next[index]=value;
         if(!wtRarityThresholdsValid(next)){
           wtShowRarityError('Дневные пороги должны строго возрастать. Изменения не сохранены.');
@@ -308,7 +308,6 @@ function bindEvents() {
   $('salaryPeriodUnitSelect').addEventListener('change',async e=>{
     tracker.settings.salaryPeriodUnit=e.target.value;tracker.salaryOffset=0;
     wtUpdateSalarySummary();
-
     await persistSettings();
   });
   $('defaultTrackTimeCheckbox').addEventListener('change', async (e) => { tracker.settings.defaultTrackTime = e.target.checked; await persistSettings(); });
