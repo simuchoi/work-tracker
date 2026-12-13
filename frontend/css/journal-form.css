@@ -130,7 +130,6 @@
   margin: 0 0 14px !important;
 }
 
-.new-entry-card .inline-toggle-row :is(.time-mode-toggle, .order-toggle-bar):active,
 #addEntryBtn:active {
   transform: scale(.98);
 }
@@ -199,19 +198,16 @@
   gap: 2px;
 }
 
-.date-stepper-center,
-.inline-toggle-row>label {
+.date-stepper-center {
   transform-origin: center;
 }
 
-.date-stepper-center:active,
-.inline-toggle-row>label:active {
+.date-stepper-center:active {
   transition-duration: var(--wt-motion-fast),.24s,.24s,.24s,.24s,.24s !important;
   transition-timing-function: cubic-bezier(.2,.75,.3,1) !important;
 }
 
 /* Retain a clip mask even on rounded labels and native buttons. */
-.inline-toggle-row>label,
 .date-stepper-center {
   position: relative;
   isolation: isolate;
@@ -222,7 +218,6 @@
 }
 
 /* A uniform background wash; inset is clipped to the same curved shape. */
-.inline-toggle-row>label::after,
 .date-stepper-center::after {
   content: "";
   position: absolute;
@@ -237,17 +232,13 @@
   transition: opacity var(--wt-press-out) ease !important;
 }
 
-.inline-toggle-row>label.wt-pressed::after,
 .date-stepper-center.wt-pressed::after,
-.inline-toggle-row>label:active::after,
 .date-stepper-center:active::after {
   opacity: 1;
   transition-duration: var(--wt-press-in) !important;
 }
 
 /* Remove old motion effects, including those defined in v2.7–2.9. */
-.inline-toggle-row>label:active,
-.inline-toggle-row>label.wt-pressed,
 .date-stepper-center:active,
 .date-stepper-center.wt-pressed {
   transform: none !important;
@@ -423,7 +414,6 @@ html:has(#newNotes:focus) {
 
 }
 
-.new-entry-card .inline-toggle-row>label,
 .new-entry-card #newNotes {
   border-radius: var(--wt-control-radius) !important;
 }
@@ -439,11 +429,6 @@ html:has(#newNotes:focus) {
 .new-entry-card #newNotes::placeholder {
   color: var(--text-sec);
   opacity: .85;
-}
-
-.inline-toggle-row>label:is(.wt-pressed,:active)::after,
-.date-stepper-center:is(.wt-pressed,:active)::after {
-  transition-duration: var(--wt-press-in) !important;
 }
 
 #addEntryBtn:is(.wt-pressed,:active)>.wt-press-label {
@@ -811,12 +796,12 @@ html[data-theme] #viewMain .new-entry-card #addEntryBtn {
 }
 
 @layer journal-navigation {
-  #viewMain .new-entry-card > :is(.field-unit, .inline-toggle-row, #newTimeReveal, #newOrderFieldsReveal, #wtAddAnchorSlot) {
+  #viewMain .new-entry-card > :is(.field-unit, #newTimeReveal, #newOrderFieldsReveal, #wtAddAnchorSlot) {
     margin-inline: 0 !important;
     width: auto !important;
   }
 
-  #viewMain .new-entry-card > :is(.date-field-new, .inline-toggle-row, #newTimeReveal, #newOrderFieldsReveal, .description-field):not([hidden]) {
+  #viewMain .new-entry-card > :is(.date-field-new, #newTimeReveal, #newOrderFieldsReveal, .description-field):not([hidden]) {
     margin-block: 0 var(--wt-field-spacing) !important;
   }
 
@@ -825,7 +810,7 @@ html[data-theme] #viewMain .new-entry-card #addEntryBtn {
     overflow: visible !important;
   }
 
-  #viewMain .new-entry-card :is(.inline-toggle-row, .journal-nav) {
+  #viewMain .new-entry-card .journal-nav {
     column-gap: var(--wt-field-spacing) !important;
   }
 

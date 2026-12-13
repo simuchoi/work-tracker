@@ -422,9 +422,7 @@ html[data-theme="dark"] .bottom-dock {
 }
 
 @media (prefers-reduced-motion:reduce) {
-  button,
-  .slider,
-  .slider:before {
+  button {
     transition: none !important;
   }
 
@@ -487,9 +485,7 @@ option,
 
 /* Smooth press-feedback on every tappable surface. */
 button,
-.btn-submit,
-.time-mode-toggle,
-.order-toggle-bar {
+.btn-submit {
   -webkit-tap-highlight-color: transparent;
   transition-property: transform,box-shadow,background-color,border-color,color,filter;
   transition-duration: .21s;
@@ -822,8 +818,7 @@ input[type="time"],
 input[type="number"],
 input[type="text"],
 textarea,
-select,
-.order-toggle-bar {
+select {
   border-width: 1px !important;
 }
 
@@ -2959,7 +2954,6 @@ html[data-theme] #salarySummaryTile .journal-nav > .journal-salary-value::after 
   margin: 0 0 14px !important;
 }
 
-.new-entry-card .inline-toggle-row :is(.time-mode-toggle, .order-toggle-bar):active,
 #addEntryBtn:active {
   transform: scale(.98);
 }
@@ -3028,19 +3022,16 @@ html[data-theme] #salarySummaryTile .journal-nav > .journal-salary-value::after 
   gap: 2px;
 }
 
-.date-stepper-center,
-.inline-toggle-row>label {
+.date-stepper-center {
   transform-origin: center;
 }
 
-.date-stepper-center:active,
-.inline-toggle-row>label:active {
+.date-stepper-center:active {
   transition-duration: var(--wt-motion-fast),.24s,.24s,.24s,.24s,.24s !important;
   transition-timing-function: cubic-bezier(.2,.75,.3,1) !important;
 }
 
 /* Retain a clip mask even on rounded labels and native buttons. */
-.inline-toggle-row>label,
 .date-stepper-center {
   position: relative;
   isolation: isolate;
@@ -3051,7 +3042,6 @@ html[data-theme] #salarySummaryTile .journal-nav > .journal-salary-value::after 
 }
 
 /* A uniform background wash; inset is clipped to the same curved shape. */
-.inline-toggle-row>label::after,
 .date-stepper-center::after {
   content: "";
   position: absolute;
@@ -3066,17 +3056,13 @@ html[data-theme] #salarySummaryTile .journal-nav > .journal-salary-value::after 
   transition: opacity var(--wt-press-out) ease !important;
 }
 
-.inline-toggle-row>label.wt-pressed::after,
 .date-stepper-center.wt-pressed::after,
-.inline-toggle-row>label:active::after,
 .date-stepper-center:active::after {
   opacity: 1;
   transition-duration: var(--wt-press-in) !important;
 }
 
 /* Remove old motion effects, including those defined in v2.7–2.9. */
-.inline-toggle-row>label:active,
-.inline-toggle-row>label.wt-pressed,
 .date-stepper-center:active,
 .date-stepper-center.wt-pressed {
   transform: none !important;
@@ -3252,7 +3238,6 @@ html:has(#newNotes:focus) {
 
 }
 
-.new-entry-card .inline-toggle-row>label,
 .new-entry-card #newNotes {
   border-radius: var(--wt-control-radius) !important;
 }
@@ -3268,11 +3253,6 @@ html:has(#newNotes:focus) {
 .new-entry-card #newNotes::placeholder {
   color: var(--text-sec);
   opacity: .85;
-}
-
-.inline-toggle-row>label:is(.wt-pressed,:active)::after,
-.date-stepper-center:is(.wt-pressed,:active)::after {
-  transition-duration: var(--wt-press-in) !important;
 }
 
 #addEntryBtn:is(.wt-pressed,:active)>.wt-press-label {
@@ -3640,12 +3620,12 @@ html[data-theme] #viewMain .new-entry-card #addEntryBtn {
 }
 
 @layer journal-navigation {
-  #viewMain .new-entry-card > :is(.field-unit, .inline-toggle-row, #newTimeReveal, #newOrderFieldsReveal, #wtAddAnchorSlot) {
+  #viewMain .new-entry-card > :is(.field-unit, #newTimeReveal, #newOrderFieldsReveal, #wtAddAnchorSlot) {
     margin-inline: 0 !important;
     width: auto !important;
   }
 
-  #viewMain .new-entry-card > :is(.date-field-new, .inline-toggle-row, #newTimeReveal, #newOrderFieldsReveal, .description-field):not([hidden]) {
+  #viewMain .new-entry-card > :is(.date-field-new, #newTimeReveal, #newOrderFieldsReveal, .description-field):not([hidden]) {
     margin-block: 0 var(--wt-field-spacing) !important;
   }
 
@@ -3654,7 +3634,7 @@ html[data-theme] #viewMain .new-entry-card #addEntryBtn {
     overflow: visible !important;
   }
 
-  #viewMain .new-entry-card :is(.inline-toggle-row, .journal-nav) {
+  #viewMain .new-entry-card .journal-nav {
     column-gap: var(--wt-field-spacing) !important;
   }
 
@@ -6021,80 +6001,9 @@ html[data-theme] :is(#viewMain #daysListContainer,#viewPeriods)
   letter-spacing: -.1px;
 }
 
-#viewSettings .settings-toggle-row {
-  height: 58px;
+.settings-toggle-row {
   min-width: 0;
-  overflow: visible !important;
-}
-
-#viewSettings .settings-toggle-row .field-label {
-  font-size: 13px;
-  font-weight: 600;
-  min-width: 0;
-  line-height: 1.25;
-}
-
-#viewSettings .settings-toggle-row input[type=checkbox] {
-  opacity: 0;
-  width: 0;
-  height: 0;
-  position: absolute;
-}
-
-/* Retain a clip mask even on rounded labels and native buttons. */
-.settings-switch-row {
-  transform-origin: center;
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  -webkit-tap-highlight-color: transparent;
-  backface-visibility: visible;
-  transition: background-color .24s cubic-bezier(.2,.75,.25,1),
-    border-color .24s ease,color .24s ease,box-shadow .28s ease !important;
-}
-
-/* A uniform background wash; inset is clipped to the same curved shape. */
-.settings-switch-row::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  background-color: var(--wt-pressed-tint);
-  opacity: 0;
-  pointer-events: none;
-  z-index: 6;
-  transition: opacity .28s cubic-bezier(.16,1,.3,1) !important;
-  animation: none !important;
-  transform: none !important;
-}
-
-.settings-switch-row.wt-pressed::after,
-.settings-switch-row:active::after {
-  opacity: 1;
-  transition-duration: .10s !important;
-}
-
-/* Remove old motion effects, including those defined in v2.7–2.9. */
-.settings-switch-row:active,
-.settings-switch-row.wt-pressed {
-  transform: none !important;
-  filter: none !important;
-}
-
-@media (prefers-reduced-motion:reduce) {
-  .settings-switch-row::after {
-    transition: none !important;
-  }
-}
-
-.settings-toggle-row::after {
-  border-radius: inherit;
-  transition: opacity var(--wt-press-out) ease !important;
-}
-
-.settings-toggle-row.wt-pressed::after,
-.settings-toggle-row:active::after {
-  transition-duration: var(--wt-press-in) !important;
+  cursor: pointer;
 }
 
 /* Settings: every row uses a full-size, inset control rather than separator lines. */
@@ -6139,16 +6048,6 @@ html[data-theme] :is(#viewMain #daysListContainer,#viewPeriods)
   height: 46px !important;
 }
 
-#viewSettings .wt-settings-toggle-field {
-  min-width: 0;
-  width: 100%;
-  height: 46px;
-  border-radius: 11px;
-  transition: border-color .28s ease,box-shadow .28s ease,background-color .28s ease;
-  background: transparent;
-}
-
-#viewSettings .wt-settings-toggle-field:focus-within,
 #viewSettings .settings-inline-row:focus-within :is(select,input[type="time"]) {
   border-color: var(--primary) !important;
   box-shadow: 0 0 0 3px color-mix(in srgb,var(--primary) 16%,transparent) !important;
@@ -6159,18 +6058,12 @@ html[data-theme] :is(#viewMain #daysListContainer,#viewPeriods)
   outline: none !important;
 }
 
-@media (prefers-reduced-motion:reduce) {
-  #viewSettings .wt-settings-toggle-field {
-    transition: none !important;
-  }
-}
-
 #viewSettings .settings-inline-row :is(select,input[type=time]),
-#viewSettings .settings-inline-row :is(.wt-settings-toggle-field, .rate-entry-fields) {
+#viewSettings .settings-inline-row .rate-entry-fields {
   border-radius: var(--wt-control-radius) !important;
 }
 
-#viewSettings .settings-inline-row > :is(select,input[type=time],.wt-settings-toggle-field,.rate-entry-fields,.wt-value-shell) {
+#viewSettings .settings-inline-row > :is(select,input[type=time],.rate-entry-fields,.wt-value-shell) {
   width: 100% !important;
   min-width: 0 !important;
 }
@@ -6347,7 +6240,7 @@ html:has(#hourlyRateInput:focus) {
   }
 }
 
-#viewSettings .settings-inline-row :is(.wt-value-shell, .wt-settings-toggle-field, .rate-entry-fields) {
+#viewSettings .settings-inline-row :is(.wt-value-shell, .rate-entry-fields) {
   height: 46px !important;
   min-height: 46px !important;
   max-height: 46px;
@@ -6371,18 +6264,6 @@ html:has(#hourlyRateInput:focus) {
   border-radius: var(--wt-control-radius) !important;
   font-size: 16px !important;
   font-weight: 600;
-}
-
-#viewSettings .wt-settings-toggle-field:focus-within {
-  outline-offset: -2px;
-}
-
-.settings-toggle-row {
-  transition: background-color 160ms ease,border-color 160ms ease,color 160ms ease !important;
-}
-
-.settings-toggle-row:is(.wt-pressed,:active)::after {
-  transition-duration: var(--wt-press-in) !important;
 }
 
 /* Larger left-side descriptors and truly centered text regardless of Safari arrows. */
@@ -6522,32 +6403,6 @@ html:has(#hourlyRateInput:focus) {
   margin-bottom: 0 !important;
 }
 
-/* Match the framed selects and input controls; checked switches get the
-   same subtle green stroke as the Journal's active toggle. */
-#viewSettings .settings-toggle-row {
-  cursor: pointer;
-}
-
-#viewSettings .settings-toggle-row > .wt-settings-toggle-field,
-#viewSettings .settings-toggle-row .wt-settings-toggle-field:has(input[type="checkbox"]:checked) {
-  width: 100% !important;
-  height: 46px !important;
-  min-height: 46px !important;
-  border-radius: var(--wt-control-radius) !important;
-  background: var(--card) !important;
-  transition: background-color .25s ease,border-color .25s ease,box-shadow .25s ease !important;
-}
-
-#viewSettings .settings-toggle-row .wt-settings-toggle-field:has(input[type="checkbox"]:checked) {
-  background: color-mix(in srgb,var(--card) 94%,var(--success-light) 6%) !important;
-}
-
-@media (prefers-reduced-motion:reduce) {
-  #viewSettings .settings-toggle-row > .wt-settings-toggle-field {
-    transition: none !important;
-  }
-}
-
 #viewSettings.wt-tab-enter {
   animation: none !important;
 }
@@ -6579,21 +6434,6 @@ html:has(#hourlyRateInput:focus) {
   box-shadow: 0 0 0 2px var(--wt-field-focus-glow) !important;
 }
 
-/* Framed switches and theme options use the same thin ring when focused.
-   Their persistent checked-state color is unchanged outside focus. */
-#viewSettings .settings-toggle-row
-  .wt-settings-toggle-field:has(input[type="checkbox"]:checked):focus-within {
-  outline-offset: 0 !important;
-}
-
-#viewSettings .settings-toggle-row .wt-settings-toggle-field:focus-within {
-  outline-offset: 0 !important;
-}
-
-#viewSettings .settings-toggle-row .ios-switch input:focus-visible+.slider {
-  outline: none !important;
-}
-
 #viewSettings .settings-inline-row :is(input:not([type="checkbox"]),select):focus {
   outline: none !important;
   box-shadow: none !important;
@@ -6601,15 +6441,8 @@ html:has(#hourlyRateInput:focus) {
   border-color: var(--wt-field-focus) !important;
 }
 
-/* Interactive fields, stepper buttons, and settings */
-#viewSettings .wt-settings-toggle-field,
-#viewSettings .settings-toggle-row .wt-settings-toggle-field {
-  border-width: 1px !important;
-}
-
 /* Preserve existing focus colors, with a single one-pixel border */
-#viewSettings .settings-inline-row :is(input:not([type="checkbox"]),select):focus,
-#viewSettings .settings-toggle-row .wt-settings-toggle-field:focus-within {
+#viewSettings .settings-inline-row :is(input:not([type="checkbox"]),select):focus {
   border-width: 1px !important;
 }
 
@@ -6652,7 +6485,7 @@ html[data-theme="light"] #viewSettings .settings-inline-row :is(#hourlyRateInput
 /* Match control heights across rows. */
 html[data-theme] #viewSettings .settings-inline-row > :is(
   select,input:not([type="checkbox"]):not([type="radio"]),
-  .wt-settings-toggle-field,.rate-entry-fields,.wt-value-shell
+  .rate-entry-fields,.wt-value-shell
 ),
 html[data-theme] #viewSettings .settings-inline-row :is(.rate-entry-fields, .wt-value-shell) > :is(input,select),
 html[data-theme] #viewSettings #wtEarningsThresholdFields .settings-inline-row input {
@@ -6663,28 +6496,6 @@ html[data-theme] #viewSettings #wtEarningsThresholdFields .settings-inline-row i
 }
 
 @layer journal-navigation {
-  #viewSettings .wt-settings-toggle-field {
-    --switch-edge: var(--border);
-    position: relative !important;
-    isolation: isolate !important;
-    display: flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    outline: 0 !important;
-    box-shadow: none !important;
-    padding: 0 !important;
-    border: 1px solid var(--switch-edge) !important;
-    z-index: 1;
-  }
-
-  #viewSettings .wt-settings-toggle-field:has(input:checked) {
-    --switch-edge: var(--success);
-  }
-
-  #viewSettings .wt-settings-toggle-field:has(input:focus-visible) {
-    --switch-edge: var(--primary);
-  }
-
   #viewSettings > .card-box {
     margin-bottom: var(--wt-field-spacing) !important;
   }
@@ -6825,7 +6636,7 @@ html[data-theme] #viewSettings #wtEarningsThresholdFields .settings-inline-row i
     min-width: 0 !important;
   }
 
-  #viewSettings .settings-inline-row > :is(input,select,.rate-entry-fields,.wt-salary-period-fields,.wt-settings-toggle-field,.wt-value-shell),
+  #viewSettings .settings-inline-row > :is(input,select,.rate-entry-fields,.wt-salary-period-fields,.wt-value-shell),
   #viewSettings .settings-inline-row :is(.rate-entry-fields,.wt-salary-period-fields,.wt-value-shell) > :is(input,select,.wt-value-shell) {
     width: 100% !important;
     min-width: 0 !important;
@@ -7775,7 +7586,6 @@ html[data-theme] #viewSettings #wtEarningsThresholdFields .settings-inline-row i
   color: var(--text);
   text-align: left;
   padding: 0 13px;
-  margin-bottom: var(--wt-row-gap);
   border-style: solid;
   scroll-margin: 0;
   -webkit-text-size-adjust: 100%;
@@ -7792,8 +7602,9 @@ html[data-theme] #viewSettings #wtEarningsThresholdFields .settings-inline-row i
   margin: 0 0 15px;
 }
 
-.entry-details .entry-edit-order-row {
-  margin: 0 0 var(--wt-row-gap);
+/* Work-day rows already have a gap on the journal editor itself. */
+:is(.is-day-off, .wt-period-entry-editor) :is(.entry-edit-order-row, .entry-edit-order-shift-row, .entry-edit-description) {
+  margin-bottom: var(--wt-row-gap);
 }
 
 .entry-details .date-stepper-date {
@@ -7854,10 +7665,6 @@ html[data-theme] #viewSettings #wtEarningsThresholdFields .settings-inline-row i
   display: none !important;
 }
 
-.entry-details .entry-edit-order-shift-row {
-  margin: 0 0 var(--wt-row-gap,10px);
-}
-
 .entry-details :is(.entry-edit-time-fields,.entry-edit-order-row,.entry-edit-order-shift-row) {
   box-sizing: border-box;
   animation: none !important;
@@ -7916,7 +7723,6 @@ html[data-theme] #viewSettings #wtEarningsThresholdFields .settings-inline-row i
   background: var(--card);
 }
 
-.entry-details .entry-edit-switches>label,
 .entry-details .entry-edit-description {
   border-radius: var(--wt-control-radius) !important;
 }
@@ -8380,44 +8186,32 @@ html[data-theme="light"] #viewMain #daysListContainer .entry-details :is(input[t
 #viewMain #daysListContainer .entry-details[hidden] {
   display: none !important;
 }
-
-@layer journal-navigation {
-  #viewMain .entry-details .entry-edit-switches {
-    column-gap: var(--wt-field-spacing) !important;
-  }
-}
 </style>
-<style>.ios-switch {
+<style>/* The native checkbox covers the entire track in every form. */
+.ios-switch {
+  --track-width: 50px;
+  --track-height: 28px;
   position: relative;
-  display: inline-block;
-  width: 50px;
-  min-width: 50px;
-  max-width: 50px;
-  height: 28px;
-  min-height: 28px;
-  max-height: 28px;
-  flex: 0 0 50px;
+  flex: 0 0 var(--track-width);
+  width: var(--track-width);
+  height: var(--track-height);
 }
 
 .ios-switch input {
   position: absolute;
   inset: 0;
   z-index: 1;
-  width: 100% !important;
-  height: 100% !important;
-  margin: 0;
+  width: 100%;
+  height: 100%;
   opacity: 0;
   cursor: pointer;
 }
 
 .ios-switch .slider {
-  display: block;
   position: absolute;
   inset: 0;
   border-radius: var(--radius);
   background-color: var(--border);
-  cursor: pointer;
-  transition: background-color 180ms ease !important;
 }
 
 .ios-switch .slider::before {
@@ -8425,13 +8219,11 @@ html[data-theme="light"] #viewMain #daysListContainer .entry-details :is(input[t
   position: absolute;
   left: 2px;
   bottom: 2px;
-  width: 24px;
-  height: 24px;
+  width: calc(var(--track-height) - 4px);
+  aspect-ratio: 1;
   border-radius: 50%;
   background: white;
-  box-shadow: 0 1px 3px rgba(0,0,0,.18);
-  will-change: transform;
-  transition: transform 280ms var(--wt-spring) !important;
+  box-shadow: var(--thumb-shadow, 0 1px 3px rgba(0,0,0,.18));
 }
 
 .ios-switch input:checked + .slider {
@@ -8439,462 +8231,185 @@ html[data-theme="light"] #viewMain #daysListContainer .entry-details :is(input[t
 }
 
 .ios-switch input:checked + .slider::before {
-  transform: translateX(22px);
-  box-shadow: 0 2px 6px rgba(0,0,0,.2);
+  transform: translateX(calc(var(--track-width) - var(--track-height)));
 }
 
-.ios-switch input:active + .slider::before {
-  box-shadow: 0 1px 9px rgba(0,0,0,.22);
+/* Editors keep the resting shadow while toggling. */
+:is(.inline-toggle-row, .wt-settings-toggle-field) input:checked + .slider {
+  --thumb-shadow: 0 2px 6px rgba(0,0,0,.2);
 }
 
-#viewMain :is(.inline-toggle-row, .entry-edit-switches) .ios-switch {
-  height: 26px;
+:is(.inline-toggle-row, .wt-settings-toggle-field) input:active + .slider {
+  --thumb-shadow: 0 1px 9px rgba(0,0,0,.22);
 }
 
-.entry-details .entry-edit-switches .ios-switch .slider::before {
-  box-shadow: 0 1px 3px rgba(0,0,0,.18);
-}
-
-.time-mode-toggle input {
-  width: 19px;
-  height: 19px;
-  flex-shrink: 0;
-  accent-color: var(--primary);
-}
-
-.order-toggle-bar {
+/* Settings draw the edge on the field. Journal labels draw it over the press tint. */
+:is(.inline-toggle-row, .entry-edit-switches) > label,
+.wt-settings-toggle-field {
+  --switch-edge: var(--border);
+  position: relative;
+  isolation: isolate;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  border: var(--wt-card-border);
-  background: var(--bg);
-  border-radius: 13px;
-  border-color: var(--border);
-  margin: 3px 0 13px;
+  justify-content: center;
+  min-width: 0;
+  border-radius: var(--wt-control-radius);
+  outline: 0;
 }
 
-.time-mode-toggle {
-  display: flex;
-  align-items: center;
-  gap: 11px;
-  min-height: 48px;
-  font-size: 13.5px;
-  font-weight: 700;
-  padding: 8px 2px 12px;
-  cursor: pointer;
-  -webkit-user-select: none;
+:is(.inline-toggle-row > label, .entry-edit-toggle, .wt-settings-toggle-field):has(input:checked) {
+  --switch-edge: var(--success);
 }
 
-.order-toggle-bar {
-  flex-wrap: nowrap;
+:is(.inline-toggle-row > label, .entry-edit-toggle, .wt-settings-toggle-field):has(input:focus-visible) {
+  --switch-edge: var(--primary);
+}
+
+.wt-settings-toggle-field {
+  z-index: 1;
+  height: var(--field-height);
+  background: var(--card);
+  border: 1px solid var(--switch-edge);
+}
+
+.wt-settings-toggle-field:has(input:checked) {
+  background: color-mix(in srgb, var(--card) 94%, var(--success-light) 6%);
+}
+
+.inline-toggle-row,
+.entry-edit-switches {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--wt-field-spacing);
+  min-width: 0;
+}
+
+.inline-toggle-row,
+.is-day-off .entry-edit-switches {
+  margin-bottom: var(--wt-field-spacing);
+}
+
+:is(.inline-toggle-row, .entry-edit-switches) > label {
+  height: 48px;
   gap: 8px;
-  padding: 10px 11px;
-}
-
-.order-toggle-bar #orderToggleLabel {
+  padding: 0 7px;
+  overflow: hidden;
+  background: var(--bg) padding-box;
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 700;
+  text-align: center;
   white-space: nowrap;
+  cursor: pointer;
 }
 
-.time-mode-toggle:active,
-.order-toggle-bar:active {
-  transform: scale(.965);
-  filter: brightness(1.06);
+.inline-toggle-row > label {
+  font-weight: 750;
+  line-height: 1.1;
 }
 
-.ios-switch input:focus-visible+.slider {
+:is(.inline-toggle-row, .entry-edit-switches) .ios-switch + span {
+  min-width: 0;
+  overflow: hidden;
+  font-size: clamp(11px, 3.15vw, 13px);
+  line-height: 1.2;
+  text-align: left;
+}
+
+:is(.inline-toggle-row, .entry-edit-switches) input:focus-visible + .slider {
   outline: 2px solid var(--primary);
   outline-offset: 3px;
 }
 
-#viewMain .time-mode-toggle {
-  font-size: 13px;
-  gap: 8px;
-}
-
-.new-entry-card .order-toggle-bar {
-  line-height: 1.1;
-  font-size: 13.5px;
-  font-weight: 700;
-}
-
-.new-entry-card .time-mode-toggle {
-  line-height: 1.1;
-  font-size: 13.5px;
-  font-weight: 700;
-}
-
-.new-entry-card :is(.time-mode-toggle, .order-toggle-bar) .ios-switch {
-  margin: 0;
-}
-
-.new-entry-card .inline-toggle-row :is(.time-mode-toggle, .order-toggle-bar) {
-  font-size: 15px;
-  font-weight: 750;
-  cursor: pointer;
-  transition: transform .16s ease, border-color .16s ease, background-color .16s ease, box-shadow .16s ease;
-}
-
-@media (max-width:390px) {
-  .new-entry-card .inline-toggle-row :is(.time-mode-toggle, .order-toggle-bar) {
-    font-size: 14px;
-  }
-}
-
-.new-entry-card .inline-toggle-row {
-  display: grid;
-  grid-template-columns: minmax(0,1fr) minmax(0,1fr);
-  min-width: 0;
-  gap: 9px !important;
-  margin: 0 0 9px !important;
-}
-
-.new-entry-card .inline-toggle-row>label {
-  color: var(--text);
-  font-size: clamp(11px,3.3vw,13px) !important;
-  font-weight: 700;
-  white-space: nowrap;
-  cursor: pointer;
-  -webkit-user-select: none;
-}
-
-@media (max-width:365px) {
-  .new-entry-card .inline-toggle-row>label {
-    font-size: 11px !important;
-  }
-}
-
-/* Arrow outer edges and toggle fields end on the same vertical guides. */
-#viewMain .new-entry-card .inline-toggle-row {
-  box-sizing: border-box;
-  display: grid !important;
-  grid-template-columns: repeat(2,minmax(0,1fr));
-  align-items: stretch;
-  gap: 8px !important;
-  margin: 0 0 10px !important;
-  min-width: 0 !important;
-  width: calc(100% + 2 * var(--wt-journal-inline-trim)) !important;
-  margin-inline: calc(-1 * var(--wt-journal-inline-trim)) !important;
-}
-
-#viewMain .new-entry-card .inline-toggle-row>label::after {
-  border-radius: inherit;
-}
-
-@media (max-width:390px) {
-  #viewMain .new-entry-card .inline-toggle-row {
-    gap: 7px !important;
-  }
-}
-
-#viewMain :is(.inline-toggle-row, .entry-edit-switches) > label {
-  min-width: 0 !important;
-}
-
-#viewMain :is(.inline-toggle-row, .entry-edit-switches) > label > span:not(.ios-switch) {
-  overflow: hidden !important;
-  text-overflow: clip;
-  line-height: 1.2 !important;
-}
-
-@layer journal-navigation {
-  #viewMain :is(.inline-toggle-row, .entry-edit-switches) > label {
-    padding: 0 7px !important;
-    display: flex !important;
-    flex-direction: row !important;
-    flex-wrap: nowrap !important;
-    justify-content: center !important;
-    align-items: center !important;
-    gap: 8px !important;
-    text-align: center !important;
-  }
-
-  #viewMain :is(.inline-toggle-row, .entry-edit-switches) > label > .ios-switch {
-    align-self: center !important;
-    margin: 0 !important;
-    order: 0;
-  }
-
-  #viewMain :is(.inline-toggle-row, .entry-edit-switches) > label > span:not(.ios-switch) {
-    flex: 0 1 auto !important;
-    width: auto !important;
-    min-width: 0 !important;
-    max-width: 100% !important;
-    align-self: center !important;
-    margin: 0 !important;
-    padding: 0 !important;
-    order: 1;
-    font-size: clamp(11px,3.15vw,13px) !important;
-    text-align: left !important;
-    white-space: nowrap !important;
-  }
-}
-
-#viewPeriods .wt-period-entry-editor .entry-edit-switches {
-  margin: 0;
-}
-
-#viewSettings .settings-toggle-row .ios-switch {
-  justify-self: center !important;
-  align-self: center !important;
-}
-
-/* Toggles in settings share the horizontal center of the neighboring fields. */
-#viewSettings .settings-toggle-row .ios-switch {
-  margin: 0 !important;
-}
-
-#viewSettings .wt-settings-toggle-field .ios-switch {
-  margin: 0 !important;
-  justify-self: auto !important;
-}
-
-@layer journal-navigation {
-  #viewSettings .wt-settings-toggle-field > .ios-switch {
-    margin: 0 !important;
-    align-self: center !important;
-  }
-}
-
-.entry-details .entry-edit-switches {
-  display: grid;
-  grid-template-columns: minmax(0,1fr) minmax(0,1fr);
-  gap: 10px;
-  min-width: 0;
-  margin: 0 0 15px !important;
-}
-
-.entry-details .entry-edit-switches>label {
-  gap: 8px;
-  min-width: 0;
-  height: var(--wt-field-h) !important;
-  min-height: var(--wt-field-h) !important;
-  margin: 0 !important;
-  padding: 0 8px !important;
-  background: var(--bg);
-  color: var(--text);
-  font-size: clamp(11px,3.3vw,13px) !important;
-  font-weight: 700;
-  white-space: nowrap;
-  cursor: pointer;
-  -webkit-user-select: none;
-}
-
-/* Smooth press-feedback on every tappable surface. */
-.entry-edit-toggle {
-  -webkit-tap-highlight-color: transparent;
-  transition-property: transform,box-shadow,background-color,border-color,color,filter;
-  transition-duration: .21s;
-  transition-timing-function: var(--wt-ease-out);
-}
-
-.entry-edit-toggle:active {
-  transform: scale(.965);
-  filter: brightness(1.06);
-}
-
-@media (max-width:365px) {
-  .entry-details .entry-edit-switches>label {
-    font-size: 11px !important;
-    gap: 6px;
-    padding: 0 5px !important;
-  }
-}
-
-.entry-edit-switches>label {
-  transform-origin: center;
-  overflow: hidden;
-  -webkit-tap-highlight-color: transparent;
-  backface-visibility: visible;
-  transition: background-color 160ms ease,border-color 160ms ease,color 160ms ease !important;
-}
-
-.entry-edit-switches>label:active {
-  transition-duration: var(--wt-motion-fast),.24s,.24s,.24s,.24s,.24s !important;
-  transition-timing-function: cubic-bezier(.2,.75,.3,1) !important;
-}
-
-/* A uniform background wash; inset is clipped to the same curved shape. */
-.entry-edit-switches>label::after {
+:is(.inline-toggle-row, .entry-edit-switches) > label::before,
+:is(.inline-toggle-row, .entry-edit-switches) > label::after {
   content: "";
   position: absolute;
   inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+:is(.inline-toggle-row, .entry-edit-switches) > label::before {
+  z-index: 7;
+  border: 1px solid var(--switch-edge);
+}
+
+:is(.inline-toggle-row, .entry-edit-switches) > label::after {
+  z-index: 6;
   background-color: var(--wt-pressed-tint);
   opacity: 0;
-  pointer-events: none;
-  z-index: 6;
-  animation: none !important;
-  transform: none !important;
-  border-radius: inherit;
-  transition: opacity var(--wt-press-out) ease !important;
 }
 
-.entry-edit-switches>label.wt-pressed::after,
-.entry-edit-switches>label:active::after {
+:is(.inline-toggle-row, .entry-edit-switches) > label:is(.wt-pressed, :active)::after {
   opacity: 1;
-  transition-duration: var(--wt-press-in) !important;
 }
 
-/* Remove old motion effects, including those defined in v2.7–2.9. */
-.entry-edit-switches>label:active,
-.entry-edit-switches>label.wt-pressed {
-  transform: none !important;
-  filter: none !important;
+/* The narrower period editor uses its own label metrics and field height. */
+.wt-period-entry-editor .entry-edit-switches {
+  margin-bottom: 15px;
 }
 
-.entry-edit-switches>label:is(.wt-pressed,:active)::after {
-  transition-duration: var(--wt-press-in) !important;
+.wt-period-entry-editor .entry-edit-switches > label {
+  height: var(--wt-field-h);
+  padding: 0 8px;
+  background-clip: border-box;
+  font-size: clamp(11px, 3.3vw, 13px);
+  text-align: start;
 }
 
-/* Parent owns all inter-field gaps, rather than accumulating historic margins. */
-#viewMain .swipe-row > .day-card:not(.is-day-off) > .entry-details:not([hidden]) > .entry-details-inner > :is(
-  .date-stepper,.entry-edit-switches,.entry-edit-time-fields,
-  .entry-edit-order-row,.entry-edit-order-shift-row,.entry-edit-description
-) {
-  margin: 0 !important;
-}
-
-#viewMain .wt-work-fields .entry-edit-switches {
-  gap: 9px !important;
-}
-
-#viewMain .entry-details .entry-edit-switches {
-  display: grid !important;
-  grid-template-columns: repeat(2,minmax(0,1fr)) !important;
-  align-items: stretch !important;
-  gap: 8px !important;
-  margin: 0 0 10px !important;
-  min-width: 0 !important;
-}
-
-#viewMain .new-entry-card .inline-toggle-row>label,
-#viewMain .entry-details .entry-edit-switches>label {
-  overflow: hidden !important;
-  box-sizing: border-box;
-  gap: 8px !important;
-  width: 100% !important;
-  min-width: 0 !important;
-  height: 48px !important;
-  min-height: 48px !important;
-  max-height: 48px;
-  padding: 0 11px !important;
-  border-radius: var(--wt-control-radius) !important;
-  background: var(--bg) !important;
-  background-clip: padding-box !important;
-}
-
-#viewMain .entry-details .entry-edit-switches>label::after {
-  border-radius: inherit;
-}
-
-#viewMain .new-entry-card .inline-toggle-row .ios-switch,
-#viewMain .entry-details .entry-edit-switches .ios-switch {
-  margin: 0 !important;
-}
-
-#viewMain .new-entry-card .inline-toggle-row .wt-press-label,
-#viewMain .entry-details .entry-edit-switches .wt-press-label {
-  min-width: 0 !important;
-  white-space: nowrap !important;
-  overflow: hidden !important;
+.wt-period-entry-editor .entry-edit-switches .ios-switch + span {
+  font-size: inherit;
+  line-height: inherit;
+  text-align: inherit;
   text-overflow: ellipsis;
 }
 
-@media (max-width:390px) {
-  #viewMain .entry-details .entry-edit-switches {
-    gap: 7px !important;
-  }
-
-  #viewMain .new-entry-card .inline-toggle-row>label,
-  #viewMain .entry-details .entry-edit-switches>label {
-    padding: 0 9px !important;
-    font-size: 13px !important;
+@media (max-width: 365px) {
+  .wt-period-entry-editor .entry-edit-switches > label {
+    padding: 0 5px;
+    font-size: 11px;
   }
 }
 
-#viewMain :is(.inline-toggle-row,.entry-edit-switches) {
-  height: auto !important;
-  max-height: none;
-  overflow: visible !important;
-}
-
-#viewMain :is(.inline-toggle-row,.entry-edit-switches) > label {
-  margin: 0 !important;
-  align-self: stretch;
-}
-
-@layer journal-navigation {
-  /* Keep the switch edge above local press feedback and adjacent form surfaces. */
-  :is(.inline-toggle-row,.entry-edit-switches) {
-    position: relative !important;
-    z-index: 1 !important;
+@media (max-width: 355px) {
+  #viewMain :is(.inline-toggle-row, .entry-edit-switches) > label {
+    gap: 5px;
+    padding-inline: 4px;
   }
 
-  :is(.inline-toggle-row,.entry-edit-switches) > label {
-    --switch-edge: var(--border);
-    position: relative !important;
-    isolation: isolate !important;
-    display: flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    outline: 0 !important;
-    box-shadow: none !important;
-    border: 0 !important;
-    column-gap: 8px !important;
-  }
-
-  :is(.inline-toggle-row,.entry-edit-switches) > label > span:not(.ios-switch) {
-    flex: 0 1 auto !important;
-    width: auto !important;
-    min-width: 0 !important;
-    margin: 0 !important;
-    text-overflow: ellipsis;
-    overflow: hidden;
-    white-space: nowrap;
-  }
-
-  :is(.inline-toggle-row,.entry-edit-switches) > label > .ios-switch {
-    margin: 0 !important;
-    align-self: center !important;
-  }
-
-  :is(.inline-toggle-row,.entry-edit-switches) > label::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: 7;
-    box-sizing: border-box;
-    border: 1px solid var(--switch-edge);
-    border-radius: inherit;
-    pointer-events: none;
-  }
-
-  :is(.inline-toggle-row,.entry-edit-switches) > label:has(input:checked) {
-    --switch-edge: var(--success);
-  }
-
-  :is(.inline-toggle-row,.entry-edit-switches) > label:has(input:focus-visible) {
-    --switch-edge: var(--primary);
+  #viewMain :is(.inline-toggle-row, .entry-edit-switches) .ios-switch + span {
+    font-size: 11px;
+    letter-spacing: -.35px;
   }
 }
 
-@media (max-width:355px) {
-  .new-entry-card .inline-toggle-row {
-    gap: 7px !important;
+@media (prefers-reduced-motion: no-preference) {
+  .ios-switch .slider {
+    transition: background-color 180ms ease;
   }
 
-  #viewMain :is(.inline-toggle-row, .entry-edit-switches) > label > span:not(.ios-switch) {
-    letter-spacing: -.35px !important;
+  .ios-switch .slider::before {
+    transition: transform 280ms var(--wt-spring);
   }
 
-  @layer journal-navigation {
-    #viewMain :is(.inline-toggle-row, .entry-edit-switches) > label {
-      gap: 5px !important;
-      padding-inline: 4px !important;
-    }
+  .wt-settings-toggle-field {
+    transition: background-color .25s ease, border-color .25s ease;
+  }
 
-    #viewMain :is(.inline-toggle-row, .entry-edit-switches) > label > span:not(.ios-switch) {
-      font-size: 11px !important;
-    }
+  :is(.inline-toggle-row, .entry-edit-switches) > label,
+  .settings-toggle-row {
+    transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease;
+  }
+
+  :is(.inline-toggle-row, .entry-edit-switches) > label::after {
+    transition: opacity var(--wt-press-out) ease;
+  }
+
+  :is(.inline-toggle-row, .entry-edit-switches) > label:is(.wt-pressed, :active)::after {
+    transition-duration: var(--wt-press-in);
   }
 }
 </style>
@@ -9748,7 +9263,7 @@ html[data-theme="light"] #viewMain #daysListContainer .entry-summary .entry-chip
 
   <div class="wt-app-chrome">
     <div class="top-header">
-      <div class="app-brand"><div class="app-title">Work Tracker <span class="version-mark">6.54</span></div></div>
+      <div class="app-brand"><div class="app-title">Work Tracker <span class="version-mark">6.55</span></div></div>
       <div class="save-pill save-pill-ok" id="saveIndicator" role="status" aria-live="polite">Загрузка…</div>
     </div>
 

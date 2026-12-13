@@ -40,7 +40,6 @@
   color: var(--text);
   text-align: left;
   padding: 0 13px;
-  margin-bottom: var(--wt-row-gap);
   border-style: solid;
   scroll-margin: 0;
   -webkit-text-size-adjust: 100%;
@@ -57,8 +56,9 @@
   margin: 0 0 15px;
 }
 
-.entry-details .entry-edit-order-row {
-  margin: 0 0 var(--wt-row-gap);
+/* Work-day rows already have a gap on the journal editor itself. */
+:is(.is-day-off, .wt-period-entry-editor) :is(.entry-edit-order-row, .entry-edit-order-shift-row, .entry-edit-description) {
+  margin-bottom: var(--wt-row-gap);
 }
 
 .entry-details .date-stepper-date {
@@ -119,10 +119,6 @@
   display: none !important;
 }
 
-.entry-details .entry-edit-order-shift-row {
-  margin: 0 0 var(--wt-row-gap,10px);
-}
-
 .entry-details :is(.entry-edit-time-fields,.entry-edit-order-row,.entry-edit-order-shift-row) {
   box-sizing: border-box;
   animation: none !important;
@@ -181,7 +177,6 @@
   background: var(--card);
 }
 
-.entry-details .entry-edit-switches>label,
 .entry-details .entry-edit-description {
   border-radius: var(--wt-control-radius) !important;
 }
@@ -644,10 +639,4 @@ html[data-theme="light"] #viewMain #daysListContainer .entry-details :is(input[t
 
 #viewMain #daysListContainer .entry-details[hidden] {
   display: none !important;
-}
-
-@layer journal-navigation {
-  #viewMain .entry-details .entry-edit-switches {
-    column-gap: var(--wt-field-spacing) !important;
-  }
 }

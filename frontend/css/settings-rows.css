@@ -39,7 +39,7 @@
     min-width: 0 !important;
   }
 
-  #viewSettings .settings-inline-row > :is(input,select,.rate-entry-fields,.wt-salary-period-fields,.wt-settings-toggle-field,.wt-value-shell),
+  #viewSettings .settings-inline-row > :is(input,select,.rate-entry-fields,.wt-salary-period-fields,.wt-value-shell),
   #viewSettings .settings-inline-row :is(.rate-entry-fields,.wt-salary-period-fields,.wt-value-shell) > :is(input,select,.wt-value-shell) {
     width: 100% !important;
     min-width: 0 !important;

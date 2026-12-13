@@ -562,3 +562,65 @@ test('Editing swaps the value overlay for the native field without moving its bu
   await page.locator('label[for="newHasOrder"]').click();
   assert.equal(await page.locator('#newOrderCount').inputValue(), '37');
 });
+
+test('Switch hit areas cover the track and captions fit narrow journal and report rows', async t => {
+  const page = await openApp(t, { standalone: true, seed: example });
+  await page.setViewportSize({ width: 320, height: 844 });
+
+  async function checkSwitches(selector, count, height) {
+    const switches = page.locator(selector + ' .ios-switch');
+    await switches.first().waitFor();
+    assert.equal(await switches.count(), count);
+    for (const control of await switches.all()) {
+      const track = await control.locator('.slider').boundingBox();
+      assert.deepEqual(await control.locator('input').boundingBox(), track, selector);
+      assert.equal(track.width, 50);
+      assert.equal(track.height, 28);
+      const frame = await control.evaluate(el => {
+        const caption = el.nextElementSibling;
+        return {
+          height: el.parentElement.offsetHeight,
+          fits: !caption || caption.scrollWidth <= caption.clientWidth
+        };
+      });
+      assert.deepEqual(frame, { height, fits: true }, selector);
+    }
+  }
+
+  await checkSwitches('.inline-toggle-row', 2, 48);
+  await page.locator('#daysListContainer .entry-summary').click();
+  await page.locator('#daysListContainer .wt-card-pressed').waitFor({ state: 'detached' });
+  await checkSwitches('#daysListContainer .entry-edit-switches', 2, 48);
+  await page.locator('#tabBtnPeriods').click();
+  await page.locator('#viewWeekly .wt-period-summary').click();
+  await checkSwitches('#viewWeekly .entry-edit-switches', 2, 46);
+  await page.locator('#tabBtnSettings').click();
+  await checkSwitches('.settings-toggle-row', 4, 50);
+});
+
+test('Switches respect reduced motion and keyboard focus takes precedence over checked state', async t => {
+  const page = await openApp(t);
+  const input = page.locator('#newHasOrder');
+  const label = page.locator('label[for="newHasOrder"]');
+  const durations = () => label.locator('.slider').evaluate(track =>
+    [getComputedStyle(track).transitionDuration, getComputedStyle(track, '::before').transitionDuration]);
+  const edge = () => label.evaluate(el => getComputedStyle(el, '::before').borderColor);
+
+  assert.deepEqual(await durations(), ['0s', '0s']);
+  await input.check({ force: true });
+  await input.blur();
+  const checked = await edge();
+  await page.locator('#newTrackTime').focus();
+  await page.keyboard.press('Tab');
+  assert.ok(await input.evaluate(el => el.matches(':focus-visible')));
+  const focused = await edge();
+  assert.notEqual(focused, checked);
+  await page.keyboard.press('Space');
+  assert.equal(await input.isChecked(), false);
+  assert.equal(await edge(), focused);
+  await input.blur();
+  assert.notEqual(await edge(), checked);
+  assert.notEqual(await edge(), focused);
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  assert.deepEqual(await durations(), ['0.18s', '0.28s']);
+});

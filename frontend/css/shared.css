@@ -255,9 +255,7 @@ html[data-theme="dark"] .bottom-dock {
 }
 
 @media (prefers-reduced-motion:reduce) {
-  button,
-  .slider,
-  .slider:before {
+  button {
     transition: none !important;
   }
 
@@ -320,9 +318,7 @@ option,
 
 /* Smooth press-feedback on every tappable surface. */
 button,
-.btn-submit,
-.time-mode-toggle,
-.order-toggle-bar {
+.btn-submit {
   -webkit-tap-highlight-color: transparent;
   transition-property: transform,box-shadow,background-color,border-color,color,filter;
   transition-duration: .21s;
@@ -655,8 +651,7 @@ input[type="time"],
 input[type="number"],
 input[type="text"],
 textarea,
-select,
-.order-toggle-bar {
+select {
   border-width: 1px !important;
 }
 
