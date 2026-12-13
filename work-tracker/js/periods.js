@@ -5,20 +5,13 @@ function wtPeriodOpen(kind,key){return tracker.expandedPeriods.has(wtPeriodKey(k
 function wtPeriodSummaryMarkup(kind,key,group,heading,dateRange,tier){
   const expanded=wtPeriodOpen(kind,key);
   const badge={week:'НЕД',month:'МЕС',year:'ГОД',all:'ВСЁ'}[kind]||'ДАТ';
-  const shifts=tracker.settings.orderShiftsEnabled!==false && group.orderShifts>0;
   return `<button type="button" class="entry-summary wt-period-summary" data-wt-expand-kind="${escapeHtml(kind)}" data-wt-expand-key="${escapeHtml(key)}"
     aria-expanded="${expanded}" aria-controls="wt-period-days-${(kind+':'+key).replace(/[^a-zA-Z0-9:_-]/g,'')}"
     aria-label="${expanded?'Свернуть':'Раскрыть'} ${escapeHtml(heading)}">
-      <div class="entry-summary-main">
-        <div class="entry-summary-date"><span class="day-badge">${badge}</span><span class="day-date-text">${escapeHtml(heading)}</span></div>
-        <span class="wt-history-disclosure"><span class="wt-period-tier-name">${WT_TIER_LABELS[tier]}</span><span class="entry-summary-caret" aria-hidden="true"><i></i></span></span>
-      </div>
+      ${summaryHeader(badge, heading, tier, { period: true })}
       <div class="wt-card-time-top"><span class="wt-card-time-value">${escapeHtml(dateRange)}</span></div>
       <div class="entry-summary-metrics">
-        ${group.money.length?`<span class="entry-chip earnings">${escapeHtml(formatTotals(group.money))}</span>`:''}
-        <span class="entry-chip hours">${formatHM(group.minutes)}</span>
-        <span class="entry-chip orders">${group.orders} ${wtOrderWord(group.orders)}</span>
-        ${shifts?`<span class="entry-chip order-shifts">${group.orderShifts} ${wtShiftWord(group.orderShifts)}</span>`:''}
+        ${summaryChips(group, { period: true })}
       </div>
     </button>`;
 }
@@ -41,24 +34,16 @@ function wtRenderPeriodEntry(item, periodScope){
   const id=escapeHtml(item.id);
   const editorId='wt-period-edit-'+(periodScope+'-'+item.id).replace(/[^a-zA-Z0-9_-]/g,'-');
   const open=tracker.expandedEntries.has(item.id);
-  const { minutes: time, earnings: earning, orders, orderShifts: shifts, currency } = entryMetrics(item, tracker.settings);
-  const hasTime=Boolean(item.start||item.end);
-  const hasOrders=Boolean(item.hasOrder||orders>0);
-  const off=!orders && !time;
-  const tier=off?'gray':wtEarningsTier(earning);
-  const weekday=escapeHtml(getDayName(item.date));
+  const metrics = entryMetrics(item, tracker.settings);
+  const hasTime = Boolean(item.start || item.end);
+  const off = !metrics.orders && !metrics.minutes;
+  const tier = off ? 'gray' : wtEarningsTier(metrics.earnings);
   return `<div class="wt-period-entry wt-period-entry-${tier}${off?' wt-period-entry-off':''}" data-wt-period-entry="${id}">
     <button type="button" class="wt-period-entry-head entry-summary" data-wt-entry-expand="${id}" aria-expanded="${open}" aria-controls="${editorId}">
-      <div class="entry-summary-main"><div class="entry-summary-date">
-        <span class="day-badge ${isWeekend(item.date)?'weekend-day':''}">${weekday}</span>
-        <span class="day-date-text">${escapeHtml(formatDisplayDate(item.date))}</span>
-      </div><span class="wt-history-disclosure"><span class="wt-history-tier-name">${off?'Выходной':(WT_TIER_LABELS[tier]||'Обычный')}</span><span class="entry-summary-caret" aria-hidden="true"><i></i></span></span></div>
+      ${summaryHeader(getDayName(item.date), formatDisplayDate(item.date), tier, { weekend: isWeekend(item.date), off })}
       ${hasTime?`<div class="wt-card-time-top"><span class="wt-card-time-value">${escapeHtml((item.start||'—')+' – '+(item.end||'—'))}</span></div>`:''}
       <div class="entry-summary-metrics">
-        ${off?'<span class="entry-chip wt-day-off-label">выходной</span>':`${earning>0?`<span class="entry-chip earnings">${escapeHtml(formatMoney(earning, currency))}</span>`:''}
-        ${time>0?`<span class="entry-chip hours">${formatHM(time)}</span>`:''}
-        ${hasOrders?`<span class="entry-chip orders">${orders} ${wtOrderWord(orders)}</span>`:''}
-        ${tracker.settings.orderShiftsEnabled!==false&&shifts?`<span class="entry-chip order-shifts">${shifts} ${wtShiftWord(shifts)}</span>`:''}`}
+        ${summaryChips(metrics, { off })}
       </div>
     </button>
     <div class="wt-period-entry-editor entry-details" id="${editorId}" ${open?'':'hidden'}>

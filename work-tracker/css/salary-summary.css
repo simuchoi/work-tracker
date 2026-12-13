@@ -38,8 +38,8 @@
 }
 
 #salarySummaryTile {
-  justify-content: space-between !important;
-  align-items: stretch !important;
+  justify-content: space-between;
+  align-items: stretch;
   grid-template-columns: 40px minmax(0,1fr) 40px;
   gap: 8px !important;
 }
@@ -51,12 +51,12 @@
   color: var(--primary) !important;
   display: block !important;
   position: static !important;
-  width: auto !important;
-  max-width: 100% !important;
+  width: auto;
+  max-width: 100%;
   height: auto !important;
   min-height: 0 !important;
-  margin: 0 !important;
-  padding: 0 !important;
+  margin: 0;
+  padding: 0;
   overflow: visible !important;
   clip: auto;
   border: 0 !important;
@@ -65,7 +65,7 @@
   font-family: -apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text",Roboto,Helvetica,Arial,sans-serif !important;
   font-weight: 750 !important;
   letter-spacing: -.9px !important;
-  text-align: center !important;
+  text-align: center;
   white-space: nowrap !important;
   text-shadow: none;
   font-variant-numeric: tabular-nums;
@@ -127,7 +127,7 @@
   grid-template-columns: minmax(0,1fr) auto;
   align-items: center;
   column-gap: 10px !important;
-  padding: 0 !important;
+  padding: 0;
 }
 
 #salarySummaryTile .wt-salary-period-hint {
@@ -136,9 +136,9 @@
   max-width: 100%;
   font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
-  align-items: center !important;
-  justify-content: center !important;
-  padding: 0 !important;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
   color: var(--text-sec) !important;
   font-family: -apple-system,BlinkMacSystemFont,"SF Pro Text",Roboto,Helvetica,Arial,sans-serif !important;
   font-weight: 650 !important;
@@ -157,11 +157,11 @@
 #salarySummaryTile {
   column-gap: 14px !important;
   display: block !important;
-  grid-column: 1 / -1 !important;
-  min-width: 0 !important;
+  grid-column: 1 / -1;
+  min-width: 0;
   min-height: 0 !important;
-  padding: 0 !important;
-  margin: 2px 0 0 !important;
+  padding: 0;
+  margin: 2px 0 0;
   border: 1px solid var(--border) !important;
   background: var(--card) !important;
   box-shadow: 0 2px 14px rgba(19,29,54,.025) !important;
@@ -206,18 +206,18 @@
 
 #salarySummaryTile .wt-salary-content {
   display: block !important;
-  min-width: 0 !important;
-  width: 100% !important;
+  min-width: 0;
+  width: 100%;
 }
 
 #salarySummaryTile .wt-salary-display-panel::before {
-  content: none !important;
+  content: none;
 }
 
 #salarySummaryTile .wt-salary-amount-display {
   min-width: 0;
   background: transparent;
-  margin: 0 !important;
+  margin: 0;
 }
 
 #salarySummaryTile.wt-salary-current #totalEarningsDisplay {
@@ -232,35 +232,35 @@
   border: 0 !important;
   box-shadow: none !important;
   background: transparent !important;
-  grid-template-columns: 36px minmax(0,1fr) 36px !important;
-  margin: 0 !important;
+  grid-template-columns: 36px minmax(0,1fr) 36px;
+  margin: 0;
 }
 
 #salarySummaryTile .wt-salary-period-stack {
-  text-align: center !important;
+  text-align: center;
   gap: 0 !important;
-  margin: 0 !important;
+  margin: 0;
 }
 
 #salarySummaryTile .wt-salary-period-hint {
   display: flex !important;
-  margin: 0 !important;
-  text-align: center !important;
+  margin: 0;
+  text-align: center;
   letter-spacing: -.18px !important;
 }
 
 #salarySummaryTile .wt-salary-date-range {
-  flex-direction: row !important;
-  align-items: center !important;
+  flex-direction: row;
+  align-items: center;
   white-space: nowrap !important;
-  min-width: 0 !important;
+  min-width: 0;
 }
 
 #salarySummaryTile :is(.wt-salary-date-line, .wt-salary-single-date) {
   display: inline-flex !important;
-  flex: 0 0 auto !important;
-  width: auto !important;
-  align-items: center !important;
+  flex: 0 0 auto;
+  width: auto;
+  align-items: center;
   white-space: nowrap !important;
 }
 
@@ -280,8 +280,8 @@
 #salarySummaryTile .wt-salary-arrow,
 #salarySummaryTile.wt-salary-current .wt-salary-arrow {
   display: flex !important;
-  align-items: center !important;
-  justify-content: center !important;
+  align-items: center;
+  justify-content: center;
   border: 1px solid var(--border) !important;
   font-family: inherit !important;
   line-height: 1 !important;
@@ -308,23 +308,23 @@
 
 #salarySummaryTile .wt-salary-amount-display {
   display: flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  width: 100% !important;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
   gap: 0 !important;
-  padding: 4px 49px !important;
+  padding: 4px 49px;
 }
 
 #salarySummaryTile .wt-salary-amount-display > #totalEarningsDisplay {
   display: block !important;
-  flex: 0 1 auto !important;
-  align-self: center !important;
-  width: auto !important;
-  max-width: 100% !important;
-  min-width: 0 !important;
-  margin: 0 auto !important;
-  padding: 0 !important;
-  text-align: center !important;
+  flex: 0 1 auto;
+  align-self: center;
+  width: auto;
+  max-width: 100%;
+  min-width: 0;
+  margin: 0 auto;
+  padding: 0;
+  text-align: center;
   line-height: 1.12 !important;
   font-size: clamp(24px,7.4vw,37px) !important;
   font-weight: 750 !important;
@@ -334,39 +334,39 @@
 
 #salarySummaryTile .wt-salary-arrow,
 #salarySummaryTile.wt-salary-current .wt-salary-arrow {
-  width: 53px !important;
+  width: 53px;
   min-height: 0 !important;
 }
 
 #salarySummaryTile .wt-salary-period-panel {
   display: flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  width: 100% !important;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
   gap: 0 !important;
 }
 
 #salarySummaryTile .wt-salary-period-stack {
   display: flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  min-width: 0 !important;
-  width: 100% !important;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  width: 100%;
 }
 
 #salarySummaryTile .wt-salary-period-hint {
-  width: 100% !important;
-  min-width: 0 !important;
+  width: 100%;
+  min-width: 0;
   font-size: clamp(10.5px,3.2vw,13px) !important;
   line-height: 1.3 !important;
 }
 
 #salarySummaryTile .wt-salary-date-range {
   display: flex !important;
-  flex-wrap: nowrap !important;
-  justify-content: center !important;
+  flex-wrap: nowrap;
+  justify-content: center;
   gap: 3px !important;
-  max-width: 100% !important;
+  max-width: 100%;
   transform-origin: center;
 }
 
@@ -397,7 +397,7 @@
 
 #salarySummaryTile .wt-salary-period-panel {
   height: 19px !important;
-  padding: 1px 49px 0 !important;
+  padding: 1px 49px 0;
 }
 
 #salarySummaryTile .wt-salary-amount-display {
@@ -410,9 +410,9 @@
 
 #salarySummaryTile .wt-salary-range-sep {
   display: inline-flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  min-width: 9px !important;
+  align-items: center;
+  justify-content: center;
+  min-width: 9px;
 }
 
 #salarySummaryTile .wt-salary-range-sep > .wt-elastic-text {
@@ -428,10 +428,10 @@
 #salarySummaryTile:is(.wt-salary-current, .wt-salary-other) .wt-salary-arrow {
   border-radius: var(--wt-top-control-radius) !important;
   overflow: hidden !important;
-  top: var(--wt-nav-gap) !important;
-  bottom: var(--wt-nav-gap) !important;
+  top: var(--wt-nav-gap);
+  bottom: var(--wt-nav-gap);
   height: auto !important;
-  margin: 0 !important;
+  margin: 0;
 }
 
 /* These two wrappers have no own visible border or background; avoid an
@@ -441,17 +441,17 @@
 }
 
 #salarySummaryTile #salaryPrevBtn {
-  left: var(--wt-nav-gap) !important;
-  right: auto !important;
+  left: var(--wt-nav-gap);
+  right: auto;
 }
 
 #salarySummaryTile #salaryNextBtn {
-  right: var(--wt-nav-gap) !important;
-  left: auto !important;
+  right: var(--wt-nav-gap);
+  left: auto;
 }
 
 #salarySummaryTile :is(.wt-salary-amount-display, .wt-salary-period-panel) {
-  padding-inline: calc(var(--wt-nav-width) + 2 * var(--wt-nav-gap)) !important;
+  padding-inline: calc(var(--wt-nav-width) + 2 * var(--wt-nav-gap));
 }
 
 #salarySummaryTile .wt-salary-amount-display {

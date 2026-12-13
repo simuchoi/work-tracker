@@ -355,6 +355,51 @@ function renderAll() {
   if (tracker.currentView === 'settings') renderSettings();
 }
 
+// ---------- Индикатор сохранения (честно отражает реальный результат) ----------
+
+function setSaveIndicator(state) {
+  const errorBanner=$('saveErrorBanner');
+  if (wtFileWasPassed) {
+    wtSetFileStatus(wtFileSavingIntent ? 'sent' : wtFileDirty ? 'dirty' : 'ok');
+    return;
+  }
+  const el = $('saveIndicator');
+  const labels = { saving: 'Загрузка…', ok: 'Сохранено', error: 'Не сохранено' };
+  el.className = 'save-pill save-pill-' + state;
+  el.textContent = labels[state];
+  errorBanner.style.display = state === 'error' ? 'flex' : 'none';
+}
+
+storageEvents.addEventListener('saving', () => setSaveIndicator('saving'));
+storageEvents.addEventListener('saved', () => {
+  wtMarkFileDirty();
+  setSaveIndicator('ok');
+});
+storageEvents.addEventListener('failed', () => setSaveIndicator('error'));
+storageEvents.addEventListener('rollback', () => {
+  applyTheme();
+  renderAll();
+});
+
+function offerRecovery(mirror) {
+  showConfirm({
+    title: 'Найдена резервная копия',
+    text: `В локальном зеркале браузера найдено записей: ${mirror.entries.length}. Восстановить их в основное хранилище?`,
+    confirmLabel: 'Восстановить',
+    onConfirm: async () => {
+      const migrated = mirror.entries.map(migrateEntry);
+      if (migrated.some(item => !item)) {
+        showToast('Не удалось восстановить повреждённую копию.', 'error');
+        return;
+      }
+      freezeLegacyRates(migrated, tracker.settings);
+      if (!await persistEntries(migrated)) return;
+      tracker.entries = migrated;
+      renderAll();
+    }
+  });
+}
+
 async function init() {
   setSaveIndicator('saving');
   let wtSeed;
@@ -375,10 +420,14 @@ async function init() {
       tracker.entries = source.entries;
       tracker.settings = source.settings ?? defaultSettings();
       wtFileWasPassed = true;
-      applyTheme();
     } else {
-      await loadInitialData();
+      const mirror = await loadInitialData();
+      if (!tracker.storageHealthy) {
+        showToast('Хранилище данных недоступно в этом браузере (например, режим "Частный доступ"). Данные будут жить только в памяти текущей вкладки — сделайте бэкап вручную после ввода данных.', 'error');
+      }
+      if (mirror) offerRecovery(mirror);
     }
+    applyTheme();
   } catch (error) {
     console.error('Ошибка инициализации', error);
     setSaveIndicator('error');

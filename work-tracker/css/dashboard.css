@@ -10,7 +10,7 @@
   min-width: 0;
   overflow: hidden;
   position: relative;
-  padding: 12px 13px !important;
+  padding: 12px 13px;
   min-height: 76px;
   backface-visibility: hidden;
   background: var(--card);
@@ -60,7 +60,7 @@
   min-width: 0;
   display: flex;
   align-items: center;
-  padding: 0 !important;
+  padding: 0;
   overflow: hidden;
 }
 
@@ -141,17 +141,17 @@
   position: relative;
   min-width: 0;
   box-sizing: border-box;
-  padding: 10px 12px !important;
+  padding: 10px 12px;
 }
 
 #summaryGrid :is(#totalHoursDisplay, #totalOrdersDisplay, #totalOrderShiftsDisplay) {
   position: static !important;
   display: block !important;
-  width: auto !important;
+  width: auto;
   overflow: visible !important;
   clip: auto;
   clip-path: none;
-  padding: 0 !important;
+  padding: 0;
   border: 0 !important;
   border-radius: 0 !important;
   background: none !important;
@@ -167,11 +167,11 @@
 
 #ordersShiftsSummaryTile .wt-orders-shifts-columns {
   display: grid !important;
-  grid-template-columns: repeat(2,minmax(0,1fr)) !important;
-  width: 100% !important;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  width: 100%;
   height: 100% !important;
   min-height: 0 !important;
-  align-items: stretch !important;
+  align-items: stretch;
 }
 
 #ordersShiftsSummaryTile .wt-orders-shifts-columns:has(> .wt-orders-shifts-column[hidden]) {
@@ -182,9 +182,9 @@
   min-width: 0;
   box-sizing: border-box;
   height: 100% !important;
-  padding-top: 0 !important;
-  padding-bottom: 0 !important;
-  justify-content: center !important;
+  padding-top: 0;
+  padding-bottom: 0;
+  justify-content: center;
 }
 
 #ordersShiftsSummaryTile .wt-orders-shifts-column .stat-label {
@@ -208,7 +208,7 @@
 /* Pair the top summary cards with the salary card in the same viewport.
    The salary is 98 px normally and 92 px on narrow iPhones. */
 #summaryGrid > .stat-tile:not(.stat-tile-salary) {
-  justify-content: center !important;
+  justify-content: center;
   height: 78px !important;
   min-height: 78px !important;
   max-height: 78px;
@@ -228,9 +228,9 @@
 
 #summaryGrid > .stat-tile:first-child {
   display: flex !important;
-  flex-direction: column !important;
-  justify-content: center !important;
-  align-items: flex-start !important;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
 }
 
 #summaryGrid > .stat-tile:first-child > .stat-label,
@@ -239,7 +239,7 @@
   min-height: 16px !important;
   line-height: 16px !important;
   margin: 0 !important;
-  padding: 0 !important;
+  padding: 0;
   display: block !important;
 }
 
@@ -270,13 +270,13 @@
 }
 
 #ordersShiftsSummaryTile .wt-orders-shifts-column:first-child {
-  padding-left: 0 !important;
-  padding-right: 8px !important;
+  padding-left: 0;
+  padding-right: 8px;
 }
 
 #ordersShiftsSummaryTile .wt-orders-shifts-column:nth-child(2) {
-  padding-left: 13px !important;
-  padding-right: 0 !important;
+  padding-left: 13px;
+  padding-right: 0;
 }
 
 #summaryGrid > .stat-tile:first-child > .stat-label {

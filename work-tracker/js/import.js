@@ -18,37 +18,15 @@ async function applyBackup(backup, replace) {
   importInProgress = true;
   document.body.inert = true;
   try {
-    await writeQueue;
+    await flushWrites();
     if (replace && !await exportJson({ recordBackup: false })) {
       showToast('Замена отменена. Предыдущая копия не экспортирована.', 'error');
       return;
     }
-    const preferences = replace ? backup.settings : null;
-    const items = replace ? backup.entries : mergeBackup(tracker.entries, backup.entries);
-    if (!replace && !items.length) {
+    if (!await storeBackup(backup, replace)) {
       showToast('Новых записей и обновлений нет.');
       return;
     }
-    freezeLegacyRates(items, backup.settings ?? tracker.settings);
-    await queueWrite(async () => {
-      await writeChanges({ items, preferences, replace });
-      if (replace) {
-        tracker.entries = items;
-      } else {
-        const merged = new Map(tracker.entries.map(item => [item.id, item]));
-        for (const item of items) merged.set(item.id, item);
-        tracker.entries = [...merged.values()];
-      }
-      if (preferences) {
-        tracker.settings = preferences;
-        tracker.settingsRevision++;
-        tracker.salaryOffset = 0;
-      }
-      rememberCommittedState();
-      if (!wtFileWasPassed) mirrorSave(tracker.entries);
-      wtMarkFileDirty();
-      setSaveIndicator('ok');
-    });
   } catch (error) {
     console.error('Ошибка импорта', error);
     showToast('Не удалось импортировать копию. Прежние данные сохранены.', 'error');
@@ -60,6 +38,7 @@ async function applyBackup(backup, replace) {
 
   hideUndoDelete();
   if (replace) {
+    if (backup.settings) tracker.salaryOffset = 0;
     tracker.expandedEntries.clear();
     tracker.expandedDays.clear();
     tracker.expandedPeriods.clear();

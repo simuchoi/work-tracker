@@ -92,8 +92,8 @@
   border-radius: 11px;
   min-width: 0;
   transition: transform .18s ease, background-color .18s ease, color .18s ease, box-shadow .18s ease;
-  padding-top: 8px !important;
-  padding-bottom: 8px !important;
+  padding-top: 8px;
+  padding-bottom: 8px;
 }
 
 .dock-btn-save {
@@ -223,10 +223,10 @@
   background: var(--card);
   z-index: 0;
   pointer-events: none;
-  top: 3px !important;
-  bottom: 3px !important;
-  left: 3px !important;
-  width: calc((100% - 12px)/4) !important;
+  top: 3px;
+  bottom: 3px;
+  left: 3px;
+  width: calc((100% - 12px)/4);
   border: 0 !important;
   border-radius: 10px !important;
   box-shadow: none !important;
@@ -293,7 +293,7 @@
   font-weight: 750 !important;
   letter-spacing: -.9px;
   display: inline-flex !important;
-  align-items: center !important;
+  align-items: center;
   min-height: 40px !important;
 }
 
@@ -314,13 +314,13 @@
 
 .segmented-control {
   z-index: 30;
-  top: max(8px,env(safe-area-inset-top)) !important;
+  top: max(8px,env(safe-area-inset-top));
   display: grid !important;
-  grid-template-columns: repeat(4,minmax(0,1fr)) !important;
+  grid-template-columns: repeat(4,minmax(0,1fr));
   box-sizing: border-box;
   position: sticky !important;
-  gap: 2px !important;
-  padding: 3px !important;
+  gap: 2px;
+  padding: 3px;
   border-radius: 14px !important;
   outline: none !important;
   box-shadow: none !important;
@@ -376,9 +376,9 @@
   animation: none !important;
   transition: color 175ms ease !important;
   display: flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  margin: 0 !important;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
   outline-offset: -2px;
   background: transparent !important;
 }
@@ -409,13 +409,13 @@
 }
 
 .version-mark {
-  align-self: center !important;
+  align-self: center;
 }
 
 .save-pill {
-  align-self: center !important;
-  align-items: center !important;
-  justify-content: center !important;
+  align-self: center;
+  align-items: center;
+  justify-content: center;
 }
 
 @media (max-width:355px) {
@@ -430,37 +430,37 @@
 }
 
 .top-header {
-  justify-items: stretch !important;
-  padding: 16px 2px !important;
+  justify-items: stretch;
+  padding: 16px 2px;
   display: grid !important;
-  grid-template-columns: minmax(0,1fr) auto !important;
+  grid-template-columns: minmax(0,1fr) auto;
 }
 
 .top-header .app-brand {
-  flex-direction: row !important;
-  min-width: 0 !important;
-  width: 100% !important;
-  text-align: left !important;
+  flex-direction: row;
+  min-width: 0;
+  width: 100%;
+  text-align: left;
 }
 
 .top-header .app-title {
-  flex-direction: row !important;
-  min-width: 0 !important;
-  text-align: left !important;
+  flex-direction: row;
+  min-width: 0;
+  text-align: left;
   white-space: nowrap !important;
-  gap: 6px !important;
+  gap: 6px;
 }
 
 .top-header .version-mark {
-  flex-shrink: 0 !important;
-  padding: 3px 5px !important;
+  flex-shrink: 0;
+  padding: 3px 5px;
   font-size: 9.5px !important;
 }
 
 .top-header .save-pill {
   box-sizing: border-box;
-  min-width: 0 !important;
-  max-width: 100% !important;
+  min-width: 0;
+  max-width: 100%;
   border-radius: 10px !important;
   font-size: 10.5px !important;
   font-weight: 650 !important;
@@ -469,30 +469,30 @@
 }
 
 .top-header .save-pill::before {
-  width: 5px !important;
+  width: 5px;
   height: 5px !important;
-  margin-right: 6px !important;
+  margin-right: 6px;
 }
 
 /* The slider fits the same inner box as the four equal-width buttons. */
 .segmented-control {
-  align-items: stretch !important;
+  align-items: stretch;
   min-height: 0 !important;
-  margin-bottom: var(--wt-period-gap) !important;
+  margin-bottom: var(--wt-period-gap);
 }
 
 .segmented-control > .segment-btn,
 .segmented-control > .segment-btn.active {
-  flex: unset !important;
-  min-width: 0 !important;
-  width: 100% !important;
+  flex: unset;
+  min-width: 0;
+  width: 100%;
   min-height: 40px !important;
   height: 40px !important;
   box-sizing: border-box;
-  padding: 0 2px !important;
+  padding: 0 2px;
   border: 0 !important;
   border-radius: 10px !important;
-  text-align: center !important;
+  text-align: center;
   white-space: nowrap !important;
   font-size: clamp(10.5px,3vw,12px) !important;
   letter-spacing: -.35px !important;
@@ -502,8 +502,8 @@
 
 @media (max-width:355px) {
   .top-header {
-    gap: 6px !important;
-    padding-block: 12px !important;
+    gap: 6px;
+    padding-block: 12px;
   }
 
   .top-header .save-pill {
@@ -525,11 +525,11 @@
 }
 
 .top-header {
-  margin: 0 !important;
+  margin: 0;
   min-height: 0 !important;
   height: auto !important;
-  align-items: center !important;
-  column-gap: 8px !important;
+  align-items: center;
+  column-gap: 8px;
 }
 
 .top-header :is(.app-brand, .app-title) {
@@ -537,10 +537,10 @@
   height: 28px !important;
   min-height: 28px !important;
   max-height: 28px;
-  align-items: center !important;
-  justify-content: flex-start !important;
-  margin: 0 !important;
-  padding: 0 !important;
+  align-items: center;
+  justify-content: flex-start;
+  margin: 0;
+  padding: 0;
 }
 
 .top-header .app-title {
@@ -549,34 +549,34 @@
 
 .top-header .version-mark {
   display: inline-flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  align-self: center !important;
-  margin: 0 !important;
+  align-items: center;
+  justify-content: center;
+  align-self: center;
+  margin: 0;
   line-height: 1.2 !important;
 }
 
 .top-header .save-pill {
   display: inline-flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  align-self: center !important;
-  justify-self: end !important;
+  align-items: center;
+  justify-content: center;
+  align-self: center;
+  justify-self: end;
   height: 28px !important;
   min-height: 28px !important;
   max-height: 28px;
-  margin: 0 !important;
+  margin: 0;
   line-height: 1 !important;
-  padding: 3px 8px !important;
+  padding: 3px 8px;
 }
 
 .wt-primary-tabs {
-  grid-template-columns: repeat(3,minmax(0,1fr)) !important;
+  grid-template-columns: repeat(3,minmax(0,1fr));
   --tab-index: 0;
 }
 
 .wt-primary-tabs::before {
-  width: calc((100% - 10px)/3) !important;
+  width: calc((100% - 10px)/3);
 }
 
 /* Primary navigation and period navigation */
@@ -593,8 +593,8 @@ html[data-theme] .container > .wt-primary-tabs {
   transform: translateZ(0);
   backface-visibility: hidden;
   position: sticky !important;
-  top: max(12px,env(safe-area-inset-top,0px)) !important;
-  margin-top: 0 !important;
+  top: max(12px,env(safe-area-inset-top,0px));
+  margin-top: 0;
   z-index: 1000 !important;
 }
 
@@ -609,31 +609,31 @@ html.wt-screen-swiping .container > .wt-app-chrome > .wt-primary-tabs.wt-screen-
 
 html[data-theme] .container > .wt-app-chrome {
   position: relative !important;
-  top: auto !important;
+  top: auto;
   z-index: auto !important;
   display: block !important;
-  width: 100% !important;
+  width: 100%;
   background: transparent !important;
-  isolation: auto !important;
+  isolation: auto;
 }
 
 html[data-theme] .container > .wt-app-chrome > .top-header {
-  margin: 0 !important;
-  padding: 0 2px 12px !important;
+  margin: 0;
+  padding: 0 2px 12px;
   background: transparent !important;
-  padding-bottom: 10px !important;
+  padding-bottom: 10px;
 }
 
 html[data-theme] .container > .wt-app-chrome > .wt-primary-tabs {
   position: relative !important;
-  top: auto !important;
+  top: auto;
   z-index: 1 !important;
   transform: none !important;
-  padding: 2px !important;
-  row-gap: 2px !important;
-  column-gap: 2px !important;
+  padding: 2px;
+  row-gap: 2px;
+  column-gap: 2px;
   min-height: 0 !important;
-  margin: 0 0 10px !important;
+  margin: 0 0 10px;
 }
 
 /* The 6.20 swipe selectors used the former direct-child layout. Bind the
@@ -699,10 +699,10 @@ html[data-theme] .container > .wt-app-chrome > .wt-primary-tabs > .segment-btn {
 }
 
 html[data-theme] .container > .wt-app-chrome > .wt-primary-tabs::before {
-  top: 3px !important;
-  bottom: 3px !important;
-  left: 3px !important;
-  width: calc((100% - 10px)/3) !important;
+  top: 3px;
+  bottom: 3px;
+  left: 3px;
+  width: calc((100% - 10px)/3);
 }
 
 @media (max-width:355px) {

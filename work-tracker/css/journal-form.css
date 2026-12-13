@@ -104,9 +104,9 @@
 
 .date-stepper-center input[type=date] {
   position: absolute !important;
-  inset: 0 !important;
+  inset: 0;
   opacity: 0 !important;
-  width: 100% !important;
+  width: 100%;
   height: 100% !important;
   border: 0 !important;
   margin: 0 !important;
@@ -292,7 +292,7 @@
   display: grid !important;
   gap: var(--wt-control-gap) !important;
   min-width: 0;
-  align-items: center !important;
+  align-items: center;
 }
 
 .new-entry-card #orderCountRow[hidden] {
@@ -301,14 +301,14 @@
 
 .new-entry-card #newTimeFields input[type="time"],
 .new-entry-card #orderCountRow input[type="number"] {
-  padding: 0 4px !important;
+  padding: 0 4px;
   border-radius: 14px !important;
   font-size: 16px !important;
 }
 
 /* Дата, описание и переключатели подчиняются общей высоте полей. */
 .new-entry-card .date-stepper {
-  grid-template-columns: var(--wt-side-button-width) minmax(0,1fr) var(--wt-side-button-width) !important;
+  grid-template-columns: var(--wt-side-button-width) minmax(0,1fr) var(--wt-side-button-width);
   gap: var(--wt-control-gap) !important;
 }
 
@@ -332,7 +332,7 @@
 }
 
 .new-entry-card #newTimeFields {
-  grid-template-columns: minmax(0,1fr) !important;
+  grid-template-columns: minmax(0,1fr);
 }
 
 .new-entry-card #newTimeFields[hidden] {
@@ -340,12 +340,12 @@
 }
 
 .new-entry-card #orderCountRow {
-  grid-template-columns: var(--wt-label-w) minmax(0,1fr) !important;
+  grid-template-columns: var(--wt-label-w) minmax(0,1fr);
 }
 
 .new-entry-card #orderCountRow>.field-label {
   margin: 0 !important;
-  padding: 0 !important;
+  padding: 0;
   min-width: 0;
   font-size: clamp(11px,3.2vw,13px) !important;
   line-height: 1.25;
@@ -453,7 +453,7 @@
 
 .new-entry-card #orderCountRow {
   margin: 0 !important;
-  padding: 0 !important;
+  padding: 0;
 }
 
 .new-entry-card :is(#orderCountRow, #newNotes),
@@ -545,7 +545,7 @@ html:has(#newNotes:focus) {
 
 .new-entry-card #orderShiftCountRow {
   display: grid !important;
-  grid-template-columns: var(--wt-label-w) minmax(0,1fr) !important;
+  grid-template-columns: var(--wt-label-w) minmax(0,1fr);
   gap: var(--wt-control-gap) !important;
   min-width: 0;
   width: 100%;
@@ -553,13 +553,13 @@ html:has(#newNotes:focus) {
   min-height: 46px !important;
   max-height: 46px;
   margin: 0 !important;
-  padding: 0 !important;
-  align-items: center !important;
+  padding: 0;
+  align-items: center;
 }
 
 .new-entry-card #orderShiftCountRow>.field-label {
   margin: 0 !important;
-  padding: 0 !important;
+  padding: 0;
   min-width: 0;
   font-size: clamp(11px,3.2vw,13px) !important;
   line-height: 1.25;
@@ -575,7 +575,7 @@ html:has(#newNotes:focus) {
 
 .new-entry-card #orderShiftCountRow input[type=number] {
   font-size: 16px !important;
-  padding: 0 5px !important;
+  padding: 0 5px;
 }
 
 /* All vertical spacing belongs to the panel and is animated together with its height. */
@@ -595,7 +595,7 @@ html:has(#newNotes:focus) {
 .new-entry-card {
   overflow-anchor: none;
   border-radius: 20px !important;
-  padding: 14px !important;
+  padding: 14px;
   background: var(--card);
   --wt-field-h: 46px;
   --wt-button-w: 44px;
@@ -607,7 +607,7 @@ html:has(#newNotes:focus) {
 .new-entry-card #newTimeFields {
   display: block !important;
   margin: 0 !important;
-  padding: 0 !important;
+  padding: 0;
   min-width: 0;
   gap: 0 !important;
 }
@@ -616,7 +616,7 @@ html:has(#newNotes:focus) {
   display: flow-root;
   box-sizing: border-box;
   margin: 0 0 var(--wt-vertical-gap,9px) !important;
-  padding: 0 !important;
+  padding: 0;
   min-width: 0;
   min-height: 0 !important;
   border: 0;
@@ -722,14 +722,14 @@ html:has(#newNotes:focus) {
 }
 
 .new-entry-card .date-field-new {
-  width: calc(100% + 28px) !important;
+  width: calc(100% + 28px);
   margin: -14px -14px 16px !important;
   min-width: 0;
 }
 
 @media (max-width:355px) {
   .new-entry-card .date-field-new {
-    width: calc(100% + 24px) !important;
+    width: calc(100% + 24px);
     margin: -12px -12px 15px !important;
   }
 }
@@ -761,12 +761,12 @@ html:has(#newNotes:focus) {
 }
 
 #viewMain .new-entry-card #newTimeFields input[type="time"] {
-  min-width: 0 !important;
-  flex: 1 1 0 !important;
+  min-width: 0;
+  flex: 1 1 0;
 }
 
 #viewMain .new-entry-card .description-field {
-  padding: 0 !important;
+  padding: 0;
   position: relative;
 }
 
@@ -787,7 +787,7 @@ html:has(#newNotes:focus) {
 /* All form controls terminate on the outer edges of the date arrow buttons. */
 #viewMain .new-entry-card :is(#newTimeReveal, #wtAddAnchorSlot),
 #viewMain .new-entry-card .description-field {
-  width: calc(100% + 2 * var(--wt-journal-inline-trim)) !important;
+  width: calc(100% + 2 * var(--wt-journal-inline-trim));
   margin-left: calc(-1 * var(--wt-journal-inline-trim)) !important;
   margin-right: calc(-1 * var(--wt-journal-inline-trim)) !important;
   box-sizing: border-box;
@@ -816,19 +816,19 @@ html:has(#newNotes:focus) {
   display: flow-root !important;
   min-height: 0;
   margin: 0 !important;
-  padding: 0 !important;
+  padding: 0;
   overflow-anchor: none;
   box-sizing: border-box;
 }
 
 #viewMain .new-entry-card #newOrderFieldsReveal {
   display: flex !important;
-  flex-direction: column !important;
-  align-items: stretch !important;
+  flex-direction: column;
+  align-items: stretch;
   box-sizing: border-box;
-  min-width: 0 !important;
+  min-width: 0;
   min-height: 0;
-  padding: 0 !important;
+  padding: 0;
   overflow-anchor: none;
 }
 
@@ -896,11 +896,7 @@ input[type="date"]:not(.date-stepper-center input),
 .time-stepper-btn,
 .date-stepper-btn,
 .date-stepper-center,
-.counter-btn {
-  border-width: 1px !important;
-}
-
-/* Preserve existing focus colors, with a single one-pixel border */
+.counter-btn,
 #viewMain .new-entry-card #newNotes:focus {
   border-width: 1px !important;
 }

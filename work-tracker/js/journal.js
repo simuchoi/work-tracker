@@ -445,7 +445,8 @@ function animateDayChanges(row, previous) {
 
 function groupDayRows(date, items, rows) {
   const weekend=isWeekend(date),dayName=getDayName(date);
-  const { minutes, orders, orderShifts: shifts, money } = entryTotals(items, tracker.settings);
+  const totals = entryTotals(items, tracker.settings);
+  const { minutes, orders, money } = totals;
   const dayHasWork = minutes > 0 || orders > 0;
   const tier = wtEarningsTier(money.reduce((sum, [, amount]) => sum + amount, 0));
   const intervals=items.filter(e=>e.start&&e.end&&getMinutesWorked(e.start,e.end)>0)
@@ -467,17 +468,10 @@ function groupDayRows(date, items, rows) {
   head.setAttribute('aria-expanded',String(opened));
   head.setAttribute('aria-label',`Записи за ${formatDisplayDate(date)}. ${items.length} ${wtEntryWord(items.length)}. ${opened?'Свернуть':'Раскрыть'}.`);
   head.innerHTML=`
-    <div class="entry-summary-main"><div class="entry-summary-date">
-      <span class="day-badge ${weekend||!dayHasWork?'weekend-day':''}">${escapeHtml(dayName)}</span>
-      <span class="day-date-text">${escapeHtml(formatDisplayDate(date))}</span>
-    </div><span class="wt-history-disclosure"><span class="wt-history-tier-name">${dayHasWork?(WT_TIER_LABELS[tier]||'Обычный'):'Выходной'}</span><span class="entry-summary-caret" aria-hidden="true"><i></i></span></span></div>
+    ${summaryHeader(dayName, formatDisplayDate(date), tier, { weekend: weekend || !dayHasWork, off: !dayHasWork })}
     ${intervals.length?`<div class="wt-card-time-top wt-group-time-top">${intervals.map(value=>`<span class="wt-card-time-value">${escapeHtml(value)}</span>`).join('')}</div>`:''}
     <div class="entry-summary-metrics ${!dayHasWork?'wt-day-off-metrics':''}">
-      ${!dayHasWork?'<span class="entry-chip wt-day-off-label">выходной</span>':`
-      ${money.length?`<span class="entry-chip earnings">${escapeHtml(formatTotals(money))}</span>`:''}
-      ${minutes>0?`<span class="entry-chip hours">${escapeHtml(formatHM(minutes))}</span>`:''}
-      ${orders>0?`<span class="entry-chip orders">${orders} ${wtOrderWord(orders)}</span>`:''}
-      ${tracker.settings.orderShiftsEnabled!==false&&shifts>0?`<span class="entry-chip order-shifts">${shifts} ${wtShiftWord(shifts)}</span>`:''}`}
+      ${summaryChips(totals, { off: !dayHasWork })}
       <span class="entry-chip wt-group-count">${items.length} ${wtEntryWord(items.length)}</span>
     </div>`;
   const body=document.createElement('div');
@@ -521,11 +515,10 @@ function groupDayRows(date, items, rows) {
 
 function renderDay(date, items) {
   const dayOff = !items.some(wtHasWorkingContent);
+  const weekend = isWeekend(date), dayName = getDayName(date);
   const rows = items.map((item, index) => {
-    const { minutes: min, orders: ordCnt, orderShifts: shiftQty, earnings, currency } = entryMetrics(item, tracker.settings);
-    const tier=wtEarningsTier(earnings);
-    const weekend=isWeekend(date);
-    const dayName=getDayName(item.date);
+    const metrics = entryMetrics(item, tracker.settings);
+    const tier = wtEarningsTier(metrics.earnings);
     const isExpanded=tracker.expandedEntries.has(item.id);
     const swipeRow=document.createElement('div');
     swipeRow.className='swipe-row wt-full-card-swipe'+(dayOff?' wt-day-off':'');
@@ -540,17 +533,10 @@ function renderDay(date, items) {
     summary.setAttribute('aria-label','Запись за '+formatDisplayDate(item.date)+'. '+(item.start&&item.end?item.start+'–'+item.end+'. ':'')+(isExpanded?'Свернуть':'Раскрыть')+'. Для удаления смахни влево.');
     const timeLabel = item.start&&item.end ? item.start+' – '+item.end : 'Без времени';
     summary.innerHTML=`
-      <div class="entry-summary-main"><div class="entry-summary-date">
-        <span class="day-badge ${weekend||dayOff?'weekend-day':''}">${escapeHtml(dayName)}</span>
-        <span class="day-date-text">${escapeHtml(formatDisplayDate(item.date))}</span>
-      </div><span class="wt-history-disclosure"><span class="wt-history-tier-name">${dayOff?'Выходной':(WT_TIER_LABELS[tier]||'Обычный')}</span><span class="entry-summary-caret" aria-hidden="true"><i></i></span></span></div>
+      ${summaryHeader(dayName, formatDisplayDate(date), tier, { weekend: weekend || dayOff, off: dayOff })}
       ${item.start&&item.end?`<div class="wt-card-time-top"><span class="wt-card-time-value">${escapeHtml(timeLabel)}</span></div>`:''}
       <div class="entry-summary-metrics ${dayOff?'wt-day-off-metrics':''}">
-        ${dayOff?'<span class="entry-chip wt-day-off-label">выходной</span>':`
-        ${earnings>0?`<span class="entry-chip earnings">${escapeHtml(formatMoney(earnings, currency))}</span>`:''}
-        ${min>0?`<span class="entry-chip hours">${escapeHtml(formatHM(min))}</span>`:''}
-        ${item.hasOrder||ordCnt>0?`<span class="entry-chip orders">${ordCnt} ${wtOrderWord(ordCnt)}</span>`:''}
-        ${tracker.settings.orderShiftsEnabled!==false&&shiftQty?`<span class="entry-chip order-shifts">${shiftQty} ${wtShiftWord(shiftQty)}</span>`:''}`}
+        ${summaryChips(metrics, { off: dayOff })}
       </div>
       ${item.notes&&!dayOff&&item.notes.trim().toLowerCase()!=='выходной'?'<div class="entry-summary-note">'+escapeHtml(item.notes)+'</div>':''}`;
     card.appendChild(summary);

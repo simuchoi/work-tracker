@@ -89,3 +89,34 @@ test('Money stays grouped by currency, with no cross-currency salary tier', () =
   assert.equal(rules.salaryRarity(same, 'week', settings).tier, 'gray');
   assert.equal(rules.salaryRarity(rules.entryTotals([], settings), 'day', settings).tier, null);
 });
+
+test('Storage imports, commits and rolls back without a document or UI callbacks', async () => {
+  const events = [];
+  let mirror;
+  const context = createContext({
+    EventTarget, Event, structuredClone, console: { error() {} },
+    writeChanges: async () => {},
+    getStorageMode: async () => 'indexeddb',
+    mirrorSave: entries => { mirror = structuredClone(entries); }
+  });
+  for (const [, file] of html.matchAll(/<script src="(js\/(?:domain\/[^"]+|state|backup|storage)\.js)">/g)) {
+    runInContext(await readFile(new URL(file, root), 'utf8'), context, { filename: file });
+  }
+  const store = runInContext('tracker', context);
+  const channel = runInContext('storageEvents', context);
+  for (const name of ['saving', 'saved', 'rollback', 'failed']) {
+    channel.addEventListener(name, () => events.push(name));
+  }
+  const backup = context.readBackup({ entries: [night], settings: { hourlyRate: 42 } });
+  assert.equal(await context.storeBackup(backup, true), true);
+  assert.equal(mirror[0].compensation.hourlyRate, 42);
+  store.entries[0].notes = 'committed';
+  await context.persistEntry(store.entries[0]);
+  context.writeChanges = async () => { throw Error('quota'); };
+  store.entries[0].notes = 'rejected';
+  assert.equal(await context.persistEntry(store.entries[0]), false);
+  assert.equal(store.entries[0].notes, 'committed');
+  assert.equal(mirror[0].notes, 'committed');
+  assert.equal(store.storageHealthy, false);
+  assert.deepEqual(events, ['saved', 'saving', 'saved', 'saving', 'rollback', 'failed']);
+});

@@ -1095,8 +1095,8 @@ html[data-theme] #viewPeriods .wt-period-entry-mythic {
   border-radius: 11px;
   min-width: 0;
   transition: transform .18s ease, background-color .18s ease, color .18s ease, box-shadow .18s ease;
-  padding-top: 8px !important;
-  padding-bottom: 8px !important;
+  padding-top: 8px;
+  padding-bottom: 8px;
 }
 
 .dock-btn-save {
@@ -1226,10 +1226,10 @@ html[data-theme] #viewPeriods .wt-period-entry-mythic {
   background: var(--card);
   z-index: 0;
   pointer-events: none;
-  top: 3px !important;
-  bottom: 3px !important;
-  left: 3px !important;
-  width: calc((100% - 12px)/4) !important;
+  top: 3px;
+  bottom: 3px;
+  left: 3px;
+  width: calc((100% - 12px)/4);
   border: 0 !important;
   border-radius: 10px !important;
   box-shadow: none !important;
@@ -1296,7 +1296,7 @@ html[data-theme] #viewPeriods .wt-period-entry-mythic {
   font-weight: 750 !important;
   letter-spacing: -.9px;
   display: inline-flex !important;
-  align-items: center !important;
+  align-items: center;
   min-height: 40px !important;
 }
 
@@ -1317,13 +1317,13 @@ html[data-theme] #viewPeriods .wt-period-entry-mythic {
 
 .segmented-control {
   z-index: 30;
-  top: max(8px,env(safe-area-inset-top)) !important;
+  top: max(8px,env(safe-area-inset-top));
   display: grid !important;
-  grid-template-columns: repeat(4,minmax(0,1fr)) !important;
+  grid-template-columns: repeat(4,minmax(0,1fr));
   box-sizing: border-box;
   position: sticky !important;
-  gap: 2px !important;
-  padding: 3px !important;
+  gap: 2px;
+  padding: 3px;
   border-radius: 14px !important;
   outline: none !important;
   box-shadow: none !important;
@@ -1379,9 +1379,9 @@ html[data-theme] #viewPeriods .wt-period-entry-mythic {
   animation: none !important;
   transition: color 175ms ease !important;
   display: flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  margin: 0 !important;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
   outline-offset: -2px;
   background: transparent !important;
 }
@@ -1412,13 +1412,13 @@ html[data-theme] #viewPeriods .wt-period-entry-mythic {
 }
 
 .version-mark {
-  align-self: center !important;
+  align-self: center;
 }
 
 .save-pill {
-  align-self: center !important;
-  align-items: center !important;
-  justify-content: center !important;
+  align-self: center;
+  align-items: center;
+  justify-content: center;
 }
 
 @media (max-width:355px) {
@@ -1433,37 +1433,37 @@ html[data-theme] #viewPeriods .wt-period-entry-mythic {
 }
 
 .top-header {
-  justify-items: stretch !important;
-  padding: 16px 2px !important;
+  justify-items: stretch;
+  padding: 16px 2px;
   display: grid !important;
-  grid-template-columns: minmax(0,1fr) auto !important;
+  grid-template-columns: minmax(0,1fr) auto;
 }
 
 .top-header .app-brand {
-  flex-direction: row !important;
-  min-width: 0 !important;
-  width: 100% !important;
-  text-align: left !important;
+  flex-direction: row;
+  min-width: 0;
+  width: 100%;
+  text-align: left;
 }
 
 .top-header .app-title {
-  flex-direction: row !important;
-  min-width: 0 !important;
-  text-align: left !important;
+  flex-direction: row;
+  min-width: 0;
+  text-align: left;
   white-space: nowrap !important;
-  gap: 6px !important;
+  gap: 6px;
 }
 
 .top-header .version-mark {
-  flex-shrink: 0 !important;
-  padding: 3px 5px !important;
+  flex-shrink: 0;
+  padding: 3px 5px;
   font-size: 9.5px !important;
 }
 
 .top-header .save-pill {
   box-sizing: border-box;
-  min-width: 0 !important;
-  max-width: 100% !important;
+  min-width: 0;
+  max-width: 100%;
   border-radius: 10px !important;
   font-size: 10.5px !important;
   font-weight: 650 !important;
@@ -1472,30 +1472,30 @@ html[data-theme] #viewPeriods .wt-period-entry-mythic {
 }
 
 .top-header .save-pill::before {
-  width: 5px !important;
+  width: 5px;
   height: 5px !important;
-  margin-right: 6px !important;
+  margin-right: 6px;
 }
 
 /* The slider fits the same inner box as the four equal-width buttons. */
 .segmented-control {
-  align-items: stretch !important;
+  align-items: stretch;
   min-height: 0 !important;
-  margin-bottom: var(--wt-period-gap) !important;
+  margin-bottom: var(--wt-period-gap);
 }
 
 .segmented-control > .segment-btn,
 .segmented-control > .segment-btn.active {
-  flex: unset !important;
-  min-width: 0 !important;
-  width: 100% !important;
+  flex: unset;
+  min-width: 0;
+  width: 100%;
   min-height: 40px !important;
   height: 40px !important;
   box-sizing: border-box;
-  padding: 0 2px !important;
+  padding: 0 2px;
   border: 0 !important;
   border-radius: 10px !important;
-  text-align: center !important;
+  text-align: center;
   white-space: nowrap !important;
   font-size: clamp(10.5px,3vw,12px) !important;
   letter-spacing: -.35px !important;
@@ -1505,8 +1505,8 @@ html[data-theme] #viewPeriods .wt-period-entry-mythic {
 
 @media (max-width:355px) {
   .top-header {
-    gap: 6px !important;
-    padding-block: 12px !important;
+    gap: 6px;
+    padding-block: 12px;
   }
 
   .top-header .save-pill {
@@ -1528,11 +1528,11 @@ html[data-theme] #viewPeriods .wt-period-entry-mythic {
 }
 
 .top-header {
-  margin: 0 !important;
+  margin: 0;
   min-height: 0 !important;
   height: auto !important;
-  align-items: center !important;
-  column-gap: 8px !important;
+  align-items: center;
+  column-gap: 8px;
 }
 
 .top-header :is(.app-brand, .app-title) {
@@ -1540,10 +1540,10 @@ html[data-theme] #viewPeriods .wt-period-entry-mythic {
   height: 28px !important;
   min-height: 28px !important;
   max-height: 28px;
-  align-items: center !important;
-  justify-content: flex-start !important;
-  margin: 0 !important;
-  padding: 0 !important;
+  align-items: center;
+  justify-content: flex-start;
+  margin: 0;
+  padding: 0;
 }
 
 .top-header .app-title {
@@ -1552,34 +1552,34 @@ html[data-theme] #viewPeriods .wt-period-entry-mythic {
 
 .top-header .version-mark {
   display: inline-flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  align-self: center !important;
-  margin: 0 !important;
+  align-items: center;
+  justify-content: center;
+  align-self: center;
+  margin: 0;
   line-height: 1.2 !important;
 }
 
 .top-header .save-pill {
   display: inline-flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  align-self: center !important;
-  justify-self: end !important;
+  align-items: center;
+  justify-content: center;
+  align-self: center;
+  justify-self: end;
   height: 28px !important;
   min-height: 28px !important;
   max-height: 28px;
-  margin: 0 !important;
+  margin: 0;
   line-height: 1 !important;
-  padding: 3px 8px !important;
+  padding: 3px 8px;
 }
 
 .wt-primary-tabs {
-  grid-template-columns: repeat(3,minmax(0,1fr)) !important;
+  grid-template-columns: repeat(3,minmax(0,1fr));
   --tab-index: 0;
 }
 
 .wt-primary-tabs::before {
-  width: calc((100% - 10px)/3) !important;
+  width: calc((100% - 10px)/3);
 }
 
 /* Primary navigation and period navigation */
@@ -1596,8 +1596,8 @@ html[data-theme] .container > .wt-primary-tabs {
   transform: translateZ(0);
   backface-visibility: hidden;
   position: sticky !important;
-  top: max(12px,env(safe-area-inset-top,0px)) !important;
-  margin-top: 0 !important;
+  top: max(12px,env(safe-area-inset-top,0px));
+  margin-top: 0;
   z-index: 1000 !important;
 }
 
@@ -1612,31 +1612,31 @@ html.wt-screen-swiping .container > .wt-app-chrome > .wt-primary-tabs.wt-screen-
 
 html[data-theme] .container > .wt-app-chrome {
   position: relative !important;
-  top: auto !important;
+  top: auto;
   z-index: auto !important;
   display: block !important;
-  width: 100% !important;
+  width: 100%;
   background: transparent !important;
-  isolation: auto !important;
+  isolation: auto;
 }
 
 html[data-theme] .container > .wt-app-chrome > .top-header {
-  margin: 0 !important;
-  padding: 0 2px 12px !important;
+  margin: 0;
+  padding: 0 2px 12px;
   background: transparent !important;
-  padding-bottom: 10px !important;
+  padding-bottom: 10px;
 }
 
 html[data-theme] .container > .wt-app-chrome > .wt-primary-tabs {
   position: relative !important;
-  top: auto !important;
+  top: auto;
   z-index: 1 !important;
   transform: none !important;
-  padding: 2px !important;
-  row-gap: 2px !important;
-  column-gap: 2px !important;
+  padding: 2px;
+  row-gap: 2px;
+  column-gap: 2px;
   min-height: 0 !important;
-  margin: 0 0 10px !important;
+  margin: 0 0 10px;
 }
 
 /* The 6.20 swipe selectors used the former direct-child layout. Bind the
@@ -1702,10 +1702,10 @@ html[data-theme] .container > .wt-app-chrome > .wt-primary-tabs > .segment-btn {
 }
 
 html[data-theme] .container > .wt-app-chrome > .wt-primary-tabs::before {
-  top: 3px !important;
-  bottom: 3px !important;
-  left: 3px !important;
-  width: calc((100% - 10px)/3) !important;
+  top: 3px;
+  bottom: 3px;
+  left: 3px;
+  width: calc((100% - 10px)/3);
 }
 
 @media (max-width:355px) {
@@ -1734,7 +1734,7 @@ html[data-theme] .container > .wt-app-chrome > .wt-primary-tabs::before {
   min-width: 0;
   overflow: hidden;
   position: relative;
-  padding: 12px 13px !important;
+  padding: 12px 13px;
   min-height: 76px;
   backface-visibility: hidden;
   background: var(--card);
@@ -1784,7 +1784,7 @@ html[data-theme] .container > .wt-app-chrome > .wt-primary-tabs::before {
   min-width: 0;
   display: flex;
   align-items: center;
-  padding: 0 !important;
+  padding: 0;
   overflow: hidden;
 }
 
@@ -1865,17 +1865,17 @@ html[data-theme] .container > .wt-app-chrome > .wt-primary-tabs::before {
   position: relative;
   min-width: 0;
   box-sizing: border-box;
-  padding: 10px 12px !important;
+  padding: 10px 12px;
 }
 
 #summaryGrid :is(#totalHoursDisplay, #totalOrdersDisplay, #totalOrderShiftsDisplay) {
   position: static !important;
   display: block !important;
-  width: auto !important;
+  width: auto;
   overflow: visible !important;
   clip: auto;
   clip-path: none;
-  padding: 0 !important;
+  padding: 0;
   border: 0 !important;
   border-radius: 0 !important;
   background: none !important;
@@ -1891,11 +1891,11 @@ html[data-theme] .container > .wt-app-chrome > .wt-primary-tabs::before {
 
 #ordersShiftsSummaryTile .wt-orders-shifts-columns {
   display: grid !important;
-  grid-template-columns: repeat(2,minmax(0,1fr)) !important;
-  width: 100% !important;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  width: 100%;
   height: 100% !important;
   min-height: 0 !important;
-  align-items: stretch !important;
+  align-items: stretch;
 }
 
 #ordersShiftsSummaryTile .wt-orders-shifts-columns:has(> .wt-orders-shifts-column[hidden]) {
@@ -1906,9 +1906,9 @@ html[data-theme] .container > .wt-app-chrome > .wt-primary-tabs::before {
   min-width: 0;
   box-sizing: border-box;
   height: 100% !important;
-  padding-top: 0 !important;
-  padding-bottom: 0 !important;
-  justify-content: center !important;
+  padding-top: 0;
+  padding-bottom: 0;
+  justify-content: center;
 }
 
 #ordersShiftsSummaryTile .wt-orders-shifts-column .stat-label {
@@ -1932,7 +1932,7 @@ html[data-theme] .container > .wt-app-chrome > .wt-primary-tabs::before {
 /* Pair the top summary cards with the salary card in the same viewport.
    The salary is 98 px normally and 92 px on narrow iPhones. */
 #summaryGrid > .stat-tile:not(.stat-tile-salary) {
-  justify-content: center !important;
+  justify-content: center;
   height: 78px !important;
   min-height: 78px !important;
   max-height: 78px;
@@ -1952,9 +1952,9 @@ html[data-theme] .container > .wt-app-chrome > .wt-primary-tabs::before {
 
 #summaryGrid > .stat-tile:first-child {
   display: flex !important;
-  flex-direction: column !important;
-  justify-content: center !important;
-  align-items: flex-start !important;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
 }
 
 #summaryGrid > .stat-tile:first-child > .stat-label,
@@ -1963,7 +1963,7 @@ html[data-theme] .container > .wt-app-chrome > .wt-primary-tabs::before {
   min-height: 16px !important;
   line-height: 16px !important;
   margin: 0 !important;
-  padding: 0 !important;
+  padding: 0;
   display: block !important;
 }
 
@@ -1994,13 +1994,13 @@ html[data-theme] .container > .wt-app-chrome > .wt-primary-tabs::before {
 }
 
 #ordersShiftsSummaryTile .wt-orders-shifts-column:first-child {
-  padding-left: 0 !important;
-  padding-right: 8px !important;
+  padding-left: 0;
+  padding-right: 8px;
 }
 
 #ordersShiftsSummaryTile .wt-orders-shifts-column:nth-child(2) {
-  padding-left: 13px !important;
-  padding-right: 0 !important;
+  padding-left: 13px;
+  padding-right: 0;
 }
 
 #summaryGrid > .stat-tile:first-child > .stat-label {
@@ -2081,8 +2081,8 @@ html[data-theme] .container > .wt-app-chrome > .wt-primary-tabs::before {
 }
 
 #salarySummaryTile {
-  justify-content: space-between !important;
-  align-items: stretch !important;
+  justify-content: space-between;
+  align-items: stretch;
   grid-template-columns: 40px minmax(0,1fr) 40px;
   gap: 8px !important;
 }
@@ -2094,12 +2094,12 @@ html[data-theme] .container > .wt-app-chrome > .wt-primary-tabs::before {
   color: var(--primary) !important;
   display: block !important;
   position: static !important;
-  width: auto !important;
-  max-width: 100% !important;
+  width: auto;
+  max-width: 100%;
   height: auto !important;
   min-height: 0 !important;
-  margin: 0 !important;
-  padding: 0 !important;
+  margin: 0;
+  padding: 0;
   overflow: visible !important;
   clip: auto;
   border: 0 !important;
@@ -2108,7 +2108,7 @@ html[data-theme] .container > .wt-app-chrome > .wt-primary-tabs::before {
   font-family: -apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text",Roboto,Helvetica,Arial,sans-serif !important;
   font-weight: 750 !important;
   letter-spacing: -.9px !important;
-  text-align: center !important;
+  text-align: center;
   white-space: nowrap !important;
   text-shadow: none;
   font-variant-numeric: tabular-nums;
@@ -2170,7 +2170,7 @@ html[data-theme] .container > .wt-app-chrome > .wt-primary-tabs::before {
   grid-template-columns: minmax(0,1fr) auto;
   align-items: center;
   column-gap: 10px !important;
-  padding: 0 !important;
+  padding: 0;
 }
 
 #salarySummaryTile .wt-salary-period-hint {
@@ -2179,9 +2179,9 @@ html[data-theme] .container > .wt-app-chrome > .wt-primary-tabs::before {
   max-width: 100%;
   font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
-  align-items: center !important;
-  justify-content: center !important;
-  padding: 0 !important;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
   color: var(--text-sec) !important;
   font-family: -apple-system,BlinkMacSystemFont,"SF Pro Text",Roboto,Helvetica,Arial,sans-serif !important;
   font-weight: 650 !important;
@@ -2200,11 +2200,11 @@ html[data-theme] .container > .wt-app-chrome > .wt-primary-tabs::before {
 #salarySummaryTile {
   column-gap: 14px !important;
   display: block !important;
-  grid-column: 1 / -1 !important;
-  min-width: 0 !important;
+  grid-column: 1 / -1;
+  min-width: 0;
   min-height: 0 !important;
-  padding: 0 !important;
-  margin: 2px 0 0 !important;
+  padding: 0;
+  margin: 2px 0 0;
   border: 1px solid var(--border) !important;
   background: var(--card) !important;
   box-shadow: 0 2px 14px rgba(19,29,54,.025) !important;
@@ -2249,18 +2249,18 @@ html[data-theme] .container > .wt-app-chrome > .wt-primary-tabs::before {
 
 #salarySummaryTile .wt-salary-content {
   display: block !important;
-  min-width: 0 !important;
-  width: 100% !important;
+  min-width: 0;
+  width: 100%;
 }
 
 #salarySummaryTile .wt-salary-display-panel::before {
-  content: none !important;
+  content: none;
 }
 
 #salarySummaryTile .wt-salary-amount-display {
   min-width: 0;
   background: transparent;
-  margin: 0 !important;
+  margin: 0;
 }
 
 #salarySummaryTile.wt-salary-current #totalEarningsDisplay {
@@ -2275,35 +2275,35 @@ html[data-theme] .container > .wt-app-chrome > .wt-primary-tabs::before {
   border: 0 !important;
   box-shadow: none !important;
   background: transparent !important;
-  grid-template-columns: 36px minmax(0,1fr) 36px !important;
-  margin: 0 !important;
+  grid-template-columns: 36px minmax(0,1fr) 36px;
+  margin: 0;
 }
 
 #salarySummaryTile .wt-salary-period-stack {
-  text-align: center !important;
+  text-align: center;
   gap: 0 !important;
-  margin: 0 !important;
+  margin: 0;
 }
 
 #salarySummaryTile .wt-salary-period-hint {
   display: flex !important;
-  margin: 0 !important;
-  text-align: center !important;
+  margin: 0;
+  text-align: center;
   letter-spacing: -.18px !important;
 }
 
 #salarySummaryTile .wt-salary-date-range {
-  flex-direction: row !important;
-  align-items: center !important;
+  flex-direction: row;
+  align-items: center;
   white-space: nowrap !important;
-  min-width: 0 !important;
+  min-width: 0;
 }
 
 #salarySummaryTile :is(.wt-salary-date-line, .wt-salary-single-date) {
   display: inline-flex !important;
-  flex: 0 0 auto !important;
-  width: auto !important;
-  align-items: center !important;
+  flex: 0 0 auto;
+  width: auto;
+  align-items: center;
   white-space: nowrap !important;
 }
 
@@ -2323,8 +2323,8 @@ html[data-theme] .container > .wt-app-chrome > .wt-primary-tabs::before {
 #salarySummaryTile .wt-salary-arrow,
 #salarySummaryTile.wt-salary-current .wt-salary-arrow {
   display: flex !important;
-  align-items: center !important;
-  justify-content: center !important;
+  align-items: center;
+  justify-content: center;
   border: 1px solid var(--border) !important;
   font-family: inherit !important;
   line-height: 1 !important;
@@ -2351,23 +2351,23 @@ html[data-theme] .container > .wt-app-chrome > .wt-primary-tabs::before {
 
 #salarySummaryTile .wt-salary-amount-display {
   display: flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  width: 100% !important;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
   gap: 0 !important;
-  padding: 4px 49px !important;
+  padding: 4px 49px;
 }
 
 #salarySummaryTile .wt-salary-amount-display > #totalEarningsDisplay {
   display: block !important;
-  flex: 0 1 auto !important;
-  align-self: center !important;
-  width: auto !important;
-  max-width: 100% !important;
-  min-width: 0 !important;
-  margin: 0 auto !important;
-  padding: 0 !important;
-  text-align: center !important;
+  flex: 0 1 auto;
+  align-self: center;
+  width: auto;
+  max-width: 100%;
+  min-width: 0;
+  margin: 0 auto;
+  padding: 0;
+  text-align: center;
   line-height: 1.12 !important;
   font-size: clamp(24px,7.4vw,37px) !important;
   font-weight: 750 !important;
@@ -2377,39 +2377,39 @@ html[data-theme] .container > .wt-app-chrome > .wt-primary-tabs::before {
 
 #salarySummaryTile .wt-salary-arrow,
 #salarySummaryTile.wt-salary-current .wt-salary-arrow {
-  width: 53px !important;
+  width: 53px;
   min-height: 0 !important;
 }
 
 #salarySummaryTile .wt-salary-period-panel {
   display: flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  width: 100% !important;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
   gap: 0 !important;
 }
 
 #salarySummaryTile .wt-salary-period-stack {
   display: flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  min-width: 0 !important;
-  width: 100% !important;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  width: 100%;
 }
 
 #salarySummaryTile .wt-salary-period-hint {
-  width: 100% !important;
-  min-width: 0 !important;
+  width: 100%;
+  min-width: 0;
   font-size: clamp(10.5px,3.2vw,13px) !important;
   line-height: 1.3 !important;
 }
 
 #salarySummaryTile .wt-salary-date-range {
   display: flex !important;
-  flex-wrap: nowrap !important;
-  justify-content: center !important;
+  flex-wrap: nowrap;
+  justify-content: center;
   gap: 3px !important;
-  max-width: 100% !important;
+  max-width: 100%;
   transform-origin: center;
 }
 
@@ -2440,7 +2440,7 @@ html[data-theme] .container > .wt-app-chrome > .wt-primary-tabs::before {
 
 #salarySummaryTile .wt-salary-period-panel {
   height: 19px !important;
-  padding: 1px 49px 0 !important;
+  padding: 1px 49px 0;
 }
 
 #salarySummaryTile .wt-salary-amount-display {
@@ -2453,9 +2453,9 @@ html[data-theme] .container > .wt-app-chrome > .wt-primary-tabs::before {
 
 #salarySummaryTile .wt-salary-range-sep {
   display: inline-flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  min-width: 9px !important;
+  align-items: center;
+  justify-content: center;
+  min-width: 9px;
 }
 
 #salarySummaryTile .wt-salary-range-sep > .wt-elastic-text {
@@ -2471,10 +2471,10 @@ html[data-theme] .container > .wt-app-chrome > .wt-primary-tabs::before {
 #salarySummaryTile:is(.wt-salary-current, .wt-salary-other) .wt-salary-arrow {
   border-radius: var(--wt-top-control-radius) !important;
   overflow: hidden !important;
-  top: var(--wt-nav-gap) !important;
-  bottom: var(--wt-nav-gap) !important;
+  top: var(--wt-nav-gap);
+  bottom: var(--wt-nav-gap);
   height: auto !important;
-  margin: 0 !important;
+  margin: 0;
 }
 
 /* These two wrappers have no own visible border or background; avoid an
@@ -2484,17 +2484,17 @@ html[data-theme] .container > .wt-app-chrome > .wt-primary-tabs::before {
 }
 
 #salarySummaryTile #salaryPrevBtn {
-  left: var(--wt-nav-gap) !important;
-  right: auto !important;
+  left: var(--wt-nav-gap);
+  right: auto;
 }
 
 #salarySummaryTile #salaryNextBtn {
-  right: var(--wt-nav-gap) !important;
-  left: auto !important;
+  right: var(--wt-nav-gap);
+  left: auto;
 }
 
 #salarySummaryTile :is(.wt-salary-amount-display, .wt-salary-period-panel) {
-  padding-inline: calc(var(--wt-nav-width) + 2 * var(--wt-nav-gap)) !important;
+  padding-inline: calc(var(--wt-nav-width) + 2 * var(--wt-nav-gap));
 }
 
 #salarySummaryTile .wt-salary-amount-display {
@@ -2999,9 +2999,9 @@ html[data-theme] #salarySummaryTile .journal-nav > .journal-salary-value::after 
 
 .date-stepper-center input[type=date] {
   position: absolute !important;
-  inset: 0 !important;
+  inset: 0;
   opacity: 0 !important;
-  width: 100% !important;
+  width: 100%;
   height: 100% !important;
   border: 0 !important;
   margin: 0 !important;
@@ -3187,7 +3187,7 @@ html[data-theme] #salarySummaryTile .journal-nav > .journal-salary-value::after 
   display: grid !important;
   gap: var(--wt-control-gap) !important;
   min-width: 0;
-  align-items: center !important;
+  align-items: center;
 }
 
 .new-entry-card #orderCountRow[hidden] {
@@ -3196,14 +3196,14 @@ html[data-theme] #salarySummaryTile .journal-nav > .journal-salary-value::after 
 
 .new-entry-card #newTimeFields input[type="time"],
 .new-entry-card #orderCountRow input[type="number"] {
-  padding: 0 4px !important;
+  padding: 0 4px;
   border-radius: 14px !important;
   font-size: 16px !important;
 }
 
 /* Дата, описание и переключатели подчиняются общей высоте полей. */
 .new-entry-card .date-stepper {
-  grid-template-columns: var(--wt-side-button-width) minmax(0,1fr) var(--wt-side-button-width) !important;
+  grid-template-columns: var(--wt-side-button-width) minmax(0,1fr) var(--wt-side-button-width);
   gap: var(--wt-control-gap) !important;
 }
 
@@ -3227,7 +3227,7 @@ html[data-theme] #salarySummaryTile .journal-nav > .journal-salary-value::after 
 }
 
 .new-entry-card #newTimeFields {
-  grid-template-columns: minmax(0,1fr) !important;
+  grid-template-columns: minmax(0,1fr);
 }
 
 .new-entry-card #newTimeFields[hidden] {
@@ -3235,12 +3235,12 @@ html[data-theme] #salarySummaryTile .journal-nav > .journal-salary-value::after 
 }
 
 .new-entry-card #orderCountRow {
-  grid-template-columns: var(--wt-label-w) minmax(0,1fr) !important;
+  grid-template-columns: var(--wt-label-w) minmax(0,1fr);
 }
 
 .new-entry-card #orderCountRow>.field-label {
   margin: 0 !important;
-  padding: 0 !important;
+  padding: 0;
   min-width: 0;
   font-size: clamp(11px,3.2vw,13px) !important;
   line-height: 1.25;
@@ -3348,7 +3348,7 @@ html[data-theme] #salarySummaryTile .journal-nav > .journal-salary-value::after 
 
 .new-entry-card #orderCountRow {
   margin: 0 !important;
-  padding: 0 !important;
+  padding: 0;
 }
 
 .new-entry-card :is(#orderCountRow, #newNotes),
@@ -3440,7 +3440,7 @@ html:has(#newNotes:focus) {
 
 .new-entry-card #orderShiftCountRow {
   display: grid !important;
-  grid-template-columns: var(--wt-label-w) minmax(0,1fr) !important;
+  grid-template-columns: var(--wt-label-w) minmax(0,1fr);
   gap: var(--wt-control-gap) !important;
   min-width: 0;
   width: 100%;
@@ -3448,13 +3448,13 @@ html:has(#newNotes:focus) {
   min-height: 46px !important;
   max-height: 46px;
   margin: 0 !important;
-  padding: 0 !important;
-  align-items: center !important;
+  padding: 0;
+  align-items: center;
 }
 
 .new-entry-card #orderShiftCountRow>.field-label {
   margin: 0 !important;
-  padding: 0 !important;
+  padding: 0;
   min-width: 0;
   font-size: clamp(11px,3.2vw,13px) !important;
   line-height: 1.25;
@@ -3470,7 +3470,7 @@ html:has(#newNotes:focus) {
 
 .new-entry-card #orderShiftCountRow input[type=number] {
   font-size: 16px !important;
-  padding: 0 5px !important;
+  padding: 0 5px;
 }
 
 /* All vertical spacing belongs to the panel and is animated together with its height. */
@@ -3490,7 +3490,7 @@ html:has(#newNotes:focus) {
 .new-entry-card {
   overflow-anchor: none;
   border-radius: 20px !important;
-  padding: 14px !important;
+  padding: 14px;
   background: var(--card);
   --wt-field-h: 46px;
   --wt-button-w: 44px;
@@ -3502,7 +3502,7 @@ html:has(#newNotes:focus) {
 .new-entry-card #newTimeFields {
   display: block !important;
   margin: 0 !important;
-  padding: 0 !important;
+  padding: 0;
   min-width: 0;
   gap: 0 !important;
 }
@@ -3511,7 +3511,7 @@ html:has(#newNotes:focus) {
   display: flow-root;
   box-sizing: border-box;
   margin: 0 0 var(--wt-vertical-gap,9px) !important;
-  padding: 0 !important;
+  padding: 0;
   min-width: 0;
   min-height: 0 !important;
   border: 0;
@@ -3617,14 +3617,14 @@ html:has(#newNotes:focus) {
 }
 
 .new-entry-card .date-field-new {
-  width: calc(100% + 28px) !important;
+  width: calc(100% + 28px);
   margin: -14px -14px 16px !important;
   min-width: 0;
 }
 
 @media (max-width:355px) {
   .new-entry-card .date-field-new {
-    width: calc(100% + 24px) !important;
+    width: calc(100% + 24px);
     margin: -12px -12px 15px !important;
   }
 }
@@ -3656,12 +3656,12 @@ html:has(#newNotes:focus) {
 }
 
 #viewMain .new-entry-card #newTimeFields input[type="time"] {
-  min-width: 0 !important;
-  flex: 1 1 0 !important;
+  min-width: 0;
+  flex: 1 1 0;
 }
 
 #viewMain .new-entry-card .description-field {
-  padding: 0 !important;
+  padding: 0;
   position: relative;
 }
 
@@ -3682,7 +3682,7 @@ html:has(#newNotes:focus) {
 /* All form controls terminate on the outer edges of the date arrow buttons. */
 #viewMain .new-entry-card :is(#newTimeReveal, #wtAddAnchorSlot),
 #viewMain .new-entry-card .description-field {
-  width: calc(100% + 2 * var(--wt-journal-inline-trim)) !important;
+  width: calc(100% + 2 * var(--wt-journal-inline-trim));
   margin-left: calc(-1 * var(--wt-journal-inline-trim)) !important;
   margin-right: calc(-1 * var(--wt-journal-inline-trim)) !important;
   box-sizing: border-box;
@@ -3711,19 +3711,19 @@ html:has(#newNotes:focus) {
   display: flow-root !important;
   min-height: 0;
   margin: 0 !important;
-  padding: 0 !important;
+  padding: 0;
   overflow-anchor: none;
   box-sizing: border-box;
 }
 
 #viewMain .new-entry-card #newOrderFieldsReveal {
   display: flex !important;
-  flex-direction: column !important;
-  align-items: stretch !important;
+  flex-direction: column;
+  align-items: stretch;
   box-sizing: border-box;
-  min-width: 0 !important;
+  min-width: 0;
   min-height: 0;
-  padding: 0 !important;
+  padding: 0;
   overflow-anchor: none;
 }
 
@@ -3791,11 +3791,7 @@ input[type="date"]:not(.date-stepper-center input),
 .time-stepper-btn,
 .date-stepper-btn,
 .date-stepper-center,
-.counter-btn {
-  border-width: 1px !important;
-}
-
-/* Preserve existing focus colors, with a single one-pixel border */
+.counter-btn,
 #viewMain .new-entry-card #newNotes:focus {
   border-width: 1px !important;
 }
@@ -5652,7 +5648,7 @@ html[data-theme] #viewMain #daysListContainer .swipe-row.wt-full-card-swipe::aft
 :is(#viewWeekly, #viewMonthly) .agg-card {
   min-width: 0;
   width: 100%;
-  margin: 0 !important;
+  margin: 0;
   padding: 15px !important;
   border: 1px solid var(--border) !important;
   border-radius: 20px !important;
@@ -5670,7 +5666,7 @@ html[data-theme] #viewMain #daysListContainer .swipe-row.wt-full-card-swipe::aft
 
 /* 4.11 — compact swipe-to-trash summaries and consistent touch areas */
 .wt-agg-swipe {
-  margin-bottom: 11px !important;
+  margin-bottom: 11px;
   border: 1px solid var(--border) !important;
   overflow: hidden !important;
   isolation: isolate;
@@ -5683,7 +5679,7 @@ html[data-theme] #viewMain #daysListContainer .swipe-row.wt-full-card-swipe::aft
   border: 0 !important;
   border-radius: 19px !important;
   padding: 16px !important;
-  margin: 0 !important;
+  margin: 0;
   display: block !important;
   position: relative;
   min-width: 0;
@@ -5726,17 +5722,17 @@ html[data-theme] #viewMain #daysListContainer .swipe-row.wt-full-card-swipe::aft
   border-radius: var(--wt-period-radius) !important;
   background: var(--card) !important;
   box-shadow: var(--wt-period-shadow) !important;
-  width: 100% !important;
-  min-width: 0 !important;
-  margin: 0 !important;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
   padding: 0 !important;
   overflow: hidden !important;
 }
 
 #viewPeriods .wt-agg-swipe > .wt-agg-swipe-card {
-  width: 100% !important;
+  width: 100%;
   padding: 12px !important;
-  margin: 0 !important;
+  margin: 0;
   border-radius: 19px !important;
   background: var(--card) !important;
   box-shadow: none !important;
@@ -5744,22 +5740,22 @@ html[data-theme] #viewMain #daysListContainer .swipe-row.wt-full-card-swipe::aft
 
 #viewPeriods {
   min-width: 0;
-  margin: 0 !important;
+  margin: 0;
   padding: 0 !important;
 }
 
 #viewPeriods .wt-period-tabs {
   position: relative !important;
-  top: auto !important;
+  top: auto;
   z-index: 1 !important;
-  grid-template-columns: repeat(4,minmax(0,1fr)) !important;
-  margin: 0 0 var(--wt-period-gap,10px) !important;
+  grid-template-columns: repeat(4,minmax(0,1fr));
+  margin: 0 0 var(--wt-period-gap,10px);
   box-shadow: none !important;
   --tab-index: 0;
 }
 
 #viewPeriods .wt-period-tabs::before {
-  width: calc((100% - 12px)/4) !important;
+  width: calc((100% - 12px)/4);
 }
 
 #viewPeriods .wt-period-tabs > .segment-btn {
@@ -5768,9 +5764,9 @@ html[data-theme] #viewMain #daysListContainer .swipe-row.wt-full-card-swipe::aft
 }
 
 #viewPeriods .wt-period-pane {
-  margin: 0 !important;
+  margin: 0;
   padding: 0 !important;
-  min-width: 0 !important;
+  min-width: 0;
 }
 
 @media (max-width:355px) {
@@ -5784,21 +5780,7 @@ html[data-theme] #viewMain #daysListContainer .swipe-row.wt-full-card-swipe::aft
   border: 1px solid var(--border) !important;
 }
 
-/* Summary tiles, including the earnings and hours tiles */
-.agg-card {
-  border-width: 1px !important;
-  border-style: solid !important;
-}
-
-/* Periods: one frame on the swipe viewport, not on its moving face */
-#viewWeekly #weeklyListContainer > .wt-agg-swipe,
-#viewMonthly #monthlyListContainer > .wt-agg-swipe,
-#viewYearly #yearlyListContainer > .wt-agg-swipe,
-#viewAllTime #allTimeListContainer > .wt-agg-swipe {
-  border-width: 1px !important;
-  border-style: solid !important;
-}
-
+/* The stationary row owns the border during a swipe. */
 #viewPeriods .wt-agg-swipe > .wt-agg-swipe-card {
   border: 0 !important;
 }
@@ -5820,14 +5802,6 @@ html[data-theme] #viewPeriods .wt-agg-swipe-card[data-dominant-tier] {
   --wt-dominant-edge: var(--wt-tier-edge,var(--border));
   --wt-dominant-accent: var(--text);
   --wt-edge-hue: var(--wt-tier-edge,var(--wt-tier-gray-edge));
-}
-
-/* The period ROW, not the animated inner front, owns the single rarity line. */
-html[data-theme] #viewPeriods .wt-agg-swipe:has(> .wt-agg-swipe-card[data-dominant-tier]) {
-  border-width: 1px !important;
-  border-style: solid !important;
-  position: relative !important;
-  isolation: isolate !important;
 }
 
 html[data-theme] #viewPeriods .wt-agg-swipe:has(> .wt-agg-swipe-card[data-dominant-tier="gray"]) {
@@ -5855,24 +5829,15 @@ html[data-theme] #viewPeriods .wt-agg-swipe:has(> .wt-agg-swipe-card[data-domina
 }
 
 html[data-theme] #viewPeriods :is(#weeklyListContainer,#monthlyListContainer,#yearlyListContainer,#allTimeListContainer) > .wt-agg-swipe:has(> .wt-agg-swipe-card[data-dominant-tier]) {
+  position: relative !important;
+  isolation: isolate;
   border: 1px solid var(--wt-rarity-outline,var(--border)) !important;
-  background: var(--wt-rarity-card) !important;
-}
-
-html[data-theme] #viewPeriods .wt-agg-swipe:has(> .wt-agg-swipe-card[data-dominant-tier])::after {
-  content: none;
-}
-
-html[data-theme] #viewPeriods .wt-agg-swipe > .wt-agg-swipe-card[data-dominant-tier] {
-  border-color: transparent !important;
-}
-
-html[data-theme] #viewPeriods .wt-agg-swipe:has(> .wt-agg-swipe-card[data-dominant-tier]) {
   background: var(--wt-rarity-card) !important;
 }
 
 /* Periods: whole card tinted, values remain opaque neutral theme surfaces. */
 html[data-theme] #viewPeriods .wt-agg-swipe > .wt-agg-swipe-card[data-dominant-tier] {
+  border-color: transparent !important;
   background: var(--wt-solid-tier) !important;
 }
 
@@ -5884,10 +5849,10 @@ html[data-theme] #viewPeriods .wt-agg-swipe::after {
 /* Period header now occupies only one column; no invisible slot for a grip. */
 html[data-theme] #viewPeriods .wt-agg-swipe .wt-agg-top {
   display: block !important;
-  width: 100% !important;
-  margin: 0 !important;
+  width: 100%;
+  margin: 0;
   padding: 0 !important;
-  grid-template-columns: minmax(0,1fr) !important;
+  grid-template-columns: minmax(0,1fr);
 }
 
 /* Same compact top/bottom rhythm on week, month, year, and all-time cards. */
@@ -5895,16 +5860,16 @@ html[data-theme] #viewPeriods .wt-period-pane .wt-agg-swipe > .wt-agg-swipe-card
   box-sizing: border-box;
   position: relative !important;
   z-index: 2 !important;
-  margin: 0 !important;
-  width: 100% !important;
+  margin: 0;
+  width: 100%;
   border: 0 !important;
   border-radius: 19px !important;
   display: flex !important;
-  flex-direction: column !important;
+  flex-direction: column;
   transform: translate3d(0,0,0);
   -webkit-backface-visibility: hidden;
   touch-action: pan-y pinch-zoom;
-  gap: 0 !important;
+  gap: 0;
 }
 
 html[data-theme] #viewPeriods .wt-period-pane .wt-agg-swipe > .wt-agg-swipe-card[data-dominant-tier].swiping {
@@ -5917,11 +5882,11 @@ html[data-theme] #viewPeriods .wt-period-pane .wt-agg-swipe > .wt-agg-swipe-card
 
 html[data-theme] #viewPeriods .wt-period-pane .wt-agg-swipe:has(> .wt-agg-swipe-card[data-dominant-tier]) {
   position: relative !important;
-  isolation: isolate !important;
+  isolation: isolate;
   overflow: hidden !important;
   border-radius: 20px !important;
   padding: 0 !important;
-  margin: 0 !important;
+  margin: 0;
   contain: paint;
 }
 
@@ -6114,12 +6079,12 @@ html[data-theme] #viewPeriods .wt-period-pane .wt-agg-swipe > .wt-agg-swipe-card
 html[data-theme] #viewPeriods .wt-agg-swipe .wt-period-summary {
   display: block !important;
   position: relative !important;
-  width: 100% !important;
+  width: 100%;
   padding: 12px 11px !important;
-  min-width: 0 !important;
+  min-width: 0;
   min-height: 0 !important;
-  margin: 0 !important;
-  text-align: left !important;
+  margin: 0;
+  text-align: left;
   border: 0 !important;
   border-radius: 18px !important;
   background: transparent !important;
@@ -6131,44 +6096,44 @@ html[data-theme] #viewPeriods .wt-agg-swipe .wt-period-summary {
 
 html[data-theme] #viewPeriods .wt-agg-swipe .wt-period-summary .entry-summary-main {
   display: flex !important;
-  align-items: center !important;
-  justify-content: space-between !important;
-  gap: 8px !important;
-  width: 100% !important;
-  min-width: 0 !important;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
   padding: 0 !important;
 }
 
 html[data-theme] #viewPeriods .wt-agg-swipe .wt-period-summary .entry-summary-date {
-  flex: 1 1 auto !important;
-  min-width: 0 !important;
+  flex: 1 1 auto;
+  min-width: 0;
   display: flex !important;
-  align-items: center !important;
-  gap: 8px !important;
+  align-items: center;
+  gap: 8px;
 }
 
 html[data-theme] #viewPeriods .wt-agg-swipe .wt-period-summary .entry-summary-date .day-date-text {
   overflow: hidden !important;
   text-overflow: ellipsis;
   white-space: nowrap !important;
-  min-width: 0 !important;
+  min-width: 0;
 }
 
 html[data-theme] #viewPeriods .wt-agg-swipe .wt-period-summary .entry-summary-caret,
 html[data-theme] #viewPeriods .wt-period-entry .entry-summary-caret {
-  width: 32px !important;
+  width: 32px;
   height: 32px !important;
-  min-width: 32px !important;
+  min-width: 32px;
   min-height: 32px !important;
   display: flex !important;
-  align-items: center !important;
-  justify-content: center !important;
+  align-items: center;
+  justify-content: center;
   border: 1px solid var(--wt-rarity-outline,var(--border)) !important;
   background: var(--wt-rarity-control,var(--bg)) !important;
   color: var(--text) !important;
   border-radius: 10px !important;
   transform: none !important;
-  margin: 0 !important;
+  margin: 0;
 }
 
 html[data-theme] #viewPeriods .wt-agg-swipe .wt-period-summary[aria-expanded="true"] .entry-summary-caret i,
@@ -6178,11 +6143,11 @@ html[data-theme] #viewPeriods .wt-period-entry-head[aria-expanded="true"] .entry
 
 html[data-theme] #viewPeriods .wt-agg-swipe .wt-period-summary :is(.wt-card-time-top,.entry-summary-metrics) {
   display: flex !important;
-  flex-wrap: wrap !important;
-  align-items: center !important;
-  justify-content: flex-start !important;
-  gap: 6px !important;
-  margin-top: 8px !important;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 6px;
+  margin-top: 8px;
 }
 
 html[data-theme] #viewPeriods .wt-agg-swipe .wt-period-summary :is(.wt-card-time-value, .entry-chip) {
@@ -6195,7 +6160,7 @@ html[data-theme] #viewPeriods .wt-agg-swipe .wt-period-summary :is(.wt-card-time
 }
 
 html[data-theme] #viewPeriods .wt-agg-swipe .wt-period-days {
-  margin: 0 11px 10px !important;
+  margin: 0 11px 10px;
   padding: 10px 0 0 !important;
   border-top: 1px solid var(--border) !important;
 }
@@ -6206,22 +6171,22 @@ html[data-theme] #viewPeriods .wt-agg-swipe :is(.wt-period-days, .wt-period-entr
 
 /* Nested entries repeat the journal's summary hierarchy and expand in-place. */
 html[data-theme] #viewPeriods .wt-period-days-inner {
-  gap: 8px !important;
+  gap: 8px;
 }
 
 html[data-theme] #viewPeriods .wt-period-entry {
   background: var(--wt-solid-tier,var(--wt-rarity-field)) !important;
   border: 1px solid var(--wt-entry-outline,var(--border)) !important;
   border-radius: 15px !important;
-  min-width: 0 !important;
+  min-width: 0;
 }
 
 html[data-theme] #viewPeriods .wt-period-entry-head.entry-summary {
   display: block !important;
-  width: 100% !important;
+  width: 100%;
   min-height: 0 !important;
   padding: 10px !important;
-  text-align: left !important;
+  text-align: left;
   background: transparent !important;
   border: 0 !important;
   border-radius: 14px !important;
@@ -6229,26 +6194,26 @@ html[data-theme] #viewPeriods .wt-period-entry-head.entry-summary {
 
 html[data-theme] #viewPeriods .wt-period-entry-head .entry-summary-main {
   display: flex !important;
-  justify-content: space-between !important;
-  align-items: center !important;
-  gap: 7px !important;
-  min-width: 0 !important;
+  justify-content: space-between;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
 }
 
 html[data-theme] #viewPeriods .wt-period-entry-head .entry-summary-date {
-  min-width: 0 !important;
-  flex: 1 1 auto !important;
+  min-width: 0;
+  flex: 1 1 auto;
   display: flex !important;
-  align-items: center !important;
-  gap: 7px !important;
+  align-items: center;
+  gap: 7px;
 }
 
 html[data-theme] #viewPeriods .wt-period-entry-head :is(.entry-summary-metrics, .wt-card-time-top) {
   display: flex !important;
-  flex-wrap: wrap !important;
-  gap: 6px !important;
-  align-items: center !important;
-  margin-top: 7px !important;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  margin-top: 7px;
 }
 
 html[data-theme] #viewPeriods .wt-period-entry-head :is(.wt-card-time-value,.entry-chip) {
@@ -6261,13 +6226,13 @@ html[data-theme] #viewPeriods .wt-period-entry-head :is(.wt-card-time-value,.ent
 
 html[data-theme] #viewPeriods .wt-period-entry-editor.entry-details {
   padding: 10px !important;
-  margin: 0 !important;
+  margin: 0;
   border-top: 1px solid var(--border) !important;
   background: transparent !important;
 }
 
 html[data-theme] #viewPeriods .wt-period-entry-editor :is(.date-stepper, .entry-edit-time-fields) {
-  min-width: 0 !important;
+  min-width: 0;
 }
 
 /* Light theme: white value fields everywhere except the two Journal overview
@@ -6284,19 +6249,19 @@ html[data-theme="light"] #viewPeriods .wt-period-entry-off .entry-chip.wt-day-of
 
 html[data-theme] :is(#viewMain #daysListContainer,#viewPeriods) .wt-history-disclosure > .entry-summary-caret {
   position: static !important;
-  right: auto !important;
-  left: auto !important;
-  top: auto !important;
-  bottom: auto !important;
-  flex: 0 0 32px !important;
+  right: auto;
+  left: auto;
+  top: auto;
+  bottom: auto;
+  flex: 0 0 32px;
   transform: none !important;
-  margin: 0 !important;
+  margin: 0;
   float: none;
 }
 
 html[data-theme] :is(#viewMain #daysListContainer,#viewPeriods) .wt-history-disclosure > :is(.wt-history-tier-name,.wt-period-tier-name) {
   display: block !important;
-  flex: 0 0 auto !important;
+  flex: 0 0 auto;
 }
 
 html[data-theme="light"] #viewPeriods .wt-period-entry-off {
@@ -6312,8 +6277,8 @@ html[data-theme="dark"] #viewPeriods .wt-period-entry-off {
 /* Preserve the full-right disclosure placement inside nested period entries;
    older Journal swipe-handle spacing reserved an obsolete 55px right gutter. */
 html[data-theme] #viewPeriods .wt-period-entry-head.entry-summary > .entry-summary-main {
-  width: 100% !important;
-  min-width: 0 !important;
+  width: 100%;
+  min-width: 0;
   padding-right: 0 !important;
 }
 
@@ -9425,10 +9390,10 @@ html[data-theme="light"] #viewMain #daysListContainer .entry-details :is(input:n
 }
 
 .counter-input {
-  width: 44px !important;
+  width: 44px;
   height: 32px !important;
   text-align: center;
-  padding: 0 !important;
+  padding: 0;
   font-size: 16px !important;
   font-weight: 700;
   border-radius: 9px !important;
@@ -9459,10 +9424,10 @@ html[data-theme="light"] #viewMain #daysListContainer .entry-details :is(input:n
 }
 
 .time-stepper input[type="time"] {
-  min-width: 0 !important;
-  width: 100% !important;
+  min-width: 0;
+  width: 100%;
   height: 44px !important;
-  padding: 0 2px !important;
+  padding: 0 2px;
   text-align: center;
   font-size: 15px !important;
   font-variant-numeric: tabular-nums;
@@ -9527,12 +9492,12 @@ html[data-theme="light"] #viewMain #daysListContainer .entry-details :is(input:n
   flex-shrink: 0;
   touch-action: manipulation;
   box-sizing: border-box;
-  width: var(--wt-button-w) !important;
-  min-width: var(--wt-button-w) !important;
-  max-width: var(--wt-button-w) !important;
+  width: var(--wt-button-w);
+  min-width: var(--wt-button-w);
+  max-width: var(--wt-button-w);
   color: var(--text);
-  padding: 0 !important;
-  margin: 0 !important;
+  padding: 0;
+  margin: 0;
   background: var(--bg);
   border: 1px solid var(--border);
   font-size: 23px;
@@ -9579,11 +9544,11 @@ html[data-theme="light"] #viewMain #daysListContainer .entry-details :is(input:n
 
 .new-entry-card :is(.date-stepper-center, .counter-input),
 .new-entry-card .time-stepper input[type=time] {
-  width: 100% !important;
-  min-width: 0 !important;
-  max-width: 100% !important;
-  padding: 0 8px !important;
-  margin: 0 !important;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  padding: 0 8px;
+  margin: 0;
   box-sizing: border-box;
   border: 1px solid var(--border) !important;
   border-radius: 13px !important;
@@ -9601,7 +9566,7 @@ html[data-theme="light"] #viewMain #daysListContainer .entry-details :is(input:n
 
 /* Time stepper buttons use exactly the widths of Date and Salary arrows. */
 #viewMain .new-entry-card #newTimeFields .time-stepper .time-stepper-btn {
-  flex: 0 0 var(--wt-stepper-side) !important;
+  flex: 0 0 var(--wt-stepper-side);
 }
 
 html[data-theme="light"] #viewMain .new-entry-card :is(input[type="time"],input[type="number"],input[type="text"],textarea,.time-stepper,.counter-wrap),
@@ -10482,7 +10447,7 @@ html[data-theme="light"] #viewMain #daysListContainer .entry-summary .entry-chip
 
   <div class="wt-app-chrome">
     <div class="top-header">
-      <div class="app-brand"><div class="app-title">Work Tracker <span class="version-mark">6.51</span></div></div>
+      <div class="app-brand"><div class="app-title">Work Tracker <span class="version-mark">6.52</span></div></div>
       <div class="save-pill save-pill-ok" id="saveIndicator" role="status" aria-live="polite">Загрузка…</div>
     </div>
 
@@ -12095,37 +12060,28 @@ async function getSettings() {
 </script>
 <script>"use strict";
 
-// ---------- Индикатор сохранения (честно отражает реальный результат) ----------
+const storageEvents = new EventTarget();
 
-function setSaveIndicator(state) {
-  const errorBanner=$('saveErrorBanner');
-  if (wtFileWasPassed) {
-    wtSetFileStatus(wtFileSavingIntent ? 'sent' : wtFileDirty ? 'dirty' : 'ok');
-    return;
-  }
-  const el=$('saveIndicator');
-  if(state==='saving'){
-    el.className='save-pill save-pill-saving';
-    el.textContent='Загрузка…';
-    errorBanner.style.display='none';
-  }else if(state==='ok'){
-    el.className='save-pill save-pill-ok';
-    el.textContent='Сохранено';
-    errorBanner.style.display='none';
-    tracker.storageHealthy=true;
-  }else{
-    el.className='save-pill save-pill-error';
-    el.textContent='Не сохранено';
-    errorBanner.style.display='flex';
-    tracker.storageHealthy=false;
-  }
+function notifySaved(entriesChanged = false) {
+  if (entriesChanged && !wtFileWasPassed) mirrorSave([...committedEntries.values()]);
+  tracker.storageHealthy = true;
+  storageEvents.dispatchEvent(new Event('saved'));
+}
+
+function notifyFailure(rollback = false) {
+  tracker.storageHealthy = false;
+  if (rollback) storageEvents.dispatchEvent(new Event('rollback'));
+  storageEvents.dispatchEvent(new Event('failed'));
 }
 
 // Edits are visible immediately. Keep a separate committed copy for rollback.
 // A rejected older write must never undo a newer edit to the same entry.
+/** @type {Map<string, WorkEntry>} */
 let committedEntries = new Map();
+/** @type {Preferences} */
 let committedSettings;
 let writeQueue = Promise.resolve();
+/** @type {Map<string, WorkEntry>} */
 const pendingEntries = new Map();
 
 function rememberCommittedState() {
@@ -12133,40 +12089,41 @@ function rememberCommittedState() {
   committedSettings = structuredClone(tracker.settings);
 }
 
+/** @template T @param {() => Promise<T>} operation */
 function queueWrite(operation) {
   const result = writeQueue.then(operation);
-  writeQueue = result.catch(() => {});
+  writeQueue = result.then(() => {}, () => {});
   return result;
 }
 
+/** @param {WorkEntry} entry */
 function persistEntry(entry) {
   return persistEntries([entry]);
 }
 
+/** @param {WorkEntry[]} list */
 function persistEntries(list) {
   const items = structuredClone(list);
   for (const item of items) pendingEntries.set(item.id, item);
   return queueWrite(async () => {
-    setSaveIndicator('saving');
+    storageEvents.dispatchEvent(new Event('saving'));
     try {
       await writeChanges({ items });
       for (const item of items) committedEntries.set(item.id, item);
-      if (!wtFileWasPassed) mirrorSave([...committedEntries.values()]);
-      wtMarkFileDirty();
-      setSaveIndicator('ok');
+      notifySaved(true);
       return true;
     } catch (error) {
       console.error('Ошибка записи', error);
-      if (await getStorageMode() !== 'memory') {
+      const restore = await getStorageMode() !== 'memory';
+      if (restore) {
         const rollback = new Set(items.filter(item => pendingEntries.get(item.id) === item).map(item => item.id));
         tracker.entries = tracker.entries.flatMap(item => {
           if (!rollback.has(item.id)) return [item];
           const previous = committedEntries.get(item.id);
           return previous ? [structuredClone(previous)] : [];
         });
-        renderAll();
       }
-      setSaveIndicator('error');
+      notifyFailure(restore);
       return false;
     } finally {
       for (const item of items) {
@@ -12176,59 +12133,33 @@ function persistEntries(list) {
   });
 }
 
+/** @param {string[]} ids */
 function removeStoredEntries(ids) {
   return queueWrite(async () => {
     await writeChanges({ remove: ids });
     const removed = new Set(ids);
     tracker.entries = tracker.entries.filter(item => !removed.has(item.id));
     for (const id of ids) committedEntries.delete(id);
-    if (!wtFileWasPassed) mirrorSave([...committedEntries.values()]);
-    wtMarkFileDirty();
-    setSaveIndicator('ok');
+    notifySaved(true);
   });
 }
 
 // ---------- Загрузка данных при старте + самовосстановление ----------
 
 async function loadInitialData() {
+  /** @type {WorkEntry[]} */
   let dbEntries = [];
   try {
     dbEntries = await getAllEntries();
   } catch (e) {
     console.error('IndexedDB недоступен', e);
-    setSaveIndicator('error');
-    showToast('Хранилище данных недоступно в этом браузере (например, режим "Частный доступ"). Данные будут жить только в памяти текущей вкладки — сделайте бэкап вручную после ввода данных.', 'error');
+    notifyFailure();
   }
-
-  if (dbEntries.length === 0) {
-    const mirror = mirrorRead();
-    if (mirror && Array.isArray(mirror.entries) && mirror.entries.length > 0) {
-      // IndexedDB пуст, а в зеркале что-то есть — предлагаем восстановление, не перезаписываем молча.
-      showConfirm({
-        title: 'Найдена резервная копия',
-        text: `В локальном зеркале браузера найдено записей: ${mirror.entries.length}. Восстановить их в основное хранилище?`,
-        confirmLabel: 'Восстановить',
-        onConfirm: async () => {
-          const migrated = mirror.entries.map(migrateEntry);
-          if (migrated.some(item => !item)) {
-            showToast('Не удалось восстановить повреждённую копию.', 'error');
-            return;
-          }
-          freezeLegacyRates(migrated, tracker.settings);
-          if (!await persistEntries(migrated)) return;
-          tracker.entries = migrated;
-          renderAll();
-        }
-      });
-    }
-  }
-
   tracker.entries = dbEntries;
-
   const savedSettings = await safeGetSettings();
   if (savedSettings) tracker.settings = { ...defaultSettings(), ...savedSettings };
-
-  applyTheme();
+  const mirror = dbEntries.length ? null : mirrorRead();
+  return Array.isArray(mirror?.entries) && mirror.entries.length ? mirror : null;
 }
 
 async function safeGetSettings() {
@@ -12247,20 +12178,47 @@ function persistSettings() {
     try {
       await writeChanges({ preferences });
       committedSettings = preferences;
-      wtMarkFileDirty();
-      setSaveIndicator('ok');
+      notifySaved();
       return true;
     } catch (error) {
       console.error('Ошибка сохранения настроек', error);
-      if (revision === tracker.settingsRevision && await getStorageMode() !== 'memory') {
+      const restore = revision === tracker.settingsRevision && await getStorageMode() !== 'memory';
+      if (restore) {
         tracker.settings = structuredClone(committedSettings);
-        applyTheme();
-        renderAll();
       }
-      setSaveIndicator('error');
+      notifyFailure(restore);
       return false;
     }
   });
+}
+
+function flushWrites() {
+  return writeQueue;
+}
+
+/** @param {ReturnType<typeof readBackup>} backup @param {boolean} replace */
+async function storeBackup(backup, replace) {
+  const preferences = replace ? backup.settings : null;
+  const items = replace ? backup.entries : mergeBackup(tracker.entries, backup.entries);
+  if (!replace && !items.length) return false;
+  freezeLegacyRates(items, backup.settings ?? tracker.settings);
+  await queueWrite(async () => {
+    await writeChanges({ items, preferences, replace });
+    if (replace) {
+      tracker.entries = items;
+    } else {
+      const merged = new Map(tracker.entries.map(item => [item.id, item]));
+      for (const item of items) merged.set(item.id, item);
+      tracker.entries = [...merged.values()];
+    }
+    if (preferences) {
+      tracker.settings = preferences;
+      tracker.settingsRevision++;
+    }
+    rememberCommittedState();
+    notifySaved(true);
+  });
+  return true;
 }
 </script>
 <script>"use strict";
@@ -13807,6 +13765,39 @@ function updateJournalDays(root, entries, month, dates, renderDay) {
 </script>
 <script>"use strict";
 
+/** @param {string} badge @param {string} title @param {keyof typeof WT_TIER_LABELS} tier
+ * @param {{weekend?:boolean, off?:boolean, period?:boolean}} [options] */
+function summaryHeader(badge, title, tier, { weekend = false, off = false, period = false } = {}) {
+  const name = off ? 'Выходной' : WT_TIER_LABELS[tier] || WT_TIER_LABELS.gray;
+  return `<div class="entry-summary-main"><div class="entry-summary-date">
+    <span class="day-badge${weekend ? ' weekend-day' : ''}">${escapeHtml(badge)}</span>
+    <span class="day-date-text">${escapeHtml(title)}</span>
+  </div><span class="wt-history-disclosure">
+    <span class="${period ? 'wt-period-tier-name' : 'wt-history-tier-name'}">${name}</span>
+    <span class="entry-summary-caret" aria-hidden="true"><i></i></span>
+  </span></div>`;
+}
+
+/** @param {ReturnType<typeof entryMetrics> | ReturnType<typeof entryTotals>} metrics
+ * @param {{off?:boolean, period?:boolean}} [options] */
+function summaryChips(metrics, { off = false, period = false } = {}) {
+  if (off) return '<span class="entry-chip wt-day-off-label">выходной</span>';
+  const { minutes, orders, orderShifts } = metrics;
+  const amount = 'money' in metrics
+    ? metrics.money.length && formatTotals(metrics.money)
+    : metrics.earnings > 0 && formatMoney(metrics.earnings, metrics.currency);
+  const chips = [];
+  if (amount) chips.push(`<span class="entry-chip earnings">${escapeHtml(amount)}</span>`);
+  if (period || minutes) chips.push(`<span class="entry-chip hours">${formatHM(minutes)}</span>`);
+  if (period || orders) chips.push(`<span class="entry-chip orders">${orders} ${wtOrderWord(orders)}</span>`);
+  if (tracker.settings.orderShiftsEnabled !== false && orderShifts) {
+    chips.push(`<span class="entry-chip order-shifts">${orderShifts} ${wtShiftWord(orderShifts)}</span>`);
+  }
+  return chips.join('');
+}
+</script>
+<script>"use strict";
+
 /* Work Tracker 6.10 — rarity of the date currently selected in the Journal.
    All shifts on the same calendar date form one day's earnings; an unrecorded
    date stays neutral, and an explicitly recorded day off stays red. */
@@ -14252,7 +14243,8 @@ function animateDayChanges(row, previous) {
 
 function groupDayRows(date, items, rows) {
   const weekend=isWeekend(date),dayName=getDayName(date);
-  const { minutes, orders, orderShifts: shifts, money } = entryTotals(items, tracker.settings);
+  const totals = entryTotals(items, tracker.settings);
+  const { minutes, orders, money } = totals;
   const dayHasWork = minutes > 0 || orders > 0;
   const tier = wtEarningsTier(money.reduce((sum, [, amount]) => sum + amount, 0));
   const intervals=items.filter(e=>e.start&&e.end&&getMinutesWorked(e.start,e.end)>0)
@@ -14274,17 +14266,10 @@ function groupDayRows(date, items, rows) {
   head.setAttribute('aria-expanded',String(opened));
   head.setAttribute('aria-label',`Записи за ${formatDisplayDate(date)}. ${items.length} ${wtEntryWord(items.length)}. ${opened?'Свернуть':'Раскрыть'}.`);
   head.innerHTML=`
-    <div class="entry-summary-main"><div class="entry-summary-date">
-      <span class="day-badge ${weekend||!dayHasWork?'weekend-day':''}">${escapeHtml(dayName)}</span>
-      <span class="day-date-text">${escapeHtml(formatDisplayDate(date))}</span>
-    </div><span class="wt-history-disclosure"><span class="wt-history-tier-name">${dayHasWork?(WT_TIER_LABELS[tier]||'Обычный'):'Выходной'}</span><span class="entry-summary-caret" aria-hidden="true"><i></i></span></span></div>
+    ${summaryHeader(dayName, formatDisplayDate(date), tier, { weekend: weekend || !dayHasWork, off: !dayHasWork })}
     ${intervals.length?`<div class="wt-card-time-top wt-group-time-top">${intervals.map(value=>`<span class="wt-card-time-value">${escapeHtml(value)}</span>`).join('')}</div>`:''}
     <div class="entry-summary-metrics ${!dayHasWork?'wt-day-off-metrics':''}">
-      ${!dayHasWork?'<span class="entry-chip wt-day-off-label">выходной</span>':`
-      ${money.length?`<span class="entry-chip earnings">${escapeHtml(formatTotals(money))}</span>`:''}
-      ${minutes>0?`<span class="entry-chip hours">${escapeHtml(formatHM(minutes))}</span>`:''}
-      ${orders>0?`<span class="entry-chip orders">${orders} ${wtOrderWord(orders)}</span>`:''}
-      ${tracker.settings.orderShiftsEnabled!==false&&shifts>0?`<span class="entry-chip order-shifts">${shifts} ${wtShiftWord(shifts)}</span>`:''}`}
+      ${summaryChips(totals, { off: !dayHasWork })}
       <span class="entry-chip wt-group-count">${items.length} ${wtEntryWord(items.length)}</span>
     </div>`;
   const body=document.createElement('div');
@@ -14328,11 +14313,10 @@ function groupDayRows(date, items, rows) {
 
 function renderDay(date, items) {
   const dayOff = !items.some(wtHasWorkingContent);
+  const weekend = isWeekend(date), dayName = getDayName(date);
   const rows = items.map((item, index) => {
-    const { minutes: min, orders: ordCnt, orderShifts: shiftQty, earnings, currency } = entryMetrics(item, tracker.settings);
-    const tier=wtEarningsTier(earnings);
-    const weekend=isWeekend(date);
-    const dayName=getDayName(item.date);
+    const metrics = entryMetrics(item, tracker.settings);
+    const tier = wtEarningsTier(metrics.earnings);
     const isExpanded=tracker.expandedEntries.has(item.id);
     const swipeRow=document.createElement('div');
     swipeRow.className='swipe-row wt-full-card-swipe'+(dayOff?' wt-day-off':'');
@@ -14347,17 +14331,10 @@ function renderDay(date, items) {
     summary.setAttribute('aria-label','Запись за '+formatDisplayDate(item.date)+'. '+(item.start&&item.end?item.start+'–'+item.end+'. ':'')+(isExpanded?'Свернуть':'Раскрыть')+'. Для удаления смахни влево.');
     const timeLabel = item.start&&item.end ? item.start+' – '+item.end : 'Без времени';
     summary.innerHTML=`
-      <div class="entry-summary-main"><div class="entry-summary-date">
-        <span class="day-badge ${weekend||dayOff?'weekend-day':''}">${escapeHtml(dayName)}</span>
-        <span class="day-date-text">${escapeHtml(formatDisplayDate(item.date))}</span>
-      </div><span class="wt-history-disclosure"><span class="wt-history-tier-name">${dayOff?'Выходной':(WT_TIER_LABELS[tier]||'Обычный')}</span><span class="entry-summary-caret" aria-hidden="true"><i></i></span></span></div>
+      ${summaryHeader(dayName, formatDisplayDate(date), tier, { weekend: weekend || dayOff, off: dayOff })}
       ${item.start&&item.end?`<div class="wt-card-time-top"><span class="wt-card-time-value">${escapeHtml(timeLabel)}</span></div>`:''}
       <div class="entry-summary-metrics ${dayOff?'wt-day-off-metrics':''}">
-        ${dayOff?'<span class="entry-chip wt-day-off-label">выходной</span>':`
-        ${earnings>0?`<span class="entry-chip earnings">${escapeHtml(formatMoney(earnings, currency))}</span>`:''}
-        ${min>0?`<span class="entry-chip hours">${escapeHtml(formatHM(min))}</span>`:''}
-        ${item.hasOrder||ordCnt>0?`<span class="entry-chip orders">${ordCnt} ${wtOrderWord(ordCnt)}</span>`:''}
-        ${tracker.settings.orderShiftsEnabled!==false&&shiftQty?`<span class="entry-chip order-shifts">${shiftQty} ${wtShiftWord(shiftQty)}</span>`:''}`}
+        ${summaryChips(metrics, { off: dayOff })}
       </div>
       ${item.notes&&!dayOff&&item.notes.trim().toLowerCase()!=='выходной'?'<div class="entry-summary-note">'+escapeHtml(item.notes)+'</div>':''}`;
     card.appendChild(summary);
@@ -14645,20 +14622,13 @@ function wtPeriodOpen(kind,key){return tracker.expandedPeriods.has(wtPeriodKey(k
 function wtPeriodSummaryMarkup(kind,key,group,heading,dateRange,tier){
   const expanded=wtPeriodOpen(kind,key);
   const badge={week:'НЕД',month:'МЕС',year:'ГОД',all:'ВСЁ'}[kind]||'ДАТ';
-  const shifts=tracker.settings.orderShiftsEnabled!==false && group.orderShifts>0;
   return `<button type="button" class="entry-summary wt-period-summary" data-wt-expand-kind="${escapeHtml(kind)}" data-wt-expand-key="${escapeHtml(key)}"
     aria-expanded="${expanded}" aria-controls="wt-period-days-${(kind+':'+key).replace(/[^a-zA-Z0-9:_-]/g,'')}"
     aria-label="${expanded?'Свернуть':'Раскрыть'} ${escapeHtml(heading)}">
-      <div class="entry-summary-main">
-        <div class="entry-summary-date"><span class="day-badge">${badge}</span><span class="day-date-text">${escapeHtml(heading)}</span></div>
-        <span class="wt-history-disclosure"><span class="wt-period-tier-name">${WT_TIER_LABELS[tier]}</span><span class="entry-summary-caret" aria-hidden="true"><i></i></span></span>
-      </div>
+      ${summaryHeader(badge, heading, tier, { period: true })}
       <div class="wt-card-time-top"><span class="wt-card-time-value">${escapeHtml(dateRange)}</span></div>
       <div class="entry-summary-metrics">
-        ${group.money.length?`<span class="entry-chip earnings">${escapeHtml(formatTotals(group.money))}</span>`:''}
-        <span class="entry-chip hours">${formatHM(group.minutes)}</span>
-        <span class="entry-chip orders">${group.orders} ${wtOrderWord(group.orders)}</span>
-        ${shifts?`<span class="entry-chip order-shifts">${group.orderShifts} ${wtShiftWord(group.orderShifts)}</span>`:''}
+        ${summaryChips(group, { period: true })}
       </div>
     </button>`;
 }
@@ -14681,24 +14651,16 @@ function wtRenderPeriodEntry(item, periodScope){
   const id=escapeHtml(item.id);
   const editorId='wt-period-edit-'+(periodScope+'-'+item.id).replace(/[^a-zA-Z0-9_-]/g,'-');
   const open=tracker.expandedEntries.has(item.id);
-  const { minutes: time, earnings: earning, orders, orderShifts: shifts, currency } = entryMetrics(item, tracker.settings);
-  const hasTime=Boolean(item.start||item.end);
-  const hasOrders=Boolean(item.hasOrder||orders>0);
-  const off=!orders && !time;
-  const tier=off?'gray':wtEarningsTier(earning);
-  const weekday=escapeHtml(getDayName(item.date));
+  const metrics = entryMetrics(item, tracker.settings);
+  const hasTime = Boolean(item.start || item.end);
+  const off = !metrics.orders && !metrics.minutes;
+  const tier = off ? 'gray' : wtEarningsTier(metrics.earnings);
   return `<div class="wt-period-entry wt-period-entry-${tier}${off?' wt-period-entry-off':''}" data-wt-period-entry="${id}">
     <button type="button" class="wt-period-entry-head entry-summary" data-wt-entry-expand="${id}" aria-expanded="${open}" aria-controls="${editorId}">
-      <div class="entry-summary-main"><div class="entry-summary-date">
-        <span class="day-badge ${isWeekend(item.date)?'weekend-day':''}">${weekday}</span>
-        <span class="day-date-text">${escapeHtml(formatDisplayDate(item.date))}</span>
-      </div><span class="wt-history-disclosure"><span class="wt-history-tier-name">${off?'Выходной':(WT_TIER_LABELS[tier]||'Обычный')}</span><span class="entry-summary-caret" aria-hidden="true"><i></i></span></span></div>
+      ${summaryHeader(getDayName(item.date), formatDisplayDate(item.date), tier, { weekend: isWeekend(item.date), off })}
       ${hasTime?`<div class="wt-card-time-top"><span class="wt-card-time-value">${escapeHtml((item.start||'—')+' – '+(item.end||'—'))}</span></div>`:''}
       <div class="entry-summary-metrics">
-        ${off?'<span class="entry-chip wt-day-off-label">выходной</span>':`${earning>0?`<span class="entry-chip earnings">${escapeHtml(formatMoney(earning, currency))}</span>`:''}
-        ${time>0?`<span class="entry-chip hours">${formatHM(time)}</span>`:''}
-        ${hasOrders?`<span class="entry-chip orders">${orders} ${wtOrderWord(orders)}</span>`:''}
-        ${tracker.settings.orderShiftsEnabled!==false&&shifts?`<span class="entry-chip order-shifts">${shifts} ${wtShiftWord(shifts)}</span>`:''}`}
+        ${summaryChips(metrics, { off })}
       </div>
     </button>
     <div class="wt-period-entry-editor entry-details" id="${editorId}" ${open?'':'hidden'}>
@@ -15106,37 +15068,15 @@ async function applyBackup(backup, replace) {
   importInProgress = true;
   document.body.inert = true;
   try {
-    await writeQueue;
+    await flushWrites();
     if (replace && !await exportJson({ recordBackup: false })) {
       showToast('Замена отменена. Предыдущая копия не экспортирована.', 'error');
       return;
     }
-    const preferences = replace ? backup.settings : null;
-    const items = replace ? backup.entries : mergeBackup(tracker.entries, backup.entries);
-    if (!replace && !items.length) {
+    if (!await storeBackup(backup, replace)) {
       showToast('Новых записей и обновлений нет.');
       return;
     }
-    freezeLegacyRates(items, backup.settings ?? tracker.settings);
-    await queueWrite(async () => {
-      await writeChanges({ items, preferences, replace });
-      if (replace) {
-        tracker.entries = items;
-      } else {
-        const merged = new Map(tracker.entries.map(item => [item.id, item]));
-        for (const item of items) merged.set(item.id, item);
-        tracker.entries = [...merged.values()];
-      }
-      if (preferences) {
-        tracker.settings = preferences;
-        tracker.settingsRevision++;
-        tracker.salaryOffset = 0;
-      }
-      rememberCommittedState();
-      if (!wtFileWasPassed) mirrorSave(tracker.entries);
-      wtMarkFileDirty();
-      setSaveIndicator('ok');
-    });
   } catch (error) {
     console.error('Ошибка импорта', error);
     showToast('Не удалось импортировать копию. Прежние данные сохранены.', 'error');
@@ -15148,6 +15088,7 @@ async function applyBackup(backup, replace) {
 
   hideUndoDelete();
   if (replace) {
+    if (backup.settings) tracker.salaryOffset = 0;
     tracker.expandedEntries.clear();
     tracker.expandedDays.clear();
     tracker.expandedPeriods.clear();
@@ -15552,6 +15493,51 @@ function renderAll() {
   if (tracker.currentView === 'settings') renderSettings();
 }
 
+// ---------- Индикатор сохранения (честно отражает реальный результат) ----------
+
+function setSaveIndicator(state) {
+  const errorBanner=$('saveErrorBanner');
+  if (wtFileWasPassed) {
+    wtSetFileStatus(wtFileSavingIntent ? 'sent' : wtFileDirty ? 'dirty' : 'ok');
+    return;
+  }
+  const el = $('saveIndicator');
+  const labels = { saving: 'Загрузка…', ok: 'Сохранено', error: 'Не сохранено' };
+  el.className = 'save-pill save-pill-' + state;
+  el.textContent = labels[state];
+  errorBanner.style.display = state === 'error' ? 'flex' : 'none';
+}
+
+storageEvents.addEventListener('saving', () => setSaveIndicator('saving'));
+storageEvents.addEventListener('saved', () => {
+  wtMarkFileDirty();
+  setSaveIndicator('ok');
+});
+storageEvents.addEventListener('failed', () => setSaveIndicator('error'));
+storageEvents.addEventListener('rollback', () => {
+  applyTheme();
+  renderAll();
+});
+
+function offerRecovery(mirror) {
+  showConfirm({
+    title: 'Найдена резервная копия',
+    text: `В локальном зеркале браузера найдено записей: ${mirror.entries.length}. Восстановить их в основное хранилище?`,
+    confirmLabel: 'Восстановить',
+    onConfirm: async () => {
+      const migrated = mirror.entries.map(migrateEntry);
+      if (migrated.some(item => !item)) {
+        showToast('Не удалось восстановить повреждённую копию.', 'error');
+        return;
+      }
+      freezeLegacyRates(migrated, tracker.settings);
+      if (!await persistEntries(migrated)) return;
+      tracker.entries = migrated;
+      renderAll();
+    }
+  });
+}
+
 async function init() {
   setSaveIndicator('saving');
   let wtSeed;
@@ -15572,10 +15558,14 @@ async function init() {
       tracker.entries = source.entries;
       tracker.settings = source.settings ?? defaultSettings();
       wtFileWasPassed = true;
-      applyTheme();
     } else {
-      await loadInitialData();
+      const mirror = await loadInitialData();
+      if (!tracker.storageHealthy) {
+        showToast('Хранилище данных недоступно в этом браузере (например, режим "Частный доступ"). Данные будут жить только в памяти текущей вкладки — сделайте бэкап вручную после ввода данных.', 'error');
+      }
+      if (mirror) offerRecovery(mirror);
     }
+    applyTheme();
   } catch (error) {
     console.error('Ошибка инициализации', error);
     setSaveIndicator('error');

@@ -29,10 +29,10 @@
 }
 
 .counter-input {
-  width: 44px !important;
+  width: 44px;
   height: 32px !important;
   text-align: center;
-  padding: 0 !important;
+  padding: 0;
   font-size: 16px !important;
   font-weight: 700;
   border-radius: 9px !important;
@@ -63,10 +63,10 @@
 }
 
 .time-stepper input[type="time"] {
-  min-width: 0 !important;
-  width: 100% !important;
+  min-width: 0;
+  width: 100%;
   height: 44px !important;
-  padding: 0 2px !important;
+  padding: 0 2px;
   text-align: center;
   font-size: 15px !important;
   font-variant-numeric: tabular-nums;
@@ -131,12 +131,12 @@
   flex-shrink: 0;
   touch-action: manipulation;
   box-sizing: border-box;
-  width: var(--wt-button-w) !important;
-  min-width: var(--wt-button-w) !important;
-  max-width: var(--wt-button-w) !important;
+  width: var(--wt-button-w);
+  min-width: var(--wt-button-w);
+  max-width: var(--wt-button-w);
   color: var(--text);
-  padding: 0 !important;
-  margin: 0 !important;
+  padding: 0;
+  margin: 0;
   background: var(--bg);
   border: 1px solid var(--border);
   font-size: 23px;
@@ -183,11 +183,11 @@
 
 .new-entry-card :is(.date-stepper-center, .counter-input),
 .new-entry-card .time-stepper input[type=time] {
-  width: 100% !important;
-  min-width: 0 !important;
-  max-width: 100% !important;
-  padding: 0 8px !important;
-  margin: 0 !important;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  padding: 0 8px;
+  margin: 0;
   box-sizing: border-box;
   border: 1px solid var(--border) !important;
   border-radius: 13px !important;
@@ -205,7 +205,7 @@
 
 /* Time stepper buttons use exactly the widths of Date and Salary arrows. */
 #viewMain .new-entry-card #newTimeFields .time-stepper .time-stepper-btn {
-  flex: 0 0 var(--wt-stepper-side) !important;
+  flex: 0 0 var(--wt-stepper-side);
 }
 
 html[data-theme="light"] #viewMain .new-entry-card :is(input[type="time"],input[type="number"],input[type="text"],textarea,.time-stepper,.counter-wrap),
