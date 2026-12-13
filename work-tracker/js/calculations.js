@@ -50,12 +50,12 @@ function formatDec(minutes) {
 // Доход: время × почасовая ставка + оплачиваемые заказы/смены × стоимость заказа.
 // Ставка за заказ общая. Когда включены «Смены в заказах», каждая смена
 // внутри заказа считается одной оплачиваемой единицей, а не дополнительным заказом.
-function wtConfiguredHourlyRate(){
-  const rate=Number(settings.hourlyRate);
+function wtConfiguredHourlyRate(preferences = settings){
+  const rate=Number(preferences.hourlyRate);
   return Number.isFinite(rate)&&rate>0 ? Math.min(rate,10000000) : 0;
 }
-function wtConfiguredOrderPrice(){
-  const price=Number(settings.orderPrice);
+function wtConfiguredOrderPrice(preferences = settings){
+  const price=Number(preferences.orderPrice);
   return Number.isFinite(price)&&price>0 ? Math.min(price,10000000) : 0;
 }
 function wtHourlyRate(){
@@ -75,10 +75,13 @@ function wtPaidOrderUnits(orderCount,orderShiftCount){
   return settings.orderShiftsEnabled===false ? Math.max(0,orderCount||0) : Math.max(0,orderShiftCount||0);
 }
 // 5.03: per-entry immutable compensation terms; edits to duration/quantity use the original terms.
-function wtCompensationSnapshot(){
-  return {hourlyRate:wtConfiguredHourlyRate(),orderPrice:wtConfiguredOrderPrice(),
-    currency:WT_CURRENCY_SYMBOLS[settings.currency]?settings.currency:'RUB',
-    orderShiftsEnabled:settings.orderShiftsEnabled!==false};
+function wtCompensationSnapshot(preferences = settings) {
+  return {
+    hourlyRate: wtConfiguredHourlyRate(preferences),
+    orderPrice: wtConfiguredOrderPrice(preferences),
+    currency: Object.hasOwn(WT_CURRENCY_SYMBOLS, preferences.currency) ? preferences.currency : 'RUB',
+    orderShiftsEnabled: preferences.orderShiftsEnabled !== false
+  };
 }
 function wtEntryCompensation(item){return item?.compensation || wtCompensationSnapshot();}
 function wtEntryEarnings(item){
@@ -192,11 +195,45 @@ function escapeHtml(str) {
 /** Проверка и нормализация одной записи при импорте/миграции. */
 function validateEntry(raw) {
   if (!raw || typeof raw !== 'object') return { ok: false, error: 'Запись не является объектом' };
-  if (!raw.date || !/^\d{4}-\d{2}-\d{2}$/.test(raw.date) || !parseDate(raw.date)) {
+  if (typeof raw.date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(raw.date) || !parseDate(raw.date)) {
     return { ok: false, error: 'Некорректная или отсутствующая дата' };
   }
-  const start = typeof raw.start === 'string' ? raw.start : '';
-  const end = typeof raw.end === 'string' ? raw.end : '';
+  if (raw.schemaVersion != null && ![1, SCHEMA_VERSION].includes(raw.schemaVersion)) {
+    return { ok: false, error: 'Неизвестная версия записи' };
+  }
+  if ((raw.id != null && typeof raw.id !== 'string') ||
+      (raw.notes != null && typeof raw.notes !== 'string') ||
+      ['hasOrder', 'hasOrderShifts'].some(key => raw[key] != null && typeof raw[key] !== 'boolean')) {
+    return { ok: false, error: 'Повреждены поля записи' };
+  }
+  const times = [raw.start ?? '', raw.end ?? ''];
+  if (times.some(t => typeof t !== 'string' || (t !== '' && parseTimeToMinutes(t) === null))) {
+    return { ok: false, error: 'Некорректное время смены' };
+  }
+  const [start, end] = times.map(t => t ? t.trim().padStart(5, '0') : '');
+  if (Boolean(start) !== Boolean(end) || (start && start === end)) {
+    return { ok: false, error: 'Проверьте начало и конец смены' };
+  }
+  for (const key of ['orderCount', 'orderDraftCount', 'orderShiftCount', 'createdAt', 'updatedAt', 'deletedAt']) {
+    const n = raw[key];
+    if (n == null) continue;
+    const value = typeof n === 'string' && /^\d+$/.test(n) ? Number(n) : n;
+    if (!Number.isSafeInteger(value) || value < 0) {
+      return { ok: false, error: 'Некорректное значение ' + key };
+    }
+  }
+  const terms = raw.compensation;
+  if (terms != null) {
+    const validRates = [terms.hourlyRate, terms.orderPrice].every(rate => {
+      const value = typeof rate === 'string' && rate.trim() ? Number(rate) : rate;
+      return Number.isFinite(value) && value >= 0;
+    });
+    if (!validRates ||
+        (terms.orderShiftsEnabled != null && typeof terms.orderShiftsEnabled !== 'boolean') ||
+        (terms.currency != null && !Object.hasOwn(WT_CURRENCY_SYMBOLS, terms.currency))) {
+      return { ok: false, error: 'Повреждены условия оплаты' };
+    }
+  }
   const notes = typeof raw.notes === 'string' ? raw.notes : '';
   const orderCountNum = Number(raw.orderCount);
   const orderCount = Number.isFinite(orderCountNum) ? Math.max(0, Math.floor(orderCountNum)) : 0;
@@ -221,13 +258,15 @@ function validateEntry(raw) {
     hasOrderShifts,
     orderShiftCount,
     notes,
-    compensation:raw.compensation&&typeof raw.compensation==='object'&&Number.isFinite(Number(raw.compensation.hourlyRate))&&Number.isFinite(Number(raw.compensation.orderPrice))
-      ? {hourlyRate:Math.max(0,Number(raw.compensation.hourlyRate)),orderPrice:Math.max(0,Number(raw.compensation.orderPrice)),
-         currency:WT_CURRENCY_SYMBOLS[raw.compensation.currency]?raw.compensation.currency:'RUB',
-         orderShiftsEnabled:raw.compensation.orderShiftsEnabled!==false} : null,
-    createdAt: Number.isFinite(raw.createdAt) ? raw.createdAt : now,
-    updatedAt: Number.isFinite(raw.updatedAt) ? raw.updatedAt : now,
-    deletedAt: Number.isFinite(raw.deletedAt) ? raw.deletedAt : null
+    compensation: terms ? {
+      hourlyRate: Number(terms.hourlyRate),
+      orderPrice: Number(terms.orderPrice),
+      currency: terms.currency ?? 'RUB',
+      orderShiftsEnabled: terms.orderShiftsEnabled !== false
+    } : null,
+    createdAt: Number(raw.createdAt ?? now),
+    updatedAt: Number(raw.updatedAt ?? now),
+    deletedAt: raw.deletedAt == null ? null : Number(raw.deletedAt)
   };
   return { ok: true, entry };
 }

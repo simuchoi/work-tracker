@@ -7,16 +7,12 @@ let wtFileDirty = false;
 let wtFileInitialized = false;
 let wtFileWasPassed = false;
 let wtFileSavingIntent = false;
-let wtLastConfirmedAt = 0;
 function wtGetSeed() {
   if (!WT_FILE_BOOTSTRAP || WT_FILE_BOOTSTRAP.startsWith('WT_' + 'SEED_')) return null;
-  try {
-    const bytes = Uint8Array.from(atob(WT_FILE_BOOTSTRAP), c => c.charCodeAt(0));
-    const raw = new TextDecoder().decode(bytes);
-    const data = JSON.parse(raw);
-    if (!data || !Array.isArray(data.entries)) throw new Error('Нет массива entries');
-    return data;
-  } catch (e) { console.error('Не удалось загрузить JSON из команды WT Open', e); return null; }
+  const bytes = Uint8Array.from(atob(WT_FILE_BOOTSTRAP), c => c.charCodeAt(0));
+  const data = JSON.parse(new TextDecoder().decode(bytes));
+  if (!data || !Array.isArray(data.entries)) throw Error('Нет записей WT Open');
+  return data;
 }
 // Черновик для перезагрузки ТЕКУЩЕЙ вкладки. Не заменяет JSON в «Файлах».
 const WT_DRAFT_KEY='work_tracker_current_page_draft_v15';
@@ -33,7 +29,7 @@ function wtRememberDraft(){
   if(!wtFileInitialized || !wtFileWasPassed)return;
   const key=wtSeedIdentity();if(!key)return;
   try {
-    const data={seed:key,at:Date.now(),dirty:wtFileDirty,pendingSave:wtFileSavingIntent,confirmedAt:wtLastConfirmedAt,snapshot:wtMakeSnapshot()};
+    const data={seed:key,at:Date.now(),dirty:wtFileDirty,pendingSave:wtFileSavingIntent,snapshot:wtMakeSnapshot()};
     const raw=JSON.stringify(data);
     // sessionStorage подходит для обновления вкладки; localStorage — резервный вариант.
     try{sessionStorage.setItem(WT_DRAFT_KEY,raw);}catch(_){}
@@ -42,63 +38,52 @@ function wtRememberDraft(){
     try{window.name='WT_V15:'+raw;}catch(_){}
   }catch(e){console.warn('Черновик недоступен',e);}
 }
-function wtReadDraft(){
-  const key=wtSeedIdentity();if(!key)return null;
-  for(const store of [(()=>{try{return sessionStorage;}catch(_){return null}})(),(()=>{try{return localStorage;}catch(_){return null}})()]){
-    if(!store)continue;
+function wtReadDraft() {
+  const key = wtSeedIdentity();
+  if (!key) return null;
+  let latest = null;
+  // A full sessionStorage can still contain an older draft than the other copies.
+  const readers = [
+    () => sessionStorage.getItem(WT_DRAFT_KEY),
+    () => localStorage.getItem(WT_DRAFT_KEY),
+    () => window.name.startsWith('WT_V15:') ? window.name.slice(7) : null
+  ];
+  for (const read of readers) {
     try {
-      const raw=store.getItem(WT_DRAFT_KEY);if(!raw)continue;
-      const data=JSON.parse(raw);
-      if(data.seed===key && data.snapshot && Array.isArray(data.snapshot.entries))return data;
-    }catch(e){console.warn('Ошибка чтения черновика',e);}
-  }
-  try {
-    if(typeof window.name==='string' && window.name.startsWith('WT_V15:')){
-      const data=JSON.parse(window.name.slice(7));
-      if(data.seed===key && Array.isArray(data.snapshot?.entries))return data;
+      const draft = JSON.parse(read());
+      if (draft?.seed === key && Array.isArray(draft.snapshot?.entries) &&
+          (!latest || draft.at > latest.at)) latest = draft;
+    } catch (error) {
+      console.warn('Ошибка чтения черновика', error);
     }
-  }catch(_){}
-  return null;
+  }
+  return latest;
 }
 window.addEventListener('pagehide',()=>wtRememberDraft());
 
-function wtSetFileStatus(message, type = '') {
-  // File mode: saved = current snapshot sent to WT SAVE or loaded from JSON;
-  // the browser cannot independently verify Shortcuts wrote to disk.
-  const dirty=type==='dirty'||type==='error';
-  const loading=type==='pending';
-  const el=document.getElementById('saveIndicator');
-  if(el){
-    el.className='save-pill '+(dirty?'save-pill-error':loading?'save-pill-saving':'save-pill-ok');
-    el.textContent=dirty?'Не сохранено':loading?'Сохраняем…':'Сохранено';
+function wtSetFileStatus(state) {
+  const sent = state === 'sent';
+  const dirty = state === 'dirty';
+  const indicator = document.getElementById('saveIndicator');
+  if (wtFileWasPassed || sent) {
+    indicator.className = 'save-pill ' + (sent ? 'save-pill-saving' : dirty ? 'save-pill-error' : 'save-pill-ok');
+    indicator.textContent = sent ? 'Проверь файл' : dirty ? 'Не сохранено' : 'Сохранено';
   }
-  const btn=document.getElementById('wtSaveShortcutBtn');
-  if(btn){
-    btn.classList.remove('needs-save','wt-save-needs','wt-save-saved','wt-save-confirmed');
-    btn.classList.add(dirty?'wt-save-needs':'wt-save-saved');
-    const label=btn.querySelector('.wt-save-label')||btn.querySelector('span:first-child');
-    if(label)label.textContent=dirty?'Сохранить':loading?'Сохранение…':'Сохранено';
-    btn.setAttribute('aria-label',dirty?'Сохранить изменения':'Сохранено. Сохранить ещё раз');
-  }
+  const button = document.getElementById('wtSaveShortcutBtn');
+  button.classList.toggle('wt-save-needs', dirty || sent);
+  button.classList.toggle('wt-save-saved', !dirty && !sent);
+  button.querySelector('.wt-save-label').textContent = sent ? 'Повторить' : dirty ? 'Сохранить' : 'Сохранено';
+  button.setAttribute('aria-label', sent ? 'Повторить передачу в WT SAVE' :
+    dirty ? 'Сохранить изменения' : 'Сохранено. Сохранить ещё раз');
 }
+
 function wtMarkFileDirty() {
-  if (!wtFileInitialized) return;
   wtFileDirty = true;
   wtFileSavingIntent = false;
-  wtLastConfirmedAt = 0;
   wtRememberDraft();
-  wtSetFileStatus('Не сохранено','dirty');
+  wtSetFileStatus('dirty');
 }
-function wtMakeSnapshot() {
-  return {
-    app:'work-tracker', schemaVersion:2,
-    exportedAt:new Date().toISOString(),
-    count:entries.length,
-    entries:entries,
-    settings:settings,
-    trash:entries.filter(e=>e.deletedAt).map(e=>e.id)
-  };
-}
+
 function wtCopyViaTextarea(str) {
   const node=document.createElement('textarea');
   node.value=str;
@@ -111,13 +96,10 @@ function wtCopyViaTextarea(str) {
   document.body.removeChild(node);
   return ok;
 }
-// No temporary save-label reset: button reflects the current dirty state.
-function wtShowSaveConfirmation(){
-  wtSetFileStatus('Сохранено','ok');
-}
 async function wtSaveThroughShortcuts() {
   // URL scheme официально принимает text или clipboard. Для большого JSON используем clipboard.
   const json=JSON.stringify(wtMakeSnapshot());
+  const revision = wtRenderRevision + ':' + wtSettingsRevision;
   const name='WT SAVE';
   let url='';
   if (encodeURIComponent(json).length <= 12000) {
@@ -133,13 +115,18 @@ async function wtSaveThroughShortcuts() {
     }
     url='shortcuts://run-shortcut?name='+encodeURIComponent(name)+'&input=clipboard';
   }
-  // Команда вызывается действием пользователя. Успех записи в «Файлы»
-  // здесь технически не проверяется — это краткий индикатор передачи в WT SAVE.
+  // The URL scheme has no acknowledgement of a successful write to Files.
+  if (revision !== wtRenderRevision + ':' + wtSettingsRevision) {
+    showNotice('Данные изменились. Нажми «Сохранить» ещё раз.', 'error');
+    return;
+  }
   wtFileSavingIntent = true;
-  wtFileDirty = false;
   wtRememberDraft();
-  wtSetFileStatus('Сохранено','ok');
-  wtShowSaveConfirmation();
-  window.location.href=url;
+  wtSetFileStatus('sent');
+  showNotice('Запрошена передача в WT SAVE. Проверь сохранение в «Файлах».');
+  launchShortcut(url);
 }
 
+function launchShortcut(url) {
+  window.location.href = url;
+}

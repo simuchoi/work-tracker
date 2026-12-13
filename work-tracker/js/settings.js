@@ -7,6 +7,10 @@ async function fillCurrentMonth() {
   const year = now.getFullYear();
   const month = now.getMonth();
   const totalDays = new Date(year, month + 1, 0).getDate();
+  if (!getMinutesWorked(settings.defaultStart, settings.defaultEnd)) {
+    showToast('Проверь начало и конец смены в настройках.', 'error');
+    return;
+  }
   const existingDates = new Set(activeEntries().map((e) => e.date));
   const toAdd = [];
 
@@ -24,6 +28,7 @@ async function fillCurrentMonth() {
       hasOrder: false,
       orderCount: 0,
       notes: weekend ? 'Выходной' : '',
+      compensation: wtCompensationSnapshot(),
       createdAt: now2,
       updatedAt: now2,
       deletedAt: null
@@ -55,7 +60,7 @@ async function addSampleData() {
     { date: `${y}-${m}-02`, start: '10:00', end: '19:30', hasOrder: true, orderCount: 1, notes: 'Пример: заказ №103' },
     { date: `${y}-${m}-03`, start: '09:00', end: '17:00', hasOrder: false, orderCount: 0, notes: 'Пример: смена без заказов' }
   ].map((s) => ({
-    id: generateId(), schemaVersion: SCHEMA_VERSION, createdAt: now, updatedAt: now, deletedAt: null, ...s
+    id: generateId(), schemaVersion: SCHEMA_VERSION, createdAt: now, updatedAt: now, deletedAt: null, compensation: wtCompensationSnapshot(), ...s
   }));
 
   entries.push(...samples);
@@ -79,30 +84,20 @@ function handleClearAll() {
     danger: true,
     requireTypedWord: 'УДАЛИТЬ',
     onConfirm: async () => {
-      exportJson(); // автоматический бэкап перед массовым действием
+      if (!await exportJson()) return;
       const now = Date.now();
       const toUpdate = activeEntries().map((e) => ({ ...e, deletedAt: now, updatedAt: now }));
       for (const u of toUpdate) {
         const idx = entries.findIndex((e) => e.id === u.id);
         if (idx >= 0) entries[idx] = u;
       }
-      await persistEntries(toUpdate);
+      if (!await persistEntries(toUpdate)) return;
       updateMonthFilterOptions();
       renderMain();
       showToast('Все записи перемещены в корзину. Их можно восстановить в разделе «Настройки → Корзина».');
     }
   });
 }
-
-/** Полная и необратимая очистка — только из корзины, не используется напрямую из журнала. */
-async function purgeDatabaseCompletely() {
-  entries = [];
-  await dbClearAllEntries();
-  mirrorClear();
-  updateMonthFilterOptions();
-  renderMain();
-}
-void purgeDatabaseCompletely; // зарезервировано на будущее; не вызывается без явного UI-действия пользователя
 
 // ---------- Экспорт JSON / CSV ----------
 
@@ -116,17 +111,8 @@ function triggerDownload(blob, filename) {
   setTimeout(() => URL.revokeObjectURL(link.href), 30000);
 }
 
-async function exportJson() {
-  const payload = {
-    app: 'work-tracker',
-    schemaVersion: SCHEMA_VERSION,
-    exportedAt: new Date().toISOString(),
-    count: entries.length,
-    entries,
-    settings,
-    trash: trashEntries().map((e) => e.id)
-  };
-  const json = JSON.stringify(payload, null, 2);
+async function exportJson({ recordBackup = true } = {}) {
+  const json = JSON.stringify(wtMakeSnapshot(), null, 2);
   const filename = `backup_work_tracker_${formatDateLocal(new Date())}.json`;
   const blob = new Blob([json], { type: 'application/json;charset=utf-8;' });
 
@@ -152,7 +138,7 @@ async function exportJson() {
     triggerDownload(blob, filename);
     exported = true; // запуск скачивания, но не подтверждение записи на диск
   }
-  if (exported) {
+  if (exported && recordBackup) {
     settings.lastBackupAt = Date.now();
     await persistSettings();
     maybeShowBackupReminder();
@@ -165,113 +151,6 @@ function exportCsv() {
   const csv = buildCsv(entries);
   const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
   triggerDownload(blob, `Смены_и_заказы_${formatDateLocal(new Date())}.csv`);
-}
-
-// ---------- Импорт JSON (с валидацией, предпросмотром и выбором режима) ----------
-
-function parseImportFile(file) {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = (evt) => {
-      try { resolve(JSON.parse(evt.target.result)); }
-      catch (e) { reject(new Error('Файл повреждён или это не корректный JSON.')); }
-    };
-    reader.onerror = () => reject(new Error('Не удалось прочитать файл.'));
-    reader.readAsText(file);
-  });
-}
-
-async function handleImportFile(file) {
-  let parsed;
-  try {
-    parsed = await parseImportFile(file);
-  } catch (e) {
-    showToast(e.message, 'error');
-    return;
-  }
-
-  const rawList = Array.isArray(parsed) ? parsed : Array.isArray(parsed?.entries) ? parsed.entries : null;
-  if (!rawList) {
-    showToast('Формат файла не распознан: ожидался массив записей или объект с полем "entries".', 'error');
-    return;
-  }
-
-  const validEntries = [];
-  let invalidCount = 0;
-  for (const raw of rawList) {
-    const res = validateEntry(raw);
-    if (res.ok) validEntries.push(res.entry);
-    else invalidCount += 1;
-  }
-
-  if (validEntries.length === 0) {
-    showToast('В файле не найдено ни одной корректной записи. Текущие данные не изменены.', 'error');
-    return;
-  }
-
-  const existingById = new Map(entries.map((e) => [e.id, e]));
-  let newCount = 0, updatedCount = 0;
-  for (const v of validEntries) {
-    const existing = existingById.get(v.id);
-    if (!existing) newCount += 1;
-    else if ((v.updatedAt || 0) !== (existing.updatedAt || 0)) updatedCount += 1;
-  }
-
-  showImportPreviewSheet({ validEntries, invalidCount, newCount, updatedCount });
-}
-
-function showImportPreviewSheet({ validEntries, invalidCount, newCount, updatedCount }) {
-  const overlay = document.createElement('div');
-  overlay.className = 'modal-overlay';
-  overlay.innerHTML = `
-    <div class="modal-content">
-      <div class="sheet-title">Предпросмотр импорта</div>
-      <p class="sheet-text">Найдено корректных записей: ${validEntries.length}${invalidCount ? ` (отклонено как некорректные: ${invalidCount})` : ''}.</p>
-      <p class="sheet-text">Новых: ${newCount}. Потенциально изменённых (конфликт по id): ${updatedCount}.</p>
-      <button type="button" class="modal-item-btn" id="importMergeBtn">🔀 Объединить с текущими данными</button>
-      <button type="button" class="modal-item-btn danger" id="importReplaceBtn">♻️ Заменить все текущие данные</button>
-      <button type="button" class="modal-item-btn" id="importCancelBtn">Отмена</button>
-    </div>`;
-  wtPresentSheet(overlay);
-
-  overlay.querySelector('#importMergeBtn').addEventListener('click', async () => {
-    closeSheet();
-    // Слияние без дублей по id; конфликт решается по более свежему updatedAt.
-    const map = new Map(entries.map((e) => [e.id, e]));
-    for (const v of validEntries) {
-      const existing = map.get(v.id);
-      if (!existing || (v.updatedAt || 0) >= (existing.updatedAt || 0)) map.set(v.id, v);
-    }
-    entries = [...map.values()];
-    const ok = await persistEntries(entries);
-    updateMonthFilterOptions();
-    renderMain();
-    showToast(ok ? 'Данные объединены.' : 'Объединение выполнено, но при сохранении произошла ошибка — проверьте журнал.', ok ? 'info' : 'error');
-  });
-
-  overlay.querySelector('#importReplaceBtn').addEventListener('click', () => {
-    showConfirm({
-      title: 'Заменить все данные?',
-      text: 'Перед заменой текущие данные будут автоматически сохранены в файл бэкапа. После подтверждения все текущие записи будут заменены импортированными.',
-      confirmLabel: 'Заменить',
-      danger: true,
-      onConfirm: async () => {
-        if (!(await exportJson())) {
-          showToast('Замена отменена: резервная копия не была экспортирована.', 'error');
-          return;
-        }
-        await dbClearAllEntries();
-        entries = validEntries;
-        const ok = await persistEntries(entries);
-        updateMonthFilterOptions();
-        renderMain();
-        showToast(ok ? 'Данные заменены импортированными.' : 'Замена выполнена, но при сохранении произошла ошибка.', ok ? 'info' : 'error');
-      }
-    });
-  });
-
-  overlay.querySelector('#importCancelBtn').addEventListener('click', closeSheet);
-  overlay.addEventListener('click', (e) => { if (e.target === overlay) closeSheet(); });
 }
 
 // ---------- Настройки ----------
@@ -352,11 +231,11 @@ async function autoCleanTrashIfNeeded() {
   const now = Date.now();
   const toHardDelete = trashEntries().filter((e) => (now - (e.deletedAt || 0)) > thresholdMs);
   if (toHardDelete.length === 0) return;
-  for (const e of toHardDelete) {
-    entries = entries.filter((x) => x.id !== e.id);
-    try { await deleteEntryHard(e.id); } catch (err) { /* не критично, попробуем в следующий раз */ }
+  try {
+    await removeStoredEntries(toHardDelete.map(entry => entry.id));
+    renderAll();
+  } catch (error) {
+    console.error('Ошибка автоочистки', error);
+    showNotice('Не удалось очистить корзину. Записи сохранены.', 'error');
   }
-  mirrorSave(entries);
-  wtMarkFileDirty();
 }
-

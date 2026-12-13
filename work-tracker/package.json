@@ -1,0 +1,12 @@
+{
+  "name": "work-tracker",
+  "private": true,
+  "scripts": {
+    "build": "node scripts/build-iphone.mjs",
+    "release": "node scripts/build-iphone.mjs --bump",
+    "test": "node scripts/build-iphone.mjs --check && node --test tests/*.test.mjs"
+  },
+  "devDependencies": {
+    "playwright": "1.66.0"
+  }
+}

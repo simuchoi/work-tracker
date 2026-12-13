@@ -52,7 +52,7 @@
 
   <div class="wt-app-chrome">
     <div class="top-header">
-      <div class="app-brand"><div class="app-title">Work Tracker <span class="version-mark">6.47</span></div></div>
+      <div class="app-brand"><div class="app-title">Work Tracker <span class="version-mark">6.48</span></div></div>
       <div class="save-pill save-pill-ok" id="saveIndicator" role="status" aria-live="polite">Загрузка…</div>
     </div>
 
@@ -64,7 +64,7 @@
   </div>
 
   <div id="saveErrorBanner" class="banner banner-error" style="display:none;">
-    <span>⚠ Ошибка сохранения. Данные пока только в памяти — срочно сделайте бэкап.</span>
+    <span>⚠ Ошибка хранилища. Проверь журнал и сохрани резервную копию.</span>
     <button type="button" id="saveErrorExportBtn" class="banner-btn">Экспортировать</button>
   </div>
 
@@ -442,12 +442,14 @@
 
 <script src="js/shortcuts.js"></script>
 <script src="js/calculations.js"></script>
+<script src="js/backup.js"></script>
 <script src="js/storage.js"></script>
 <script src="js/interface.js"></script>
 <script src="js/earnings.js"></script>
 <script src="js/journal.js"></script>
 <script src="js/periods.js"></script>
 <script src="js/settings.js"></script>
+<script src="js/import.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>

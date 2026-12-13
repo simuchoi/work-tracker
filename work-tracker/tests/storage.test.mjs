@@ -1,0 +1,349 @@
+import assert from 'node:assert/strict';
+import { after, before, test } from 'node:test';
+import { readFile, mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { webkit } from 'playwright';
+
+const root = new URL('../', import.meta.url);
+const template = await readFile(new URL('../iphone/Work_Tracker_TEMPLATE.txt', root), 'utf8');
+const example = {
+  app: 'work-tracker', schemaVersion: 2, count: 2,
+  settings: { theme: 'dark', currency: 'EUR', hourlyRate: 42, defaultStart: '08:15',
+    salaryRarityThresholds: { week: [100, null, null, null, 50000], month: null, year: null } },
+  entries: [
+    { id: 'night', date: '2026-02-28', start: '22:30', end: '02:30', notes: 'Ночная смена', updatedAt: 12 },
+    { id: 'trash', date: '2026-02-27', orderCount: 2, orderShiftCount: 3, deletedAt: 25,
+      compensation: { hourlyRate: 0, orderPrice: 125, currency: 'RUB', orderShiftsEnabled: true } }
+  ],
+  trash: ['trash']
+};
+
+let browser;
+before(async () => { browser = await webkit.launch(); });
+after(async () => { await browser?.close(); });
+
+async function openApp(t, { fallback = false, seed, standalone = false } = {}) {
+  const page = await browser.newPage({
+    viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, reducedMotion: 'reduce'
+  });
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  page.setDefaultTimeout(5000);
+  let address = 'https://tracker.test/index.html';
+  let directory;
+  t.after(async () => {
+    await page.close();
+    if (directory) await rm(directory, { recursive: true, force: true });
+    assert.deepEqual(errors, []);
+  });
+  if (fallback) await page.addInitScript(() => Object.defineProperty(window, 'indexedDB', { value: undefined }));
+  if (standalone) {
+    directory = await mkdtemp(join(tmpdir(), 'wt-test-'));
+    const file = join(directory, 'Work_Tracker_RUN.html');
+    const html = seed === undefined ? template :
+      template.replace('WT_SEED_BASE64_REPLACE_ME', Buffer.from(JSON.stringify(seed)).toString('base64'));
+    await writeFile(file, html);
+    address = pathToFileURL(file).href;
+    await page.context().setOffline(true);
+  } else {
+    await page.route('https://tracker.test/**', route => {
+      const file = new URL(route.request().url()).pathname.slice(1);
+      return route.fulfill({ path: fileURLToPath(new URL(file, root)) });
+    });
+  }
+  await page.goto(address);
+  await page.waitForFunction(() => wtFileInitialized || $('wtSaveShortcutBtn').disabled);
+  return page;
+}
+
+async function preview(page, data) {
+  await page.locator('#importFile').setInputFiles({
+    name: 'backup.json', mimeType: 'application/json',
+    buffer: Buffer.from(typeof data === 'string' ? data : JSON.stringify(data))
+  });
+}
+
+async function restore(page, data) {
+  await preview(page, data);
+  await page.locator('#importReplaceBtn').click();
+  await page.locator('#confirmYesBtn').click();
+  return page.locator('#toastText').innerText();
+}
+
+async function reload(page) {
+  await page.reload();
+  await page.waitForFunction(() => wtFileInitialized);
+}
+
+async function snapshot(page) {
+  return page.evaluate(() => {
+    const { entries, settings, trash } = wtMakeSnapshot();
+    return { entries, settings, trash };
+  });
+}
+
+for (const mode of ['indexeddb', 'localstorage']) {
+  test(mode + ' — backup, full restore, reload and export round trip', async t => {
+    const page = await openApp(t, { fallback: mode === 'localstorage' });
+    assert.equal(await page.evaluate(() => getStorageMode()), mode);
+    await page.locator('#newNotes').fill('До замены');
+    await page.locator('#addEntryBtn').click();
+    await page.waitForFunction(() => entries.length === 1);
+    const previous = page.waitForEvent('download');
+    assert.match(await restore(page, example), /восстановлена/);
+    const old = JSON.parse(await readFile(await (await previous).path(), 'utf8'));
+    assert.equal(old.entries[0].notes, 'До замены');
+    await reload(page);
+    const result = await snapshot(page);
+    assert.deepEqual(result.trash, ['trash']);
+    assert.equal(result.entries.length, 2);
+    assert.equal(result.settings.currency, 'EUR');
+    assert.equal(result.settings.theme, 'dark');
+    assert.deepEqual(result.settings.salaryRarityThresholds, example.settings.salaryRarityThresholds);
+    assert.equal(await page.locator('#newStart').inputValue(), '08:15');
+    assert.deepEqual(await page.evaluate(() => entries.map(wtEntryEarnings)), [168, 750]);
+    const file = page.waitForEvent('download');
+    await page.evaluate(() => exportJson());
+    const exported = JSON.parse(await readFile(await (await file).path(), 'utf8'));
+    await page.evaluate(() => setTheme('light'));
+    assert.match(await restore(page, exported), /восстановлена/);
+    await reload(page);
+    assert.deepEqual(await snapshot(page), result);
+  });
+
+  test(mode + ' — failed replacement keeps entries, settings and mirror', async t => {
+    const page = await openApp(t, { fallback: mode === 'localstorage' });
+    await page.evaluate(async () => {
+      await setTheme('light');
+      await handleAddEntry();
+    });
+    const before = await snapshot(page);
+    const mirror = await page.evaluate(() => mirrorRead());
+    await page.evaluate(async () => {
+      if (await getStorageMode() === 'indexeddb') {
+        const put = IDBObjectStore.prototype.put;
+        IDBObjectStore.prototype.put = function (value) {
+          if (this.name === STORE_SETTINGS) throw new DOMException('Injected', 'DataCloneError');
+          return put.call(this, value);
+        };
+      } else {
+        const set = Storage.prototype.setItem;
+        Storage.prototype.setItem = function (key, value) {
+          if (key === SINGLE_FILE_KEY) throw new DOMException('Injected', 'QuotaExceededError');
+          set.call(this, key, value);
+        };
+      }
+    });
+    assert.match(await restore(page, example), /Не удалось/);
+    assert.deepEqual(await snapshot(page), before);
+    assert.deepEqual(await page.evaluate(() => mirrorRead()), mirror);
+    await reload(page);
+    assert.deepEqual(await snapshot(page), before);
+  });
+}
+
+test('Malformed and partially damaged imports never offer replacement', async t => {
+  const page = await openApp(t);
+  await page.evaluate(() => handleAddEntry());
+  const before = await snapshot(page);
+  for (const data of ['{', [], { ...example, count: 3 }, { ...example, schemaVersion: 99 },
+    { ...example, settings: { autoCleanTrashDays: -1 } },
+    [example.entries[0], example.entries[0]], [{ date: '2026-02-30' }], [{ date: ['2026-12-01'] }],
+    [example.entries[0], { date: '2026-01-02', start: '27:85', end: 'bad' }]]) {
+    await preview(page, data);
+    await page.locator('#toastOkBtn').click();
+    assert.equal(await page.locator('#importReplaceBtn').count(), 0);
+    assert.deepEqual(await snapshot(page), before);
+  }
+});
+
+test('Legacy merge preserves newer edits, settings and trash', async t => {
+  const page = await openApp(t);
+  await page.evaluate(() => setTheme('light'));
+  await preview(page, [example.entries[0]]);
+  await page.locator('#importMergeBtn').click();
+  await page.locator('#toastOkBtn').click();
+  await preview(page, { ...example, entries: [{ ...example.entries[0], updatedAt: 1, notes: 'Старая' }, example.entries[1]] });
+  await page.locator('#importMergeBtn').click();
+  await page.locator('#toastOkBtn').click();
+  await reload(page);
+  const state = await snapshot(page);
+  assert.equal(state.entries[0].notes, 'Ночная смена');
+  assert.equal(state.settings.theme, 'light');
+  assert.deepEqual(state.trash, ['trash']);
+});
+
+test('Save errors roll back edits, settings and failed deletion', async t => {
+  const page = await openApp(t);
+  await page.evaluate(async () => {
+    await handleAddEntry();
+    await handleSoftDelete(entries[0].id);
+  });
+  const before = await snapshot(page);
+  await page.evaluate(async () => {
+    writeChanges = async () => { throw Error('Injected'); };
+    await setTheme('dark');
+    entries[0].notes = 'failed';
+    await persistEntry(entries[0]);
+    hardDeleteFromTrash(entries[0].id);
+  });
+  await page.locator('#confirmYesBtn').click();
+  await page.locator('#toastOkBtn').click();
+  assert.deepEqual(await snapshot(page), before);
+  await reload(page);
+  assert.deepEqual(await snapshot(page), before);
+});
+
+test('WT Open restores the offline draft and flags legacy rates until saved', async t => {
+  const page = await openApp(t, { standalone: true, seed: example });
+  assert.equal(await page.locator('#saveIndicator').innerText(), 'Не сохранено');
+  await page.evaluate(() => handleFieldChange('night', 'notes', 'Изменено офлайн'));
+  await reload(page);
+  const state = await snapshot(page);
+  assert.equal(state.entries[0].notes, 'Изменено офлайн');
+  assert.equal(state.entries[0].compensation.hourlyRate, 42);
+  assert.equal(await page.evaluate(() => wtFileDirty), true);
+  assert.deepEqual(await page.evaluate(() => getAllEntries()), []);
+});
+
+test('Website Save downloads a readable JSON snapshot, including an empty journal', async t => {
+  const page = await openApp(t);
+  const event = page.waitForEvent('download');
+  await page.locator('#wtSaveShortcutBtn').click();
+  const copy = JSON.parse(await readFile(await (await event).path(), 'utf8'));
+  assert.equal(copy.count, 0);
+  assert.equal(copy.settings.lastBackupAt, null);
+  await page.evaluate(() => handleAddEntry());
+  assert.match(await restore(page, copy), /восстановлена/);
+  await reload(page);
+  assert.deepEqual((await snapshot(page)).entries, []);
+});
+
+test('Cancelling the system backup cancels replacement', async t => {
+  const page = await openApp(t);
+  await page.evaluate(async () => {
+    await handleAddEntry();
+    Object.defineProperties(navigator, {
+      canShare: { value: () => true },
+      share: { value: async () => { throw new DOMException('Cancel', 'AbortError'); } }
+    });
+  });
+  const original = await snapshot(page);
+  assert.match(await restore(page, example), /отменена/);
+  await reload(page);
+  assert.deepEqual(await snapshot(page), original);
+});
+
+test('A failed pending edit cannot roll back a later successful edit', async t => {
+  const page = await openApp(t);
+  const result = await page.evaluate(async () => {
+    await handleAddEntry();
+    const write = writeChanges;
+    let attempts = 0;
+    writeChanges = async change => {
+      if (++attempts === 1) throw Error('Injected');
+      return write(change);
+    };
+    const entry = entries[0];
+    entry.notes = 'failed';
+    const first = persistEntry(entry);
+    entry.notes = 'success';
+    const second = persistEntry(entry);
+    return Promise.all([first, second]);
+  });
+  assert.deepEqual(result, [false, true]);
+  assert.equal((await snapshot(page)).entries[0].notes, 'success');
+  await reload(page);
+  assert.equal((await snapshot(page)).entries[0].notes, 'success');
+});
+
+test('WT SAVE uses text and clipboard without claiming a confirmed file write', async t => {
+  const page = await openApp(t, { standalone: true, seed: { entries: [] } });
+  await page.evaluate(async () => {
+    launchShortcut = url => { window.sentUrl = url; };
+    await handleAddEntry();
+  });
+  await page.locator('#wtSaveShortcutBtn').click();
+  const short = new URL(await page.evaluate(() => window.sentUrl));
+  assert.equal(short.searchParams.get('name'), 'WT SAVE');
+  assert.equal(short.searchParams.get('input'), 'text');
+  assert.equal(JSON.parse(short.searchParams.get('text')).count, 1);
+  assert.equal(await page.locator('#saveIndicator').innerText(), 'Проверь файл');
+  await page.evaluate(async () => {
+    wtCopyViaTextarea = data => { window.copied = data; return true; };
+    await handleFieldChange(entries[0].id, 'notes', 'я'.repeat(2500));
+  });
+  assert.equal(await page.locator('#saveIndicator').innerText(), 'Не сохранено');
+  await page.locator('#wtSaveShortcutBtn').click();
+  const long = new URL(await page.evaluate(() => window.sentUrl));
+  assert.equal(long.searchParams.get('input'), 'clipboard');
+  assert.equal(await page.evaluate(() => JSON.parse(window.copied).entries[0].notes.length), 2500);
+  await reload(page);
+  assert.equal(await page.locator('#saveIndicator').innerText(), 'Проверь файл');
+  assert.equal(await page.evaluate(() => wtFileDirty), true);
+});
+
+test('WT Open blocks saving over a damaged source', async t => {
+  const page = await openApp(t, { standalone: true, seed: { entries: [{ date: 'bad' }] } });
+  assert.equal(await page.locator('#wtSaveShortcutBtn').isDisabled(), true);
+  assert.match(await page.locator('#saveErrorBanner').innerText(), /Не удалось прочитать/);
+});
+
+test('1,000 records survive validation, serialization and an IndexedDB transaction', async t => {
+  const page = await openApp(t);
+  const result = await page.evaluate(async () => {
+    const rows = Array.from({ length: 1000 }, (_, i) => ({
+      id: String(i), date: addDaysLocal('2026-01-01', -i), start: '22:30', end: '02:30',
+      deletedAt: i % 10 === 0 ? 123 : null
+    }));
+    const backup = readBackup(JSON.parse(JSON.stringify({ entries: rows, count: rows.length })));
+    await writeChanges({ items: backup.entries, replace: true });
+    const saved = await getAllEntries();
+    return [saved.length, saved.filter(item => item.deletedAt).length,
+      saved.reduce((total, item) => total + getMinutesWorked(item.start, item.end), 0)];
+  });
+  assert.deepEqual(result, [1000, 100, 240000]);
+});
+
+test('Journal form and history match the offline build in both themes', async t => {
+  const web = await openApp(t);
+  const offline = await openApp(t, { standalone: true, seed: { entries: [] } });
+  for (const page of [web, offline]) {
+    await page.evaluate(async () => {
+      resetAddForm('2026-03-15');
+      await handleAddEntry();
+      wtClearAddConfirmation();
+      document.activeElement?.blur();
+    });
+  }
+  for (const width of [320, 390, 430]) {
+    for (const page of [web, offline]) await page.setViewportSize({ width, height: 1100 });
+    for (const theme of ['light', 'dark']) {
+      for (const page of [web, offline]) await page.evaluate(theme => setTheme(theme), theme);
+      for (const selector of ['.new-entry-card', '#daysListContainer']) {
+        const shots = await Promise.all([web, offline].map(page =>
+          page.locator(selector).screenshot({ animations: 'disabled' })));
+        assert.ok(shots[0].equals(shots[1]), selector + ' ' + theme + ' ' + width);
+      }
+    }
+  }
+});
+
+test('Failed auto-clean keeps expired trash and its mirror intact', async t => {
+  const page = await openApp(t);
+  await page.evaluate(async () => {
+    await handleAddEntry();
+    entries[0].deletedAt = 1;
+    await persistEntry(entries[0]);
+  });
+  const result = await page.evaluate(async () => {
+    const mirror = mirrorRead();
+    settings.autoCleanTrashDays = 1;
+    writeChanges = async () => { throw Error('Injected'); };
+    await autoCleanTrashIfNeeded();
+    return [trashEntries().length, JSON.stringify(mirror) === JSON.stringify(mirrorRead())];
+  });
+  assert.deepEqual(result, [1, true]);
+});

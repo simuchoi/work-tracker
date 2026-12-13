@@ -62,47 +62,26 @@ async function idb_getAllEntries() {
   });
 }
 
-async function idb_putEntry(entry) {
+// All requests, including clearing a journal and restoring settings, commit together.
+async function idbWrite({ items, remove, preferences, replace }) {
   const db = await openDb();
   return new Promise((resolve, reject) => {
-    const t = tx(db, [STORE_ENTRIES], 'readwrite');
-    t.objectStore(STORE_ENTRIES).put(entry);
-    t.oncomplete = () => resolve(entry);
-    t.onerror = () => reject(t.error);
-    t.onabort = () => reject(t.error || new Error('Транзакция сохранения отменена'));
-  });
-}
-
-async function idb_putEntries(entries) {
-  if (entries.length === 0) return;
-  const db = await openDb();
-  return new Promise((resolve, reject) => {
-    const t = tx(db, [STORE_ENTRIES], 'readwrite');
-    const store = t.objectStore(STORE_ENTRIES);
-    for (const e of entries) store.put(e);
-    t.oncomplete = () => resolve();
-    t.onerror = () => reject(t.error);
-    t.onabort = () => reject(t.error || new Error('Транзакция сохранения отменена'));
-  });
-}
-
-async function idb_deleteEntryHard(id) {
-  const db = await openDb();
-  return new Promise((resolve, reject) => {
-    const t = tx(db, [STORE_ENTRIES], 'readwrite');
-    t.objectStore(STORE_ENTRIES).delete(id);
-    t.oncomplete = () => resolve();
-    t.onerror = () => reject(t.error);
-  });
-}
-
-async function idb_clearAllEntries() {
-  const db = await openDb();
-  return new Promise((resolve, reject) => {
-    const t = tx(db, [STORE_ENTRIES], 'readwrite');
-    t.objectStore(STORE_ENTRIES).clear();
-    t.oncomplete = () => resolve();
-    t.onerror = () => reject(t.error);
+    const transaction = db.transaction([STORE_ENTRIES, STORE_SETTINGS], 'readwrite');
+    transaction.oncomplete = () => resolve();
+    transaction.onabort = () => reject(transaction.error || Error('Запись отменена'));
+    try {
+      const store = transaction.objectStore(STORE_ENTRIES);
+      if (replace) store.clear();
+      for (const id of remove) store.delete(id);
+      for (const item of items) store.put(item);
+      if (preferences) {
+        transaction.objectStore(STORE_SETTINGS).put({ key: 'main', value: preferences });
+      }
+    } catch (error) {
+      // A synchronous error (e.g. DataCloneError) does not abort earlier requests.
+      transaction.abort();
+      reject(error);
+    }
   });
 }
 
@@ -113,16 +92,6 @@ async function idb_getSettings() {
     const req = t.objectStore(STORE_SETTINGS).get('main');
     req.onsuccess = () => resolve(req.result ? req.result.value : null);
     req.onerror = () => reject(req.error);
-  });
-}
-
-async function idb_saveSettings(value) {
-  const db = await openDb();
-  return new Promise((resolve, reject) => {
-    const t = tx(db, [STORE_SETTINGS], 'readwrite');
-    t.objectStore(STORE_SETTINGS).put({ key: 'main', value });
-    t.oncomplete = () => resolve();
-    t.onerror = () => reject(t.error);
   });
 }
 
@@ -151,6 +120,8 @@ function mirrorSave(entries) {
   try {
     localStorage.setItem(MIRROR_KEY, JSON.stringify({ savedAt: Date.now(), entries }));
   } catch (e) {
+    // Never offer a stale copy after a successful replacement or permanent deletion.
+    try { localStorage.removeItem(MIRROR_KEY); } catch { /* Storage is unavailable. */ }
     console.warn('Не удалось сохранить зеркало в localStorage (не критично, основное хранилище — IndexedDB)', e);
   }
 }
@@ -163,10 +134,6 @@ function mirrorRead() {
   } catch (e) {
     return null;
   }
-}
-
-function mirrorClear() {
-  try { localStorage.removeItem(MIRROR_KEY); } catch (e) { /* ignore */ }
 }
 
 /** Запрос постоянного (persistent) хранилища у браузера, чтобы снизить риск автоочистки при нехватке места. */
@@ -241,60 +208,29 @@ async function getAllEntries() {
   if (mode === 'localstorage') return fallbackReadAll().entries;
   return [];
 }
-async function putEntry(entry) {
+async function writeChanges({ items = [], remove = [], preferences = null, replace = false }) {
+  // A file opened with WT Open has its own draft and must not overwrite the web journal.
+  if (wtFileWasPassed) return;
   const mode = await getStorageMode();
-  if (mode === 'indexeddb') return idb_putEntry(entry);
+  if (mode === 'indexeddb') return idbWrite({ items, remove, preferences, replace });
   if (mode === 'localstorage') {
-    fallbackUpdate(s => {
-      const i = s.entries.findIndex(e => e.id === entry.id);
-      if (i >= 0) s.entries[i] = entry;
-      else s.entries.push(entry);
-    });
-    return entry;
-  }
-  if (wtFileWasPassed) return entry; // Файл JSON — отдельное постоянное хранилище
-  throw new Error('Постоянное хранилище недоступно — сохраните JSON-бэкап');
-}
-async function putEntries(items) {
-  const mode = await getStorageMode();
-  if (mode === 'indexeddb') return idb_putEntries(items);
-  if (mode === 'localstorage') {
-    fallbackUpdate(s => {
-      const byId = new Map(s.entries.map(e => [e.id, e]));
-      for (const e of items) byId.set(e.id, e);
-      s.entries = [...byId.values()];
+    fallbackUpdate(snapshot => {
+      const byId = new Map(replace ? [] : snapshot.entries.map(item => [item.id, item]));
+      for (const id of remove) byId.delete(id);
+      for (const item of items) byId.set(item.id, item);
+      snapshot.entries = [...byId.values()];
+      if (preferences) snapshot.settings = preferences;
     });
     return;
   }
-  if (wtFileWasPassed) return;
-  throw new Error('Постоянное хранилище недоступно — сохраните JSON-бэкап');
+  throw Error('Постоянное хранилище недоступно');
 }
-async function deleteEntryHard(id) {
-  const mode = await getStorageMode();
-  if (mode === 'indexeddb') return idb_deleteEntryHard(id);
-  if (mode === 'localstorage') return fallbackUpdate(s => { s.entries = s.entries.filter(e => e.id !== id); });
-  if (wtFileWasPassed) return;
-  throw new Error('Постоянное хранилище недоступно');
-}
-async function clearAllEntries() {
-  const mode = await getStorageMode();
-  if (mode === 'indexeddb') return idb_clearAllEntries();
-  if (mode === 'localstorage') return fallbackUpdate(s => { s.entries = []; });
-  if (wtFileWasPassed) return;
-  throw new Error('Постоянное хранилище недоступно');
-}
+
 async function getSettings() {
   const mode = await getStorageMode();
   if (mode === 'indexeddb') return idb_getSettings();
   if (mode === 'localstorage') return fallbackReadAll().settings;
   return null;
-}
-async function saveSettings(value) {
-  const mode = await getStorageMode();
-  if (mode === 'indexeddb') return idb_saveSettings(value);
-  if (mode === 'localstorage') return fallbackUpdate(s => { s.settings = value; });
-  if (wtFileWasPassed) return; // Настройки войдут в JSON
-  throw new Error('Настройки не сохраняются: хранилище недоступно');
 }
 async function getMeta(key) {
   const mode = await getStorageMode();
@@ -313,9 +249,8 @@ async function setMeta(key, value) {
 
 function setSaveIndicator(state) {
   const errorBanner=$('saveErrorBanner');
-  if(wtFileWasPassed){
-    wtSetFileStatus('',wtFileDirty?'dirty':wtFileSavingIntent?'':'ok');
-    if(errorBanner)errorBanner.style.display='none';
+  if (wtFileWasPassed) {
+    wtSetFileStatus(wtFileSavingIntent ? 'sent' : wtFileDirty ? 'dirty' : 'ok');
     return;
   }
   const el=$('saveIndicator');
@@ -336,38 +271,71 @@ function setSaveIndicator(state) {
   }
 }
 
-// ---------- Сохранение записи (атомарно через storage.js, UI обновляется только после успеха) ----------
+// Edits are visible immediately. Keep a separate committed copy for rollback.
+// A rejected older write must never undo a newer edit to the same entry.
+let committedEntries = new Map();
+let committedSettings;
+let writeQueue = Promise.resolve();
+const pendingEntries = new Map();
 
-async function persistEntry(entry) {
-  wtMarkFileDirty();
-  setSaveIndicator('saving');
-  try {
-    await putEntry(entry);
-    mirrorSave(entries);
-    setSaveIndicator('ok');
-    wtMarkFileDirty();
-    return true;
-  } catch (e) {
-    console.error('Ошибка сохранения записи', e);
-    setSaveIndicator('error');
-    return false;
-  }
+function rememberCommittedState() {
+  committedEntries = new Map(entries.map(item => [item.id, structuredClone(item)]));
+  committedSettings = structuredClone(settings);
 }
 
-async function persistEntries(list) {
-  wtMarkFileDirty();
-  setSaveIndicator('saving');
-  try {
-    await putEntries(list);
-    mirrorSave(entries);
-    setSaveIndicator('ok');
+function queueWrite(operation) {
+  const result = writeQueue.then(operation);
+  writeQueue = result.catch(() => {});
+  return result;
+}
+
+function persistEntry(entry) {
+  return persistEntries([entry]);
+}
+
+function persistEntries(list) {
+  const items = structuredClone(list);
+  for (const item of items) pendingEntries.set(item.id, item);
+  return queueWrite(async () => {
+    setSaveIndicator('saving');
+    try {
+      await writeChanges({ items });
+      for (const item of items) committedEntries.set(item.id, item);
+      if (!wtFileWasPassed) mirrorSave([...committedEntries.values()]);
+      wtMarkFileDirty();
+      setSaveIndicator('ok');
+      return true;
+    } catch (error) {
+      console.error('Ошибка записи', error);
+      if (await getStorageMode() !== 'memory') {
+        const rollback = new Set(items.filter(item => pendingEntries.get(item.id) === item).map(item => item.id));
+        entries = entries.flatMap(item => {
+          if (!rollback.has(item.id)) return [item];
+          const previous = committedEntries.get(item.id);
+          return previous ? [structuredClone(previous)] : [];
+        });
+        renderAll();
+      }
+      setSaveIndicator('error');
+      return false;
+    } finally {
+      for (const item of items) {
+        if (pendingEntries.get(item.id) === item) pendingEntries.delete(item.id);
+      }
+    }
+  });
+}
+
+function removeStoredEntries(ids) {
+  return queueWrite(async () => {
+    await writeChanges({ remove: ids });
+    const removed = new Set(ids);
+    entries = entries.filter(item => !removed.has(item.id));
+    for (const id of ids) committedEntries.delete(id);
+    if (!wtFileWasPassed) mirrorSave([...committedEntries.values()]);
     wtMarkFileDirty();
-    return true;
-  } catch (e) {
-    console.error('Ошибка сохранения записей', e);
-    setSaveIndicator('error');
-    return false;
-  }
+    setSaveIndicator('ok');
+  });
 }
 
 // ---------- Загрузка данных при старте + самовосстановление ----------
@@ -391,9 +359,14 @@ async function loadInitialData() {
         text: `В локальном зеркале браузера найдено записей: ${mirror.entries.length}. Восстановить их в основное хранилище?`,
         confirmLabel: 'Восстановить',
         onConfirm: async () => {
-          const migrated = mirror.entries.map(migrateEntry).filter(Boolean);
+          const migrated = mirror.entries.map(migrateEntry);
+          if (migrated.some(item => !item)) {
+            showToast('Не удалось восстановить повреждённую копию.', 'error');
+            return;
+          }
+          freezeLegacyRates(migrated, settings);
+          if (!await persistEntries(migrated)) return;
           entries = migrated;
-          await persistEntries(migrated);
           renderAll();
         }
       });
@@ -417,14 +390,25 @@ async function safeGetSettings() {
   }
 }
 
-async function persistSettings() {
-  wtSettingsRevision++;
-  wtMarkFileDirty();
-  try {
-    await saveSettings(settings);
-    wtMarkFileDirty();
-  } catch (e) {
-    console.warn('Не удалось сохранить настройки', e);
-  }
+function persistSettings() {
+  const revision = ++wtSettingsRevision;
+  const preferences = structuredClone(settings);
+  return queueWrite(async () => {
+    try {
+      await writeChanges({ preferences });
+      committedSettings = preferences;
+      wtMarkFileDirty();
+      setSaveIndicator('ok');
+      return true;
+    } catch (error) {
+      console.error('Ошибка сохранения настроек', error);
+      if (revision === wtSettingsRevision && await getStorageMode() !== 'memory') {
+        settings = structuredClone(committedSettings);
+        applyTheme();
+        renderAll();
+      }
+      setSaveIndicator('error');
+      return false;
+    }
+  });
 }
-

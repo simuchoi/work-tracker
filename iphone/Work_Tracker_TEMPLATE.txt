@@ -10496,7 +10496,7 @@ html[data-theme="light"] #viewMain #daysListContainer .entry-summary .entry-chip
 
   <div class="wt-app-chrome">
     <div class="top-header">
-      <div class="app-brand"><div class="app-title">Work Tracker <span class="version-mark">6.47</span></div></div>
+      <div class="app-brand"><div class="app-title">Work Tracker <span class="version-mark">6.48</span></div></div>
       <div class="save-pill save-pill-ok" id="saveIndicator" role="status" aria-live="polite">Загрузка…</div>
     </div>
 
@@ -10508,7 +10508,7 @@ html[data-theme="light"] #viewMain #daysListContainer .entry-summary .entry-chip
   </div>
 
   <div id="saveErrorBanner" class="banner banner-error" style="display:none;">
-    <span>⚠ Ошибка сохранения. Данные пока только в памяти — срочно сделайте бэкап.</span>
+    <span>⚠ Ошибка хранилища. Проверь журнал и сохрани резервную копию.</span>
     <button type="button" id="saveErrorExportBtn" class="banner-btn">Экспортировать</button>
   </div>
 
@@ -10893,16 +10893,12 @@ let wtFileDirty = false;
 let wtFileInitialized = false;
 let wtFileWasPassed = false;
 let wtFileSavingIntent = false;
-let wtLastConfirmedAt = 0;
 function wtGetSeed() {
   if (!WT_FILE_BOOTSTRAP || WT_FILE_BOOTSTRAP.startsWith('WT_' + 'SEED_')) return null;
-  try {
-    const bytes = Uint8Array.from(atob(WT_FILE_BOOTSTRAP), c => c.charCodeAt(0));
-    const raw = new TextDecoder().decode(bytes);
-    const data = JSON.parse(raw);
-    if (!data || !Array.isArray(data.entries)) throw new Error('Нет массива entries');
-    return data;
-  } catch (e) { console.error('Не удалось загрузить JSON из команды WT Open', e); return null; }
+  const bytes = Uint8Array.from(atob(WT_FILE_BOOTSTRAP), c => c.charCodeAt(0));
+  const data = JSON.parse(new TextDecoder().decode(bytes));
+  if (!data || !Array.isArray(data.entries)) throw Error('Нет записей WT Open');
+  return data;
 }
 // Черновик для перезагрузки ТЕКУЩЕЙ вкладки. Не заменяет JSON в «Файлах».
 const WT_DRAFT_KEY='work_tracker_current_page_draft_v15';
@@ -10919,7 +10915,7 @@ function wtRememberDraft(){
   if(!wtFileInitialized || !wtFileWasPassed)return;
   const key=wtSeedIdentity();if(!key)return;
   try {
-    const data={seed:key,at:Date.now(),dirty:wtFileDirty,pendingSave:wtFileSavingIntent,confirmedAt:wtLastConfirmedAt,snapshot:wtMakeSnapshot()};
+    const data={seed:key,at:Date.now(),dirty:wtFileDirty,pendingSave:wtFileSavingIntent,snapshot:wtMakeSnapshot()};
     const raw=JSON.stringify(data);
     // sessionStorage подходит для обновления вкладки; localStorage — резервный вариант.
     try{sessionStorage.setItem(WT_DRAFT_KEY,raw);}catch(_){}
@@ -10928,63 +10924,52 @@ function wtRememberDraft(){
     try{window.name='WT_V15:'+raw;}catch(_){}
   }catch(e){console.warn('Черновик недоступен',e);}
 }
-function wtReadDraft(){
-  const key=wtSeedIdentity();if(!key)return null;
-  for(const store of [(()=>{try{return sessionStorage;}catch(_){return null}})(),(()=>{try{return localStorage;}catch(_){return null}})()]){
-    if(!store)continue;
+function wtReadDraft() {
+  const key = wtSeedIdentity();
+  if (!key) return null;
+  let latest = null;
+  // A full sessionStorage can still contain an older draft than the other copies.
+  const readers = [
+    () => sessionStorage.getItem(WT_DRAFT_KEY),
+    () => localStorage.getItem(WT_DRAFT_KEY),
+    () => window.name.startsWith('WT_V15:') ? window.name.slice(7) : null
+  ];
+  for (const read of readers) {
     try {
-      const raw=store.getItem(WT_DRAFT_KEY);if(!raw)continue;
-      const data=JSON.parse(raw);
-      if(data.seed===key && data.snapshot && Array.isArray(data.snapshot.entries))return data;
-    }catch(e){console.warn('Ошибка чтения черновика',e);}
-  }
-  try {
-    if(typeof window.name==='string' && window.name.startsWith('WT_V15:')){
-      const data=JSON.parse(window.name.slice(7));
-      if(data.seed===key && Array.isArray(data.snapshot?.entries))return data;
+      const draft = JSON.parse(read());
+      if (draft?.seed === key && Array.isArray(draft.snapshot?.entries) &&
+          (!latest || draft.at > latest.at)) latest = draft;
+    } catch (error) {
+      console.warn('Ошибка чтения черновика', error);
     }
-  }catch(_){}
-  return null;
+  }
+  return latest;
 }
 window.addEventListener('pagehide',()=>wtRememberDraft());
 
-function wtSetFileStatus(message, type = '') {
-  // File mode: saved = current snapshot sent to WT SAVE or loaded from JSON;
-  // the browser cannot independently verify Shortcuts wrote to disk.
-  const dirty=type==='dirty'||type==='error';
-  const loading=type==='pending';
-  const el=document.getElementById('saveIndicator');
-  if(el){
-    el.className='save-pill '+(dirty?'save-pill-error':loading?'save-pill-saving':'save-pill-ok');
-    el.textContent=dirty?'Не сохранено':loading?'Сохраняем…':'Сохранено';
+function wtSetFileStatus(state) {
+  const sent = state === 'sent';
+  const dirty = state === 'dirty';
+  const indicator = document.getElementById('saveIndicator');
+  if (wtFileWasPassed || sent) {
+    indicator.className = 'save-pill ' + (sent ? 'save-pill-saving' : dirty ? 'save-pill-error' : 'save-pill-ok');
+    indicator.textContent = sent ? 'Проверь файл' : dirty ? 'Не сохранено' : 'Сохранено';
   }
-  const btn=document.getElementById('wtSaveShortcutBtn');
-  if(btn){
-    btn.classList.remove('needs-save','wt-save-needs','wt-save-saved','wt-save-confirmed');
-    btn.classList.add(dirty?'wt-save-needs':'wt-save-saved');
-    const label=btn.querySelector('.wt-save-label')||btn.querySelector('span:first-child');
-    if(label)label.textContent=dirty?'Сохранить':loading?'Сохранение…':'Сохранено';
-    btn.setAttribute('aria-label',dirty?'Сохранить изменения':'Сохранено. Сохранить ещё раз');
-  }
+  const button = document.getElementById('wtSaveShortcutBtn');
+  button.classList.toggle('wt-save-needs', dirty || sent);
+  button.classList.toggle('wt-save-saved', !dirty && !sent);
+  button.querySelector('.wt-save-label').textContent = sent ? 'Повторить' : dirty ? 'Сохранить' : 'Сохранено';
+  button.setAttribute('aria-label', sent ? 'Повторить передачу в WT SAVE' :
+    dirty ? 'Сохранить изменения' : 'Сохранено. Сохранить ещё раз');
 }
+
 function wtMarkFileDirty() {
-  if (!wtFileInitialized) return;
   wtFileDirty = true;
   wtFileSavingIntent = false;
-  wtLastConfirmedAt = 0;
   wtRememberDraft();
-  wtSetFileStatus('Не сохранено','dirty');
+  wtSetFileStatus('dirty');
 }
-function wtMakeSnapshot() {
-  return {
-    app:'work-tracker', schemaVersion:2,
-    exportedAt:new Date().toISOString(),
-    count:entries.length,
-    entries:entries,
-    settings:settings,
-    trash:entries.filter(e=>e.deletedAt).map(e=>e.id)
-  };
-}
+
 function wtCopyViaTextarea(str) {
   const node=document.createElement('textarea');
   node.value=str;
@@ -10997,13 +10982,10 @@ function wtCopyViaTextarea(str) {
   document.body.removeChild(node);
   return ok;
 }
-// No temporary save-label reset: button reflects the current dirty state.
-function wtShowSaveConfirmation(){
-  wtSetFileStatus('Сохранено','ok');
-}
 async function wtSaveThroughShortcuts() {
   // URL scheme официально принимает text или clipboard. Для большого JSON используем clipboard.
   const json=JSON.stringify(wtMakeSnapshot());
+  const revision = wtRenderRevision + ':' + wtSettingsRevision;
   const name='WT SAVE';
   let url='';
   if (encodeURIComponent(json).length <= 12000) {
@@ -11019,16 +11001,21 @@ async function wtSaveThroughShortcuts() {
     }
     url='shortcuts://run-shortcut?name='+encodeURIComponent(name)+'&input=clipboard';
   }
-  // Команда вызывается действием пользователя. Успех записи в «Файлы»
-  // здесь технически не проверяется — это краткий индикатор передачи в WT SAVE.
+  // The URL scheme has no acknowledgement of a successful write to Files.
+  if (revision !== wtRenderRevision + ':' + wtSettingsRevision) {
+    showNotice('Данные изменились. Нажми «Сохранить» ещё раз.', 'error');
+    return;
+  }
   wtFileSavingIntent = true;
-  wtFileDirty = false;
   wtRememberDraft();
-  wtSetFileStatus('Сохранено','ok');
-  wtShowSaveConfirmation();
-  window.location.href=url;
+  wtSetFileStatus('sent');
+  showNotice('Запрошена передача в WT SAVE. Проверь сохранение в «Файлах».');
+  launchShortcut(url);
 }
 
+function launchShortcut(url) {
+  window.location.href = url;
+}
 </script>
 <script>"use strict";
 
@@ -11082,12 +11069,12 @@ function formatDec(minutes) {
 // Доход: время × почасовая ставка + оплачиваемые заказы/смены × стоимость заказа.
 // Ставка за заказ общая. Когда включены «Смены в заказах», каждая смена
 // внутри заказа считается одной оплачиваемой единицей, а не дополнительным заказом.
-function wtConfiguredHourlyRate(){
-  const rate=Number(settings.hourlyRate);
+function wtConfiguredHourlyRate(preferences = settings){
+  const rate=Number(preferences.hourlyRate);
   return Number.isFinite(rate)&&rate>0 ? Math.min(rate,10000000) : 0;
 }
-function wtConfiguredOrderPrice(){
-  const price=Number(settings.orderPrice);
+function wtConfiguredOrderPrice(preferences = settings){
+  const price=Number(preferences.orderPrice);
   return Number.isFinite(price)&&price>0 ? Math.min(price,10000000) : 0;
 }
 function wtHourlyRate(){
@@ -11107,10 +11094,13 @@ function wtPaidOrderUnits(orderCount,orderShiftCount){
   return settings.orderShiftsEnabled===false ? Math.max(0,orderCount||0) : Math.max(0,orderShiftCount||0);
 }
 // 5.03: per-entry immutable compensation terms; edits to duration/quantity use the original terms.
-function wtCompensationSnapshot(){
-  return {hourlyRate:wtConfiguredHourlyRate(),orderPrice:wtConfiguredOrderPrice(),
-    currency:WT_CURRENCY_SYMBOLS[settings.currency]?settings.currency:'RUB',
-    orderShiftsEnabled:settings.orderShiftsEnabled!==false};
+function wtCompensationSnapshot(preferences = settings) {
+  return {
+    hourlyRate: wtConfiguredHourlyRate(preferences),
+    orderPrice: wtConfiguredOrderPrice(preferences),
+    currency: Object.hasOwn(WT_CURRENCY_SYMBOLS, preferences.currency) ? preferences.currency : 'RUB',
+    orderShiftsEnabled: preferences.orderShiftsEnabled !== false
+  };
 }
 function wtEntryCompensation(item){return item?.compensation || wtCompensationSnapshot();}
 function wtEntryEarnings(item){
@@ -11224,11 +11214,45 @@ function escapeHtml(str) {
 /** Проверка и нормализация одной записи при импорте/миграции. */
 function validateEntry(raw) {
   if (!raw || typeof raw !== 'object') return { ok: false, error: 'Запись не является объектом' };
-  if (!raw.date || !/^\d{4}-\d{2}-\d{2}$/.test(raw.date) || !parseDate(raw.date)) {
+  if (typeof raw.date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(raw.date) || !parseDate(raw.date)) {
     return { ok: false, error: 'Некорректная или отсутствующая дата' };
   }
-  const start = typeof raw.start === 'string' ? raw.start : '';
-  const end = typeof raw.end === 'string' ? raw.end : '';
+  if (raw.schemaVersion != null && ![1, SCHEMA_VERSION].includes(raw.schemaVersion)) {
+    return { ok: false, error: 'Неизвестная версия записи' };
+  }
+  if ((raw.id != null && typeof raw.id !== 'string') ||
+      (raw.notes != null && typeof raw.notes !== 'string') ||
+      ['hasOrder', 'hasOrderShifts'].some(key => raw[key] != null && typeof raw[key] !== 'boolean')) {
+    return { ok: false, error: 'Повреждены поля записи' };
+  }
+  const times = [raw.start ?? '', raw.end ?? ''];
+  if (times.some(t => typeof t !== 'string' || (t !== '' && parseTimeToMinutes(t) === null))) {
+    return { ok: false, error: 'Некорректное время смены' };
+  }
+  const [start, end] = times.map(t => t ? t.trim().padStart(5, '0') : '');
+  if (Boolean(start) !== Boolean(end) || (start && start === end)) {
+    return { ok: false, error: 'Проверьте начало и конец смены' };
+  }
+  for (const key of ['orderCount', 'orderDraftCount', 'orderShiftCount', 'createdAt', 'updatedAt', 'deletedAt']) {
+    const n = raw[key];
+    if (n == null) continue;
+    const value = typeof n === 'string' && /^\d+$/.test(n) ? Number(n) : n;
+    if (!Number.isSafeInteger(value) || value < 0) {
+      return { ok: false, error: 'Некорректное значение ' + key };
+    }
+  }
+  const terms = raw.compensation;
+  if (terms != null) {
+    const validRates = [terms.hourlyRate, terms.orderPrice].every(rate => {
+      const value = typeof rate === 'string' && rate.trim() ? Number(rate) : rate;
+      return Number.isFinite(value) && value >= 0;
+    });
+    if (!validRates ||
+        (terms.orderShiftsEnabled != null && typeof terms.orderShiftsEnabled !== 'boolean') ||
+        (terms.currency != null && !Object.hasOwn(WT_CURRENCY_SYMBOLS, terms.currency))) {
+      return { ok: false, error: 'Повреждены условия оплаты' };
+    }
+  }
   const notes = typeof raw.notes === 'string' ? raw.notes : '';
   const orderCountNum = Number(raw.orderCount);
   const orderCount = Number.isFinite(orderCountNum) ? Math.max(0, Math.floor(orderCountNum)) : 0;
@@ -11253,13 +11277,15 @@ function validateEntry(raw) {
     hasOrderShifts,
     orderShiftCount,
     notes,
-    compensation:raw.compensation&&typeof raw.compensation==='object'&&Number.isFinite(Number(raw.compensation.hourlyRate))&&Number.isFinite(Number(raw.compensation.orderPrice))
-      ? {hourlyRate:Math.max(0,Number(raw.compensation.hourlyRate)),orderPrice:Math.max(0,Number(raw.compensation.orderPrice)),
-         currency:WT_CURRENCY_SYMBOLS[raw.compensation.currency]?raw.compensation.currency:'RUB',
-         orderShiftsEnabled:raw.compensation.orderShiftsEnabled!==false} : null,
-    createdAt: Number.isFinite(raw.createdAt) ? raw.createdAt : now,
-    updatedAt: Number.isFinite(raw.updatedAt) ? raw.updatedAt : now,
-    deletedAt: Number.isFinite(raw.deletedAt) ? raw.deletedAt : null
+    compensation: terms ? {
+      hourlyRate: Number(terms.hourlyRate),
+      orderPrice: Number(terms.orderPrice),
+      currency: terms.currency ?? 'RUB',
+      orderShiftsEnabled: terms.orderShiftsEnabled !== false
+    } : null,
+    createdAt: Number(raw.createdAt ?? now),
+    updatedAt: Number(raw.updatedAt ?? now),
+    deletedAt: raw.deletedAt == null ? null : Number(raw.deletedAt)
   };
   return { ok: true, entry };
 }
@@ -11350,6 +11376,108 @@ function aggregate(entries, kind) {
 </script>
 <script>"use strict";
 
+// JSON exported from Settings and JSON passed to WT SAVE have the same schema.
+function wtMakeSnapshot() {
+  return {
+    app: 'work-tracker',
+    schemaVersion: SCHEMA_VERSION,
+    exportedAt: new Date().toISOString(),
+    count: entries.length,
+    entries,
+    settings,
+    trash: entries.filter(entry => entry.deletedAt).map(entry => entry.id)
+  };
+}
+
+function readBackupSettings(raw) {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
+    throw Error('Повреждены настройки резервной копии.');
+  }
+  const defaults = defaultSettings();
+  const result = { ...defaults };
+  const choices = {
+    theme: ['light', 'dark', 'system'],
+    weekStart: ['mon', 'sun'],
+    currency: Object.keys(WT_CURRENCY_SYMBOLS),
+    salaryPeriodUnit: ['all', 'day', 'week', 'month', 'year'],
+    backupReminderDays: [0, 7, 14, 30],
+    autoCleanTrashDays: [0, 1, 3, 7, 14, 30]
+  };
+  for (const key of Object.keys(defaults)) {
+    if (!Object.hasOwn(raw, key)) continue;
+    const value = raw[key];
+    let valid = typeof value === typeof defaults[key];
+    if (choices[key]) valid = choices[key].includes(value);
+    else if (key === 'defaultStart' || key === 'defaultEnd') {
+      valid = typeof value === 'string' && (!value || parseTimeToMinutes(value) !== null);
+      if (valid && value) {
+        result[key] = value.trim().padStart(5, '0');
+        continue;
+      }
+    } else if (key === 'hourlyRate' || key === 'orderPrice') {
+      valid = Number.isFinite(value) && value >= 0 && value <= 10000000;
+    } else if (key === 'workDaysPerWeek') {
+      valid = Number.isInteger(value) && value >= 1 && value <= 7;
+    } else if (key === 'lastBackupAt') {
+      valid = value === null || (Number.isFinite(value) && value >= 0);
+    } else if (key === 'earningsColorThresholds') {
+      valid = Array.isArray(value) && [4, 5].includes(value.length) &&
+        value.every((n, i) => Number.isFinite(n) && n >= 0 && (!i || n > value[i - 1]));
+    } else if (key === 'salaryRarityThresholds') {
+      valid = value && typeof value === 'object' && !Array.isArray(value) &&
+        ['week', 'month', 'year'].every(unit => {
+          const tiers = value[unit];
+          return tiers == null || (Array.isArray(tiers) && tiers.length === 5 && wtRarityOverridesValid(tiers));
+        });
+    }
+    if (!valid) throw Error('Некорректная настройка «' + key + '».');
+    result[key] = value;
+  }
+  return result;
+}
+
+function readBackup(data, { allowEmpty = false } = {}) {
+  // Early exports were bare arrays. Their settings belong to the receiving journal.
+  const source = Array.isArray(data) ? { entries: data } : data;
+  if (!Array.isArray(source?.entries) || (source.app != null && source.app !== 'work-tracker')) {
+    throw Error('Ожидается резервная копия Work Tracker или массив записей.');
+  }
+  if (source.schemaVersion != null && ![1, SCHEMA_VERSION].includes(source.schemaVersion)) {
+    throw Error('Эта версия резервной копии не поддерживается.');
+  }
+  if (source.count != null && source.count !== source.entries.length) {
+    throw Error('Количество записей не совпадает с указанным в копии.');
+  }
+  const restoredSettings = source.settings == null ? null : readBackupSettings(source.settings);
+  if (!allowEmpty && !source.entries.length && !(source.app === 'work-tracker' && restoredSettings && source.count === 0)) {
+    throw Error('В файле нет записей для импорта.');
+  }
+  const ids = new Set();
+  const trash = source.trash ?? [];
+  if (!Array.isArray(trash)) throw Error('Повреждён список корзины.');
+  const deleted = new Set(trash);
+  const items = source.entries.map((raw, index) => {
+    const result = validateEntry(raw);
+    if (!result.ok) throw Error('Запись №' + (index + 1) + '. ' + result.error);
+    const item = result.entry;
+    if (ids.has(item.id)) throw Error('Повторяющийся идентификатор записи №' + (index + 1) + '.');
+    ids.add(item.id);
+    if (deleted.has(item.id) && !item.deletedAt) item.deletedAt = item.updatedAt || Date.now();
+    return item;
+  });
+  if (trash.some(id => !ids.has(id))) throw Error('В корзине есть неизвестные записи.');
+  return { entries: items, settings: restoredSettings };
+}
+
+function freezeLegacyRates(items, preferences) {
+  const snapshot = wtCompensationSnapshot(preferences);
+  const legacy = items.filter(item => !item.compensation);
+  for (const item of legacy) item.compensation = { ...snapshot };
+  return legacy;
+}
+</script>
+<script>"use strict";
+
 // ===== Хранилище (storage.js) =====
 // storage.js
 // Слой хранения. Основное хранилище — IndexedDB (живёт отдельно от обычных cookies/кэша
@@ -11412,47 +11540,26 @@ async function idb_getAllEntries() {
   });
 }
 
-async function idb_putEntry(entry) {
+// All requests, including clearing a journal and restoring settings, commit together.
+async function idbWrite({ items, remove, preferences, replace }) {
   const db = await openDb();
   return new Promise((resolve, reject) => {
-    const t = tx(db, [STORE_ENTRIES], 'readwrite');
-    t.objectStore(STORE_ENTRIES).put(entry);
-    t.oncomplete = () => resolve(entry);
-    t.onerror = () => reject(t.error);
-    t.onabort = () => reject(t.error || new Error('Транзакция сохранения отменена'));
-  });
-}
-
-async function idb_putEntries(entries) {
-  if (entries.length === 0) return;
-  const db = await openDb();
-  return new Promise((resolve, reject) => {
-    const t = tx(db, [STORE_ENTRIES], 'readwrite');
-    const store = t.objectStore(STORE_ENTRIES);
-    for (const e of entries) store.put(e);
-    t.oncomplete = () => resolve();
-    t.onerror = () => reject(t.error);
-    t.onabort = () => reject(t.error || new Error('Транзакция сохранения отменена'));
-  });
-}
-
-async function idb_deleteEntryHard(id) {
-  const db = await openDb();
-  return new Promise((resolve, reject) => {
-    const t = tx(db, [STORE_ENTRIES], 'readwrite');
-    t.objectStore(STORE_ENTRIES).delete(id);
-    t.oncomplete = () => resolve();
-    t.onerror = () => reject(t.error);
-  });
-}
-
-async function idb_clearAllEntries() {
-  const db = await openDb();
-  return new Promise((resolve, reject) => {
-    const t = tx(db, [STORE_ENTRIES], 'readwrite');
-    t.objectStore(STORE_ENTRIES).clear();
-    t.oncomplete = () => resolve();
-    t.onerror = () => reject(t.error);
+    const transaction = db.transaction([STORE_ENTRIES, STORE_SETTINGS], 'readwrite');
+    transaction.oncomplete = () => resolve();
+    transaction.onabort = () => reject(transaction.error || Error('Запись отменена'));
+    try {
+      const store = transaction.objectStore(STORE_ENTRIES);
+      if (replace) store.clear();
+      for (const id of remove) store.delete(id);
+      for (const item of items) store.put(item);
+      if (preferences) {
+        transaction.objectStore(STORE_SETTINGS).put({ key: 'main', value: preferences });
+      }
+    } catch (error) {
+      // A synchronous error (e.g. DataCloneError) does not abort earlier requests.
+      transaction.abort();
+      reject(error);
+    }
   });
 }
 
@@ -11463,16 +11570,6 @@ async function idb_getSettings() {
     const req = t.objectStore(STORE_SETTINGS).get('main');
     req.onsuccess = () => resolve(req.result ? req.result.value : null);
     req.onerror = () => reject(req.error);
-  });
-}
-
-async function idb_saveSettings(value) {
-  const db = await openDb();
-  return new Promise((resolve, reject) => {
-    const t = tx(db, [STORE_SETTINGS], 'readwrite');
-    t.objectStore(STORE_SETTINGS).put({ key: 'main', value });
-    t.oncomplete = () => resolve();
-    t.onerror = () => reject(t.error);
   });
 }
 
@@ -11501,6 +11598,8 @@ function mirrorSave(entries) {
   try {
     localStorage.setItem(MIRROR_KEY, JSON.stringify({ savedAt: Date.now(), entries }));
   } catch (e) {
+    // Never offer a stale copy after a successful replacement or permanent deletion.
+    try { localStorage.removeItem(MIRROR_KEY); } catch { /* Storage is unavailable. */ }
     console.warn('Не удалось сохранить зеркало в localStorage (не критично, основное хранилище — IndexedDB)', e);
   }
 }
@@ -11513,10 +11612,6 @@ function mirrorRead() {
   } catch (e) {
     return null;
   }
-}
-
-function mirrorClear() {
-  try { localStorage.removeItem(MIRROR_KEY); } catch (e) { /* ignore */ }
 }
 
 /** Запрос постоянного (persistent) хранилища у браузера, чтобы снизить риск автоочистки при нехватке места. */
@@ -11591,60 +11686,29 @@ async function getAllEntries() {
   if (mode === 'localstorage') return fallbackReadAll().entries;
   return [];
 }
-async function putEntry(entry) {
+async function writeChanges({ items = [], remove = [], preferences = null, replace = false }) {
+  // A file opened with WT Open has its own draft and must not overwrite the web journal.
+  if (wtFileWasPassed) return;
   const mode = await getStorageMode();
-  if (mode === 'indexeddb') return idb_putEntry(entry);
+  if (mode === 'indexeddb') return idbWrite({ items, remove, preferences, replace });
   if (mode === 'localstorage') {
-    fallbackUpdate(s => {
-      const i = s.entries.findIndex(e => e.id === entry.id);
-      if (i >= 0) s.entries[i] = entry;
-      else s.entries.push(entry);
-    });
-    return entry;
-  }
-  if (wtFileWasPassed) return entry; // Файл JSON — отдельное постоянное хранилище
-  throw new Error('Постоянное хранилище недоступно — сохраните JSON-бэкап');
-}
-async function putEntries(items) {
-  const mode = await getStorageMode();
-  if (mode === 'indexeddb') return idb_putEntries(items);
-  if (mode === 'localstorage') {
-    fallbackUpdate(s => {
-      const byId = new Map(s.entries.map(e => [e.id, e]));
-      for (const e of items) byId.set(e.id, e);
-      s.entries = [...byId.values()];
+    fallbackUpdate(snapshot => {
+      const byId = new Map(replace ? [] : snapshot.entries.map(item => [item.id, item]));
+      for (const id of remove) byId.delete(id);
+      for (const item of items) byId.set(item.id, item);
+      snapshot.entries = [...byId.values()];
+      if (preferences) snapshot.settings = preferences;
     });
     return;
   }
-  if (wtFileWasPassed) return;
-  throw new Error('Постоянное хранилище недоступно — сохраните JSON-бэкап');
+  throw Error('Постоянное хранилище недоступно');
 }
-async function deleteEntryHard(id) {
-  const mode = await getStorageMode();
-  if (mode === 'indexeddb') return idb_deleteEntryHard(id);
-  if (mode === 'localstorage') return fallbackUpdate(s => { s.entries = s.entries.filter(e => e.id !== id); });
-  if (wtFileWasPassed) return;
-  throw new Error('Постоянное хранилище недоступно');
-}
-async function clearAllEntries() {
-  const mode = await getStorageMode();
-  if (mode === 'indexeddb') return idb_clearAllEntries();
-  if (mode === 'localstorage') return fallbackUpdate(s => { s.entries = []; });
-  if (wtFileWasPassed) return;
-  throw new Error('Постоянное хранилище недоступно');
-}
+
 async function getSettings() {
   const mode = await getStorageMode();
   if (mode === 'indexeddb') return idb_getSettings();
   if (mode === 'localstorage') return fallbackReadAll().settings;
   return null;
-}
-async function saveSettings(value) {
-  const mode = await getStorageMode();
-  if (mode === 'indexeddb') return idb_saveSettings(value);
-  if (mode === 'localstorage') return fallbackUpdate(s => { s.settings = value; });
-  if (wtFileWasPassed) return; // Настройки войдут в JSON
-  throw new Error('Настройки не сохраняются: хранилище недоступно');
 }
 async function getMeta(key) {
   const mode = await getStorageMode();
@@ -11663,9 +11727,8 @@ async function setMeta(key, value) {
 
 function setSaveIndicator(state) {
   const errorBanner=$('saveErrorBanner');
-  if(wtFileWasPassed){
-    wtSetFileStatus('',wtFileDirty?'dirty':wtFileSavingIntent?'':'ok');
-    if(errorBanner)errorBanner.style.display='none';
+  if (wtFileWasPassed) {
+    wtSetFileStatus(wtFileSavingIntent ? 'sent' : wtFileDirty ? 'dirty' : 'ok');
     return;
   }
   const el=$('saveIndicator');
@@ -11686,38 +11749,71 @@ function setSaveIndicator(state) {
   }
 }
 
-// ---------- Сохранение записи (атомарно через storage.js, UI обновляется только после успеха) ----------
+// Edits are visible immediately. Keep a separate committed copy for rollback.
+// A rejected older write must never undo a newer edit to the same entry.
+let committedEntries = new Map();
+let committedSettings;
+let writeQueue = Promise.resolve();
+const pendingEntries = new Map();
 
-async function persistEntry(entry) {
-  wtMarkFileDirty();
-  setSaveIndicator('saving');
-  try {
-    await putEntry(entry);
-    mirrorSave(entries);
-    setSaveIndicator('ok');
-    wtMarkFileDirty();
-    return true;
-  } catch (e) {
-    console.error('Ошибка сохранения записи', e);
-    setSaveIndicator('error');
-    return false;
-  }
+function rememberCommittedState() {
+  committedEntries = new Map(entries.map(item => [item.id, structuredClone(item)]));
+  committedSettings = structuredClone(settings);
 }
 
-async function persistEntries(list) {
-  wtMarkFileDirty();
-  setSaveIndicator('saving');
-  try {
-    await putEntries(list);
-    mirrorSave(entries);
-    setSaveIndicator('ok');
+function queueWrite(operation) {
+  const result = writeQueue.then(operation);
+  writeQueue = result.catch(() => {});
+  return result;
+}
+
+function persistEntry(entry) {
+  return persistEntries([entry]);
+}
+
+function persistEntries(list) {
+  const items = structuredClone(list);
+  for (const item of items) pendingEntries.set(item.id, item);
+  return queueWrite(async () => {
+    setSaveIndicator('saving');
+    try {
+      await writeChanges({ items });
+      for (const item of items) committedEntries.set(item.id, item);
+      if (!wtFileWasPassed) mirrorSave([...committedEntries.values()]);
+      wtMarkFileDirty();
+      setSaveIndicator('ok');
+      return true;
+    } catch (error) {
+      console.error('Ошибка записи', error);
+      if (await getStorageMode() !== 'memory') {
+        const rollback = new Set(items.filter(item => pendingEntries.get(item.id) === item).map(item => item.id));
+        entries = entries.flatMap(item => {
+          if (!rollback.has(item.id)) return [item];
+          const previous = committedEntries.get(item.id);
+          return previous ? [structuredClone(previous)] : [];
+        });
+        renderAll();
+      }
+      setSaveIndicator('error');
+      return false;
+    } finally {
+      for (const item of items) {
+        if (pendingEntries.get(item.id) === item) pendingEntries.delete(item.id);
+      }
+    }
+  });
+}
+
+function removeStoredEntries(ids) {
+  return queueWrite(async () => {
+    await writeChanges({ remove: ids });
+    const removed = new Set(ids);
+    entries = entries.filter(item => !removed.has(item.id));
+    for (const id of ids) committedEntries.delete(id);
+    if (!wtFileWasPassed) mirrorSave([...committedEntries.values()]);
     wtMarkFileDirty();
-    return true;
-  } catch (e) {
-    console.error('Ошибка сохранения записей', e);
-    setSaveIndicator('error');
-    return false;
-  }
+    setSaveIndicator('ok');
+  });
 }
 
 // ---------- Загрузка данных при старте + самовосстановление ----------
@@ -11741,9 +11837,14 @@ async function loadInitialData() {
         text: `В локальном зеркале браузера найдено записей: ${mirror.entries.length}. Восстановить их в основное хранилище?`,
         confirmLabel: 'Восстановить',
         onConfirm: async () => {
-          const migrated = mirror.entries.map(migrateEntry).filter(Boolean);
+          const migrated = mirror.entries.map(migrateEntry);
+          if (migrated.some(item => !item)) {
+            showToast('Не удалось восстановить повреждённую копию.', 'error');
+            return;
+          }
+          freezeLegacyRates(migrated, settings);
+          if (!await persistEntries(migrated)) return;
           entries = migrated;
-          await persistEntries(migrated);
           renderAll();
         }
       });
@@ -11767,17 +11868,28 @@ async function safeGetSettings() {
   }
 }
 
-async function persistSettings() {
-  wtSettingsRevision++;
-  wtMarkFileDirty();
-  try {
-    await saveSettings(settings);
-    wtMarkFileDirty();
-  } catch (e) {
-    console.warn('Не удалось сохранить настройки', e);
-  }
+function persistSettings() {
+  const revision = ++wtSettingsRevision;
+  const preferences = structuredClone(settings);
+  return queueWrite(async () => {
+    try {
+      await writeChanges({ preferences });
+      committedSettings = preferences;
+      wtMarkFileDirty();
+      setSaveIndicator('ok');
+      return true;
+    } catch (error) {
+      console.error('Ошибка сохранения настроек', error);
+      if (revision === wtSettingsRevision && await getStorageMode() !== 'memory') {
+        settings = structuredClone(committedSettings);
+        applyTheme();
+        renderAll();
+      }
+      setSaveIndicator('error');
+      return false;
+    }
+  });
 }
-
 </script>
 <script>"use strict";
 
@@ -13646,7 +13758,14 @@ async function createAndSaveEntry(dateVal, reuseId=null) {
   else entries.push(entry);
   const ok=await persistEntry(entry);
   if(!ok){
-    showToast('Не удалось записать в хранилище. Сделай JSON-бэкап прямо сейчас.','error');
+    if (await getStorageMode() === 'memory') {
+      resetAddForm(dateVal, { keepMode: true });
+      renderAll();
+      showToast('Запись осталась в памяти. Сохрани копию JSON до закрытия страницы.', 'error');
+      return;
+    }
+    showToast('Не удалось сохранить запись. Проверь хранилище и повтори попытку.', 'error');
+    return;
   }else{
     wtShowAddConfirmation();
   }
@@ -14372,9 +14491,9 @@ async function handleSoftDelete(id) {
       entry.updatedAt=now;
       expandedEntryIds.delete(entry.id);
     }
-    const results=await Promise.all(toDelete.map(entry=>persistEntry(entry)));
-    if(results.some(ok=>!ok)){
-      showToast('Не удалось сохранить удаление. Сохрани резервную копию JSON.','error');
+    if (!await persistEntries(toDelete)) {
+      showToast('Не удалось сохранить удаление.', 'error');
+      return;
     }
     wtExpandedDayGroups.delete(date);
     updateMonthFilterOptions();renderMain();
@@ -14386,7 +14505,7 @@ async function handleSoftDelete(id) {
   if(!entry||entry.deletedAt)return;
   entry.deletedAt=Date.now();entry.updatedAt=Date.now();
   expandedEntryIds.delete(id);
-  await persistEntry(entry);
+  if (!await persistEntry(entry)) return;
   updateMonthFilterOptions();renderMain();
   if(currentView==='periods')wtRenderCurrentPeriod();
   showUndoDelete(id);
@@ -14411,13 +14530,11 @@ function hardDeleteFromTrash(id) {
     confirmLabel: 'Удалить навсегда',
     danger: true,
     onConfirm: async () => {
-      entries = entries.filter((e) => e.id !== id);
       try {
-        await deleteEntryHard(id);
-        wtMarkFileDirty();
-        mirrorSave(entries);
+        await removeStoredEntries([id]);
       } catch (e) {
         showToast('Не удалось удалить запись из хранилища.', 'error');
+        return;
       }
       showTrashSheet();
     }
@@ -14433,23 +14550,16 @@ function emptyEntireTrash(){
     confirmLabel:`Удалить все (${ids.length})`,
     danger:true,
     onConfirm:async()=>{
-      let removed=0;
       hideUndoDelete();
-      // Удаляем только те записи, которые удалось удалить из основного хранилища.
-      for(const id of ids){
-        try{
-          await deleteEntryHard(id);
-          entries=entries.filter(e=>e.id!==id);
-          removed++;
-        }catch(e){console.error('Не удалось очистить корзину',e);}
+      try {
+        await removeStoredEntries(ids);
+      } catch {
+        showToast('Не удалось очистить корзину.', 'error');
+        return;
       }
-      if(removed){
-        mirrorSave(entries);
-        wtMarkFileDirty();
-        renderAll();
-      }
+      renderAll();
       showTrashSheet();
-      showNotice(removed===ids.length?`Корзина очищена · ${removed}`:`Удалено ${removed} из ${ids.length}`,removed===ids.length?'success':'warning');
+      showNotice('Корзина очищена — ' + ids.length);
     }
   });
 }
@@ -14897,6 +15007,10 @@ async function fillCurrentMonth() {
   const year = now.getFullYear();
   const month = now.getMonth();
   const totalDays = new Date(year, month + 1, 0).getDate();
+  if (!getMinutesWorked(settings.defaultStart, settings.defaultEnd)) {
+    showToast('Проверь начало и конец смены в настройках.', 'error');
+    return;
+  }
   const existingDates = new Set(activeEntries().map((e) => e.date));
   const toAdd = [];
 
@@ -14914,6 +15028,7 @@ async function fillCurrentMonth() {
       hasOrder: false,
       orderCount: 0,
       notes: weekend ? 'Выходной' : '',
+      compensation: wtCompensationSnapshot(),
       createdAt: now2,
       updatedAt: now2,
       deletedAt: null
@@ -14945,7 +15060,7 @@ async function addSampleData() {
     { date: `${y}-${m}-02`, start: '10:00', end: '19:30', hasOrder: true, orderCount: 1, notes: 'Пример: заказ №103' },
     { date: `${y}-${m}-03`, start: '09:00', end: '17:00', hasOrder: false, orderCount: 0, notes: 'Пример: смена без заказов' }
   ].map((s) => ({
-    id: generateId(), schemaVersion: SCHEMA_VERSION, createdAt: now, updatedAt: now, deletedAt: null, ...s
+    id: generateId(), schemaVersion: SCHEMA_VERSION, createdAt: now, updatedAt: now, deletedAt: null, compensation: wtCompensationSnapshot(), ...s
   }));
 
   entries.push(...samples);
@@ -14969,30 +15084,20 @@ function handleClearAll() {
     danger: true,
     requireTypedWord: 'УДАЛИТЬ',
     onConfirm: async () => {
-      exportJson(); // автоматический бэкап перед массовым действием
+      if (!await exportJson()) return;
       const now = Date.now();
       const toUpdate = activeEntries().map((e) => ({ ...e, deletedAt: now, updatedAt: now }));
       for (const u of toUpdate) {
         const idx = entries.findIndex((e) => e.id === u.id);
         if (idx >= 0) entries[idx] = u;
       }
-      await persistEntries(toUpdate);
+      if (!await persistEntries(toUpdate)) return;
       updateMonthFilterOptions();
       renderMain();
       showToast('Все записи перемещены в корзину. Их можно восстановить в разделе «Настройки → Корзина».');
     }
   });
 }
-
-/** Полная и необратимая очистка — только из корзины, не используется напрямую из журнала. */
-async function purgeDatabaseCompletely() {
-  entries = [];
-  await dbClearAllEntries();
-  mirrorClear();
-  updateMonthFilterOptions();
-  renderMain();
-}
-void purgeDatabaseCompletely; // зарезервировано на будущее; не вызывается без явного UI-действия пользователя
 
 // ---------- Экспорт JSON / CSV ----------
 
@@ -15006,17 +15111,8 @@ function triggerDownload(blob, filename) {
   setTimeout(() => URL.revokeObjectURL(link.href), 30000);
 }
 
-async function exportJson() {
-  const payload = {
-    app: 'work-tracker',
-    schemaVersion: SCHEMA_VERSION,
-    exportedAt: new Date().toISOString(),
-    count: entries.length,
-    entries,
-    settings,
-    trash: trashEntries().map((e) => e.id)
-  };
-  const json = JSON.stringify(payload, null, 2);
+async function exportJson({ recordBackup = true } = {}) {
+  const json = JSON.stringify(wtMakeSnapshot(), null, 2);
   const filename = `backup_work_tracker_${formatDateLocal(new Date())}.json`;
   const blob = new Blob([json], { type: 'application/json;charset=utf-8;' });
 
@@ -15042,7 +15138,7 @@ async function exportJson() {
     triggerDownload(blob, filename);
     exported = true; // запуск скачивания, но не подтверждение записи на диск
   }
-  if (exported) {
+  if (exported && recordBackup) {
     settings.lastBackupAt = Date.now();
     await persistSettings();
     maybeShowBackupReminder();
@@ -15055,113 +15151,6 @@ function exportCsv() {
   const csv = buildCsv(entries);
   const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
   triggerDownload(blob, `Смены_и_заказы_${formatDateLocal(new Date())}.csv`);
-}
-
-// ---------- Импорт JSON (с валидацией, предпросмотром и выбором режима) ----------
-
-function parseImportFile(file) {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = (evt) => {
-      try { resolve(JSON.parse(evt.target.result)); }
-      catch (e) { reject(new Error('Файл повреждён или это не корректный JSON.')); }
-    };
-    reader.onerror = () => reject(new Error('Не удалось прочитать файл.'));
-    reader.readAsText(file);
-  });
-}
-
-async function handleImportFile(file) {
-  let parsed;
-  try {
-    parsed = await parseImportFile(file);
-  } catch (e) {
-    showToast(e.message, 'error');
-    return;
-  }
-
-  const rawList = Array.isArray(parsed) ? parsed : Array.isArray(parsed?.entries) ? parsed.entries : null;
-  if (!rawList) {
-    showToast('Формат файла не распознан: ожидался массив записей или объект с полем "entries".', 'error');
-    return;
-  }
-
-  const validEntries = [];
-  let invalidCount = 0;
-  for (const raw of rawList) {
-    const res = validateEntry(raw);
-    if (res.ok) validEntries.push(res.entry);
-    else invalidCount += 1;
-  }
-
-  if (validEntries.length === 0) {
-    showToast('В файле не найдено ни одной корректной записи. Текущие данные не изменены.', 'error');
-    return;
-  }
-
-  const existingById = new Map(entries.map((e) => [e.id, e]));
-  let newCount = 0, updatedCount = 0;
-  for (const v of validEntries) {
-    const existing = existingById.get(v.id);
-    if (!existing) newCount += 1;
-    else if ((v.updatedAt || 0) !== (existing.updatedAt || 0)) updatedCount += 1;
-  }
-
-  showImportPreviewSheet({ validEntries, invalidCount, newCount, updatedCount });
-}
-
-function showImportPreviewSheet({ validEntries, invalidCount, newCount, updatedCount }) {
-  const overlay = document.createElement('div');
-  overlay.className = 'modal-overlay';
-  overlay.innerHTML = `
-    <div class="modal-content">
-      <div class="sheet-title">Предпросмотр импорта</div>
-      <p class="sheet-text">Найдено корректных записей: ${validEntries.length}${invalidCount ? ` (отклонено как некорректные: ${invalidCount})` : ''}.</p>
-      <p class="sheet-text">Новых: ${newCount}. Потенциально изменённых (конфликт по id): ${updatedCount}.</p>
-      <button type="button" class="modal-item-btn" id="importMergeBtn">🔀 Объединить с текущими данными</button>
-      <button type="button" class="modal-item-btn danger" id="importReplaceBtn">♻️ Заменить все текущие данные</button>
-      <button type="button" class="modal-item-btn" id="importCancelBtn">Отмена</button>
-    </div>`;
-  wtPresentSheet(overlay);
-
-  overlay.querySelector('#importMergeBtn').addEventListener('click', async () => {
-    closeSheet();
-    // Слияние без дублей по id; конфликт решается по более свежему updatedAt.
-    const map = new Map(entries.map((e) => [e.id, e]));
-    for (const v of validEntries) {
-      const existing = map.get(v.id);
-      if (!existing || (v.updatedAt || 0) >= (existing.updatedAt || 0)) map.set(v.id, v);
-    }
-    entries = [...map.values()];
-    const ok = await persistEntries(entries);
-    updateMonthFilterOptions();
-    renderMain();
-    showToast(ok ? 'Данные объединены.' : 'Объединение выполнено, но при сохранении произошла ошибка — проверьте журнал.', ok ? 'info' : 'error');
-  });
-
-  overlay.querySelector('#importReplaceBtn').addEventListener('click', () => {
-    showConfirm({
-      title: 'Заменить все данные?',
-      text: 'Перед заменой текущие данные будут автоматически сохранены в файл бэкапа. После подтверждения все текущие записи будут заменены импортированными.',
-      confirmLabel: 'Заменить',
-      danger: true,
-      onConfirm: async () => {
-        if (!(await exportJson())) {
-          showToast('Замена отменена: резервная копия не была экспортирована.', 'error');
-          return;
-        }
-        await dbClearAllEntries();
-        entries = validEntries;
-        const ok = await persistEntries(entries);
-        updateMonthFilterOptions();
-        renderMain();
-        showToast(ok ? 'Данные заменены импортированными.' : 'Замена выполнена, но при сохранении произошла ошибка.', ok ? 'info' : 'error');
-      }
-    });
-  });
-
-  overlay.querySelector('#importCancelBtn').addEventListener('click', closeSheet);
-  overlay.addEventListener('click', (e) => { if (e.target === overlay) closeSheet(); });
 }
 
 // ---------- Настройки ----------
@@ -15242,14 +15231,133 @@ async function autoCleanTrashIfNeeded() {
   const now = Date.now();
   const toHardDelete = trashEntries().filter((e) => (now - (e.deletedAt || 0)) > thresholdMs);
   if (toHardDelete.length === 0) return;
-  for (const e of toHardDelete) {
-    entries = entries.filter((x) => x.id !== e.id);
-    try { await deleteEntryHard(e.id); } catch (err) { /* не критично, попробуем в следующий раз */ }
+  try {
+    await removeStoredEntries(toHardDelete.map(entry => entry.id));
+    renderAll();
+  } catch (error) {
+    console.error('Ошибка автоочистки', error);
+    showNotice('Не удалось очистить корзину. Записи сохранены.', 'error');
   }
-  mirrorSave(entries);
-  wtMarkFileDirty();
+}
+</script>
+<script>"use strict";
+
+async function handleImportFile(file) {
+  try {
+    const text = await file.text();
+    const backup = readBackup(JSON.parse(text));
+    showImportPreviewSheet(backup);
+  } catch (error) {
+    const reason = error instanceof SyntaxError ? 'Файл содержит некорректный JSON.' : error.message;
+    showToast(reason + ' Импорт отменён.', 'error');
+  }
 }
 
+function mergeBackup(current, incoming) {
+  const byId = new Map(current.map(item => [item.id, item]));
+  const changes = [];
+  for (const item of incoming) {
+    const existing = byId.get(item.id);
+    if (!existing || item.updatedAt > existing.updatedAt) changes.push(item);
+  }
+  return changes;
+}
+
+let importInProgress = false;
+
+async function applyBackup(backup, replace) {
+  if (importInProgress) return;
+  importInProgress = true;
+  document.body.inert = true;
+  try {
+    await writeQueue;
+    if (replace && !await exportJson({ recordBackup: false })) {
+      showToast('Замена отменена. Предыдущая копия не экспортирована.', 'error');
+      return;
+    }
+    const preferences = replace ? backup.settings : null;
+    const items = replace ? backup.entries : mergeBackup(entries, backup.entries);
+    if (!replace && !items.length) {
+      showToast('Новых записей и обновлений нет.');
+      return;
+    }
+    freezeLegacyRates(items, backup.settings ?? settings);
+    await queueWrite(async () => {
+      await writeChanges({ items, preferences, replace });
+      if (replace) {
+        entries = items;
+      } else {
+        const merged = new Map(entries.map(item => [item.id, item]));
+        for (const item of items) merged.set(item.id, item);
+        entries = [...merged.values()];
+      }
+      if (preferences) {
+        settings = preferences;
+        wtSettingsRevision++;
+        wtSalaryOffset = 0;
+      }
+      rememberCommittedState();
+      if (!wtFileWasPassed) mirrorSave(entries);
+      wtMarkFileDirty();
+      setSaveIndicator('ok');
+    });
+  } catch (error) {
+    console.error('Ошибка импорта', error);
+    showToast('Не удалось импортировать копию. Прежние данные сохранены.', 'error');
+    return;
+  } finally {
+    importInProgress = false;
+    document.body.inert = false;
+  }
+
+  hideUndoDelete();
+  if (replace) {
+    expandedEntryIds.clear();
+    wtExpandedDayGroups.clear();
+    wtExpandedPeriods.clear();
+    $('monthFilterSelect').value = 'all';
+    applyTheme();
+    resetAddForm();
+  }
+  renderAll();
+  maybeShowBackupReminder();
+  const result = replace ? 'Резервная копия восстановлена.' : 'Записи объединены.';
+  showToast(result + (wtFileWasPassed ? ' Нажми «Сохранить» для передачи в WT SAVE.' : ''));
+}
+
+function showImportPreviewSheet(backup) {
+  const overlay = document.createElement('div');
+  overlay.className = 'modal-overlay';
+  const changes = mergeBackup(entries, backup.entries);
+  const deleted = backup.entries.filter(item => item.deletedAt).length;
+  const scope = backup.settings ? 'записи, корзину и настройки' : 'записи и корзину';
+  overlay.innerHTML = `
+    <div class="modal-content">
+      <div class="sheet-title">Предпросмотр импорта</div>
+      <p class="sheet-text">Всего записей: ${backup.entries.length}, из них в корзине: ${deleted}.</p>
+      <p class="sheet-text">При объединении добавятся новые и более свежие записи (${changes.length}). Текущие настройки сохранятся.</p>
+      <button type="button" class="modal-item-btn" id="importMergeBtn">Объединить записи</button>
+      <button type="button" class="modal-item-btn danger" id="importReplaceBtn">Заменить ${scope}</button>
+      <button type="button" class="modal-item-btn" id="importCancelBtn">Отмена</button>
+    </div>`;
+  wtPresentSheet(overlay);
+  overlay.querySelector('#importMergeBtn').addEventListener('click', () => {
+    closeSheet();
+    applyBackup(backup, false);
+  });
+  overlay.querySelector('#importReplaceBtn').addEventListener('click', () => {
+    showConfirm({
+      title: 'Восстановить копию?',
+      text: 'Приложение предложит сохранить текущую копию, затем заменит ' + scope +
+        '. В загружаемой копии записей: ' + backup.entries.length + '.',
+      confirmLabel: 'Восстановить',
+      danger: true,
+      onConfirm: () => applyBackup(backup, true)
+    });
+  });
+  overlay.querySelector('#importCancelBtn').addEventListener('click', closeSheet);
+  overlay.addEventListener('click', event => { if (event.target === overlay) closeSheet(); });
+}
 </script>
 <script>"use strict";
 
@@ -15402,7 +15510,8 @@ function bindEvents() {
   $('qtyMinusBtn').addEventListener('click', () => adjustQty(-1));
   $('qtyPlusBtn').addEventListener('click', () => adjustQty(1));
   $('addEntryBtn').addEventListener('click', handleAddEntry);
-  $('wtSaveShortcutBtn').addEventListener('click', wtSaveThroughShortcuts);
+  const useShortcuts = wtFileWasPassed || location.protocol === 'file:';
+  $('wtSaveShortcutBtn').addEventListener('click', useShortcuts ? wtSaveThroughShortcuts : exportJson);
   $('undoDeleteBtn').addEventListener('click', async()=>{
     const ids=Array.isArray(lastUndoneId)?[...lastUndoneId]:[lastUndoneId];
     hideUndoDelete();
@@ -15410,7 +15519,7 @@ function bindEvents() {
     if(!selected.length)return;
     const now=Date.now();
     selected.forEach(entry=>{entry.deletedAt=null;entry.updatedAt=now;});
-    await Promise.all(selected.map(persistEntry));
+    await persistEntries(selected);
     updateMonthFilterOptions();renderAll();
   });
   $('monthFilterSelect').addEventListener('change', renderMain);
@@ -15610,7 +15719,7 @@ function bindEvents() {
     if(currentView==='periods')wtRenderCurrentPeriod();
   });
   $('backupReminderSelect').addEventListener('change', async (e) => { settings.backupReminderDays = Number(e.target.value); await persistSettings(); maybeShowBackupReminder(); });
-  $('autoCleanTrashSelect').addEventListener('change', async (e) => { settings.autoCleanTrashDays = Number(e.target.value); await persistSettings(); await autoCleanTrashIfNeeded(); renderSettings(); });
+  $('autoCleanTrashSelect').addEventListener('change', async (e) => { settings.autoCleanTrashDays = Number(e.target.value); if (await persistSettings()) await autoCleanTrashIfNeeded(); renderSettings(); });
 }
 
 function shiftTimeBy30(value, delta, fallback) {
@@ -15665,25 +15774,38 @@ function renderAll() {
 }
 
 async function init() {
-  bindEvents();
-  resetAddForm();
   setSaveIndicator('saving');
-  await loadInitialData();
-  const wtSeed=wtGetSeed();
-  let wtRestoredDraft = false;
-  if (wtSeed) {
-    const draft=wtReadDraft();
-    const source=draft?draft.snapshot:wtSeed;
-    entries=source.entries.map(migrateEntry).filter(Boolean);
-    settings={...defaultSettings(), ...(source.settings && typeof source.settings==='object'?source.settings:{})};
-    wtRestoredDraft=!!draft;
-    wtFileDirty=!!draft?.dirty;
-    wtFileSavingIntent=!!draft?.pendingSave;
-    wtLastConfirmedAt=Number(draft?.confirmedAt)||0;
-    applyTheme();
-    resetAddForm();
-    wtFileWasPassed=true;
+  let wtSeed;
+  try {
+    wtSeed = wtGetSeed();
+    if (wtSeed) {
+      let source = readBackup(wtSeed, { allowEmpty: true });
+      const draft = wtReadDraft();
+      if (draft) {
+        try {
+          source = readBackup(draft.snapshot);
+          wtFileDirty = Boolean(draft.dirty);
+          wtFileSavingIntent = Boolean(draft.pendingSave);
+        } catch {
+          showNotice('Черновик повреждён. Загружен исходный JSON.', 'error');
+        }
+      }
+      entries = source.entries;
+      settings = source.settings ?? defaultSettings();
+      wtFileWasPassed = true;
+      applyTheme();
+    } else {
+      await loadInitialData();
+    }
+  } catch (error) {
+    console.error('Ошибка инициализации', error);
+    setSaveIndicator('error');
+    $('saveErrorBanner').textContent = 'Не удалось прочитать данные. Проверь файл и открой его заново.';
+    $('wtSaveShortcutBtn').disabled = true;
+    return;
   }
+  rememberCommittedState();
+  resetAddForm();
   const mode = await getStorageMode();
   setSaveIndicator(storageHealthy && mode !== 'memory' ? 'ok' : 'error');
   if ((location.protocol === 'file:' || mode !== 'indexeddb') && !wtSeed) {
@@ -15697,13 +15819,12 @@ async function init() {
   }
   // Legacy entries have no financial snapshot. Freeze their currently configured
   // compensation once, without changing dates, time, or order counts.
-  const legacy=entries.filter(entry=>!entry.compensation);
-  if(legacy.length){
-    const snapshot=wtCompensationSnapshot();
-    for(const entry of legacy)entry.compensation={...snapshot};
-    if(wtFileWasPassed)wtMarkFileDirty();
+  const legacy = freezeLegacyRates(entries, settings);
+  if (legacy.length) {
+    if (wtFileWasPassed) wtMarkFileDirty();
     else await persistEntries(legacy);
   }
+  bindEvents();
   renderAll();
   document.dispatchEvent(new Event('wt:sections-ready'));
   maybeShowBackupReminder();
@@ -15711,12 +15832,11 @@ async function init() {
   registerServiceWorker();
   wtFileInitialized=true;
   wtMotionReady=true;
-  if(wtFileWasPassed) {
-    wtSetFileStatus('',wtFileDirty?'dirty':'ok');
-    $('saveErrorBanner').style.display='none';
-    if(!wtRestoredDraft)wtRememberDraft();
+  if (wtFileWasPassed) {
+    wtSetFileStatus(wtFileSavingIntent ? 'sent' : wtFileDirty ? 'dirty' : 'ok');
+    wtRememberDraft();
   } else {
-    wtSetFileStatus('','dirty');
+    wtSetFileStatus('dirty');
   }
 }
 

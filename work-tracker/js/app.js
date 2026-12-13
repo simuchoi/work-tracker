@@ -149,7 +149,8 @@ function bindEvents() {
   $('qtyMinusBtn').addEventListener('click', () => adjustQty(-1));
   $('qtyPlusBtn').addEventListener('click', () => adjustQty(1));
   $('addEntryBtn').addEventListener('click', handleAddEntry);
-  $('wtSaveShortcutBtn').addEventListener('click', wtSaveThroughShortcuts);
+  const useShortcuts = wtFileWasPassed || location.protocol === 'file:';
+  $('wtSaveShortcutBtn').addEventListener('click', useShortcuts ? wtSaveThroughShortcuts : exportJson);
   $('undoDeleteBtn').addEventListener('click', async()=>{
     const ids=Array.isArray(lastUndoneId)?[...lastUndoneId]:[lastUndoneId];
     hideUndoDelete();
@@ -157,7 +158,7 @@ function bindEvents() {
     if(!selected.length)return;
     const now=Date.now();
     selected.forEach(entry=>{entry.deletedAt=null;entry.updatedAt=now;});
-    await Promise.all(selected.map(persistEntry));
+    await persistEntries(selected);
     updateMonthFilterOptions();renderAll();
   });
   $('monthFilterSelect').addEventListener('change', renderMain);
@@ -357,7 +358,7 @@ function bindEvents() {
     if(currentView==='periods')wtRenderCurrentPeriod();
   });
   $('backupReminderSelect').addEventListener('change', async (e) => { settings.backupReminderDays = Number(e.target.value); await persistSettings(); maybeShowBackupReminder(); });
-  $('autoCleanTrashSelect').addEventListener('change', async (e) => { settings.autoCleanTrashDays = Number(e.target.value); await persistSettings(); await autoCleanTrashIfNeeded(); renderSettings(); });
+  $('autoCleanTrashSelect').addEventListener('change', async (e) => { settings.autoCleanTrashDays = Number(e.target.value); if (await persistSettings()) await autoCleanTrashIfNeeded(); renderSettings(); });
 }
 
 function shiftTimeBy30(value, delta, fallback) {
@@ -412,25 +413,38 @@ function renderAll() {
 }
 
 async function init() {
-  bindEvents();
-  resetAddForm();
   setSaveIndicator('saving');
-  await loadInitialData();
-  const wtSeed=wtGetSeed();
-  let wtRestoredDraft = false;
-  if (wtSeed) {
-    const draft=wtReadDraft();
-    const source=draft?draft.snapshot:wtSeed;
-    entries=source.entries.map(migrateEntry).filter(Boolean);
-    settings={...defaultSettings(), ...(source.settings && typeof source.settings==='object'?source.settings:{})};
-    wtRestoredDraft=!!draft;
-    wtFileDirty=!!draft?.dirty;
-    wtFileSavingIntent=!!draft?.pendingSave;
-    wtLastConfirmedAt=Number(draft?.confirmedAt)||0;
-    applyTheme();
-    resetAddForm();
-    wtFileWasPassed=true;
+  let wtSeed;
+  try {
+    wtSeed = wtGetSeed();
+    if (wtSeed) {
+      let source = readBackup(wtSeed, { allowEmpty: true });
+      const draft = wtReadDraft();
+      if (draft) {
+        try {
+          source = readBackup(draft.snapshot);
+          wtFileDirty = Boolean(draft.dirty);
+          wtFileSavingIntent = Boolean(draft.pendingSave);
+        } catch {
+          showNotice('Черновик повреждён. Загружен исходный JSON.', 'error');
+        }
+      }
+      entries = source.entries;
+      settings = source.settings ?? defaultSettings();
+      wtFileWasPassed = true;
+      applyTheme();
+    } else {
+      await loadInitialData();
+    }
+  } catch (error) {
+    console.error('Ошибка инициализации', error);
+    setSaveIndicator('error');
+    $('saveErrorBanner').textContent = 'Не удалось прочитать данные. Проверь файл и открой его заново.';
+    $('wtSaveShortcutBtn').disabled = true;
+    return;
   }
+  rememberCommittedState();
+  resetAddForm();
   const mode = await getStorageMode();
   setSaveIndicator(storageHealthy && mode !== 'memory' ? 'ok' : 'error');
   if ((location.protocol === 'file:' || mode !== 'indexeddb') && !wtSeed) {
@@ -444,13 +458,12 @@ async function init() {
   }
   // Legacy entries have no financial snapshot. Freeze their currently configured
   // compensation once, without changing dates, time, or order counts.
-  const legacy=entries.filter(entry=>!entry.compensation);
-  if(legacy.length){
-    const snapshot=wtCompensationSnapshot();
-    for(const entry of legacy)entry.compensation={...snapshot};
-    if(wtFileWasPassed)wtMarkFileDirty();
+  const legacy = freezeLegacyRates(entries, settings);
+  if (legacy.length) {
+    if (wtFileWasPassed) wtMarkFileDirty();
     else await persistEntries(legacy);
   }
+  bindEvents();
   renderAll();
   document.dispatchEvent(new Event('wt:sections-ready'));
   maybeShowBackupReminder();
@@ -458,12 +471,11 @@ async function init() {
   registerServiceWorker();
   wtFileInitialized=true;
   wtMotionReady=true;
-  if(wtFileWasPassed) {
-    wtSetFileStatus('',wtFileDirty?'dirty':'ok');
-    $('saveErrorBanner').style.display='none';
-    if(!wtRestoredDraft)wtRememberDraft();
+  if (wtFileWasPassed) {
+    wtSetFileStatus(wtFileSavingIntent ? 'sent' : wtFileDirty ? 'dirty' : 'ok');
+    wtRememberDraft();
   } else {
-    wtSetFileStatus('','dirty');
+    wtSetFileStatus('dirty');
   }
 }
 

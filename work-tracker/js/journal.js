@@ -477,7 +477,14 @@ async function createAndSaveEntry(dateVal, reuseId=null) {
   else entries.push(entry);
   const ok=await persistEntry(entry);
   if(!ok){
-    showToast('Не удалось записать в хранилище. Сделай JSON-бэкап прямо сейчас.','error');
+    if (await getStorageMode() === 'memory') {
+      resetAddForm(dateVal, { keepMode: true });
+      renderAll();
+      showToast('Запись осталась в памяти. Сохрани копию JSON до закрытия страницы.', 'error');
+      return;
+    }
+    showToast('Не удалось сохранить запись. Проверь хранилище и повтори попытку.', 'error');
+    return;
   }else{
     wtShowAddConfirmation();
   }
@@ -1203,9 +1210,9 @@ async function handleSoftDelete(id) {
       entry.updatedAt=now;
       expandedEntryIds.delete(entry.id);
     }
-    const results=await Promise.all(toDelete.map(entry=>persistEntry(entry)));
-    if(results.some(ok=>!ok)){
-      showToast('Не удалось сохранить удаление. Сохрани резервную копию JSON.','error');
+    if (!await persistEntries(toDelete)) {
+      showToast('Не удалось сохранить удаление.', 'error');
+      return;
     }
     wtExpandedDayGroups.delete(date);
     updateMonthFilterOptions();renderMain();
@@ -1217,7 +1224,7 @@ async function handleSoftDelete(id) {
   if(!entry||entry.deletedAt)return;
   entry.deletedAt=Date.now();entry.updatedAt=Date.now();
   expandedEntryIds.delete(id);
-  await persistEntry(entry);
+  if (!await persistEntry(entry)) return;
   updateMonthFilterOptions();renderMain();
   if(currentView==='periods')wtRenderCurrentPeriod();
   showUndoDelete(id);
@@ -1242,13 +1249,11 @@ function hardDeleteFromTrash(id) {
     confirmLabel: 'Удалить навсегда',
     danger: true,
     onConfirm: async () => {
-      entries = entries.filter((e) => e.id !== id);
       try {
-        await deleteEntryHard(id);
-        wtMarkFileDirty();
-        mirrorSave(entries);
+        await removeStoredEntries([id]);
       } catch (e) {
         showToast('Не удалось удалить запись из хранилища.', 'error');
+        return;
       }
       showTrashSheet();
     }
@@ -1264,23 +1269,16 @@ function emptyEntireTrash(){
     confirmLabel:`Удалить все (${ids.length})`,
     danger:true,
     onConfirm:async()=>{
-      let removed=0;
       hideUndoDelete();
-      // Удаляем только те записи, которые удалось удалить из основного хранилища.
-      for(const id of ids){
-        try{
-          await deleteEntryHard(id);
-          entries=entries.filter(e=>e.id!==id);
-          removed++;
-        }catch(e){console.error('Не удалось очистить корзину',e);}
+      try {
+        await removeStoredEntries(ids);
+      } catch {
+        showToast('Не удалось очистить корзину.', 'error');
+        return;
       }
-      if(removed){
-        mirrorSave(entries);
-        wtMarkFileDirty();
-        renderAll();
-      }
+      renderAll();
       showTrashSheet();
-      showNotice(removed===ids.length?`Корзина очищена · ${removed}`:`Удалено ${removed} из ${ids.length}`,removed===ids.length?'success':'warning');
+      showNotice('Корзина очищена — ' + ids.length);
     }
   });
 }
