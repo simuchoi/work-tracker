@@ -454,206 +454,26 @@ function hideUndoDelete() {
   clearTimeout(undoHideTimer);
 }
 
-// Один обработчик на журнал вместо множества глобальных touchmove для каждой карточки.
-// Трогать поля ввода можно без вмешательства в стандартные жесты iOS.
-let journalGesture=null;
-let swipeFrame=0;
-let clickBlockUntil=0;
-let clickBlockId=null;
-// 6.38: The entire Journal card is the swipe face. Previously only the
-// summary travelled while an expanded editor/group body stayed behind, so
-// nested working shifts appeared to overlap and their red plane was split.
-// Keep exactly one red backdrop underneath each complete day-card.
-function wtSetupCompactSwipe(container){
-  if(!container)return;
-  container.querySelectorAll('.swipe-row').forEach(row=>{
-    const card=row.querySelector(':scope > .day-card');
-    if(!card)return;
-    // Safely normalize legacy rows which still have a summary-only viewport.
-    const viewport=card.querySelector(':scope > .wt-swipe-top');
-    if(viewport){
-      const face=viewport.querySelector(':scope > .wt-swipe-front');
-      const nestedBack=viewport.querySelector(':scope > .swipe-back');
-      if(face){face.classList.remove('wt-swipe-front');card.insertBefore(face,viewport);}
-      if(nestedBack)row.insertBefore(nestedBack,card);
-      viewport.remove();
-    }
-    const backdrop=row.querySelector(':scope > .swipe-back');
-    if(backdrop){backdrop.setAttribute('aria-hidden','true');row.insertBefore(backdrop,card);}
-    row.classList.add('wt-full-card-swipe');
-  });
-}
-function initSwipeGestures(){
-  const root=$('daysListContainer');
-  const ignore='input,select,textarea,label,a,[contenteditable],button:not(.entry-summary),.date-stepper,.time-stepper,.counter-wrap,.wt-value-shell';
-  const findRow=target=>target instanceof Element?target.closest('.swipe-row'):null;
-  const queueDraw=()=>{if(!swipeFrame)swipeFrame=requestAnimationFrame(draw);};
-  function begin(x,y,target,kind,touchId){
-    const row=findRow(target);
-    if(row?.classList.contains('wt-swipe-returning') || row?.classList.contains('swipe-completing'))return;
-    if(!row||!root.contains(row)||target.closest(ignore)||row.dataset.deleting)return;
-    // A fresh finger/tap is an explicit new action, not the synthetic click from touchend.
-    clickBlockId=null;clickBlockUntil=0;
-    if(journalGesture)finish(false);
-    const width=row.getBoundingClientRect().width;
-    const threshold=width/3;
-    const movingCard=row.querySelector(':scope > .day-card');
-    if(!movingCard||!row.querySelector(':scope > .swipe-back'))return;
-    journalGesture={row,card:movingCard,id:row.dataset.entryId,kind,touchId,
-      x0:x,y0:y,dx:0,targetDx:0,axis:'pending',width,threshold,ready:false};
-  }
-  function draw(){
-    swipeFrame=0;
-    const g=journalGesture;
-    if(!g||g.axis!=='x')return;
-    // Finger and summary share the same position; no low-pass lag or idle RAF loop.
-    g.dx=g.targetDx;
-    g.card.style.setProperty('transform',`translate3d(${g.dx.toFixed(2)}px,0,0)`,'important');
-    g.row.style.setProperty('--swipe-progress',String(Math.min(1,-g.dx/g.threshold)));
-    g.row.classList.toggle('swipe-ready',g.ready);
-  }
-  function move(x,y,event){
-    const g=journalGesture;if(!g)return;
-    const dx=x-g.x0,dy=y-g.y0;
-    if(g.axis==='pending'){
-      if(Math.abs(dx)<10&&Math.abs(dy)<10)return;
-      // Vertical scrolling remains native; horizontal gesture claims the touch only once.
-      if(Math.abs(dy)>Math.abs(dx)||dx>=10){finish(false);return;}
-      if(dx>-10||Math.abs(dx)<Math.abs(dy)*1.5)return;
-      g.axis='x';g.row.classList.add('is-swiping');g.card.classList.add('swiping');
-      g.card.style.setProperty('transition','none','important');
-    }
-    if(g.axis==='x'){
-      if(event?.cancelable)event.preventDefault();
-      // Hard cap at one-third width, with zero overscroll while a finger is down.
-      g.targetDx=Math.max(-g.threshold,Math.min(0,dx));
-      // The commit threshold follows the finger.
-      g.ready=(-g.targetDx)>=g.threshold-.5;
-      queueDraw();
-    }
-  }
-  function finish(shouldCommit){
-    const g=journalGesture;if(!g)return;
-    journalGesture=null;
-    if(swipeFrame){cancelAnimationFrame(swipeFrame);swipeFrame=0;}
-    const didSwipe=g.axis==='x';
-    // An in-flight rAF may not yet have drawn the last touch sample.
-    if(didSwipe){
-      g.dx=g.targetDx;
-      g.card.style.setProperty('transform',`translate3d(${g.dx.toFixed(2)}px,0,0)`,'important');
-    }
-    const del=shouldCommit&&didSwipe&&g.ready;
-    if(didSwipe){clickBlockUntil=Date.now()+800;clickBlockId=g.id;}
-    g.card.classList.remove('swiping');
-    if(del){
-      g.row.dataset.deleting='1';
-      g.row.classList.add('is-swiping','swipe-ready','swipe-completing');
-      // Start from the exact finger position; a separate flight continues after release.
-      g.card.style.setProperty('transform',`translate3d(${g.dx.toFixed(2)}px,0,0)`,'important');
-      if(wtShouldReduceMotion()){void handleSoftDelete(g.id);return;}
-      g.card.classList.add('swipe-dismiss');
-      g.card.style.setProperty('transition','transform 220ms cubic-bezier(.25,.75,.30,1)','important');
-      const destination=-(g.width+36);
-      const flightMs=220;
-      let done=false;
-      const collapse=()=>{
-        if(done)return;done=true;
-        g.card.removeEventListener('transitionend',onFlightEnd);
-        clearTimeout(flightFallback);
-        if(!g.row.isConnected){void handleSoftDelete(g.id);return;}
-        const currentHeight=g.row.offsetHeight;
-        g.row.style.height=`${currentHeight}px`;
-        g.row.classList.add('swipe-collapse');
-        requestAnimationFrame(()=>{g.row.style.height='0px';});
-        let committed=false;
-        const commit=()=>{
-          if(committed)return;committed=true;
-          clearTimeout(collapseFallback);
-          g.row.removeEventListener('transitionend',onCollapseEnd);
-          void handleSoftDelete(g.id);
-        };
-        const onCollapseEnd=e=>{if(e.target===g.row&&e.propertyName==='height')commit();};
-        g.row.addEventListener('transitionend',onCollapseEnd);
-        const collapseFallback=setTimeout(commit,270);
-      };
-      const onFlightEnd=e=>{if(e.target===g.card&&e.propertyName==='transform')collapse();};
-      g.card.addEventListener('transitionend',onFlightEnd);
-      const flightFallback=setTimeout(collapse,flightMs+90);
-      requestAnimationFrame(()=>{g.card.style.setProperty('transform',`translate3d(${destination}px,0,0)`,'important');});
-    }else if(didSwipe){
-      g.row.classList.remove('is-swiping','swipe-ready');
-      g.row.classList.add('wt-swipe-returning');
-      g.card.classList.add('swipe-return');
-      g.card.style.setProperty('transition','transform 320ms cubic-bezier(.22,.78,.25,1)','important');
-      // Spring easing gives a slight sense of inertia with no forced deletion.
-      g.card.style.setProperty('transform','translate3d(0,0,0)','important');
-      let cleaned=false;
-      const cleanup=()=>{
-        if(cleaned)return;cleaned=true;
-        g.card.removeEventListener('transitionend',onReturnEnd);
-        g.card.classList.remove('swipe-return');
-        g.row.classList.remove('wt-swipe-returning');
-        g.card.style.removeProperty('transform');
-        g.card.style.removeProperty('transition');
-        g.row.style.removeProperty('--swipe-progress');
-      };
-      const onReturnEnd=e=>{if(e.target===g.card&&e.propertyName==='transform')cleanup();};
-      g.card.addEventListener('transitionend',onReturnEnd);
-      setTimeout(cleanup,wtShouldReduceMotion()?0:360);
-    }else{
-      g.row.classList.remove('is-swiping','swipe-ready');
-    }
-  }
-  root.addEventListener('touchstart',e=>{
-    if(e.touches.length!==1){finish(false);return;}
-    const t=e.changedTouches[0];begin(t.clientX,t.clientY,e.target,'touch',t.identifier);
-  },{passive:true});
-  root.addEventListener('contextmenu',e=>{
-    if(journalGesture?.kind==='touch' && journalGesture.row===findRow(e.target))e.preventDefault();
-  });
-  document.addEventListener('touchmove',e=>{
-    const g=journalGesture;if(!g||g.kind!=='touch')return;
-    const t=Array.from(e.touches).find(t=>t.identifier===g.touchId);
-    if(t)move(t.clientX,t.clientY,e);
-  },{passive:false});
-  document.addEventListener('touchend',e=>{
-    const g=journalGesture;
-    if(g&&g.kind==='touch'&&Array.from(e.changedTouches).some(t=>t.identifier===g.touchId))finish(true);
-  },{passive:true});
-  document.addEventListener('touchcancel',()=>{if(journalGesture?.kind==='touch')finish(false);},{passive:true});
-  root.addEventListener('pointerdown',e=>{
-    if(e.pointerType==='touch'||e.button!==0)return;
-    begin(e.clientX,e.clientY,e.target,'mouse',null);
-  });
-  document.addEventListener('pointermove',e=>{if(journalGesture?.kind==='mouse')move(e.clientX,e.clientY,e);});
-  document.addEventListener('pointerup',()=>{if(journalGesture?.kind==='mouse')finish(true);});
-  document.addEventListener('pointercancel',()=>{if(journalGesture?.kind==='mouse')finish(false);});
-  root.addEventListener('click',e=>{
-    const row=findRow(e.target);
-    if(row&&row.dataset.entryId===clickBlockId&&Date.now()<clickBlockUntil){e.preventDefault();e.stopImmediatePropagation();}
-  },true);
-}
-
 // Smoothly update re-rendered journal values without delaying persistence.
+const CARD_VALUES=[
+  '.entry-summary .day-badge',
+  '.entry-summary .wt-card-time-value',
+  '.entry-details .date-stepper-weekday',
+  '.entry-summary .day-date-text',
+  '.entry-summary .entry-chip.hours',
+  '.entry-summary .entry-chip.orders',
+  '.entry-details .date-stepper-date',
+  '.entry-details input[data-field="start"]',
+  '.entry-details input[data-field="end"]',
+  '.entry-details input[data-field="orderCount"]',
+  '.entry-details input[data-field="orderShiftCount"]'
+];
 function wtCaptureCardValues(root){
   const values=new Map();
   if(!root)return values;
   root.querySelectorAll('.swipe-row[data-entry-id]').forEach(row=>{
     const key=row.dataset.entryId;
-    const selectors=[
-      '.entry-summary .day-badge',
-      '.entry-summary .wt-card-time-value',
-      '.entry-details .date-stepper-weekday',
-      '.entry-summary .day-date-text',
-      '.entry-summary .entry-chip.hours',
-      '.entry-summary .entry-chip.orders',
-      '.entry-details .date-stepper-date',
-      '.entry-details input[data-field="start"]',
-      '.entry-details input[data-field="end"]',
-      '.entry-details input[data-field="orderCount"]',
-      '.entry-details input[data-field="orderShiftCount"]'
-    ];
-    selectors.forEach((selector,index)=>{
+    CARD_VALUES.forEach((selector,index)=>{
       const el=row.querySelector(selector);
       if(el)values.set(key+':'+index,el.matches('input')?el.value:el.textContent);
     });
@@ -664,20 +484,7 @@ function wtAnimateCardChanges(root,previousValues){
   if(!previousValues?.size)return;
   root.querySelectorAll('.swipe-row[data-entry-id]').forEach(row=>{
     const key=row.dataset.entryId;
-    const selectors=[
-      '.entry-summary .day-badge',
-      '.entry-summary .wt-card-time-value',
-      '.entry-details .date-stepper-weekday',
-      '.entry-summary .day-date-text',
-      '.entry-summary .entry-chip.hours',
-      '.entry-summary .entry-chip.orders',
-      '.entry-details .date-stepper-date',
-      '.entry-details input[data-field="start"]',
-      '.entry-details input[data-field="end"]',
-      '.entry-details input[data-field="orderCount"]',
-      '.entry-details input[data-field="orderShiftCount"]'
-    ];
-    selectors.forEach((selector,index)=>{
+    CARD_VALUES.forEach((selector,index)=>{
       const el=row.querySelector(selector),k=key+':'+index;
       if(!el||!previousValues.has(k))return;
       const now=el.matches('input')?el.value:el.textContent;
@@ -695,7 +502,7 @@ function wtGroupEntriesByDay(container,list){
     if(!groups.has(item.date))groups.set(item.date,[]);
     groups.get(item.date).push(item);
   }
-  const rowById=new Map(Array.from(container.querySelectorAll(':scope > .swipe-row')).map(row=>[row.dataset.entryId,row]));
+  const rowById=new Map(Array.from(container.children).map(row=>[row.dataset.entryId,row]));
   for(const [date,items] of groups){
     if(items.length<2)continue;
     const rows=items.map(item=>rowById.get(item.id)).filter(Boolean);
@@ -709,7 +516,7 @@ function wtGroupEntriesByDay(container,list){
     // A group is also a regular swipe card. Its drag deletes the entire day;
     // nested swipe cards delete only the selected record.
     const group=document.createElement('div');
-    group.className='swipe-row wt-day-group'+(!dayHasWork?' wt-day-group-off':'');
+    group.className='swipe-row wt-full-card-swipe wt-day-group'+(!dayHasWork?' wt-day-group-off':'');
     group.dataset.date=date;
     group.dataset.entryId='day:'+date;
     group.insertAdjacentHTML('afterbegin','<div class="swipe-back" aria-hidden="true">Удалить</div>');
@@ -742,7 +549,6 @@ function wtGroupEntriesByDay(container,list){
     const inner=document.createElement('div');inner.className='wt-day-group-inner';body.appendChild(inner);
     container.insertBefore(group,rows[0]);
     card.append(head,body);
-    const perKindCount=new Map();
     for(let index=0;index<rows.length;index++){
       const row=rows[index],item=items[index];
       row.classList.add('wt-day-subentry');
@@ -779,10 +585,10 @@ function wtGroupEntriesByDay(container,list){
 
 function renderMain() {
   tracker.renderRevision++;
-  const container = $('daysListContainer');
-  const previousValues=wtCaptureCardValues(container);
+  const root = $('daysListContainer');
+  const previousValues = wtShouldReduceMotion() ? null : wtCaptureCardValues(root);
   const monthFilter = $('monthFilterSelect').value;
-  container.replaceChildren();
+  const container = document.createDocumentFragment();
   const list = activeEntries()
     .filter(e => monthFilter === 'all' || (e.date && e.date.startsWith(monthFilter)))
     .sort((a,b) => {
@@ -796,19 +602,18 @@ function renderMain() {
     });
   let detailIndex=0;
 
-  if(!list.length) container.innerHTML='<div class="empty-state">Пока нет записей за этот период.<br>Добавь первую смену или заказ выше.</div>';
+  if(!list.length) root.innerHTML='<div class="empty-state">Пока нет записей за этот период.<br>Добавь первую смену или заказ выше.</div>';
 
   // If at least one entry contains hours or orders, the whole date is a workday.
   const datesWithWork=new Set(list.filter(wtHasWorkingContent).map(e=>e.date));
   for(const item of list) {
     const { minutes: min, orders: ordCnt, orderShifts: shiftQty, earnings, currency } = entryMetrics(item, tracker.settings);
-    const shiftsPerOrder=wtOrderShiftsPerOrder(item);
     const tier=wtEarningsTier(earnings);
     const weekend=isWeekend(item.date), dayOff=!datesWithWork.has(item.date);
     const dayName=getDayName(item.date);
     const isExpanded=tracker.expandedEntries.has(item.id);
     const swipeRow=document.createElement('div');
-    swipeRow.className='swipe-row'+(dayOff?' wt-day-off':'');
+    swipeRow.className='swipe-row wt-full-card-swipe'+(dayOff?' wt-day-off':'');
     swipeRow.dataset.entryId=item.id;
     swipeRow.innerHTML='<div class="swipe-back" aria-hidden="true">Удалить</div>';
     const card=document.createElement('div');
@@ -838,68 +643,7 @@ function renderMain() {
     details.className='entry-details';details.hidden=!isExpanded;
     details.id='wt-entry-details-'+detailIndex++;
     summary.setAttribute('aria-controls',details.id);
-    const hasTime = Boolean(item.start || item.end);
-    const hasOrders = Boolean(item.hasOrder || ordCnt>0);
-    const todayClass = !dayOff && item.date===formatDateLocal(new Date()) ? ' is-today' : '';
-    details.innerHTML=`
-      <div class="entry-details-inner${dayOff?'':' wt-work-fields'}">
-      <div class="date-stepper date-stepper-entry journal-nav${todayClass}">
-        <button type="button" class="date-stepper-btn" data-entry-day="${escapeHtml(item.id)}" data-day-delta="-1" aria-label="На день раньше">−</button>
-        <label class="date-stepper-center${todayClass}" aria-label="Изменить дату записи">
-          <span class="date-stepper-date">${escapeHtml(formatCompactDate(item.date))}</span>
-          <span class="date-stepper-weekday${todayClass}">${escapeHtml(dayOff ? formatFullWeekday(item.date) : wtRelativeDateLabel(item.date))}</span>
-          <input type="date" value="${escapeHtml(item.date)}" data-date-input="${escapeHtml(item.id)}" aria-label="Дата записи">
-        </label>
-        <button type="button" class="date-stepper-btn" data-entry-day="${escapeHtml(item.id)}" data-day-delta="1" aria-label="На день позже">+</button>
-      </div>
-      <div class="entry-edit-switches" role="group" aria-label="Параметры записи">
-        <label class="entry-edit-toggle">
-          <span class="ios-switch"><input type="checkbox" data-entry-track-time="${escapeHtml(item.id)}" aria-label="Время записи" ${hasTime?'checked':''}><span class="slider"></span></span>
-          <span>Время</span>
-        </label>
-        <label class="entry-edit-toggle">
-          <span class="ios-switch"><input type="checkbox" data-entry-track-order="${escapeHtml(item.id)}" aria-label="Заказ записи" ${hasOrders?'checked':''}><span class="slider"></span></span>
-          <span>Заказ</span>
-        </label>
-      </div>
-      <div class="entry-edit-time-fields">
-        <div class="wt-entry-time-part" ${hasTime?'':'hidden'}><div class="entry-edit-step-row">
-          <label class="field-label">Начало</label>
-          <div class="time-stepper">
-            <button type="button" class="time-stepper-btn" data-step-id="${escapeHtml(item.id)}" data-step-field="start" data-time-direction="-1" aria-label="Начало на ${TIME_STEP} минут раньше">−</button>
-            <input type="time" value="${escapeHtml(item.start||'')}" data-field="start" data-id="${escapeHtml(item.id)}" aria-label="Начало смены">
-            <button type="button" class="time-stepper-btn" data-step-id="${escapeHtml(item.id)}" data-step-field="start" data-time-direction="1" aria-label="Начало на ${TIME_STEP} минут позже">+</button>
-          </div>
-        </div></div>
-        <div class="wt-entry-time-part" ${hasTime?'':'hidden'}><div class="entry-edit-step-row">
-          <label class="field-label">Конец</label>
-          <div class="time-stepper">
-            <button type="button" class="time-stepper-btn" data-step-id="${escapeHtml(item.id)}" data-step-field="end" data-time-direction="-1" aria-label="Конец на ${TIME_STEP} минут раньше">−</button>
-            <input type="time" value="${escapeHtml(item.end||'')}" data-field="end" data-id="${escapeHtml(item.id)}" aria-label="Конец смены">
-            <button type="button" class="time-stepper-btn" data-step-id="${escapeHtml(item.id)}" data-step-field="end" data-time-direction="1" aria-label="Конец на ${TIME_STEP} минут позже">+</button>
-          </div>
-        </div></div>
-      </div>
-      <div class="entry-edit-order-row entry-edit-step-row" ${hasOrders?'':'hidden'}>
-        <label class="field-label">Заказы</label>
-        <div class="counter-wrap">
-          <button type="button" class="counter-btn" data-entry-qty="${escapeHtml(item.id)}" data-qty-delta="-1" aria-label="На один заказ меньше">−</button>
-          <input type="number" class="counter-input" min="1" inputmode="numeric" value="${ordCnt||1}" data-field="orderCount" data-id="${escapeHtml(item.id)}" aria-label="Количество заказов">
-          <button type="button" class="counter-btn" data-entry-qty="${escapeHtml(item.id)}" data-qty-delta="1" aria-label="На один заказ больше">+</button>
-        </div>
-      </div>
-      ${tracker.settings.orderShiftsEnabled!==false?`
-      <div class="entry-edit-order-shift-row entry-edit-step-row" ${hasOrders?'':'hidden'}>
-        <label class="field-label">Смены</label>
-        <div class="counter-wrap">
-          <button type="button" class="counter-btn" data-entry-order-shifts-qty="${escapeHtml(item.id)}" data-shift-delta="-1" aria-label="На одну смену на заказ меньше">−</button>
-          <input type="number" class="counter-input" min="1" inputmode="numeric" value="${shiftsPerOrder}" data-field="orderShiftCount" data-id="${escapeHtml(item.id)}" aria-label="Количество смен на один заказ">
-          <button type="button" class="counter-btn" data-entry-order-shifts-qty="${escapeHtml(item.id)}" data-shift-delta="1" aria-label="На одну смену на заказ больше">+</button>
-        </div>
-      </div>`:''}
-      <input type="text" class="note-inline-input entry-edit-description" placeholder="Описание" value="${escapeHtml(item.notes||'')}" data-field="notes" data-id="${escapeHtml(item.id)}" aria-label="Описание">
-      </div>
-      `;
+    if(isExpanded)mountEntryEditor(details, item, { dayOff });
     card.appendChild(details);
     summary.addEventListener('click',()=>{
       if(tracker.expandedEntries.has(item.id))tracker.expandedEntries.delete(item.id);
@@ -909,6 +653,7 @@ function renderMain() {
       if(!expanded && details.querySelector('.wt-date-conflict')){
         setEntryDate(details.querySelector('[data-date-input]'),item.date);
       }
+      if(expanded)mountEntryEditor(details, item, { dayOff });
       wtSetEntryDetailsVisible(details,expanded);
       summary.setAttribute('aria-expanded',String(expanded));
       summary.setAttribute('aria-label','Запись за '+formatDisplayDate(item.date)+'. '+(expanded?'Свернуть':'Раскрыть')+'. Для удаления смахни влево.');
@@ -916,11 +661,10 @@ function renderMain() {
     swipeRow.appendChild(card);container.appendChild(swipeRow);
   }
   wtGroupEntriesByDay(container,list);
-  wtSetupCompactSwipe(container);
-  wtPrepareButtons(container);
-  bindEntryControls(container);
-  wtInitializeValueFields(container);
-  wtAnimateCardChanges(container,previousValues);
+  if(list.length) root.replaceChildren(container);
+  wtPrepareButtons(root);
+  if(tracker.expandedEntries.size) wtInitializeValueFields(root);
+  wtAnimateCardChanges(root,previousValues);
   // Main dashboard metrics follow the same calendar period as the salary tile,
   // independent of the journal's month filter.
   wtUpdateSalarySummary();

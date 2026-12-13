@@ -62,57 +62,24 @@ function wtRenderPeriodEntry(item, periodScope){
       </div>
     </button>
     <div class="wt-period-entry-editor entry-details" id="${editorId}" ${open?'':'hidden'}>
-      <div class="entry-details-inner wt-work-fields">
-        <div class="date-stepper date-stepper-entry journal-nav">
-          <button type="button" class="date-stepper-btn" data-entry-day="${id}" data-day-delta="-1" aria-label="На день раньше">−</button>
-          <label class="date-stepper-center" aria-label="Изменить дату записи">
-            <span class="date-stepper-date">${escapeHtml(formatCompactDate(item.date))}</span>
-            <span class="date-stepper-weekday">${escapeHtml(wtRelativeDateLabel(item.date))}</span>
-            <input type="date" data-date-input="${id}" value="${escapeHtml(item.date)}" aria-label="Дата записи">
-          </label>
-          <button type="button" class="date-stepper-btn" data-entry-day="${id}" data-day-delta="1" aria-label="На день позже">+</button>
-        </div>
-        <div class="entry-edit-switches" role="group" aria-label="Параметры записи">
-          <label class="entry-edit-toggle"><span class="ios-switch"><input type="checkbox" data-entry-track-time="${id}" ${hasTime?'checked':''} aria-label="Учитывать время"><span class="slider"></span></span><span>Время</span></label>
-          <label class="entry-edit-toggle"><span class="ios-switch"><input type="checkbox" data-entry-track-order="${id}" ${hasOrders?'checked':''} aria-label="Учитывать заказ"><span class="slider"></span></span><span>Заказ</span></label>
-        </div>
-        <div class="entry-edit-time-fields">
-          <div class="wt-entry-time-part" ${hasTime?'':'hidden'}><div class="entry-edit-step-row"><label class="field-label">Начало</label>
-            <div class="time-stepper"><button class="time-stepper-btn" type="button" data-step-id="${id}" data-step-field="start" data-time-direction="-1">−</button>
-              <input type="time" data-field="start" data-id="${id}" value="${escapeHtml(item.start||'')}" aria-label="Начало смены">
-              <button class="time-stepper-btn" type="button" data-step-id="${id}" data-step-field="start" data-time-direction="1">+</button></div>
-          </div></div>
-          <div class="wt-entry-time-part" ${hasTime?'':'hidden'}><div class="entry-edit-step-row"><label class="field-label">Конец</label>
-            <div class="time-stepper"><button class="time-stepper-btn" type="button" data-step-id="${id}" data-step-field="end" data-time-direction="-1">−</button>
-              <input type="time" data-field="end" data-id="${id}" value="${escapeHtml(item.end||'')}" aria-label="Конец смены">
-              <button class="time-stepper-btn" type="button" data-step-id="${id}" data-step-field="end" data-time-direction="1">+</button></div>
-          </div></div>
-        </div>
-        <div class="entry-edit-order-row entry-edit-step-row" ${hasOrders?'':'hidden'}><label class="field-label">Заказы</label>
-          <div class="counter-wrap"><button class="counter-btn" type="button" data-entry-qty="${id}" data-qty-delta="-1">−</button>
-          <input type="number" class="counter-input" min="1" inputmode="numeric" data-field="orderCount" data-id="${id}" value="${orders||1}" aria-label="Количество заказов">
-          <button class="counter-btn" type="button" data-entry-qty="${id}" data-qty-delta="1">+</button></div>
-        </div>
-        ${tracker.settings.orderShiftsEnabled!==false?`<div class="entry-edit-order-shift-row entry-edit-step-row" ${hasOrders?'':'hidden'}>
-          <label class="field-label">Смены</label><div class="counter-wrap">
-          <button class="counter-btn" type="button" data-entry-order-shifts-qty="${id}" data-shift-delta="-1">−</button>
-          <input type="number" class="counter-input" min="1" data-field="orderShiftCount" data-id="${id}" value="${wtOrderShiftsPerOrder(item)}" aria-label="Количество смен на заказ">
-          <button class="counter-btn" type="button" data-entry-order-shifts-qty="${id}" data-shift-delta="1">+</button></div></div>`:''}
-        <input type="text" class="note-inline-input entry-edit-description" data-field="notes" data-id="${id}" value="${escapeHtml(item.notes||'')}" placeholder="Описание" aria-label="Описание записи">
-      </div>
     </div>
   </div>`;
 }
-function wtBindPeriodEntryControls(root){
-  root.querySelectorAll('[data-wt-entry-expand]').forEach(btn=>btn.addEventListener('click',()=>{
-    const id=btn.dataset.wtEntryExpand;
-    if(tracker.expandedEntries.has(id))tracker.expandedEntries.delete(id);else tracker.expandedEntries.add(id);
-    const open=tracker.expandedEntries.has(id);
-    btn.setAttribute('aria-expanded',String(open));
-    const body=btn.nextElementSibling;
-    wtSetEntryDetailsVisible(body,open);
-  }));
-  bindEntryControls(root);
+function wtBindPeriodEntryControls(root, items) {
+  root.querySelectorAll('[data-wt-entry-expand]').forEach((btn, index) => {
+    const item = items[index];
+    const body = btn.nextElementSibling;
+    if (!body.hidden) mountEntryEditor(body, item, { period: true });
+    btn.addEventListener('click', () => {
+      const open = !tracker.expandedEntries.has(item.id);
+      if (open) {
+        tracker.expandedEntries.add(item.id);
+        mountEntryEditor(body, item, { period: true });
+      } else tracker.expandedEntries.delete(item.id);
+      btn.setAttribute('aria-expanded', String(open));
+      wtSetEntryDetailsVisible(body, open);
+    });
+  });
   wtInitializeValueFields(root);
   wtPrepareButtons(root);
 }
@@ -130,7 +97,7 @@ function wtSetupPeriodDisclosure(container){
         .sort((a,b)=>b.date.localeCompare(a.date)||((a.start||'').localeCompare(b.start||'')));
       inner.innerHTML=matches.length?matches.map(item=>wtRenderPeriodEntry(item,wtPeriodKey(kind,key))).join(''):'<div class="wt-period-no-work">В этом периоде нет рабочих записей</div>';
       inner.dataset.loaded='true';
-      wtBindPeriodEntryControls(inner);
+      wtBindPeriodEntryControls(inner, matches);
     };
     if(wtPeriodOpen(kind,key))populate();
     button.addEventListener('click',()=>{
@@ -235,98 +202,4 @@ function wtConfirmAggregateDelete(kind,key){
     confirmLabel:'Удалить',danger:true,compact:true,
     onConfirm:()=>{void wtDeleteAggregate(kind,key);}
   });
-}
-function initAggregateSwipeGestures(){
-  const roots=Array.from(document.querySelectorAll('.wt-period-list'));
-  let gesture=null;
-  let frame=0;
-  let suppressClickUntil=0;
-  const redraw=()=>{
-    frame=0;
-    if(!gesture||gesture.axis!=='x')return;
-    const g=gesture;
-    // Track the finger exactly; the whole card slides, including salary/metrics.
-    g.rendered=g.target;
-    g.card.style.setProperty('transform',`translate3d(${g.rendered.toFixed(2)}px,0,0)`,'important');
-    g.row.classList.toggle('swipe-ready',g.ready);
-  };
-  const requestDraw=()=>{if(!frame)frame=requestAnimationFrame(redraw);};
-  const begin=(x,y,target,kind,touchId)=>{
-    if(!(target instanceof Element))return;
-    const row=target.closest('.wt-agg-swipe');
-    if(!row||!roots.some(root=>root.contains(row))||row.classList.contains('wt-swipe-returning'))return;
-    if(target.closest('.wt-period-days')||target.closest('input,select,textarea,button:not(.wt-period-summary)')||!target.closest('.wt-agg-swipe-card'))return;
-    const card=row.querySelector(':scope > .wt-agg-swipe-card');
-    if(!card)return;
-    if(gesture)finish(false);
-    const width=row.getBoundingClientRect().width;
-    gesture={row,card,kind,touchId,x0:x,y0:y,axis:'pending',threshold:width/3,rendered:0,target:0,ready:false};
-  };
-  const move=(x,y,event)=>{
-    if(!gesture)return;
-    const g=gesture;
-    const dx=x-g.x0,dy=y-g.y0;
-    if(g.axis==='pending'){
-      if(Math.abs(dx)<10&&Math.abs(dy)<10)return;
-      // Do not intercept vertical scrolling of the Periods list.
-      if(Math.abs(dy)>Math.abs(dx)*.82 || dx>=0 || Math.abs(dx)<Math.abs(dy)*1.5){finish(false);return;}
-      g.axis='x';
-      g.row.classList.add('is-swiping');
-      g.card.classList.add('swiping');
-    }
-    if(g.axis==='x'){
-      if(event?.cancelable)event.preventDefault();
-      g.target=Math.max(-g.threshold,Math.min(0,dx));
-      g.ready=-g.target>=g.threshold-.5;
-      requestDraw();
-    }
-  };
-  const finish=(commit)=>{
-    const g=gesture;if(!g)return;
-    gesture=null;
-    if(frame){cancelAnimationFrame(frame);frame=0;}
-    if(g.axis==='pending')return;
-    const ready=commit&&g.axis==='x'&&g.ready;
-    suppressClickUntil=Date.now()+600;
-    g.row.classList.add('wt-swipe-returning');
-    g.card.classList.remove('swiping');
-    g.row.classList.remove('swipe-ready','is-swiping');
-    g.card.classList.add('swipe-return');
-    // Animate the whole card back before showing the confirmation sheet.
-    g.card.style.setProperty('transform','translate3d(0,0,0)','important');
-    const clean=()=>{
-      g.card.classList.remove('swipe-return');
-      g.row.classList.remove('wt-swipe-returning');
-      g.card.style.removeProperty('transform');
-    };
-    setTimeout(clean,wtShouldReduceMotion()?0:350);
-    if(ready)wtConfirmAggregateDelete(g.row.dataset.aggKind,g.row.dataset.aggKey);
-  };
-  for(const root of roots){
-    // No separate swipe-delete button; drag the card itself to reveal "Удалить".
-    root.addEventListener('click',event=>{
-      if(Date.now()<suppressClickUntil){event.preventDefault();event.stopImmediatePropagation();}
-    },true);
-    root.addEventListener('touchstart',e=>{
-      if(e.touches.length!==1)return;
-      const t=e.changedTouches[0];begin(t.clientX,t.clientY,e.target,'touch',t.identifier);
-    },{passive:true});
-    root.addEventListener('pointerdown',e=>{
-      if(e.pointerType==='touch'||e.button!==0)return;
-      begin(e.clientX,e.clientY,e.target,'mouse',null);
-    });
-  }
-  document.addEventListener('touchmove',e=>{
-    const g=gesture;if(!g||g.kind!=='touch')return;
-    const t=Array.from(e.touches).find(t=>t.identifier===g.touchId);
-    if(t)move(t.clientX,t.clientY,e);
-  },{passive:false});
-  document.addEventListener('touchend',e=>{
-    const g=gesture;
-    if(g?.kind==='touch'&&Array.from(e.changedTouches).some(t=>t.identifier===g.touchId))finish(true);
-  },{passive:true});
-  document.addEventListener('touchcancel',()=>{if(gesture?.kind==='touch')finish(false);});
-  document.addEventListener('pointermove',e=>{if(gesture?.kind==='mouse')move(e.clientX,e.clientY,e);});
-  document.addEventListener('pointerup',()=>{if(gesture?.kind==='mouse')finish(true);});
-  document.addEventListener('pointercancel',()=>{if(gesture?.kind==='mouse')finish(false);});
 }

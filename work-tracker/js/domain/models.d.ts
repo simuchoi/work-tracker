@@ -26,3 +26,16 @@ interface WorkEntry {
   updatedAt: number;
   deletedAt: number | null;
 }
+
+interface StorageChanges {
+  items?: WorkEntry[];
+  remove?: string[];
+  preferences?: Preferences | null;
+  replace?: boolean;
+}
+
+interface StoredData {
+  entries: WorkEntry[];
+  settings: Preferences | null;
+  meta: Record<string, unknown>;
+}

@@ -1,13 +1,5 @@
 "use strict";
 
-/** Генерация уникального идентификатора записи с фолбэком для старых браузеров. */
-function generateId() {
-  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
-    return crypto.randomUUID();
-  }
-  return 'id-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10);
-}
-
 function formatHM(minutes) {
   const min = Math.max(0, Math.round(minutes || 0));
   const h = Math.floor(min / 60);

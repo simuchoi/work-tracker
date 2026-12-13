@@ -106,17 +106,6 @@ function wtInstallTactileFeedback(){
   },{passive:true});
 }
 
-function bindEntryControls(root) {
-  root.querySelectorAll('input[data-field]').forEach(el=>el.addEventListener('change',()=>handleFieldChange(el.dataset.id,el.dataset.field,el.value)));
-  root.querySelectorAll('[data-step-id]').forEach(btn=>btn.addEventListener('click',()=>adjustEntryTime(btn.dataset.stepId,btn.dataset.stepField,Number(btn.dataset.timeDirection))));
-  root.querySelectorAll('[data-entry-day]').forEach(btn=>btn.addEventListener('click',()=>adjustEntryDate(btn)));
-  root.querySelectorAll('[data-date-input]').forEach(input=>input.addEventListener('change',()=>setEntryDate(input,input.value)));
-  root.querySelectorAll('[data-entry-track-time]').forEach(input=>input.addEventListener('change',()=>toggleEntryTime(input.dataset.entryTrackTime,input.checked)));
-  root.querySelectorAll('[data-entry-track-order]').forEach(input=>input.addEventListener('change',()=>setEntryOrder(input.dataset.entryTrackOrder,input.checked)));
-  root.querySelectorAll('[data-entry-qty]').forEach(btn=>btn.addEventListener('click',()=>adjustEntryQty(btn.dataset.entryQty,Number(btn.dataset.qtyDelta))));
-  root.querySelectorAll('[data-entry-order-shifts-qty]').forEach(btn=>btn.addEventListener('click',()=>adjustEntryOrderShifts(btn.dataset.entryOrderShiftsQty,Number(btn.dataset.shiftDelta))));
-}
-
 function bindEvents() {
   for(const [id,delta] of [['salaryPrevBtn',-1],['salaryNextBtn',1]])$(id).addEventListener('click',()=>{tracker.salaryOffset+=delta;wtUpdateSalarySummary();});
   wtInstallNavigation();

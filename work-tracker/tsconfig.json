@@ -8,5 +8,5 @@
     "types": [],
     "moduleDetection": "legacy"
   },
-  "include": ["js/domain/**/*", "js/state.js"]
+  "include": ["js/domain/**/*", "js/state.js", "js/database.js", "js/backup.js"]
 }

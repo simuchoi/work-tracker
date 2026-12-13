@@ -385,3 +385,26 @@ test('Typing a new rate preserves history nodes and existing compensation', asyn
   });
   assert.deepEqual(result, [true, 123, 168]);
 });
+
+test('Collapsed history creates no editors and reopening does not duplicate handlers', async t => {
+  const page = await openApp(t, { standalone: true, seed: { entries: [] } });
+  const result = await page.evaluate(() => {
+    tracker.entries = Array.from({ length: 1000 }, (_, i) => ({
+      id: String(i), date: addDaysLocal('2026-03-15', -i),
+      start: '09:00', end: '18:00', orderCount: 1, hasOrder: true
+    }));
+    renderMain();
+    const root = $('daysListContainer');
+    const editors = () => root.querySelectorAll('.entry-details-inner').length;
+    const before = [root.querySelectorAll('.entry-summary').length, editors()];
+    const head = root.querySelector('.entry-summary');
+    head.click();
+    head.click();
+    head.click();
+    let changes = 0;
+    adjustEntryTime = () => { changes++; };
+    root.querySelector('[data-step-field="start"]').click();
+    return [...before, editors(), changes];
+  });
+  assert.deepEqual(result, [1000, 0, 1, 1]);
+});

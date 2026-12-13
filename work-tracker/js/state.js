@@ -23,3 +23,5 @@ function activeEntries() {
 function trashEntries() {
   return tracker.entries.filter((e) => e.deletedAt);
 }
+
+let wtFileWasPassed = false;

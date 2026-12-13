@@ -11,16 +11,6 @@ async function handleImportFile(file) {
   }
 }
 
-function mergeBackup(current, incoming) {
-  const byId = new Map(current.map(item => [item.id, item]));
-  const changes = [];
-  for (const item of incoming) {
-    const existing = byId.get(item.id);
-    if (!existing || item.updatedAt > existing.updatedAt) changes.push(item);
-  }
-  return changes;
-}
-
 let importInProgress = false;
 
 async function applyBackup(backup, replace) {

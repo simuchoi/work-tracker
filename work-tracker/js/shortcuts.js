@@ -5,7 +5,6 @@
 const WT_FILE_BOOTSTRAP = 'WT_SEED_BASE64_REPLACE_ME';
 let wtFileDirty = false;
 let wtFileInitialized = false;
-let wtFileWasPassed = false;
 let wtFileSavingIntent = false;
 function wtGetSeed() {
   if (!WT_FILE_BOOTSTRAP || WT_FILE_BOOTSTRAP.startsWith('WT_' + 'SEED_')) return null;
