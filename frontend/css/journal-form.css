@@ -237,13 +237,6 @@ html[data-theme="dark"] .date-stepper[data-day-tier="off"] {
 #viewMain {
   overflow-anchor: none;
   transform: none !important;
-  --wt-history-card-r: 22px;
-  --wt-history-card-inner-r: 21px;
-  --wt-history-subcard-r: 18px;
-  --wt-history-subcard-inner-r: 17px;
-  --wt-history-caret-r: 12px;
-  --wt-history-chip-r: 12px;
-  --wt-divider-gap: 10px;
 }
 
 /* Avoid native smooth-scroll overrides while typing. */

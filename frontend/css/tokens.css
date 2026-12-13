@@ -45,8 +45,6 @@
   --wt-field-focus: #3874bc;
   --wt-field-focus-glow: color-mix(in srgb,var(--wt-field-focus) 22%,transparent);
   --wt-nested-bg: #e8eaed;
-  --wt-nested-border: #d9dce1;
-  --wt-nested-shadow: 0 2px 8px rgba(24,29,37,.045);
   --wt-stroke-width: 1px;
   --wt-card-border: 1px solid var(--border);
   --wt-rarity-card: #e7eaee;
@@ -90,8 +88,6 @@ html[data-theme="dark"] {
   --wt-field-focus: #78b8f4;
   --wt-field-focus-glow: color-mix(in srgb,var(--wt-field-focus) 24%,transparent);
   --wt-nested-bg: #14171c;
-  --wt-nested-border: #353940;
-  --wt-nested-shadow: 0 2px 9px rgba(0,0,0,.12);
   --wt-rarity-card: #242a33;
   --wt-rarity-field: #303640;
   --wt-rarity-control: #303742;

@@ -1,144 +1,137 @@
-html[data-theme] #viewMain #daysListContainer .swipe-row.wt-full-card-swipe {
-  --wt-swipe-radius: 20px;
-  --wt-swipe-stroke: 1px;
-  --wt-swipe-inner-radius: calc(var(--wt-swipe-radius) - var(--wt-swipe-stroke));
-  position: relative !important;
-  isolation: isolate !important;
-  overflow: hidden !important;
-  border: var(--wt-swipe-stroke) solid transparent !important;
-  border-radius: var(--wt-swipe-radius) !important;
-  background-clip: padding-box !important;
-  z-index: 0 !important;
-  transform: none !important;
-  mask-image: none;
-  contain: none;
+/* The row owns the stationary frame. Only its direct face follows the finger. */
+.swipe-row {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  touch-action: pan-y pinch-zoom;
 }
 
-html[data-theme] #viewMain #daysListContainer .swipe-row.wt-full-card-swipe > .swipe-back {
-  position: absolute !important;
-  inset: 0 !important;
-  width: 100% !important;
-  height: 100% !important;
-  z-index: 0 !important;
-  box-sizing: border-box;
-  display: flex !important;
-  align-items: center !important;
-  justify-content: flex-end !important;
-  padding: 0 19px !important;
-  border: 0 !important;
-  border-radius: var(--wt-swipe-inner-radius) !important;
-  margin: 0 !important;
-  background: var(--wt-delete-bg) !important;
-  color: #fff !important;
-  font-size: 13px !important;
-  font-weight: 750 !important;
-  text-align: right !important;
-  white-space: nowrap !important;
-  pointer-events: none;
-  opacity: 1 !important;
-  visibility: hidden;
+.swipe-row > .day-card {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  min-width: 0;
+  touch-action: pan-y pinch-zoom;
+  backface-visibility: hidden;
+  transition: none;
 }
 
-html[data-theme] #viewMain #daysListContainer .swipe-row.wt-full-card-swipe > .swipe-back::before,
-html[data-theme] #viewMain #daysListContainer .swipe-row.wt-full-card-swipe > .swipe-back::after {
-  content: none !important;
-  display: none !important;
+.wt-full-card-swipe {
+  --wt-swipe-press-duration: 65ms;
+  --wt-swipe-stroke: var(--wt-stroke-width);
+  --wt-swipe-inner-radius: calc(var(--radius) - var(--wt-swipe-stroke));
+  z-index: 0;
+  width: 100%;
+  border: var(--wt-swipe-stroke) solid transparent;
+  border-radius: var(--radius);
+  background: var(--wt-rarity-card);
 }
 
-html[data-theme] #viewMain #daysListContainer .swipe-row.wt-full-card-swipe:is(.is-swiping,.swipe-ready,.swipe-completing,.wt-swipe-returning) > .swipe-back {
-  visibility: visible;
-}
-
-html[data-theme] #viewMain #daysListContainer .swipe-row.wt-full-card-swipe.swipe-ready > .swipe-back {
-  background: var(--wt-delete-ready-bg) !important;
-}
-
-html[data-theme] #viewMain #daysListContainer .swipe-row.wt-full-card-swipe > .day-card {
-  position: relative !important;
-  z-index: 2 !important;
-  width: 100% !important;
-  box-sizing: border-box;
-  margin: 0 !important;
-  overflow: hidden !important;
-  border-radius: var(--wt-swipe-inner-radius) !important;
-  box-shadow: none !important;
-  opacity: 1 !important;
-  background: var(--wt-solid-tier,var(--wt-rarity-card,var(--card))) !important;
-  background-image: none !important;
-  -webkit-backface-visibility: hidden;
-}
-
-html[data-theme] #viewMain #daysListContainer .swipe-row.wt-full-card-swipe:is(.is-swiping, .swipe-completing, .wt-swipe-returning) > .day-card {
-  will-change: transform !important;
-}
-
-/* Keep the existing press tint on the moving summary until release. */
-html[data-theme] #viewMain #daysListContainer .wt-full-card-swipe.is-swiping:not(.swipe-completing) > .day-card > .entry-summary::after {
-  opacity: 1 !important;
-}
-
-html[data-theme] #viewMain #daysListContainer .wt-full-card-swipe:is(.swipe-completing,.wt-swipe-returning) > .day-card > .entry-summary::after {
-  opacity: 0 !important;
-}
-
-@layer journal-navigation {
-  /* The moving card clips the wash at its outer corners. Its header
-     meets the expanded editor at a straight divider. */
-  #daysListContainer .day-card > .entry-summary,
-  #daysListContainer .day-card > .entry-summary::after {
-    border-radius: 0 !important;
-  }
-
-  @media (prefers-reduced-motion: no-preference) {
-    #daysListContainer .wt-full-card-swipe:not(.swipe-completing) {
-      transition: transform 230ms cubic-bezier(.2, 1.35, .35, 1) !important;
-    }
-
-    #daysListContainer .wt-full-card-swipe.wt-card-pressed,
-    #daysListContainer .wt-full-card-swipe.is-swiping {
-      transition-duration: 65ms !important;
-    }
-  }
-
-  #daysListContainer .wt-full-card-swipe.wt-card-pressed:not(.wt-swipe-returning),
-  #daysListContainer .wt-full-card-swipe.is-swiping {
-    transform: scale(.98) !important;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    #daysListContainer .wt-full-card-swipe {
-      transition: none !important;
-    }
-  }
-}
-
-#viewMain #daysListContainer :is(.swipe-row,.wt-day-group,.wt-agg-swipe) {
-  position: relative !important;
-  width: 100% !important;
-  min-width: 0 !important;
-  margin: 0 !important;
-  clear: both;
-  overflow: hidden !important;
-  mask-image: none;
-  transform: none !important;
-  contain: none;
-}
-
-#viewMain #daysListContainer :is(.swipe-row,.wt-day-group,.wt-agg-swipe)>:is(.day-card,.wt-agg-swipe-card) {
-  position: relative !important;
-  width: 100% !important;
-  min-width: 0 !important;
-  transform: none !important;
-  contain: none;
-}
-
-/* Paint inside the clip, above both the moving face and the delete action. */
-html[data-theme] #viewMain #daysListContainer .swipe-row.wt-full-card-swipe::after {
+/* Draw the outline inside the clip so it covers the face and the delete action. */
+.wt-full-card-swipe::after {
   content: "";
   position: absolute;
   inset: 0;
   z-index: 3;
   pointer-events: none;
-  border: var(--wt-swipe-stroke) solid var(--wt-edge-hue,var(--border));
+  border: var(--wt-swipe-stroke) solid var(--wt-edge-hue, var(--border));
   border-radius: var(--wt-swipe-inner-radius);
+}
+
+.wt-full-card-swipe > .day-card {
+  overflow: hidden;
+  border-radius: var(--wt-swipe-inner-radius);
+  gap: var(--wt-field-spacing);
+  background: var(--wt-solid-tier, var(--wt-rarity-card));
+}
+
+.swipe-back,
+.wt-period-delete {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  background: var(--wt-delete-bg);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 750;
+  letter-spacing: 0;
+  text-align: right;
+  white-space: nowrap;
+  pointer-events: none;
+  visibility: hidden;
+  transition: opacity .21s ease;
+}
+
+.swipe-back {
+  z-index: 0;
+  padding: 0 19px;
+  border-radius: var(--wt-swipe-inner-radius);
+}
+
+.wt-period-delete {
+  z-index: 1;
+  padding-right: 20px;
+}
+
+:is(.is-swiping, .swipe-ready, .swipe-completing, .wt-swipe-returning) > :is(.swipe-back, .wt-period-delete) {
+  visibility: visible;
+}
+
+.swipe-ready > :is(.swipe-back, .wt-period-delete) {
+  background: var(--wt-delete-ready-bg);
+}
+
+/* Use the shared button overlay, clipped by the moving face at all four corners. */
+.wt-full-card-swipe > .day-card > .entry-summary::after {
+  background: var(--wt-history-press, rgba(255,255,255,.33));
+}
+
+.wt-full-card-swipe.is-swiping > .day-card > .entry-summary::after {
+  opacity: 1;
+}
+
+.wt-full-card-swipe:is(.swipe-completing, .wt-swipe-returning) > .day-card > .entry-summary::after {
+  opacity: 0;
+}
+
+.wt-full-card-swipe:is(.is-swiping, .wt-swipe-returning) > .day-card {
+  will-change: transform;
+}
+
+.wt-full-card-swipe.wt-card-pressed:not(.wt-swipe-returning),
+.wt-full-card-swipe.is-swiping {
+  transform: scale(.98);
+}
+
+@media (prefers-reduced-motion:no-preference) {
+  .wt-full-card-swipe.wt-just-added:not(.swipe-collapse) {
+    animation: wt-ui-entry 300ms var(--wt-decel) both;
+  }
+
+  .wt-full-card-swipe:not(.swipe-completing) {
+    transition: transform 230ms cubic-bezier(.2, 1.35, .35, 1);
+  }
+
+  .wt-full-card-swipe:is(.wt-card-pressed, .is-swiping) {
+    transition-duration: var(--wt-swipe-press-duration);
+  }
+
+  .wt-swipe-returning > .day-card {
+    transition: transform 320ms cubic-bezier(.22,.78,.25,1);
+  }
+
+  .swipe-completing > .day-card {
+    transition: transform 220ms cubic-bezier(.25,.75,.30,1);
+  }
+
+  .wt-full-card-swipe.swipe-completing {
+    transition: height var(--wt-swipe-press-duration) var(--wt-decel), opacity var(--wt-swipe-press-duration) ease;
+  }
+}
+
+.swipe-collapse {
+  pointer-events: none;
+  opacity: 0;
 }

@@ -68,8 +68,6 @@
   --wt-field-focus: #3874bc;
   --wt-field-focus-glow: color-mix(in srgb,var(--wt-field-focus) 22%,transparent);
   --wt-nested-bg: #e8eaed;
-  --wt-nested-border: #d9dce1;
-  --wt-nested-shadow: 0 2px 8px rgba(24,29,37,.045);
   --wt-stroke-width: 1px;
   --wt-card-border: 1px solid var(--border);
   --wt-rarity-card: #e7eaee;
@@ -113,8 +111,6 @@ html[data-theme="dark"] {
   --wt-field-focus: #78b8f4;
   --wt-field-focus-glow: color-mix(in srgb,var(--wt-field-focus) 24%,transparent);
   --wt-nested-bg: #14171c;
-  --wt-nested-border: #353940;
-  --wt-nested-shadow: 0 2px 9px rgba(0,0,0,.12);
   --wt-rarity-card: #242a33;
   --wt-rarity-field: #303640;
   --wt-rarity-control: #303742;
@@ -839,6 +835,13 @@ html[data-theme="light"] #confirmTypedInput {
   font-variant-numeric: tabular-nums;
   line-height: 1.25;
   letter-spacing: 0;
+}
+
+:is(button, [role="button"], [role="tab"], summary, a[href], select,
+    input:is([type="button"], [type="submit"], [type="reset"], [type="checkbox"], [type="radio"], [type="date"]),
+    label:has(input:is([type="checkbox"], [type="radio"])), .date-stepper-center, .entry-summary
+):not(:disabled, [aria-disabled="true"]) {
+  cursor: pointer;
 }
 </style>
 <style>:root {
@@ -2186,13 +2189,6 @@ html[data-theme="dark"] .date-stepper[data-day-tier="off"] {
 #viewMain {
   overflow-anchor: none;
   transform: none !important;
-  --wt-history-card-r: 22px;
-  --wt-history-card-inner-r: 21px;
-  --wt-history-subcard-r: 18px;
-  --wt-history-subcard-inner-r: 17px;
-  --wt-history-caret-r: 12px;
-  --wt-history-chip-r: 12px;
-  --wt-divider-gap: 10px;
 }
 
 /* Avoid native smooth-scroll overrides while typing. */
@@ -2485,34 +2481,13 @@ html[data-theme] #viewMain .new-entry-card #addEntryBtn {
   }
 }
 </style>
-<style>.day-card {
-  background: var(--card);
-  border-radius: var(--radius);
-  padding: 12px 14px;
-  margin-bottom: 10px;
-  box-shadow: 0 1px 2px rgba(0,0,0,0.04);
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  border: 1px solid transparent;
-}
-
-.day-card.is-weekend {
-  background: var(--primary-light);
-}
-
-html[data-theme="dark"] .day-card.is-weekend {
-  background: #1c1c1e;
-  border-color: var(--border);
-}
-
-.journal-section-head {
+<style>.journal-section-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
   color: var(--text);
-  margin: 11px 3px 8px;
+  margin: 10px 3px;
 }
 
 .journal-section-head span {
@@ -2521,62 +2496,96 @@ html[data-theme="dark"] .day-card.is-weekend {
   text-align: right;
 }
 
-.swipe-row {
-  position: relative;
-  margin: 0 0 10px;
-  touch-action: pan-y pinch-zoom;
-  -webkit-user-select: none;
-  -webkit-mask-image: -webkit-radial-gradient(white,black);
+.journal-section-head strong {
+  letter-spacing: -.35px;
+  font-size: 14px;
+  font-weight: 650;
 }
 
-.swipe-back {
-  position: absolute;
-  letter-spacing: .2px;
-  pointer-events: none;
-  inset: 0 0 0 auto;
-  opacity: 1 !important;
-  padding-right: 17px;
+#daysListContainer {
+  --wt-history-card-inner-r: 21px;
+  --wt-history-subcard-inner-r: 17px;
+  --wt-history-caret-r: 12px;
+  --wt-history-chip-r: 12px;
+  --wt-divider-gap: 10px;
+  overflow-anchor: none;
+  gap: var(--wt-field-spacing) 12px;
 }
 
-.swipe-row .day-card {
-  margin: 0;
-  z-index: 1;
-  background: var(--card);
-  padding: 0;
-  display: block;
-  border: 0;
-  touch-action: pan-y pinch-zoom;
-  position: relative;
-  border-radius: 22px !important;
-  border: 1px solid color-mix(in srgb, var(--border) 96%, transparent);
-  box-shadow: var(--panel-shadow);
-  backface-visibility: hidden;
-  will-change: transform;
-  transition: transform var(--wt-motion-slow) var(--wt-spring) !important;
-  transform: translate3d(0,0,0);
-  overflow: hidden;
+#daysListContainer,
+.wt-day-group-inner {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
 }
 
-.swipe-row .day-card.is-weekend {
-  background: var(--card);
+#daysListContainer > *,
+.wt-day-group-inner > .swipe-row {
+  flex: none;
+  min-width: 0;
 }
 
+/* Each nested row resolves its own earnings tier or day-off palette. */
+.wt-full-card-swipe {
+  --wt-tier-face: var(--wt-rarity-card);
+  --wt-control-border: var(--wt-tier-edge, var(--wt-tier-gray-edge));
+  --wt-edge-hue: var(--wt-control-border);
+}
+
+.wt-day-off,
+.wt-day-group-off {
+  --wt-control-border: #ff5b70;
+  --wt-edge-hue: #ed7184;
+  --wt-solid-tier: #f6ccd5;
+  --wt-dayoff-mix: 54%;
+}
+
+html[data-theme="dark"] :is(.wt-day-off, .wt-day-group-off) {
+  --wt-edge-hue: #e78c9a;
+  --wt-solid-tier: #49252c;
+  --wt-dayoff-mix: 33%;
+}
+
+/* Shared journal and period headers. The moving face clips the press overlay. */
 .entry-summary {
   display: block;
   width: 100%;
-  text-align: left;
+  min-width: 0;
+  padding: var(--wt-field-spacing);
   border: 0;
-  color: var(--text);
+  border-radius: 0;
   background: transparent;
-  cursor: pointer;
-  padding: 15px 16px 16px;
+  color: var(--text);
+  text-align: left;
   font-family: var(--wt-ui-font);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -.5px;
+}
+
+@media (hover:hover) {
+  .entry-summary:hover {
+    filter: brightness(1.055);
+  }
+}
+
+html[data-theme="light"] #daysListContainer .entry-summary {
+  color: #202631;
+}
+
+html[data-theme="light"] #daysListContainer .entry-summary-note {
+  color: #596271;
 }
 
 .entry-summary-main {
   display: flex;
+  align-items: center;
   justify-content: space-between;
+  min-width: 0;
   gap: 9px;
+}
+
+.wt-day-subentry .entry-summary-main {
+  min-height: 28px;
 }
 
 .entry-summary-date {
@@ -2610,10 +2619,6 @@ html[data-theme="dark"] .day-card.is-weekend {
   letter-spacing: -.25px;
 }
 
-.entry-summary-caret {
-  flex: 0 0 auto;
-}
-
 .entry-summary-note {
   color: var(--text-sec);
   overflow: hidden;
@@ -2624,1272 +2629,176 @@ html[data-theme="dark"] .day-card.is-weekend {
   margin-top: var(--wt-field-spacing);
 }
 
-.entry-summary-caret {
-  font-size: 19px;
-  transform: none !important;
-  transition: background .18s ease;
-}
-
-.swipe-row input,
-.swipe-row button {
-  -webkit-user-select: auto;
-}
-
-.swipe-row.is-swiping {
-  box-shadow: 0 2px 10px rgba(0,0,0,.04);
-}
-
-.swipe-row {
-  border: var(--wt-card-border);
-  margin-bottom: 12px;
-}
-
-.swipe-back {
-  width: 155px;
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  background: var(--danger);
-  color: white;
-  border-radius: 0 17px 17px 0;
-  font-weight: 750;
-  font-size: 13px;
-  transition: opacity .21s ease !important;
-}
-
-.swipe-back::before {
-  content: "↤";
-  font-size: 19px;
-  margin-right: 6px;
-}
-
-.swipe-row:not(.is-swiping) .swipe-back {
-  visibility: hidden;
-}
-
-.swipe-row.is-swiping .swipe-back {
-  padding: 0 22px;
-  text-align: right;
-  font-size: 14px;
-  font-weight: 750;
-}
-
-.swipe-row .swipe-back::before {
-  margin-right: 9px;
-}
-
-.swipe-row .entry-summary-main {
-  padding-right: 55px;
-}
-
-@media (max-width:375px) {
-  .swipe-row .entry-summary-main {
-    padding-right: 49px;
-  }
-}
-
-.entry-summary-caret {
-  background: var(--primary-light);
-  color: var(--primary);
-  display: inline-flex;
-  background: color-mix(in srgb, var(--bg) 88%, var(--card));
-}
-
-.entry-summary-caret i {
-  display: block;
-  width: 7px;
-  height: 7px;
-  border-right: 1px solid currentColor;
-  border-bottom: 1px solid currentColor;
-  transform: rotate(45deg) translate(-1px,-1px);
-  border-radius: 1px;
-  transition: transform .44s var(--wt-spring) !important;
-}
-
-.entry-summary:active {
-  background: var(--primary-light);
-}
-
-.entry-summary-date .entry-summary-caret {
-  margin-left: 2px;
-  display: inline-flex;
-  width: 26px;
-  height: 26px;
-  min-width: 26px;
-  border-radius: 8px;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
-
-.entry-summary[aria-expanded="true"] .entry-summary-caret {
-  transform: none !important;
-  box-shadow: 0 2px 10px rgba(118,160,255,.15);
-}
-
-.entry-summary[aria-expanded="true"] .entry-summary-caret i {
-  transform: rotate(225deg) translate(-1px,-1px);
-}
-
-.swipe-row .swipe-back::before,
-.swipe-row.swipe-ready .swipe-back::before {
-  content: none;
-}
-
-@media (max-width:355px) {
-  .entry-summary-date .entry-summary-caret {
-    min-width: 24px;
-    width: 24px;
-    height: 24px;
-    margin-left: 0;
-  }
-}
-
-.journal-section-head strong {
-  letter-spacing: -.35px;
-  font-size: 14px;
-  font-weight: 650;
-}
-
-.entry-summary-main {
-  align-items: center;
-}
-
-.entry-summary-caret {
-  align-items: center;
-  justify-content: center;
-  width: 30px;
-  height: 30px;
-  border-radius: 10px;
-}
-
-/* Monospace for all UI text; native font fallback supports Cyrillic. */
-.entry-summary {
-  font-variant-numeric: tabular-nums;
-  letter-spacing: -.5px;
+.wt-day-group-body {
   position: relative;
-  isolation: isolate;
+  min-height: 0;
+  min-width: 0;
   overflow: hidden;
-  -webkit-tap-highlight-color: transparent;
-  backface-visibility: visible;
+  border-radius: 0 0 var(--wt-history-card-inner-r) var(--wt-history-card-inner-r);
 }
 
-.swipe-row .swipe-back {
-  width: 100%;
-  justify-content: flex-end;
-  padding-right: 26px;
-  background: linear-gradient(100deg,var(--danger-light),var(--danger)) !important;
-  font-weight: 800;
-  font-size: 15px;
-  letter-spacing: 0;
-}
-
-@media (hover:hover) {
-  .entry-summary:hover {
-    filter: brightness(1.055);
-  }
-}
-
-.swipe-row .day-card.swiping {
-  transition: none !important;
-  will-change: transform;
-}
-
-.swipe-row .day-card.swipe-return {
-  will-change: transform;
-  transition: transform .63s cubic-bezier(.17,.98,.22,1) !important;
-}
-
-.swipe-row .day-card.swipe-dismiss {
-  will-change: transform;
-  transition: transform .52s cubic-bezier(.18,.75,.22,1) !important;
-}
-
-.swipe-row.swipe-collapse {
-  pointer-events: none;
-  opacity: 0 !important;
-  margin-bottom: 0;
-}
-
-.swipe-row .swipe-back {
-  opacity: 0 !important;
-}
-
-.swipe-row:is(.is-swiping, .swipe-completing) .swipe-back {
-  opacity: 1 !important;
-}
-
-.swipe-row .swipe-back::after {
-  content: " ";
-  position: absolute;
-  inset: 0 0 0 auto;
-  width: 28%;
-  background: linear-gradient(90deg,transparent,rgba(0,0,0,.05));
-  pointer-events: none;
-}
-
-/* A uniform background wash; inset is clipped to the same curved shape. */
-.entry-summary::after {
+.wt-day-group-body:not([hidden])::before {
   content: "";
   position: absolute;
-  inset: 0;
-  background-color: var(--wt-pressed-tint);
-  opacity: 0;
+  inset: 0 0 auto;
+  height: 1px;
+  background: var(--wt-rarity-border, var(--wt-control-border, var(--border)));
   pointer-events: none;
-  z-index: 6;
-  animation: none !important;
-  transform: none !important;
-  transition: opacity var(--wt-press-out) cubic-bezier(.16,1,.3,1) !important;
-  border-radius: inherit;
-}
-
-.entry-summary.wt-pressed::after,
-.entry-summary:active::after {
-  opacity: 1;
-  transition-duration: var(--wt-press-in) !important;
-}
-
-/* Remove old motion effects, including those defined in v2.7–2.9. */
-.entry-summary:active,
-.entry-summary.wt-pressed {
-  transform: none !important;
-  filter: none;
-}
-
-/* The header touch overlay follows exactly the card's rounded top corners. */
-.swipe-row .entry-summary {
-  border-top-left-radius: 20px;
-  border-top-right-radius: 20px;
-  border-bottom-left-radius: 0;
-  border-bottom-right-radius: 0;
-  position: relative;
-  padding-right: 63px !important;
-}
-
-/* Press surfaces: a slow, clipped background wash and no scale of the button itself. */
-.entry-summary {
-  transition: background-color .42s cubic-bezier(.16,1,.3,1),
-              border-color .42s ease,
-              color .42s ease,
-              box-shadow .48s ease !important;
-}
-
-/* A subtle elastic reaction of the glyphs only, with constant button geometry. */
-.swipe-row .entry-summary-main {
-  position: relative;
-  min-width: 0;
-  display: flex;
-  width: 100%;
-}
-
-.swipe-row .entry-summary-caret {
-  position: absolute !important;
-  right: 0;
-  top: 0;
-  margin: 0;
-  width: 28px;
-  min-width: 28px;
-  height: 28px;
-  flex: none;
   z-index: 1;
-  transform: none !important;
-}
-
-@media (max-width:355px) {
-  .swipe-row .entry-summary {
-    padding-right: 62px !important;
-  }
-}
-
-@media (prefers-reduced-motion:reduce) {
-  .swipe-row.wt-just-added {
-    animation: none !important;
-  }
-}
-
-#daysListContainer {
-  overflow-anchor: none;
-}
-
-/* A day off is determined from all records for that calendar date, never from weekends alone. */
-.swipe-row.wt-day-off .day-card {
-  background: #fff0f2 !important;
-  border: 1px solid #efc9d0;
-}
-
-html[data-theme="dark"] .swipe-row.wt-day-off .day-card {
-  background: #2d2228 !important;
-  border-color: #644049;
-}
-
-.wt-day-group {
-  border: var(--wt-card-border);
-  background: var(--card);
-  border-radius: 21px;
-  overflow: hidden;
-  margin: 0 0 12px;
-  box-shadow: var(--panel-shadow,0 4px 16px rgba(0,0,0,.06));
-}
-
-.wt-day-group-off {
-  background: var(--danger-light);
-  border-color: color-mix(in srgb,var(--danger) 30%,var(--border));
-}
-
-.wt-day-group-head {
-  width: 100%;
-  display: block;
-  margin: 0;
-  border: 0;
-  border-radius: var(--radius);
-  padding: 14px 16px 15px;
-  color: var(--text);
-  text-align: left;
-  background: transparent;
-  cursor: pointer;
-  position: relative;
-}
-
-.wt-day-group-head[aria-expanded="true"] .entry-summary-caret i {
-  transform: rotate(225deg) translate(-1px,-1px);
-}
-
-.wt-day-group-head:active {
-  background: color-mix(in srgb,var(--primary) 7%,transparent);
-}
-
-.wt-day-group-body {
-  overflow: hidden;
-  min-height: 0;
 }
 
 .wt-day-group-inner {
-  display: grid;
-  gap: 8px;
-  padding: 0 9px 10px;
-}
-
-.wt-day-group-body[hidden] {
-  display: none !important;
-}
-
-.wt-day-subentry {
-  margin: 0;
-  border-radius: 15px !important;
-  box-shadow: none;
-}
-
-.wt-day-subentry .day-card {
-  border-radius: 15px !important;
-  background: var(--bg) !important;
-  box-shadow: none;
-}
-
-@media (max-width:355px) {
-  .wt-day-group-head {
-    padding: 11px 10px 12px;
-  }
-
-  .wt-day-group-inner {
-    padding: 0 5px 7px;
-    gap: 6px;
-  }
-}
-
-.wt-day-group.swipe-row {
-  position: relative;
-  display: block;
-  padding: 0;
-  overflow: hidden !important;
-  border: var(--wt-card-border);
-  border-radius: 21px !important;
-  box-shadow: var(--panel-shadow,0 4px 16px rgba(0,0,0,.06));
-  margin-bottom: 12px;
-}
-
-.wt-day-group.swipe-row>.day-card {
-  position: relative;
-  z-index: 1;
-  display: block;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  border-radius: var(--radius) !important;
-  background: var(--card) !important;
-}
-
-.wt-day-group.swipe-row.wt-day-group-off>.day-card,
-.wt-day-subentry.swipe-row.wt-day-off>.day-card {
-  background: var(--danger-light) !important;
-}
-
-.wt-day-group .wt-day-group-head {
-  display: block;
-  width: 100%;
-  padding: 14px 65px 15px 15px;
-  position: relative;
-  border-radius: var(--radius);
-  background: transparent;
-}
-
-.wt-day-group .wt-day-group-head>.entry-summary-main {
-  padding-right: 0;
-}
-
-.wt-day-group .wt-day-group-body {
-  overflow: hidden;
-  min-height: 0;
-}
-
-.wt-day-subentry.swipe-row {
-  margin: 0;
-  border: var(--wt-card-border);
-  border-radius: 18px !important;
-  background: var(--danger-light) !important;
-  box-shadow: none;
-  overflow: hidden !important;
-}
-
-.wt-day-subentry.swipe-row>.day-card {
-  border: 0;
-  border-radius: 17px !important;
-  background: var(--card) !important;
-  box-shadow: none;
-}
-
-.wt-day-subentry .entry-summary {
-  padding: 14px 65px 15px 14px;
-}
-
-.wt-day-subentry .entry-summary-main {
-  min-height: 0;
-}
-
-@media (max-width:355px) {
-  .wt-day-group .wt-day-group-head {
-    padding-left: 11px;
-    padding-right: 60px !important;
-  }
-
-  .wt-day-subentry .entry-summary {
-    padding: 12px 60px 13px 11px;
-  }
-}
-
-.wt-day-group .wt-day-group-inner {
-  display: grid;
-  grid-template-columns: minmax(0,1fr);
-  gap: 10px;
-  padding: 0 10px 11px;
-  min-width: 0;
-}
-
-.wt-day-group .wt-day-subentry.swipe-row {
-  display: block;
-  min-width: 0;
-  width: 100%;
-  position: relative;
-  margin: 0;
-  border: var(--wt-card-border);
-  border-radius: 18px !important;
-  overflow: hidden !important;
-  background: var(--card) !important;
-}
-
-.wt-day-group .wt-day-subentry.swipe-row > .day-card {
-  position: relative;
-  z-index: 2;
-  display: block;
-  min-width: 0;
-  margin: 0;
-  border: 0;
-  border-radius: 17px !important;
-  background: var(--card) !important;
-  box-shadow: none;
-}
-
-.wt-day-group .wt-day-subentry.swipe-row.wt-day-off > .day-card {
-  background: var(--danger-light) !important;
-}
-
-/* Ancestor .swipe-row:not(.is-swiping) was accidentally hiding every
-   descendant's red swipe layer. Scope visibility to the nested row itself. */
-.wt-day-group .wt-day-subentry.swipe-row > .swipe-back {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  display: flex !important;
-  align-items: center;
-  padding: 0 17px;
-  color: #fff !important;
-  background: var(--danger) !important;
-  border-radius: 17px;
-  font-size: 14px;
-  font-weight: 800;
-  visibility: hidden;
-  opacity: 1 !important;
-  pointer-events: none;
-}
-
-.wt-day-group .wt-day-subentry.swipe-row:is(.is-swiping,.swipe-completing) > .swipe-back {
-  visibility: visible;
-}
-
-.wt-day-group .wt-day-subentry.swipe-row.swipe-ready > .swipe-back {
-  background: color-mix(in srgb,var(--danger) 90%,#740c1b) !important;
-}
-
-.wt-day-group .wt-day-subentry .entry-summary {
-  min-width: 0;
-  width: 100%;
-  padding: 13px 63px 14px 13px;
-  overflow: hidden;
-  border-radius: 17px;
-}
-
-.wt-day-group .wt-day-subentry .entry-summary-main {
-  display: flex;
-  align-items: center;
-  min-height: 28px;
-  padding-right: 0;
-}
-
-.wt-day-group .wt-day-subentry .entry-summary-caret {
-  right: 0;
-  top: 0;
-  width: 28px;
-  height: 28px;
-}
-
-.wt-day-group .wt-day-subentry.swipe-row.is-swiping .entry-summary {
-  background: transparent !important;
-}
-
-@media (max-width:355px) {
-  .wt-day-group .wt-day-group-inner {
-    padding: 0 6px 8px;
-    gap: 8px;
-  }
-
-  .wt-day-group .wt-day-subentry .entry-summary {
-    padding: 11px 57px 12px 10px;
-  }
-}
-
-.swipe-row > .day-card,
-:is(.wt-day-group, .wt-day-subentry).swipe-row > .day-card {
-  transform: none !important;
-  transition: none !important;
-  will-change: auto !important;
-}
-
-.swipe-row {
-  box-shadow: none;
-  transition: height 200ms var(--wt-decel),margin-bottom 200ms var(--wt-decel),opacity 160ms ease !important;
-  background: var(--card) !important;
-  overflow: hidden !important;
-  isolation: isolate;
-  border-radius: var(--radius) !important;
-}
-
-.entry-summary {
-  padding-top: 14px;
-  padding-bottom: 14px;
-}
-
-.entry-summary .entry-summary-caret {
-  background: var(--bg);
-  color: var(--text-sec);
-}
-
-.entry-summary .entry-summary-caret i {
-  transition: transform 280ms var(--wt-spring) !important;
-}
-
-.swipe-row.wt-just-added {
-  animation: wt-ui-entry 300ms var(--wt-decel) both;
-}
-
-.swipe-row>.day-card {
-  border-radius: 19px !important;
-  overflow: hidden !important;
-  background: var(--card) !important;
-}
-
-#viewMain .journal-section-head {
-  margin-top: 10px;
-  margin-bottom: 10px;
-}
-
-#viewMain .swipe-row.wt-day-off .day-card,
-#viewMain .day-card.is-day-off {
-  background: color-mix(in srgb,var(--card) 92%,var(--danger-light) 8%) !important;
-  border-color: color-mix(in srgb,var(--danger) 18%,var(--border));
-}
-
-html[data-theme="dark"] #viewMain .swipe-row.wt-day-off .day-card,
-html[data-theme="dark"] #viewMain .day-card.is-day-off {
-  background: color-mix(in srgb,var(--card) 90%,#47272d 10%) !important;
-  border-color: color-mix(in srgb,var(--danger) 30%,var(--border));
-}
-
-/* Limit the tint to work entries nested within a day's group. Day-off rows
-   keep their red treatment; don't tint the red delete layer during a swipe. */
-#viewMain .wt-day-group .wt-day-subentry.swipe-row:not(.wt-day-off) {
-  border-color: var(--wt-nested-border);
-  box-shadow: var(--wt-nested-shadow);
-}
-
-#viewMain .wt-day-group .wt-day-subentry.swipe-row:not(.wt-day-off) > .day-card {
-  background: var(--wt-nested-bg) !important;
-}
-
-#viewMain .swipe-row > .day-card.is-day-off,
-#viewMain .swipe-row.wt-day-off > .day-card,
-#viewMain .swipe-row > .day-card {
-  border: 0;
-}
-
-/* Periods: one frame on the swipe viewport, not on its moving face */
-#viewMain .swipe-row {
-  border-width: 1px;
-  border-style: solid;
-  border-radius: var(--wt-history-card-r) !important;
-  overflow: hidden !important;
-}
-
-#viewMain .swipe-row > .day-card.wt-earnings-colored {
-  background: var(--wt-tier-face, var(--wt-rarity-card)) !important;
-}
-
-/* Nested records stay neutral; only the day summary gets a tier background. */
-#viewMain .wt-day-group .wt-day-subentry.swipe-row > .day-card.wt-earnings-colored {
-  background: var(--wt-nested-bg) !important;
-}
-
-#viewMain .swipe-row:has(> .day-card.wt-earnings-colored) {
-  --wt-control-border: var(--wt-tier-edge, var(--wt-tier-gray-edge));
-  border: 1px solid var(--wt-control-border);
-}
-
-#viewMain .swipe-row.wt-day-off > .day-card,
-#viewMain .swipe-row > .day-card.is-day-off {
-  background: #8d4650 !important;
-}
-
-html[data-theme="dark"] #viewMain .swipe-row.wt-day-off > .day-card,
-html[data-theme="dark"] #viewMain .swipe-row > .day-card.is-day-off {
-  background: #50252e !important;
-}
-
-#viewMain .swipe-row.wt-day-off,
-#viewMain .swipe-row:has(> .day-card.is-day-off) {
-  border: 1px solid #ff5b70;
-  --wt-tier-face: #783944;
-}
-
-html[data-theme="dark"] #viewMain .swipe-row.wt-day-off,
-html[data-theme="dark"] #viewMain .swipe-row:has(> .day-card.is-day-off) {
-  border-color: #ff5b70;
-  --wt-tier-face: #421e27;
-}
-
-/* 33% white overlay, without a blue press tint; underlying rarity remains visible. */
-#viewMain .swipe-row:has(> .day-card.wt-earnings-colored) .entry-summary::after,
-#viewMain .swipe-row:is(.wt-day-off,:has(> .day-card.is-day-off)) .entry-summary::after {
-  background: var(--wt-history-press,rgba(255,255,255,.33)) !important;
-}
-
-#viewMain .swipe-row:has(> .day-card.wt-earnings-colored) .entry-summary:is(:active,.wt-pressed),
-#viewMain .swipe-row:is(.wt-day-off,:has(> .day-card.is-day-off)) .entry-summary:is(:active,.wt-pressed) {
-  background: transparent !important;
-}
-
-/* All delete reveals stay red regardless of the rarity of the parent card. */
-#viewMain .wt-day-group .wt-day-subentry.swipe-row > .swipe-back {
-  background: var(--wt-delete-bg) !important;
-  color: #fff !important;
-  opacity: 1 !important;
-}
-
-#viewMain .swipe-row > .swipe-back {
-  background: var(--wt-delete-bg) !important;
-  color: #fff !important;
-  visibility: hidden;
-  opacity: 0 !important;
-  pointer-events: none;
-}
-
-#viewMain .swipe-row.swipe-ready > .swipe-back,
-#viewMain .wt-day-group .wt-day-subentry.swipe-row.swipe-ready > .swipe-back {
-  background: #bb2037 !important;
-  color: #fff !important;
-}
-
-/* White 33% press wash is an overlay, not a transparent button face. */
-#viewMain .swipe-row:has(> .day-card.wt-earnings-colored) .entry-summary-caret::after,
-#viewMain .swipe-row:is(.wt-day-off,:has(> .day-card.is-day-off)) .entry-summary-caret::after {
-  background: var(--wt-history-press,rgba(255,255,255,.33)) !important;
-}
-
-#viewMain .swipe-row:is(.wt-day-off,:has(> .day-card.is-day-off)) {
-  --wt-control-border: #ff5b70;
-}
-
-/* Buttons share the exact same solid surface and vivid 1px outline as the card. */
-#viewMain .swipe-row:has(> .day-card.wt-earnings-colored) .entry-summary-caret,
-#viewMain .swipe-row:is(.wt-day-off,:has(> .day-card.is-day-off)) .entry-summary-caret {
-  background: var(--wt-tier-face) !important;
-  opacity: 1 !important;
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
-  box-shadow: none;
-  outline: 0;
-  border: 1px solid var(--wt-control-border);
-}
-
-#viewMain .swipe-row:has(> .day-card.wt-earnings-colored),
-#viewMain .swipe-row:is(.wt-day-off,:has(> .day-card.is-day-off)) {
-  border-width: 1px;
-  border-style: solid;
-  box-shadow: none;
-  outline: 0;
-}
-
-/* The same color follows the expanded grouped-day panel. */
-#viewMain .wt-day-group:has(> .day-card.wt-earnings-colored) > .day-card > .wt-day-group-body,
-#viewMain .wt-day-group.wt-day-group-off > .day-card > .wt-day-group-body {
-  border-top-color: var(--wt-control-border);
-}
-
-/* A 15% white press overlay, not a change to the opaque base. */
-#viewMain .swipe-row :is(.entry-summary, .entry-summary-caret)::after {
-  background: var(--wt-history-press,rgba(255,255,255,.15)) !important;
-}
-
-#viewMain .swipe-row:is(.wt-day-off,:has(> .day-card.is-day-off)) {
-  --wt-tier-face: #f8e0e5;
-}
-
-html[data-theme="dark"] #viewMain .swipe-row:is(.wt-day-off,:has(> .day-card.is-day-off)) {
-  --wt-tier-face: #421e27;
-}
-
-/* Use a single opaque tier surface on header, editor, and outer card. */
-#viewMain .swipe-row:has(> .day-card.wt-earnings-colored) > .day-card,
-#viewMain .swipe-row:is(.wt-day-off,:has(> .day-card.is-day-off)) > .day-card {
-  background: var(--wt-tier-face) !important;
-}
-
-/* Border and corners belong to the outer row, not a nested rectangular editor. */
-#viewMain .swipe-row:has(> .day-card.wt-earnings-colored),
-#viewMain .swipe-row:is(.wt-day-off,:has(> .day-card.is-day-off)) {
-  border-radius: 21px !important;
-  overflow: hidden !important;
-}
-
-/* Light mode uses soft, light rarity faces with dark readable text; dark mode
-   retains the deep, saturated faces with light text. */
-html[data-theme="light"] #viewMain .swipe-row:has(> .day-card.wt-earnings-colored) .entry-summary,
-html[data-theme="light"] #viewMain .swipe-row:is(.wt-day-off,:has(> .day-card.is-day-off)) .entry-summary {
-  color: #202631 !important;
-}
-
-html[data-theme="light"] #viewMain .swipe-row:has(> .day-card.wt-earnings-colored) .entry-summary-note,
-html[data-theme="light"] #viewMain .swipe-row:is(.wt-day-off,:has(> .day-card.is-day-off)) .entry-summary-note {
-  color: #596271 !important;
-}
-
-/* The light theme needs an actual light surface on the day-off row and each
-   swipe/header layer; the earlier dark-mode weekend rules were overriding it. */
-html[data-theme="light"] #viewMain .swipe-row:has(> .day-card.is-day-off) {
-  --wt-tier-face: #ffdae2;
-}
-
-html[data-theme="light"] #viewMain .swipe-row:has(> .day-card.is-day-off) > .day-card,
-html[data-theme="light"] #viewMain .swipe-row:has(> .day-card.is-day-off) > .day-card > .wt-day-group-body {
-  background: #ffdae2 !important;
-}
-
-/* All layers of the weekend card, including the swipe shell, must use the
-   light theme surface rather than an inherited dark rarity background. */
-html[data-theme="light"] #viewMain .swipe-row:is(.wt-day-off, .wt-day-group-off),
-html[data-theme="light"] #viewMain .swipe-row:is(.wt-day-off, .wt-day-group-off) > .day-card,
-html[data-theme="light"] #viewMain .swipe-row.wt-day-off > .day-card > .entry-summary,
-html[data-theme="light"] #viewMain .swipe-row.wt-day-group-off > .day-card > :is(.wt-day-group-head, .wt-day-group-body) {
-  --wt-tier-face: #ffdae2;
-  background: #ffdae2 !important;
-}
-
-/* Keep red deletion backing separate from the light card surface. */
-html[data-theme="light"] #viewMain .swipe-row:is(.wt-day-off, .wt-day-group-off) > .swipe-back,
-html[data-theme="light"] #viewMain .swipe-row:is(.wt-day-off, .wt-day-group-off) .swipe-back {
-  background: var(--wt-delete-bg) !important;
-  color: #fff !important;
-}
-
-/* The expanded section clips its contents to the lower card corners. */
-#viewMain .wt-day-group > .day-card > .wt-day-group-body:not([hidden]) {
-  position: relative !important;
-  border-top: 0;
-  box-shadow: none;
-}
-
-/* One edge-to-edge divider between the summary and the expanded panel. */
-#viewMain .wt-day-group > .day-card > .wt-day-group-body:not([hidden])::before {
-  content: "";
-  display: block !important;
-  position: absolute !important;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 1px;
-  background: var(--wt-rarity-border,var(--wt-control-border,var(--border))) !important;
-  border-radius: 0 !important;
-  pointer-events: none;
-  z-index: 1;
-}
-
-#viewMain .wt-day-group.swipe-row > .day-card > .wt-day-group-body:not([hidden]) > .wt-day-group-inner {
-  margin: 0;
-  box-sizing: border-box;
-}
-
-#viewMain .swipe-row>.day-card,
-#viewMain .wt-day-group>.day-card>.wt-day-group-head {
-  border-radius: var(--wt-history-card-inner-r) !important;
-}
-
-#viewMain .swipe-row>.day-card {
-  overflow: hidden !important;
-}
-
-#viewMain .wt-day-group>.day-card>.wt-day-group-body:not([hidden]) {
-  border-radius: 0 0 var(--wt-history-card-inner-r) var(--wt-history-card-inner-r) !important;
-  overflow: hidden !important;
-}
-
-#viewMain .wt-day-group>.day-card>.wt-day-group-body:not([hidden])>.wt-day-group-inner {
-  border-radius: 0 0 calc(var(--wt-history-card-inner-r) - 1px) calc(var(--wt-history-card-inner-r) - 1px) !important;
-  box-sizing: border-box;
-}
-
-/* Post-divider spacing only: keep the upper spacing intact, give a slightly
-   roomier gap after the line so it no longer feels cramped. */
-#viewMain .wt-day-group.swipe-row>.day-card>.wt-day-group-body:not([hidden])>.wt-day-group-inner {
-  padding: 11px 12px 10px;
-  gap: 10px;
-}
-
-/* Nested entries inside grouped days. */
-#viewMain .wt-day-group .wt-day-subentry.swipe-row {
-  border-radius: var(--wt-history-subcard-r) !important;
-  overflow: hidden !important;
-}
-
-#viewMain .wt-day-group .wt-day-subentry.swipe-row>.day-card {
-  border-radius: var(--wt-history-subcard-inner-r) !important;
-}
-
-#viewMain .swipe-row .entry-summary-caret {
-  border-radius: var(--wt-history-caret-r) !important;
-}
-
-/* Make grouped subentry inner paddings visually balanced with the new radii. */
-#viewMain .wt-day-group .wt-day-subentry .entry-summary {
-  padding-top: 12px;
-  padding-bottom: 12px;
-}
-
-#viewMain .wt-day-group.swipe-row > .day-card > .wt-day-group-body:not([hidden]) > .wt-day-group-inner {
-  padding-top: calc(1px + var(--wt-divider-gap));
-}
-
-#viewMain #daysListContainer .wt-day-subentry:has(> .wt-earnings-colored) {
-  background-color: var(--wt-tier-face) !important;
-  border-color: var(--wt-control-border);
-  box-shadow: none;
-}
-
-#viewMain #daysListContainer .wt-day-subentry > .wt-earnings-colored {
-  background: var(--wt-tier-face) !important;
-}
-
-/* A row-level variable is inherited by every legacy face (including
-   grouped workdays and expanded forms); override all the old hue variants. */
-html[data-theme] #viewMain #daysListContainer .swipe-row {
-  --wt-tier-face: var(--wt-rarity-card);
-  background: var(--wt-rarity-card) !important;
-  position: relative !important;
-  isolation: isolate;
-}
-
-html[data-theme] #viewMain #daysListContainer .swipe-row > .day-card {
-  background: var(--wt-rarity-card) !important;
-}
-
-/* The nested editor is part of the same neutral card; keep open dividers. */
-html[data-theme] #viewMain #daysListContainer .wt-day-group > .day-card > .wt-day-group-body:not([hidden]) > .wt-day-group-inner {
-  background: var(--wt-rarity-card) !important;
-}
-
-/* Buttons are solid, neutral surfaces; their old tier-filled backgrounds and
-   extra tier borders created more color than the actual card outline. */
-html[data-theme] #viewMain #daysListContainer .swipe-row .entry-summary-caret,
-html[data-theme] #viewMain #daysListContainer .swipe-row .entry-summary-caret:is(:active,.wt-pressed) {
-  background: var(--wt-rarity-control) !important;
-  border-color: var(--border);
-  color: var(--text-sec) !important;
-}
-
-/* Preserve red swipe-to-delete. It indicates danger, not earnings rarity. */
-html[data-theme] #viewMain #daysListContainer .swipe-row .swipe-back {
-  background: var(--wt-delete-bg) !important;
-}
-
-html[data-theme] #viewMain #daysListContainer .swipe-row.swipe-ready .swipe-back {
-  background: var(--wt-delete-ready-bg) !important;
-}
-
-html[data-theme] #viewMain #daysListContainer .wt-day-group .wt-day-group-head .entry-summary-caret {
-  background: var(--wt-rarity-control) !important;
-  color: var(--text-sec) !important;
-  border-color: var(--border);
-}
-
-html[data-theme] #viewMain #daysListContainer .swipe-row > * {
-  position: relative;
-  z-index: 1;
-}
-
-html[data-theme] #viewMain #daysListContainer .swipe-row::after {
-  content: none;
-}
-
-html[data-theme="light"] #viewMain #daysListContainer .swipe-row:is(.wt-day-off,.wt-day-group-off):has(> .day-card.is-day-off) {
-  --wt-dayoff-hue: #ed7184;
-  --wt-dayoff-gradient: linear-gradient(90deg,var(--wt-rarity-card) 0%,color-mix(in srgb,var(--wt-dayoff-hue) 54%,var(--wt-rarity-card)) 100%);
-  --wt-solid-tier: #f6ccd5;
-}
-
-html[data-theme="dark"] #viewMain #daysListContainer .swipe-row:is(.wt-day-off,.wt-day-group-off):has(> .day-card.is-day-off) {
-  --wt-dayoff-hue: #e78c9a;
-  --wt-dayoff-gradient: linear-gradient(90deg,var(--wt-rarity-card) 0%,color-mix(in srgb,var(--wt-dayoff-hue) 33%,var(--wt-rarity-card)) 100%);
-  --wt-solid-tier: #49252c;
-}
-
-/* Day-off shells, visible front layers, open details and grouped day bodies.
-   Each carries the same horizontal position of the gradient, without a
-   separate overlay that could intercept taps or clipping. */
-html[data-theme] #viewMain #daysListContainer .wt-day-group.wt-day-group-off:has(> .day-card.is-day-off) > .day-card > .wt-day-group-body:not([hidden]) > .wt-day-group-inner {
-  background: var(--wt-dayoff-gradient) !important;
-}
-
-html[data-theme] #viewMain #daysListContainer .swipe-row:has(> .day-card.wt-earnings-colored) {
-  --wt-edge-hue: var(--wt-tier-edge,var(--wt-tier-gray-edge));
-}
-
-html[data-theme] #viewMain #daysListContainer .swipe-row:is(.wt-day-off,.wt-day-group-off):has(> .day-card.is-day-off) {
-  --wt-edge-hue: var(--wt-dayoff-hue,#e87080);
-}
-
-/* The row behind the moving card stays neutral so swiping does not leave a
-   second gradient layer; the red delete surface retains its own color. */
-html[data-theme] #viewMain #daysListContainer .swipe-row:has(> .day-card.wt-earnings-colored),
-html[data-theme] #viewMain #daysListContainer .swipe-row:is(.wt-day-off,.wt-day-group-off):has(> .day-card.is-day-off) {
-  background: var(--wt-rarity-card) !important;
-}
-
-@layer journal-navigation {
-  html[data-theme] #viewMain #daysListContainer .swipe-row:has(> .day-card.wt-earnings-colored) .entry-summary-caret,
-  html[data-theme] #viewMain #daysListContainer .swipe-row:is(.wt-day-off,.wt-day-group-off):has(> .day-card.is-day-off) .entry-summary-caret {
-    background: var(--wt-rarity-control) !important;
-    border: 1px solid var(--wt-edge-hue,var(--border)) !important;
-    color: var(--wt-edge-hue,var(--text-sec)) !important;
-  }
-
-  /* Disclosure is an outlined chevron, NOT a filled diamond. */
-  html[data-theme] #viewMain #daysListContainer .swipe-row .entry-summary-caret i {
-    background-color: transparent !important;
-    border-color: currentColor !important;
-  }
-}
-
-/* Journal: fill the entire day card with one color, even when expanded. */
-html[data-theme] #viewMain #daysListContainer .swipe-row:has(> .day-card.wt-earnings-colored) > .day-card,
-html[data-theme] #viewMain #daysListContainer .swipe-row:is(.wt-day-off,.wt-day-group-off):has(> .day-card.is-day-off) > .day-card {
-  background: var(--wt-solid-tier) !important;
-}
-
-/* Structural wrappers must not paint over their parent's single solid fill. */
-html[data-theme] #viewMain #daysListContainer .wt-day-group:has(> .day-card.wt-earnings-colored) > .day-card > .wt-day-group-body:not([hidden]) > .wt-day-group-inner {
-  background: transparent !important;
-}
-
-/* Preserve independent nested entry cards, which may have another rarity. */
-html[data-theme] #viewMain #daysListContainer .wt-day-group .wt-day-subentry.swipe-row > .day-card.wt-earnings-colored {
-  background: var(--wt-solid-tier) !important;
-}
-
-/* One 32px disclosure control on the far right of each Journal summary, also
-   for grouped days and nested entries; no old reserved 60px grip gutter. */
-html[data-theme] #viewMain #daysListContainer :is(.swipe-row, .wt-day-subentry) .entry-summary,
-html[data-theme] #viewMain #daysListContainer .wt-day-group .wt-day-group-head {
-  padding-right: 11px !important;
-}
-
-html[data-theme] #viewMain #daysListContainer .swipe-row .entry-summary-main,
-html[data-theme] #viewMain #daysListContainer .wt-day-group .wt-day-group-head > .entry-summary-main {
-  width: 100% !important;
-  padding-right: 39px !important;
-  position: relative !important;
-}
-
-html[data-theme] #viewMain #daysListContainer .swipe-row .entry-summary-main > .entry-summary-caret {
-  position: absolute !important;
-  right: 0 !important;
-  top: 50% !important;
-  transform: translateY(-50%) !important;
-  margin: 0 !important;
-  width: 32px !important;
-  min-width: 32px !important;
-  height: 32px !important;
-  z-index: 3 !important;
-}
-
-/* Every history row takes its natural place in normal flow. Avoid accidental
-   overlap between expanded groups, nested entries and the next day. */
-html[data-theme] #viewMain #daysListContainer > .swipe-row {
-  position: relative !important;
-  display: block !important;
-  height: auto;
-  min-height: 0 !important;
-  isolation: isolate !important;
-}
-
-html[data-theme] #viewMain #daysListContainer .wt-day-group-inner {
-  grid-template-columns: minmax(0,1fr) !important;
-  align-items: stretch !important;
-  min-width: 0 !important;
-}
-
-html[data-theme] #viewMain #daysListContainer .wt-day-group-inner > .wt-day-subentry.swipe-row {
-  position: relative !important;
-  min-width: 0 !important;
-  height: auto;
-  align-self: stretch !important;
-}
-
-#viewMain #daysListContainer {
-  display: flex !important;
-  flex-direction: column !important;
-  gap: 12px !important;
-  min-width: 0 !important;
-}
-
-#viewMain #daysListContainer>* {
-  flex: 0 0 auto !important;
-  min-width: 0 !important;
-}
-
-#viewMain #daysListContainer .wt-day-group>.day-card>.wt-day-group-body:not([hidden])>.wt-day-group-inner {
-  display: flex !important;
-  flex-direction: column !important;
-  min-width: 0 !important;
-}
-
-#viewMain #daysListContainer .wt-day-group-body[hidden] {
-  display: none !important;
-}
-
-/* Clip the moving swipe face once, at the perimeter of its own row.
-   Keep nested rows at their intrinsic height during parent disclosure. */
-#viewMain #daysListContainer .wt-day-group-inner > .swipe-row {
-  flex: 0 0 auto !important;
-}
-
-#viewMain #daysListContainer .swipe-row > .day-card {
-  clip-path: none;
-  -webkit-backface-visibility: visible;
-}
-
-:is(button, [role="button"], [role="tab"], summary, a[href], select,
-    input:is([type="button"], [type="submit"], [type="reset"], [type="checkbox"], [type="radio"], [type="date"]),
-    label:has(input:is([type="checkbox"], [type="radio"])), .date-stepper-center, .entry-summary
-):not(:disabled, [aria-disabled="true"]) {
-  cursor: pointer !important;
-}
-
-@layer journal-navigation {
-  #daysListContainer {
-    row-gap: var(--wt-field-spacing) !important;
-  }
-
-  #daysListContainer :is(.entry-summary, .wt-day-group-inner) {
-    padding: var(--wt-field-spacing) !important;
-  }
-
-  #daysListContainer .wt-day-group-inner {
-    gap: var(--wt-field-spacing) !important;
-  }
+  --inner-radius: calc(var(--wt-history-card-inner-r) - 1px);
+  border-radius: 0 0 var(--inner-radius) var(--inner-radius);
+  align-items: stretch;
+  gap: var(--wt-field-spacing);
+  padding: var(--wt-field-spacing);
+}
+
+.wt-day-group-off .wt-day-group-inner {
+  background: linear-gradient(90deg, var(--wt-rarity-card),
+    color-mix(in srgb, var(--wt-edge-hue) var(--wt-dayoff-mix), var(--wt-rarity-card)));
 }
 </style>
-<style>html[data-theme] #viewMain #daysListContainer .swipe-row.wt-full-card-swipe {
-  --wt-swipe-radius: 20px;
-  --wt-swipe-stroke: 1px;
-  --wt-swipe-inner-radius: calc(var(--wt-swipe-radius) - var(--wt-swipe-stroke));
-  position: relative !important;
-  isolation: isolate !important;
-  overflow: hidden !important;
-  border: var(--wt-swipe-stroke) solid transparent !important;
-  border-radius: var(--wt-swipe-radius) !important;
-  background-clip: padding-box !important;
-  z-index: 0 !important;
-  transform: none !important;
-  mask-image: none;
-  contain: none;
+<style>/* The row owns the stationary frame. Only its direct face follows the finger. */
+.swipe-row {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  touch-action: pan-y pinch-zoom;
 }
 
-html[data-theme] #viewMain #daysListContainer .swipe-row.wt-full-card-swipe > .swipe-back {
-  position: absolute !important;
-  inset: 0 !important;
-  width: 100% !important;
-  height: 100% !important;
-  z-index: 0 !important;
-  box-sizing: border-box;
-  display: flex !important;
-  align-items: center !important;
-  justify-content: flex-end !important;
-  padding: 0 19px !important;
-  border: 0 !important;
-  border-radius: var(--wt-swipe-inner-radius) !important;
-  margin: 0 !important;
-  background: var(--wt-delete-bg) !important;
-  color: #fff !important;
-  font-size: 13px !important;
-  font-weight: 750 !important;
-  text-align: right !important;
-  white-space: nowrap !important;
-  pointer-events: none;
-  opacity: 1 !important;
-  visibility: hidden;
+.swipe-row > .day-card {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  min-width: 0;
+  touch-action: pan-y pinch-zoom;
+  backface-visibility: hidden;
+  transition: none;
 }
 
-html[data-theme] #viewMain #daysListContainer .swipe-row.wt-full-card-swipe > .swipe-back::before,
-html[data-theme] #viewMain #daysListContainer .swipe-row.wt-full-card-swipe > .swipe-back::after {
-  content: none !important;
-  display: none !important;
+.wt-full-card-swipe {
+  --wt-swipe-press-duration: 65ms;
+  --wt-swipe-stroke: var(--wt-stroke-width);
+  --wt-swipe-inner-radius: calc(var(--radius) - var(--wt-swipe-stroke));
+  z-index: 0;
+  width: 100%;
+  border: var(--wt-swipe-stroke) solid transparent;
+  border-radius: var(--radius);
+  background: var(--wt-rarity-card);
 }
 
-html[data-theme] #viewMain #daysListContainer .swipe-row.wt-full-card-swipe:is(.is-swiping,.swipe-ready,.swipe-completing,.wt-swipe-returning) > .swipe-back {
-  visibility: visible;
-}
-
-html[data-theme] #viewMain #daysListContainer .swipe-row.wt-full-card-swipe.swipe-ready > .swipe-back {
-  background: var(--wt-delete-ready-bg) !important;
-}
-
-html[data-theme] #viewMain #daysListContainer .swipe-row.wt-full-card-swipe > .day-card {
-  position: relative !important;
-  z-index: 2 !important;
-  width: 100% !important;
-  box-sizing: border-box;
-  margin: 0 !important;
-  overflow: hidden !important;
-  border-radius: var(--wt-swipe-inner-radius) !important;
-  box-shadow: none !important;
-  opacity: 1 !important;
-  background: var(--wt-solid-tier,var(--wt-rarity-card,var(--card))) !important;
-  background-image: none !important;
-  -webkit-backface-visibility: hidden;
-}
-
-html[data-theme] #viewMain #daysListContainer .swipe-row.wt-full-card-swipe:is(.is-swiping, .swipe-completing, .wt-swipe-returning) > .day-card {
-  will-change: transform !important;
-}
-
-/* Keep the existing press tint on the moving summary until release. */
-html[data-theme] #viewMain #daysListContainer .wt-full-card-swipe.is-swiping:not(.swipe-completing) > .day-card > .entry-summary::after {
-  opacity: 1 !important;
-}
-
-html[data-theme] #viewMain #daysListContainer .wt-full-card-swipe:is(.swipe-completing,.wt-swipe-returning) > .day-card > .entry-summary::after {
-  opacity: 0 !important;
-}
-
-@layer journal-navigation {
-  /* The moving card clips the wash at its outer corners. Its header
-     meets the expanded editor at a straight divider. */
-  #daysListContainer .day-card > .entry-summary,
-  #daysListContainer .day-card > .entry-summary::after {
-    border-radius: 0 !important;
-  }
-
-  @media (prefers-reduced-motion: no-preference) {
-    #daysListContainer .wt-full-card-swipe:not(.swipe-completing) {
-      transition: transform 230ms cubic-bezier(.2, 1.35, .35, 1) !important;
-    }
-
-    #daysListContainer .wt-full-card-swipe.wt-card-pressed,
-    #daysListContainer .wt-full-card-swipe.is-swiping {
-      transition-duration: 65ms !important;
-    }
-  }
-
-  #daysListContainer .wt-full-card-swipe.wt-card-pressed:not(.wt-swipe-returning),
-  #daysListContainer .wt-full-card-swipe.is-swiping {
-    transform: scale(.98) !important;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    #daysListContainer .wt-full-card-swipe {
-      transition: none !important;
-    }
-  }
-}
-
-#viewMain #daysListContainer :is(.swipe-row,.wt-day-group,.wt-agg-swipe) {
-  position: relative !important;
-  width: 100% !important;
-  min-width: 0 !important;
-  margin: 0 !important;
-  clear: both;
-  overflow: hidden !important;
-  mask-image: none;
-  transform: none !important;
-  contain: none;
-}
-
-#viewMain #daysListContainer :is(.swipe-row,.wt-day-group,.wt-agg-swipe)>:is(.day-card,.wt-agg-swipe-card) {
-  position: relative !important;
-  width: 100% !important;
-  min-width: 0 !important;
-  transform: none !important;
-  contain: none;
-}
-
-/* Paint inside the clip, above both the moving face and the delete action. */
-html[data-theme] #viewMain #daysListContainer .swipe-row.wt-full-card-swipe::after {
+/* Draw the outline inside the clip so it covers the face and the delete action. */
+.wt-full-card-swipe::after {
   content: "";
   position: absolute;
   inset: 0;
   z-index: 3;
   pointer-events: none;
-  border: var(--wt-swipe-stroke) solid var(--wt-edge-hue,var(--border));
+  border: var(--wt-swipe-stroke) solid var(--wt-edge-hue, var(--border));
   border-radius: var(--wt-swipe-inner-radius);
 }
-</style>
-<style>.agg-card {
-  background: var(--card);
-  border: var(--wt-card-border);
-  border-radius: var(--radius);
-  padding: 16px;
-  box-shadow: var(--panel-shadow);
-  margin-bottom: 14px;
-  backface-visibility: hidden;
+
+.wt-full-card-swipe > .day-card {
+  overflow: hidden;
+  border-radius: var(--wt-swipe-inner-radius);
+  gap: var(--wt-field-spacing);
+  background: var(--wt-solid-tier, var(--wt-rarity-card));
 }
 
-.wt-period-list {
+.swipe-back,
+.wt-period-delete {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  background: var(--wt-delete-bg);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 750;
+  letter-spacing: 0;
+  text-align: right;
+  white-space: nowrap;
+  pointer-events: none;
+  visibility: hidden;
+  transition: opacity .21s ease;
+}
+
+.swipe-back {
+  z-index: 0;
+  padding: 0 19px;
+  border-radius: var(--wt-swipe-inner-radius);
+}
+
+.wt-period-delete {
+  z-index: 1;
+  padding-right: 20px;
+}
+
+:is(.is-swiping, .swipe-ready, .swipe-completing, .wt-swipe-returning) > :is(.swipe-back, .wt-period-delete) {
+  visibility: visible;
+}
+
+.swipe-ready > :is(.swipe-back, .wt-period-delete) {
+  background: var(--wt-delete-ready-bg);
+}
+
+/* Use the shared button overlay, clipped by the moving face at all four corners. */
+.wt-full-card-swipe > .day-card > .entry-summary::after {
+  background: var(--wt-history-press, rgba(255,255,255,.33));
+}
+
+.wt-full-card-swipe.is-swiping > .day-card > .entry-summary::after {
+  opacity: 1;
+}
+
+.wt-full-card-swipe:is(.swipe-completing, .wt-swipe-returning) > .day-card > .entry-summary::after {
+  opacity: 0;
+}
+
+.wt-full-card-swipe:is(.is-swiping, .wt-swipe-returning) > .day-card {
+  will-change: transform;
+}
+
+.wt-full-card-swipe.wt-card-pressed:not(.wt-swipe-returning),
+.wt-full-card-swipe.is-swiping {
+  transform: scale(.98);
+}
+
+@media (prefers-reduced-motion:no-preference) {
+  .wt-full-card-swipe.wt-just-added:not(.swipe-collapse) {
+    animation: wt-ui-entry 300ms var(--wt-decel) both;
+  }
+
+  .wt-full-card-swipe:not(.swipe-completing) {
+    transition: transform 230ms cubic-bezier(.2, 1.35, .35, 1);
+  }
+
+  .wt-full-card-swipe:is(.wt-card-pressed, .is-swiping) {
+    transition-duration: var(--wt-swipe-press-duration);
+  }
+
+  .wt-swipe-returning > .day-card {
+    transition: transform 320ms cubic-bezier(.22,.78,.25,1);
+  }
+
+  .swipe-completing > .day-card {
+    transition: transform 220ms cubic-bezier(.25,.75,.30,1);
+  }
+
+  .wt-full-card-swipe.swipe-completing {
+    transition: height var(--wt-swipe-press-duration) var(--wt-decel), opacity var(--wt-swipe-press-duration) ease;
+  }
+}
+
+.swipe-collapse {
+  pointer-events: none;
+  opacity: 0;
+}
+</style>
+<style>.wt-period-list {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--wt-field-spacing);
@@ -3902,73 +2811,53 @@ html[data-theme] #viewMain #daysListContainer .swipe-row.wt-full-card-swipe::aft
   align-content: start;
 }
 
-:is(#viewWeekly, #viewMonthly) .agg-card {
-  min-width: 0;
-  width: 100%;
-  margin: 0;
-  padding: 15px !important;
-  border: var(--wt-card-border) !important;
-  border-radius: var(--radius) !important;
-  background: var(--card) !important;
-  box-shadow: var(--panel-shadow);
-  overflow: hidden;
-  isolation: isolate;
-}
-
-@media (max-width:355px) {
-  :is(#viewWeekly, #viewMonthly) .agg-card {
-    padding: 13px !important;
-  }
-}
-
-/* 4.11 — compact swipe-to-trash summaries and consistent touch areas */
+/* The period outline stays on the stationary row throughout the gesture. */
 .wt-agg-swipe {
-  margin-bottom: 11px;
-  border: var(--wt-card-border) !important;
-  overflow: hidden !important;
+  width: 100%;
+  min-width: 0;
+  border: 1px solid var(--wt-rarity-outline, var(--border));
+  border-radius: var(--radius);
+  background: var(--wt-rarity-card);
+  box-shadow: var(--wt-period-shadow);
+  contain: paint;
+  -webkit-mask-image: -webkit-radial-gradient(white,black);
+  transition: height 200ms var(--wt-decel), margin-bottom 200ms var(--wt-decel), opacity 160ms ease;
+}
+
+.wt-agg-swipe-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  border-radius: calc(var(--radius) - var(--wt-stroke-width));
+  background: var(--wt-solid-tier);
+}
+
+:is(#viewWeekly, #viewMonthly) .wt-agg-swipe-card {
   isolation: isolate;
-  background: var(--card) !important;
-  border-radius: var(--radius) !important;
 }
 
-.wt-agg-swipe .wt-agg-swipe-card {
-  background: var(--card) !important;
-  border: 0 !important;
-  border-radius: 19px !important;
-  padding: 16px !important;
-  margin: 0;
-  display: block !important;
-  position: relative;
-  min-width: 0;
-  width: 100%;
+.wt-agg-swipe:has(> .wt-agg-swipe-card[data-dominant-tier="gray"]) {
+  --wt-rarity-outline: var(--wt-tier-gray-edge);
 }
 
-@media (max-width:355px) {
-  .wt-agg-swipe .wt-agg-swipe-card {
-    padding: 13px !important;
-  }
+.wt-agg-swipe:has(> .wt-agg-swipe-card[data-dominant-tier="green"]) {
+  --wt-rarity-outline: var(--wt-tier-green-edge);
 }
 
-#viewPeriods .wt-period-list > .wt-agg-swipe {
-  box-sizing: border-box;
-  border: var(--wt-card-border) !important;
-  border-radius: var(--radius) !important;
-  background: var(--card) !important;
-  box-shadow: var(--wt-period-shadow) !important;
-  width: 100%;
-  min-width: 0;
-  margin: 0;
-  padding: 0 !important;
-  overflow: hidden !important;
+.wt-agg-swipe:has(> .wt-agg-swipe-card[data-dominant-tier="blue"]) {
+  --wt-rarity-outline: var(--wt-tier-blue-edge);
 }
 
-#viewPeriods .wt-agg-swipe > .wt-agg-swipe-card {
-  width: 100%;
-  padding: 12px !important;
-  margin: 0;
-  border-radius: 19px !important;
-  background: var(--card) !important;
-  box-shadow: none !important;
+.wt-agg-swipe:has(> .wt-agg-swipe-card[data-dominant-tier="purple"]) {
+  --wt-rarity-outline: var(--wt-tier-purple-edge);
+}
+
+.wt-agg-swipe:has(> .wt-agg-swipe-card[data-dominant-tier="orange"]) {
+  --wt-rarity-outline: var(--wt-tier-orange-edge);
+}
+
+.wt-agg-swipe:has(> .wt-agg-swipe-card[data-dominant-tier="mythic"]) {
+  --wt-rarity-outline: var(--wt-tier-mythic-edge);
 }
 
 #viewPeriods {
@@ -4011,142 +2900,6 @@ html[data-theme] #viewMain #daysListContainer .swipe-row.wt-full-card-swipe::aft
 /* Primary navigation and period navigation */
 #viewPeriods .wt-period-tabs {
   border: var(--wt-card-border) !important;
-}
-
-/* The stationary row owns the border during a swipe. */
-#viewPeriods .wt-agg-swipe > .wt-agg-swipe-card {
-  border: 0 !important;
-}
-
-/* One rarity palette for the salary's inner surface and Periods cards. */
-#viewPeriods .wt-agg-swipe-card {
-  --wt-dominant-face: var(--wt-field-face,var(--bg));
-  --wt-dominant-edge: var(--border);
-  --wt-dominant-accent: var(--text);
-}
-
-#viewPeriods .wt-agg-swipe-card[data-dominant-tier] {
-  background: var(--wt-dominant-face) !important;
-  border-color: var(--wt-dominant-edge) !important;
-}
-
-html[data-theme] #viewPeriods .wt-agg-swipe-card[data-dominant-tier] {
-  --wt-dominant-face: var(--wt-rarity-field);
-  --wt-dominant-edge: var(--wt-tier-edge,var(--border));
-  --wt-dominant-accent: var(--text);
-  --wt-edge-hue: var(--wt-tier-edge,var(--wt-tier-gray-edge));
-}
-
-html[data-theme] #viewPeriods .wt-agg-swipe:has(> .wt-agg-swipe-card[data-dominant-tier="gray"]) {
-  --wt-rarity-outline: var(--wt-tier-gray-edge);
-}
-
-html[data-theme] #viewPeriods .wt-agg-swipe:has(> .wt-agg-swipe-card[data-dominant-tier="green"]) {
-  --wt-rarity-outline: var(--wt-tier-green-edge);
-}
-
-html[data-theme] #viewPeriods .wt-agg-swipe:has(> .wt-agg-swipe-card[data-dominant-tier="blue"]) {
-  --wt-rarity-outline: var(--wt-tier-blue-edge);
-}
-
-html[data-theme] #viewPeriods .wt-agg-swipe:has(> .wt-agg-swipe-card[data-dominant-tier="purple"]) {
-  --wt-rarity-outline: var(--wt-tier-purple-edge);
-}
-
-html[data-theme] #viewPeriods .wt-agg-swipe:has(> .wt-agg-swipe-card[data-dominant-tier="orange"]) {
-  --wt-rarity-outline: var(--wt-tier-orange-edge);
-}
-
-html[data-theme] #viewPeriods .wt-agg-swipe:has(> .wt-agg-swipe-card[data-dominant-tier="mythic"]) {
-  --wt-rarity-outline: var(--wt-tier-mythic-edge);
-}
-
-html[data-theme] #viewPeriods :is(#weeklyListContainer,#monthlyListContainer,#yearlyListContainer,#allTimeListContainer) > .wt-agg-swipe:has(> .wt-agg-swipe-card[data-dominant-tier]) {
-  position: relative !important;
-  isolation: isolate;
-  border: 1px solid var(--wt-rarity-outline,var(--border)) !important;
-  background: var(--wt-rarity-card) !important;
-}
-
-/* Periods: whole card tinted, values remain opaque neutral theme surfaces. */
-html[data-theme] #viewPeriods .wt-agg-swipe > .wt-agg-swipe-card[data-dominant-tier] {
-  border-color: transparent !important;
-  background: var(--wt-solid-tier) !important;
-}
-
-/* No residual pseudo glow on the newly solid surfaces. */
-html[data-theme] #viewPeriods .wt-agg-swipe::after {
-  content: none;
-}
-
-/* Same compact top/bottom rhythm on week, month, year, and all-time cards. */
-html[data-theme] #viewPeriods .wt-period-pane .wt-agg-swipe > .wt-agg-swipe-card[data-dominant-tier] {
-  box-sizing: border-box;
-  position: relative !important;
-  z-index: 2 !important;
-  margin: 0;
-  width: 100%;
-  border: 0 !important;
-  border-radius: 19px !important;
-  display: flex !important;
-  flex-direction: column;
-  transform: translate3d(0,0,0);
-  -webkit-backface-visibility: hidden;
-  touch-action: pan-y pinch-zoom;
-  gap: 0;
-}
-
-html[data-theme] #viewPeriods .wt-period-pane .wt-agg-swipe > .wt-agg-swipe-card[data-dominant-tier].swiping {
-  transition: none !important;
-}
-
-html[data-theme] #viewPeriods .wt-period-pane .wt-agg-swipe > .wt-agg-swipe-card[data-dominant-tier].swipe-return {
-  transition: transform .32s cubic-bezier(.22,.78,.25,1) !important;
-}
-
-html[data-theme] #viewPeriods .wt-period-pane .wt-agg-swipe:has(> .wt-agg-swipe-card[data-dominant-tier]) {
-  position: relative !important;
-  isolation: isolate;
-  overflow: hidden !important;
-  border-radius: var(--radius) !important;
-  padding: 0 !important;
-  margin: 0;
-  contain: paint;
-}
-
-.wt-period-delete {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  padding-right: 20px;
-  background: var(--wt-delete-bg);
-  color: #fff;
-  font-size: 13px;
-  font-weight: 750;
-  letter-spacing: 0;
-  white-space: nowrap;
-  text-align: right;
-  visibility: hidden;
-  pointer-events: none;
-  transition: opacity .21s ease;
-}
-
-.wt-agg-swipe:is(.is-swiping, .swipe-ready, .wt-swipe-returning) > .wt-period-delete {
-  visibility: visible;
-}
-
-.wt-agg-swipe.swipe-ready > .wt-period-delete {
-  background: var(--wt-delete-ready-bg);
-}
-
-#viewPeriods .wt-period-tier-name {
-  font-size: 12px;
-  font-weight: 750;
-  color: var(--text);
-  line-height: 1.2;
 }
 
 #viewPeriods .wt-period-expand {
@@ -4254,13 +3007,6 @@ html[data-theme] #viewPeriods .wt-period-pane .wt-agg-swipe:has(> .wt-agg-swipe-
   --wt-entry-outline: var(--wt-tier-mythic-edge);
 }
 
-/* The period cards have the same single, tappable disclosure header, familiar
-   compact value chips, rounded frame and animated chevron as Journal history. */
-html[data-theme] #viewPeriods .wt-period-pane .wt-agg-swipe > .wt-agg-swipe-card[data-dominant-tier] {
-  padding: 0 !important;
-  overflow: visible !important;
-}
-
 html[data-theme] #viewPeriods .wt-agg-swipe .wt-period-summary {
   display: block !important;
   position: relative !important;
@@ -4279,40 +3025,12 @@ html[data-theme] #viewPeriods .wt-agg-swipe .wt-period-summary {
   touch-action: pan-y pinch-zoom;
 }
 
-html[data-theme] #viewPeriods .wt-agg-swipe .wt-period-summary .entry-summary-main {
-  display: flex !important;
-  align-items: center;
-  justify-content: space-between;
+.wt-period-summary .entry-summary-main {
   gap: 8px;
-  width: 100%;
-  min-width: 0;
-  padding: 0 !important;
 }
 
 .wt-period-summary .entry-summary-date {
   gap: 8px;
-}
-
-html[data-theme] #viewPeriods .wt-agg-swipe .wt-period-summary .entry-summary-caret,
-html[data-theme] #viewPeriods .wt-period-entry .entry-summary-caret {
-  width: 32px;
-  height: 32px !important;
-  min-width: 32px;
-  min-height: 32px !important;
-  display: flex !important;
-  align-items: center;
-  justify-content: center;
-  border: 1px solid var(--wt-rarity-outline,var(--border)) !important;
-  background: var(--wt-rarity-control,var(--bg)) !important;
-  color: var(--text) !important;
-  border-radius: 10px !important;
-  transform: none !important;
-  margin: 0;
-}
-
-html[data-theme] #viewPeriods .wt-agg-swipe .wt-period-summary[aria-expanded="true"] .entry-summary-caret i,
-html[data-theme] #viewPeriods .wt-period-entry-head[aria-expanded="true"] .entry-summary-caret i {
-  transform: rotate(225deg) translate(-1px,-1px) !important;
 }
 
 html[data-theme] #viewPeriods .wt-agg-swipe .wt-period-days {
@@ -4348,12 +3066,8 @@ html[data-theme] #viewPeriods .wt-period-entry-head.entry-summary {
   border-radius: 14px !important;
 }
 
-html[data-theme] #viewPeriods .wt-period-entry-head .entry-summary-main {
-  display: flex !important;
-  justify-content: space-between;
-  align-items: center;
+.wt-period-entry-head .entry-summary-main {
   gap: 7px;
-  min-width: 0;
 }
 
 .wt-period-entry-head .entry-summary-date {
@@ -4377,23 +3091,6 @@ html[data-theme="light"] #viewPeriods .wt-period-entry-editor :is(input[type=tex
   background: #fff !important;
 }
 
-html[data-theme] :is(#viewMain #daysListContainer,#viewPeriods) .wt-history-disclosure > .entry-summary-caret {
-  position: static !important;
-  right: auto;
-  left: auto;
-  top: auto;
-  bottom: auto;
-  flex: 0 0 32px;
-  transform: none !important;
-  margin: 0;
-  float: none;
-}
-
-html[data-theme] :is(#viewMain #daysListContainer,#viewPeriods) .wt-history-disclosure > :is(.wt-history-tier-name,.wt-period-tier-name) {
-  display: block !important;
-  flex: 0 0 auto;
-}
-
 html[data-theme="light"] #viewPeriods .wt-period-entry-off {
   --wt-solid-tier: #f6ccd5;
   --wt-entry-outline: #d84e62;
@@ -4403,20 +3100,20 @@ html[data-theme="dark"] #viewPeriods .wt-period-entry-off {
   --wt-solid-tier: #49252c;
   --wt-entry-outline: #e77a8b;
 }
-
-/* Preserve the full-right disclosure placement inside nested period entries;
-   older Journal swipe-handle spacing reserved an obsolete 55px right gutter. */
-html[data-theme] #viewPeriods .wt-period-entry-head.entry-summary > .entry-summary-main {
-  width: 100%;
-  min-width: 0;
-  padding-right: 0 !important;
-}
 </style>
-<style>.wt-history-disclosure {
-  display: inline-flex;
+<style>.entry-summary-main {
+  width: 100%;
+  padding-right: clamp(112px, 30vw, 130px);
+}
+
+.wt-history-disclosure {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 2;
+  display: flex;
   align-items: center;
   justify-content: flex-end;
-  flex: 0 0 auto;
   gap: 8px;
   min-width: 0;
 }
@@ -4425,52 +3122,52 @@ html[data-theme] #viewPeriods .wt-period-entry-head.entry-summary > .entry-summa
   gap: var(--wt-field-spacing);
 }
 
-html[data-theme] :is(#viewMain #daysListContainer,#viewPeriods) .wt-history-tier-name,
-html[data-theme] #viewPeriods .wt-period-tier-name {
-  font: 700 10px/1.2 var(--wt-ui-font,ui-monospace,monospace);
-  color: var(--text-sec) !important;
+.wt-history-tier-name,
+.wt-period-tier-name {
+  flex: none;
+  font: 700 10px/1.2 var(--wt-ui-font);
+  color: var(--text-sec);
   white-space: nowrap;
 }
 
-html[data-theme] :is(#viewMain #daysListContainer,#viewPeriods)
-  .entry-summary:has(> .entry-summary-main > .wt-history-disclosure) {
-  position: relative !important;
-}
-
-html[data-theme] :is(#viewMain #daysListContainer,#viewPeriods)
-  .entry-summary:has(> .entry-summary-main > .wt-history-disclosure) > .entry-summary-main {
-  position: static !important;
-  width: 100%;
-  box-sizing: border-box;
-  padding-right: clamp(112px,30vw,130px) !important;
-}
-
-html[data-theme] :is(#viewMain #daysListContainer,#viewPeriods)
-  .entry-summary:has(> .entry-summary-main > .wt-history-disclosure) > .entry-summary-main > .wt-history-disclosure {
-  display: flex !important;
-  position: absolute !important;
-  top: 10px;
-  right: 10px;
-  bottom: auto;
-  left: auto;
-  transform: none !important;
+.entry-summary-caret {
+  z-index: 1;
+  display: flex;
   align-items: center;
-  justify-content: flex-end;
-  margin: 0;
-  z-index: 2 !important;
+  justify-content: center;
+  flex: 0 0 32px;
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--wt-edge-hue, var(--border));
+  border-radius: var(--wt-history-caret-r, 10px);
+  background: var(--wt-rarity-control);
+  color: var(--wt-edge-hue, var(--text-sec));
+  font-size: 19px;
+  transition: background .18s ease;
 }
 
-html[data-theme] :is(#viewMain #daysListContainer,#viewPeriods)
-  .entry-summary > .entry-summary-main > .wt-history-disclosure > .entry-summary-caret {
-  position: static !important;
-  width: 32px;
-  min-width: 32px;
-  height: 32px;
-  min-height: 32px;
-  margin: 0;
-  inset: auto;
-  transform: none !important;
-  flex: 0 0 32px;
+#viewPeriods .entry-summary-caret {
+  border-color: var(--wt-rarity-outline, var(--border));
+  color: var(--text);
+}
+
+#viewPeriods [aria-expanded="true"] .entry-summary-caret {
+  box-shadow: 0 2px 10px rgba(118,160,255,.15);
+}
+
+.entry-summary-caret i {
+  display: block;
+  width: 7px;
+  height: 7px;
+  border-right: 1px solid currentColor;
+  border-bottom: 1px solid currentColor;
+  transform: rotate(45deg) translate(-1px,-1px);
+  border-radius: 1px;
+  transition: transform 280ms var(--wt-spring);
+}
+
+.entry-summary[aria-expanded="true"] .entry-summary-caret i {
+  transform: rotate(225deg) translate(-1px,-1px);
 }
 </style>
 <style>.settings-help {
@@ -6373,20 +5070,6 @@ html[data-theme="light"] .wt-work-fields .date-stepper-weekday.is-today {
   overflow: hidden !important;
 }
 
-#viewMain .swipe-row:has(> .day-card > .entry-details:not([hidden])) {
-  border-radius: 21px !important;
-  overflow: hidden !important;
-  -webkit-mask-image: -webkit-radial-gradient(white,black);
-  isolation: isolate;
-}
-
-#viewMain .swipe-row > .day-card:has(> .entry-details:not([hidden])) {
-  border-radius: var(--radius) !important;
-  overflow: hidden !important;
-  clip-path: inset(0 round 20px);
-  background-clip: padding-box !important;
-}
-
 #viewMain .swipe-row > .day-card > .entry-details:not([hidden]) {
   background-clip: padding-box !important;
   position: relative !important;
@@ -6498,7 +5181,7 @@ html[data-theme="light"] #viewMain :is(.new-entry-card,.entry-details) :is(#newN
   background: var(--wt-tier-face) !important;
 }
 
-html[data-theme] #viewMain #daysListContainer .swipe-row > .day-card > :is(.entry-details,.wt-day-group-body,.wt-day-group-head) {
+html[data-theme] #viewMain #daysListContainer .swipe-row > .day-card > .entry-details {
   background: var(--wt-rarity-card) !important;
 }
 
@@ -6508,9 +5191,9 @@ html[data-theme] #viewMain #daysListContainer .swipe-row > .day-card > .entry-de
 }
 
 /* Structural wrappers must not paint over their parent's single solid fill. */
-html[data-theme] #viewMain #daysListContainer .swipe-row:has(> .day-card.wt-earnings-colored) > .day-card > :is(.entry-details,.wt-day-group-body,.wt-day-group-head,.entry-summary),
+html[data-theme] #viewMain #daysListContainer .swipe-row:has(> .day-card.wt-earnings-colored) > .day-card > .entry-details,
 html[data-theme] #viewMain #daysListContainer .swipe-row:has(> .day-card.wt-earnings-colored) > .day-card > .entry-details:not([hidden]) > :is(.wt-work-fields,.entry-details-inner),
-html[data-theme] #viewMain #daysListContainer .swipe-row:is(.wt-day-off,.wt-day-group-off):has(> .day-card.is-day-off) > .day-card > :is(.entry-details,.wt-day-group-body,.wt-day-group-head,.entry-summary),
+html[data-theme] #viewMain #daysListContainer .swipe-row:is(.wt-day-off,.wt-day-group-off):has(> .day-card.is-day-off) > .day-card > .entry-details,
 html[data-theme] #viewMain #daysListContainer .swipe-row:is(.wt-day-off,.wt-day-group-off):has(> .day-card.is-day-off) > .day-card > .entry-details:not([hidden]) > :is(.wt-work-fields,.entry-details-inner) {
   background: transparent !important;
 }
@@ -6521,7 +5204,7 @@ html[data-theme="light"] #viewMain #daysListContainer .entry-details :is(input[t
   background: #fff !important;
 }
 
-#viewMain #daysListContainer :is(.entry-details,.wt-day-group-body) {
+#viewMain #daysListContainer .entry-details {
   position: relative !important;
   display: block !important;
   width: 100% !important;
@@ -7246,7 +5929,7 @@ html[data-theme="light"] #viewPeriods .wt-period-entry-off .wt-day-off-label {
 
   <div class="wt-app-chrome">
     <div class="top-header">
-      <div class="app-brand"><div class="app-title">Work Tracker <span class="version-mark">6.57</span></div></div>
+      <div class="app-brand"><div class="app-title">Work Tracker <span class="version-mark">6.58</span></div></div>
       <div class="save-pill save-pill-ok" id="saveIndicator" role="status" aria-live="polite">Загрузка…</div>
     </div>
 
@@ -10249,6 +8932,10 @@ function entryEditorMarkup(item, { dayOff = false, period = false } = {}) {
 </script>
 <script>"use strict";
 
+function setSwipeOffset(card, offset) {
+  card.style.transform = `translate3d(${offset.toFixed(2)}px,0,0)`;
+}
+
 function initSwipeGestures(){
   let journalGesture=null, swipeFrame=0, clickBlockUntil=0, clickBlockId=null;
   const root=$('daysListContainer');
@@ -10267,16 +8954,14 @@ function initSwipeGestures(){
     const movingCard=row.querySelector(':scope > .day-card');
     if(!movingCard||!row.querySelector(':scope > .swipe-back'))return;
     journalGesture={row,card:movingCard,id:row.dataset.entryId,kind,touchId,
-      x0:x,y0:y,dx:0,targetDx:0,axis:'pending',width,threshold,ready:false};
+      x0:x,y0:y,targetDx:0,axis:'pending',width,threshold,ready:false};
   }
   function draw(){
     swipeFrame=0;
     const g=journalGesture;
     if(!g||g.axis!=='x')return;
     // Finger and summary share the same position; no low-pass lag or idle RAF loop.
-    g.dx=g.targetDx;
-    g.card.style.setProperty('transform',`translate3d(${g.dx.toFixed(2)}px,0,0)`,'important');
-    g.row.style.setProperty('--swipe-progress',String(Math.min(1,-g.dx/g.threshold)));
+    setSwipeOffset(g.card, g.targetDx);
     g.row.classList.toggle('swipe-ready',g.ready);
   }
   function move(x,y,event){
@@ -10287,8 +8972,7 @@ function initSwipeGestures(){
       // Vertical scrolling remains native; horizontal gesture claims the touch only once.
       if(Math.abs(dy)>Math.abs(dx)||dx>=10){finish(false);return;}
       if(dx>-10||Math.abs(dx)<Math.abs(dy)*1.5)return;
-      g.axis='x';g.row.classList.add('is-swiping');g.card.classList.add('swiping');
-      g.card.style.setProperty('transition','none','important');
+      g.axis='x';g.row.classList.add('is-swiping');
     }
     if(g.axis==='x'){
       if(event?.cancelable)event.preventDefault();
@@ -10305,21 +8989,13 @@ function initSwipeGestures(){
     if(swipeFrame){cancelAnimationFrame(swipeFrame);swipeFrame=0;}
     const didSwipe=g.axis==='x';
     // An in-flight rAF may not yet have drawn the last touch sample.
-    if(didSwipe){
-      g.dx=g.targetDx;
-      g.card.style.setProperty('transform',`translate3d(${g.dx.toFixed(2)}px,0,0)`,'important');
-    }
+    if(didSwipe)setSwipeOffset(g.card, g.targetDx);
     const del=shouldCommit&&didSwipe&&g.ready;
     if(didSwipe){clickBlockUntil=Date.now()+800;clickBlockId=g.id;}
-    g.card.classList.remove('swiping');
     if(del){
       g.row.dataset.deleting='1';
       g.row.classList.add('is-swiping','swipe-ready','swipe-completing');
-      // Start from the exact finger position; a separate flight continues after release.
-      g.card.style.setProperty('transform',`translate3d(${g.dx.toFixed(2)}px,0,0)`,'important');
       if(wtShouldReduceMotion()){void handleSoftDelete(g.id);return;}
-      g.card.classList.add('swipe-dismiss');
-      g.card.style.setProperty('transition','transform 220ms cubic-bezier(.25,.75,.30,1)','important');
       const destination=-(g.width+36);
       const flightMs=220;
       let done=false;
@@ -10346,23 +9022,18 @@ function initSwipeGestures(){
       const onFlightEnd=e=>{if(e.target===g.card&&e.propertyName==='transform')collapse();};
       g.card.addEventListener('transitionend',onFlightEnd);
       const flightFallback=setTimeout(collapse,flightMs+90);
-      requestAnimationFrame(()=>{g.card.style.setProperty('transform',`translate3d(${destination}px,0,0)`,'important');});
+      requestAnimationFrame(() => setSwipeOffset(g.card, destination));
     }else if(didSwipe){
       g.row.classList.remove('is-swiping','swipe-ready');
       g.row.classList.add('wt-swipe-returning');
-      g.card.classList.add('swipe-return');
-      g.card.style.setProperty('transition','transform 320ms cubic-bezier(.22,.78,.25,1)','important');
       // Spring easing gives a slight sense of inertia with no forced deletion.
-      g.card.style.setProperty('transform','translate3d(0,0,0)','important');
+      setSwipeOffset(g.card, 0);
       let cleaned=false;
       const cleanup=()=>{
         if(cleaned)return;cleaned=true;
         g.card.removeEventListener('transitionend',onReturnEnd);
-        g.card.classList.remove('swipe-return');
         g.row.classList.remove('wt-swipe-returning');
         g.card.style.removeProperty('transform');
-        g.card.style.removeProperty('transition');
-        g.row.style.removeProperty('--swipe-progress');
       };
       const onReturnEnd=e=>{if(e.target===g.card&&e.propertyName==='transform')cleanup();};
       g.card.addEventListener('transitionend',onReturnEnd);
@@ -10411,8 +9082,7 @@ function initAggregateSwipeGestures(){
     if(!gesture||gesture.axis!=='x')return;
     const g=gesture;
     // Track the finger exactly; the whole card slides, including salary/metrics.
-    g.rendered=g.target;
-    g.card.style.setProperty('transform',`translate3d(${g.rendered.toFixed(2)}px,0,0)`,'important');
+    setSwipeOffset(g.card, g.target);
     g.row.classList.toggle('swipe-ready',g.ready);
   };
   const requestDraw=()=>{if(!frame)frame=requestAnimationFrame(redraw);};
@@ -10425,7 +9095,7 @@ function initAggregateSwipeGestures(){
     if(!card)return;
     if(gesture)finish(false);
     const width=row.getBoundingClientRect().width;
-    gesture={row,card,kind,touchId,x0:x,y0:y,axis:'pending',threshold:width/3,rendered:0,target:0,ready:false};
+    gesture={row,card,kind,touchId,x0:x,y0:y,axis:'pending',threshold:width/3,target:0,ready:false};
   };
   const move=(x,y,event)=>{
     if(!gesture)return;
@@ -10437,7 +9107,6 @@ function initAggregateSwipeGestures(){
       if(Math.abs(dy)>Math.abs(dx)*.82 || dx>=0 || Math.abs(dx)<Math.abs(dy)*1.5){finish(false);return;}
       g.axis='x';
       g.row.classList.add('is-swiping');
-      g.card.classList.add('swiping');
     }
     if(g.axis==='x'){
       if(event?.cancelable)event.preventDefault();
@@ -10454,13 +9123,10 @@ function initAggregateSwipeGestures(){
     const ready=commit&&g.axis==='x'&&g.ready;
     suppressClickUntil=Date.now()+600;
     g.row.classList.add('wt-swipe-returning');
-    g.card.classList.remove('swiping');
     g.row.classList.remove('swipe-ready','is-swiping');
-    g.card.classList.add('swipe-return');
     // Animate the whole card back before showing the confirmation sheet.
-    g.card.style.setProperty('transform','translate3d(0,0,0)','important');
+    setSwipeOffset(g.card, 0);
     const clean=()=>{
-      g.card.classList.remove('swipe-return');
       g.row.classList.remove('wt-swipe-returning');
       g.card.style.removeProperty('transform');
     };

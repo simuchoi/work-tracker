@@ -1,5 +1,9 @@
 "use strict";
 
+function setSwipeOffset(card, offset) {
+  card.style.transform = `translate3d(${offset.toFixed(2)}px,0,0)`;
+}
+
 function initSwipeGestures(){
   let journalGesture=null, swipeFrame=0, clickBlockUntil=0, clickBlockId=null;
   const root=$('daysListContainer');
@@ -18,16 +22,14 @@ function initSwipeGestures(){
     const movingCard=row.querySelector(':scope > .day-card');
     if(!movingCard||!row.querySelector(':scope > .swipe-back'))return;
     journalGesture={row,card:movingCard,id:row.dataset.entryId,kind,touchId,
-      x0:x,y0:y,dx:0,targetDx:0,axis:'pending',width,threshold,ready:false};
+      x0:x,y0:y,targetDx:0,axis:'pending',width,threshold,ready:false};
   }
   function draw(){
     swipeFrame=0;
     const g=journalGesture;
     if(!g||g.axis!=='x')return;
     // Finger and summary share the same position; no low-pass lag or idle RAF loop.
-    g.dx=g.targetDx;
-    g.card.style.setProperty('transform',`translate3d(${g.dx.toFixed(2)}px,0,0)`,'important');
-    g.row.style.setProperty('--swipe-progress',String(Math.min(1,-g.dx/g.threshold)));
+    setSwipeOffset(g.card, g.targetDx);
     g.row.classList.toggle('swipe-ready',g.ready);
   }
   function move(x,y,event){
@@ -38,8 +40,7 @@ function initSwipeGestures(){
       // Vertical scrolling remains native; horizontal gesture claims the touch only once.
       if(Math.abs(dy)>Math.abs(dx)||dx>=10){finish(false);return;}
       if(dx>-10||Math.abs(dx)<Math.abs(dy)*1.5)return;
-      g.axis='x';g.row.classList.add('is-swiping');g.card.classList.add('swiping');
-      g.card.style.setProperty('transition','none','important');
+      g.axis='x';g.row.classList.add('is-swiping');
     }
     if(g.axis==='x'){
       if(event?.cancelable)event.preventDefault();
@@ -56,21 +57,13 @@ function initSwipeGestures(){
     if(swipeFrame){cancelAnimationFrame(swipeFrame);swipeFrame=0;}
     const didSwipe=g.axis==='x';
     // An in-flight rAF may not yet have drawn the last touch sample.
-    if(didSwipe){
-      g.dx=g.targetDx;
-      g.card.style.setProperty('transform',`translate3d(${g.dx.toFixed(2)}px,0,0)`,'important');
-    }
+    if(didSwipe)setSwipeOffset(g.card, g.targetDx);
     const del=shouldCommit&&didSwipe&&g.ready;
     if(didSwipe){clickBlockUntil=Date.now()+800;clickBlockId=g.id;}
-    g.card.classList.remove('swiping');
     if(del){
       g.row.dataset.deleting='1';
       g.row.classList.add('is-swiping','swipe-ready','swipe-completing');
-      // Start from the exact finger position; a separate flight continues after release.
-      g.card.style.setProperty('transform',`translate3d(${g.dx.toFixed(2)}px,0,0)`,'important');
       if(wtShouldReduceMotion()){void handleSoftDelete(g.id);return;}
-      g.card.classList.add('swipe-dismiss');
-      g.card.style.setProperty('transition','transform 220ms cubic-bezier(.25,.75,.30,1)','important');
       const destination=-(g.width+36);
       const flightMs=220;
       let done=false;
@@ -97,23 +90,18 @@ function initSwipeGestures(){
       const onFlightEnd=e=>{if(e.target===g.card&&e.propertyName==='transform')collapse();};
       g.card.addEventListener('transitionend',onFlightEnd);
       const flightFallback=setTimeout(collapse,flightMs+90);
-      requestAnimationFrame(()=>{g.card.style.setProperty('transform',`translate3d(${destination}px,0,0)`,'important');});
+      requestAnimationFrame(() => setSwipeOffset(g.card, destination));
     }else if(didSwipe){
       g.row.classList.remove('is-swiping','swipe-ready');
       g.row.classList.add('wt-swipe-returning');
-      g.card.classList.add('swipe-return');
-      g.card.style.setProperty('transition','transform 320ms cubic-bezier(.22,.78,.25,1)','important');
       // Spring easing gives a slight sense of inertia with no forced deletion.
-      g.card.style.setProperty('transform','translate3d(0,0,0)','important');
+      setSwipeOffset(g.card, 0);
       let cleaned=false;
       const cleanup=()=>{
         if(cleaned)return;cleaned=true;
         g.card.removeEventListener('transitionend',onReturnEnd);
-        g.card.classList.remove('swipe-return');
         g.row.classList.remove('wt-swipe-returning');
         g.card.style.removeProperty('transform');
-        g.card.style.removeProperty('transition');
-        g.row.style.removeProperty('--swipe-progress');
       };
       const onReturnEnd=e=>{if(e.target===g.card&&e.propertyName==='transform')cleanup();};
       g.card.addEventListener('transitionend',onReturnEnd);
@@ -162,8 +150,7 @@ function initAggregateSwipeGestures(){
     if(!gesture||gesture.axis!=='x')return;
     const g=gesture;
     // Track the finger exactly; the whole card slides, including salary/metrics.
-    g.rendered=g.target;
-    g.card.style.setProperty('transform',`translate3d(${g.rendered.toFixed(2)}px,0,0)`,'important');
+    setSwipeOffset(g.card, g.target);
     g.row.classList.toggle('swipe-ready',g.ready);
   };
   const requestDraw=()=>{if(!frame)frame=requestAnimationFrame(redraw);};
@@ -176,7 +163,7 @@ function initAggregateSwipeGestures(){
     if(!card)return;
     if(gesture)finish(false);
     const width=row.getBoundingClientRect().width;
-    gesture={row,card,kind,touchId,x0:x,y0:y,axis:'pending',threshold:width/3,rendered:0,target:0,ready:false};
+    gesture={row,card,kind,touchId,x0:x,y0:y,axis:'pending',threshold:width/3,target:0,ready:false};
   };
   const move=(x,y,event)=>{
     if(!gesture)return;
@@ -188,7 +175,6 @@ function initAggregateSwipeGestures(){
       if(Math.abs(dy)>Math.abs(dx)*.82 || dx>=0 || Math.abs(dx)<Math.abs(dy)*1.5){finish(false);return;}
       g.axis='x';
       g.row.classList.add('is-swiping');
-      g.card.classList.add('swiping');
     }
     if(g.axis==='x'){
       if(event?.cancelable)event.preventDefault();
@@ -205,13 +191,10 @@ function initAggregateSwipeGestures(){
     const ready=commit&&g.axis==='x'&&g.ready;
     suppressClickUntil=Date.now()+600;
     g.row.classList.add('wt-swipe-returning');
-    g.card.classList.remove('swiping');
     g.row.classList.remove('swipe-ready','is-swiping');
-    g.card.classList.add('swipe-return');
     // Animate the whole card back before showing the confirmation sheet.
-    g.card.style.setProperty('transform','translate3d(0,0,0)','important');
+    setSwipeOffset(g.card, 0);
     const clean=()=>{
-      g.card.classList.remove('swipe-return');
       g.row.classList.remove('wt-swipe-returning');
       g.card.style.removeProperty('transform');
     };

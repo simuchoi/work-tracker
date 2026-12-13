@@ -300,20 +300,6 @@ html[data-theme="light"] .wt-work-fields .date-stepper-weekday.is-today {
   overflow: hidden !important;
 }
 
-#viewMain .swipe-row:has(> .day-card > .entry-details:not([hidden])) {
-  border-radius: 21px !important;
-  overflow: hidden !important;
-  -webkit-mask-image: -webkit-radial-gradient(white,black);
-  isolation: isolate;
-}
-
-#viewMain .swipe-row > .day-card:has(> .entry-details:not([hidden])) {
-  border-radius: var(--radius) !important;
-  overflow: hidden !important;
-  clip-path: inset(0 round 20px);
-  background-clip: padding-box !important;
-}
-
 #viewMain .swipe-row > .day-card > .entry-details:not([hidden]) {
   background-clip: padding-box !important;
   position: relative !important;
@@ -425,7 +411,7 @@ html[data-theme="light"] #viewMain :is(.new-entry-card,.entry-details) :is(#newN
   background: var(--wt-tier-face) !important;
 }
 
-html[data-theme] #viewMain #daysListContainer .swipe-row > .day-card > :is(.entry-details,.wt-day-group-body,.wt-day-group-head) {
+html[data-theme] #viewMain #daysListContainer .swipe-row > .day-card > .entry-details {
   background: var(--wt-rarity-card) !important;
 }
 
@@ -435,9 +421,9 @@ html[data-theme] #viewMain #daysListContainer .swipe-row > .day-card > .entry-de
 }
 
 /* Structural wrappers must not paint over their parent's single solid fill. */
-html[data-theme] #viewMain #daysListContainer .swipe-row:has(> .day-card.wt-earnings-colored) > .day-card > :is(.entry-details,.wt-day-group-body,.wt-day-group-head,.entry-summary),
+html[data-theme] #viewMain #daysListContainer .swipe-row:has(> .day-card.wt-earnings-colored) > .day-card > .entry-details,
 html[data-theme] #viewMain #daysListContainer .swipe-row:has(> .day-card.wt-earnings-colored) > .day-card > .entry-details:not([hidden]) > :is(.wt-work-fields,.entry-details-inner),
-html[data-theme] #viewMain #daysListContainer .swipe-row:is(.wt-day-off,.wt-day-group-off):has(> .day-card.is-day-off) > .day-card > :is(.entry-details,.wt-day-group-body,.wt-day-group-head,.entry-summary),
+html[data-theme] #viewMain #daysListContainer .swipe-row:is(.wt-day-off,.wt-day-group-off):has(> .day-card.is-day-off) > .day-card > .entry-details,
 html[data-theme] #viewMain #daysListContainer .swipe-row:is(.wt-day-off,.wt-day-group-off):has(> .day-card.is-day-off) > .day-card > .entry-details:not([hidden]) > :is(.wt-work-fields,.entry-details-inner) {
   background: transparent !important;
 }
@@ -448,7 +434,7 @@ html[data-theme="light"] #viewMain #daysListContainer .entry-details :is(input[t
   background: #fff !important;
 }
 
-#viewMain #daysListContainer :is(.entry-details,.wt-day-group-body) {
+#viewMain #daysListContainer .entry-details {
   position: relative !important;
   display: block !important;
   width: 100% !important;

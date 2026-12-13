@@ -1,8 +1,16 @@
+.entry-summary-main {
+  width: 100%;
+  padding-right: clamp(112px, 30vw, 130px);
+}
+
 .wt-history-disclosure {
-  display: inline-flex;
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 2;
+  display: flex;
   align-items: center;
   justify-content: flex-end;
-  flex: 0 0 auto;
   gap: 8px;
   min-width: 0;
 }
@@ -11,50 +19,50 @@
   gap: var(--wt-field-spacing);
 }
 
-html[data-theme] :is(#viewMain #daysListContainer,#viewPeriods) .wt-history-tier-name,
-html[data-theme] #viewPeriods .wt-period-tier-name {
-  font: 700 10px/1.2 var(--wt-ui-font,ui-monospace,monospace);
-  color: var(--text-sec) !important;
+.wt-history-tier-name,
+.wt-period-tier-name {
+  flex: none;
+  font: 700 10px/1.2 var(--wt-ui-font);
+  color: var(--text-sec);
   white-space: nowrap;
 }
 
-html[data-theme] :is(#viewMain #daysListContainer,#viewPeriods)
-  .entry-summary:has(> .entry-summary-main > .wt-history-disclosure) {
-  position: relative !important;
-}
-
-html[data-theme] :is(#viewMain #daysListContainer,#viewPeriods)
-  .entry-summary:has(> .entry-summary-main > .wt-history-disclosure) > .entry-summary-main {
-  position: static !important;
-  width: 100%;
-  box-sizing: border-box;
-  padding-right: clamp(112px,30vw,130px) !important;
-}
-
-html[data-theme] :is(#viewMain #daysListContainer,#viewPeriods)
-  .entry-summary:has(> .entry-summary-main > .wt-history-disclosure) > .entry-summary-main > .wt-history-disclosure {
-  display: flex !important;
-  position: absolute !important;
-  top: 10px;
-  right: 10px;
-  bottom: auto;
-  left: auto;
-  transform: none !important;
+.entry-summary-caret {
+  z-index: 1;
+  display: flex;
   align-items: center;
-  justify-content: flex-end;
-  margin: 0;
-  z-index: 2 !important;
+  justify-content: center;
+  flex: 0 0 32px;
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--wt-edge-hue, var(--border));
+  border-radius: var(--wt-history-caret-r, 10px);
+  background: var(--wt-rarity-control);
+  color: var(--wt-edge-hue, var(--text-sec));
+  font-size: 19px;
+  transition: background .18s ease;
 }
 
-html[data-theme] :is(#viewMain #daysListContainer,#viewPeriods)
-  .entry-summary > .entry-summary-main > .wt-history-disclosure > .entry-summary-caret {
-  position: static !important;
-  width: 32px;
-  min-width: 32px;
-  height: 32px;
-  min-height: 32px;
-  margin: 0;
-  inset: auto;
-  transform: none !important;
-  flex: 0 0 32px;
+#viewPeriods .entry-summary-caret {
+  border-color: var(--wt-rarity-outline, var(--border));
+  color: var(--text);
+}
+
+#viewPeriods [aria-expanded="true"] .entry-summary-caret {
+  box-shadow: 0 2px 10px rgba(118,160,255,.15);
+}
+
+.entry-summary-caret i {
+  display: block;
+  width: 7px;
+  height: 7px;
+  border-right: 1px solid currentColor;
+  border-bottom: 1px solid currentColor;
+  transform: rotate(45deg) translate(-1px,-1px);
+  border-radius: 1px;
+  transition: transform 280ms var(--wt-spring);
+}
+
+.entry-summary[aria-expanded="true"] .entry-summary-caret i {
+  transform: rotate(225deg) translate(-1px,-1px);
 }

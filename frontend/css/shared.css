@@ -697,3 +697,10 @@ html[data-theme="light"] #confirmTypedInput {
   line-height: 1.25;
   letter-spacing: 0;
 }
+
+:is(button, [role="button"], [role="tab"], summary, a[href], select,
+    input:is([type="button"], [type="submit"], [type="reset"], [type="checkbox"], [type="radio"], [type="date"]),
+    label:has(input:is([type="checkbox"], [type="radio"])), .date-stepper-center, .entry-summary
+):not(:disabled, [aria-disabled="true"]) {
+  cursor: pointer;
+}
