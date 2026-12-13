@@ -500,3 +500,65 @@ test('Period cards inherit the press tint of the selected theme', async t => {
   assert.notEqual(tints[0], tints[1]);
   assert.ok(tints.every(Boolean));
 });
+
+test('Time and both counters keep equal tracks in the form, history and periods', async t => {
+  const page = await openApp(t, { standalone: true, seed: {
+    settings: { orderShiftsEnabled: true },
+    entries: [{ id: 'one', date: '2026-03-15', start: '08:15', end: '16:30',
+      hasOrder: true, orderCount: 12, orderShiftCount: 2 }]
+  } });
+  await page.locator('#newHasOrder').check({ force: true });
+  await page.locator('#daysListContainer .entry-summary').click();
+
+  await page.locator('#daysListContainer .wt-card-pressed').waitFor({ state: 'detached' });
+
+  async function checkRows(selector, side) {
+    const rows = page.locator(selector + ' :is(.time-stepper, .counter-wrap)');
+    const metrics = await rows.evaluateAll(nodes => nodes.map(row => {
+      const [left, shell, right] = [...row.children].map(node => node.getBoundingClientRect());
+      const input = row.querySelector('input').getBoundingClientRect();
+      return [left.width, right.width, left.height, right.height, input.height,
+        input.left - left.right, right.left - input.right,
+        input.width === shell.width && input.width > 0, input.y === left.y && input.y === right.y];
+    }));
+    assert.deepEqual(metrics, Array(4).fill([side, side, 46, 46, 46, 10, 10, true, true]), selector);
+  }
+
+  for (const width of [320, 355, 365, 390, 430]) {
+    await page.setViewportSize({ width, height: 844 });
+    const side = width <= 355 ? 46 : 53;
+    await checkRows('.new-entry-card', side);
+    await checkRows('#daysListContainer .entry-details', side);
+  }
+  await page.locator('#tabBtnPeriods').click();
+  await page.locator('#viewWeekly .wt-period-summary').click();
+  for (const width of [320, 390]) {
+    await page.setViewportSize({ width, height: 844 });
+    await checkRows('#viewWeekly .entry-details', 44);
+  }
+});
+
+test('Editing swaps the value overlay for the native field without moving its buttons', async t => {
+  const page = await openApp(t);
+  await page.locator('#newHasOrder').check({ force: true });
+  for (const [id, value] of [['newStart', '10:15'], ['newOrderCount', '37']]) {
+    const input = page.locator('#' + id);
+    const row = page.locator('.time-stepper, .counter-wrap').filter({ has: input });
+    const ghost = row.locator('.wt-value-ghost');
+    const bounds = () => row.locator('button').evaluateAll(buttons =>
+      buttons.map(button => button.getBoundingClientRect().toJSON()));
+    await input.scrollIntoViewIfNeeded();
+    const before = await bounds();
+    await input.focus();
+    await input.fill(value);
+    assert.equal(await ghost.evaluate(el => getComputedStyle(el).opacity), '0');
+    await input.blur();
+    assert.equal(await ghost.innerText(), value);
+    assert.equal(await ghost.evaluate(el => getComputedStyle(el).opacity), '1');
+    assert.deepEqual(await bounds(), before);
+  }
+  await page.locator('label[for="newHasOrder"]').click();
+  await page.locator('#newOrderCount').waitFor({ state: 'hidden' });
+  await page.locator('label[for="newHasOrder"]').click();
+  assert.equal(await page.locator('#newOrderCount').inputValue(), '37');
+});

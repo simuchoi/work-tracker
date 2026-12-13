@@ -1,9 +1,3 @@
-.form-row {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  margin-bottom: 12px;
-}
-
 .field-unit {
   display: flex;
   flex-direction: column;
@@ -16,23 +10,8 @@
   min-width: 0;
 }
 
-.form-row {
-  gap: 10px;
-}
-
-#newTimeFields {
-  gap: 8px;
-  grid-template-columns: minmax(0,1fr) minmax(0,1fr);
-}
-
 #viewMain .card-box {
   padding: 15px 13px;
-}
-
-#viewMain .field-label {
-  font-size: 11px;
-  white-space: nowrap;
-  letter-spacing: -.1px;
 }
 
 @media (max-width:365px) {
@@ -49,27 +28,10 @@
   min-width: 0;
 }
 
-.date-stepper-btn {
-  min-height: 55px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border: var(--wt-card-border);
-  border-radius: 13px;
-  background: var(--bg);
-  color: var(--text);
-  font-size: 24px;
-  font-weight: 550;
-  padding: 0;
-  touch-action: manipulation;
-}
-
-.date-stepper-btn:active {
-  color: var(--primary);
-  background: var(--primary-light);
-}
-
 .date-stepper-center {
+  font-size: clamp(13px, 3.8vw, 16px);
+  color: var(--text);
+  text-align: center;
   min-width: 0;
   min-height: 55px;
   display: flex;
@@ -138,21 +100,6 @@
   }
 }
 
-.counter-btn,
-.date-stepper-btn,
-.time-stepper-btn {
-  transition: transform .13s cubic-bezier(.2,.8,.2,1),background-color .16s ease,box-shadow .16s ease,opacity .16s ease;
-}
-
-.new-entry-card .field-label {
-  line-height: 1.2;
-  letter-spacing: 0 !important;
-  margin: 0 0 7px !important;
-  white-space: normal !important;
-  font-size: 13px !important;
-  color: var(--text-sec);
-}
-
 .new-entry-card .date-stepper-date {
   line-height: 1.18;
   letter-spacing: -.4px;
@@ -169,28 +116,8 @@
   margin: 0 0 var(--wt-field-spacing) !important;
 }
 
-.new-entry-card #newTimeFields>.field-unit {
-  display: grid;
-  grid-template-columns: 62px minmax(0,1fr);
-  gap: 10px;
-  align-items: center;
-  min-width: 0;
-}
-
-.new-entry-card #newTimeFields>.field-unit>.field-label {
-  margin: 0 !important;
-  font-size: 12px !important;
-}
-
 .new-entry-card #addEntryBtn {
   margin: 0 !important;
-}
-
-@media (max-width:365px) {
-  .new-entry-card #newTimeFields>.field-unit {
-    grid-template-columns: 54px minmax(0,1fr);
-    gap: 7px;
-  }
 }
 
 @media (prefers-reduced-motion:reduce) {
@@ -199,59 +126,15 @@
   }
 }
 
-.new-entry-card .order-count-row,
-.new-entry-card .order-count-row .counter-wrap {
-  min-width: 0;
-}
-
-.new-entry-card .order-count-row[hidden] {
-  display: none !important;
-}
-
-.new-entry-card .order-count-row>.field-label {
-  font-size: 12px !important;
-}
-
 .new-entry-card .new-note-field {
   margin: 0 0 14px !important;
 }
 
-.new-entry-card .field-label {
-  margin-bottom: 7px !important;
-  font-weight: 600;
-}
-
 .new-entry-card .inline-toggle-row :is(.time-mode-toggle, .order-toggle-bar):active,
-.new-entry-card :is(.time-stepper-btn, .counter-btn, .date-stepper-btn):active,
 #addEntryBtn:active {
   transform: scale(.98);
 }
 
-.new-entry-card .compact-inputs {
-  display: grid !important;
-  grid-template-columns: 1fr;
-  gap: 10px;
-  margin: 0 0 12px !important;
-}
-
-.new-entry-card :is(.compact-step-row, .order-count-row) {
-  display: grid !important;
-  grid-template-columns: 74px minmax(0,1fr);
-  align-items: center;
-  gap: 12px;
-  margin: 0 0 10px !important;
-}
-
-.new-entry-card :is(.compact-step-row, .order-count-row):last-child {
-  margin-bottom: 0 !important;
-}
-
-.new-entry-card :is(.compact-step-row, .order-count-row) .field-label {
-  margin: 0 !important;
-}
-
-.new-entry-card .time-stepper input[type=time],
-.new-entry-card .counter-input,
 .new-entry-card #newNotes {
   font-variant-numeric: tabular-nums;
 }
@@ -274,47 +157,8 @@
   filter: brightness(1.02);
 }
 
-@media (max-width:390px) {
-  .new-entry-card :is(.compact-step-row, .order-count-row) {
-    grid-template-columns: 64px minmax(0,1fr);
-    gap: 8px;
-  }
-}
-
-.new-entry-card {
-  --wt-side-button-width: 42px;
-  --wt-field-height: var(--wt-field-h);
-  --wt-row-height: 46px;
-}
-
-.new-entry-card #orderCountRow {
-  width: 100%;
-  display: grid !important;
-  gap: var(--wt-control-gap) !important;
-  min-width: 0;
-  align-items: center;
-}
-
-.new-entry-card #orderCountRow[hidden] {
-  display: none !important;
-}
-
-.new-entry-card #newTimeFields input[type="time"],
-.new-entry-card #orderCountRow input[type="number"] {
-  padding: 0 4px;
-  border-radius: 14px !important;
-  font-size: 16px !important;
-}
-
-/* Дата, описание и переключатели подчиняются общей высоте полей. */
-.new-entry-card .date-stepper {
-  grid-template-columns: var(--wt-side-button-width) minmax(0,1fr) var(--wt-side-button-width);
-  gap: var(--wt-control-gap) !important;
-}
-
 @media (max-width:355px) {
   .new-entry-card {
-    --wt-side-button-width: 38px;
     --wt-label-w: 58px;
   }
 }
@@ -329,27 +173,6 @@
 
 .new-entry-card>.date-field-new .date-stepper {
   margin-top: 0;
-}
-
-.new-entry-card #newTimeFields {
-  grid-template-columns: minmax(0,1fr);
-}
-
-.new-entry-card #newTimeFields[hidden] {
-  display: none !important;
-}
-
-.new-entry-card #orderCountRow {
-  grid-template-columns: var(--wt-label-w) minmax(0,1fr);
-}
-
-.new-entry-card #orderCountRow>.field-label {
-  margin: 0 !important;
-  padding: 0;
-  min-width: 0;
-  font-size: clamp(11px,3.2vw,13px) !important;
-  line-height: 1.25;
-  color: var(--text-sec);
 }
 
 .new-entry-card #newNotes {
@@ -431,12 +254,6 @@
   filter: none !important;
 }
 
-.new-entry-card :is(.date-stepper-btn, .date-stepper-center) {
-  height: 46px !important;
-  min-height: 46px !important;
-  max-height: 46px;
-}
-
 /* Both panels animate their outer wrapper. Internal controls retain their full size. */
 .new-entry-card .wt-form-reveal {
   display: block;
@@ -451,14 +268,7 @@
   margin: 0 !important;
 }
 
-.new-entry-card #orderCountRow {
-  margin: 0 !important;
-  padding: 0;
-}
-
-.new-entry-card :is(#orderCountRow, #newNotes),
-.new-entry-card :is(.time-stepper-btn, .counter-btn, .counter-input),
-.new-entry-card .time-stepper input[type=time] {
+.new-entry-card #newNotes {
   height: 46px !important;
   min-height: 46px !important;
   max-height: 46px;
@@ -543,41 +353,6 @@ html:has(#newNotes:focus) {
   min-width: 0;
 }
 
-.new-entry-card #orderShiftCountRow {
-  display: grid !important;
-  grid-template-columns: var(--wt-label-w) minmax(0,1fr);
-  gap: var(--wt-control-gap) !important;
-  min-width: 0;
-  width: 100%;
-  height: 46px !important;
-  min-height: 46px !important;
-  max-height: 46px;
-  margin: 0 !important;
-  padding: 0;
-  align-items: center;
-}
-
-.new-entry-card #orderShiftCountRow>.field-label {
-  margin: 0 !important;
-  padding: 0;
-  min-width: 0;
-  font-size: clamp(11px,3.2vw,13px) !important;
-  line-height: 1.25;
-  color: var(--text-sec);
-}
-
-.new-entry-card #orderShiftCountRow .wt-value-shell {
-  height: 46px;
-  min-height: 46px;
-  max-height: 46px;
-  border-radius: 13px;
-}
-
-.new-entry-card #orderShiftCountRow input[type=number] {
-  font-size: 16px !important;
-  padding: 0 5px;
-}
-
 /* All vertical spacing belongs to the panel and is animated together with its height. */
 .new-entry-card .wt-form-reveal[hidden],
 .new-entry-card #noTimeHint[hidden] {
@@ -599,14 +374,6 @@ html:has(#newNotes:focus) {
   background: var(--card);
 }
 
-.new-entry-card #newTimeFields {
-  display: block !important;
-  margin: 0 !important;
-  padding: 0;
-  min-width: 0;
-  gap: 0 !important;
-}
-
 .new-entry-card #newTimeFields > .wt-time-part {
   display: flow-root;
   box-sizing: border-box;
@@ -625,26 +392,6 @@ html:has(#newNotes:focus) {
 .new-entry-card #newTimeFields > .wt-time-part[hidden] {
   display: none !important;
   margin: 0 !important;
-}
-
-.new-entry-card #newTimeFields > .wt-time-part > .compact-step-row {
-  display: grid;
-  grid-template-columns: var(--wt-label-w) minmax(0,1fr);
-  gap: var(--wt-control-gap);
-  align-items: center;
-  height: var(--wt-field-h);
-  min-height: var(--wt-field-h);
-  max-height: var(--wt-field-h);
-  padding: 0;
-  margin: 0 !important;
-  min-width: 0;
-}
-
-.new-entry-card #newTimeFields > .wt-time-part > .compact-step-row > .field-label {
-  padding: 0;
-  margin: 0 !important;
-  min-width: 0;
-  font-size: clamp(11px,3.2vw,13px) !important;
 }
 
 @media (prefers-reduced-motion:reduce) {
@@ -676,15 +423,12 @@ html:has(#newNotes:focus) {
 
 }
 
-.new-entry-card :is(.time-stepper-btn,.date-stepper-btn,.counter-btn,.date-stepper-center),
 .new-entry-card .inline-toggle-row>label,
-.new-entry-card #newNotes,
-.new-entry-card .wt-value-shell>input {
+.new-entry-card #newNotes {
   border-radius: var(--wt-control-radius) !important;
 }
 
 .new-entry-card input {
-  font-size: 16px !important;
   letter-spacing: -.3px;
 }
 
@@ -750,11 +494,6 @@ html:has(#newNotes:focus) {
   width: 100%;
   min-height: 50px;
   border-radius: 14px;
-}
-
-#viewMain .new-entry-card #newTimeFields input[type="time"] {
-  min-width: 0;
-  flex: 1 1 0;
 }
 
 #viewMain .new-entry-card .description-field {
@@ -878,10 +617,6 @@ html:has(#newNotes:focus) {
 
 /* Interactive fields, stepper buttons, and settings */
 input[type="date"]:not(.date-stepper-center input),
-.time-stepper-btn,
-.date-stepper-btn,
-.date-stepper-center,
-.counter-btn,
 #viewMain .new-entry-card #newNotes:focus {
   border-width: 1px !important;
 }
@@ -1041,7 +776,7 @@ html[data-theme="dark"] #viewMain .new-entry-card .date-stepper.journal-nav[data
     background: transparent !important;
   }
 
-  html[data-theme="light"] #viewMain .new-entry-card :is(#newStart,#newEnd,#newNotes,#newOrderCount,#newOrderShiftCount) {
+  html[data-theme="light"] #viewMain .new-entry-card #newNotes {
     background: #fff !important;
   }
 }
@@ -1076,10 +811,6 @@ html[data-theme] #viewMain .new-entry-card #addEntryBtn {
 }
 
 @layer journal-navigation {
-  #viewMain .new-entry-card .compact-step-row > .field-label {
-    padding-inline-start: calc(1px + var(--wt-note-text-padding)) !important;
-  }
-
   #viewMain .new-entry-card > :is(.field-unit, .inline-toggle-row, #newTimeReveal, #newOrderFieldsReveal, #wtAddAnchorSlot) {
     margin-inline: 0 !important;
     width: auto !important;
@@ -1094,7 +825,7 @@ html[data-theme] #viewMain .new-entry-card #addEntryBtn {
     overflow: visible !important;
   }
 
-  #viewMain .new-entry-card :is(.inline-toggle-row, .time-stepper, .counter-wrap, .compact-step-row, .journal-nav) {
+  #viewMain .new-entry-card :is(.inline-toggle-row, .journal-nav) {
     column-gap: var(--wt-field-spacing) !important;
   }
 

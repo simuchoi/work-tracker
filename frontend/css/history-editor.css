@@ -9,15 +9,8 @@
   margin-bottom: 11px;
 }
 
-.entry-details .field-label {
-  font-size: 11px;
-  white-space: nowrap;
-  letter-spacing: -.1px;
-}
-
 /* One geometry on both the add form and expanded journal editor. */
 .entry-details {
-  --wt-field-height: var(--wt-field-h);
   padding: 0;
   border: 0;
   overflow: hidden;
@@ -31,28 +24,6 @@
 
 .entry-details .entry-edit-time-fields {
   grid-template-columns: minmax(0,1fr);
-}
-
-.entry-details .entry-edit-step-row {
-  display: grid !important;
-  grid-template-columns: var(--wt-label-w) minmax(0,1fr);
-  gap: var(--wt-control-gap);
-  min-width: 0;
-  height: var(--wt-field-h);
-  min-height: var(--wt-field-h);
-  margin: 0;
-  padding: 0;
-  align-items: center;
-}
-
-.entry-details .entry-edit-step-row>.field-label {
-  margin: 0;
-  padding: 0;
-  min-width: 0;
-  font-size: clamp(11px,3.2vw,13px) !important;
-  line-height: 1.25;
-  color: var(--text-sec);
-  white-space: nowrap;
 }
 
 .entry-details .entry-edit-description {
@@ -101,10 +72,6 @@
 /* Expanded details feel attached to the card. */
 .entry-details:not([hidden]) {
   transform-origin: top center;
-}
-
-.entry-details .wt-value-shell.wt-persistent {
-  height: var(--wt-field-h,48px);
 }
 
 .entry-details button {
@@ -203,13 +170,6 @@
   margin: 0;
 }
 
-.entry-details .entry-edit-time-fields > .wt-entry-time-part > .entry-edit-step-row {
-  margin: 0;
-  height: var(--wt-field-h,46px);
-  min-height: var(--wt-field-h,46px);
-  max-height: var(--wt-field-h,46px);
-}
-
 @media (prefers-reduced-motion:reduce) {
   .entry-details .entry-edit-time-fields > .wt-entry-time-part {
     transition: none !important;
@@ -221,19 +181,12 @@
   background: var(--card);
 }
 
-.entry-details :is(.time-stepper-btn,.date-stepper-btn,.counter-btn,.date-stepper-center),
 .entry-details .entry-edit-switches>label,
-.entry-details .entry-edit-description,
-.entry-details .wt-value-shell>input {
+.entry-details .entry-edit-description {
   border-radius: var(--wt-control-radius) !important;
 }
 
-.entry-details .field-label {
-  font-weight: 600;
-}
-
 .entry-details input {
-  font-size: 16px !important;
   letter-spacing: -.3px;
 }
 
@@ -290,9 +243,7 @@
   align-self: center;
   width: 100%;
   min-width: 0;
-  border: 0;
   background: transparent !important;
-  border-radius: var(--wt-control-radius) !important;
   gap: 2px;
 }
 
@@ -604,7 +555,7 @@ html[data-theme="light"] #viewMain .swipe-row.wt-day-off > .day-card > .entry-de
   text-overflow: ellipsis;
 }
 
-html[data-theme="light"] #viewMain :is(.new-entry-card,.entry-details) :is(input[type="time"],input[type="number"],#newNotes,.entry-edit-description) {
+html[data-theme="light"] #viewMain :is(.new-entry-card,.entry-details) :is(#newNotes,.entry-edit-description) {
   background-color: var(--wt-field-face) !important;
 }
 
@@ -665,7 +616,7 @@ html[data-theme] #viewMain #daysListContainer .swipe-row:is(.wt-day-off,.wt-day-
 
 /* Light theme: white value fields everywhere except the two Journal overview
    panels (salary and main date selector), whose rarity-colored cores remain. */
-html[data-theme="light"] #viewMain #daysListContainer .entry-details :is(input:not([type="checkbox"]),select,.date-stepper-center,.date-stepper-btn,.time-stepper,.counter-wrap,.counter-btn) {
+html[data-theme="light"] #viewMain #daysListContainer .entry-details :is(input[type=text],select,.date-stepper-center,.date-stepper-btn) {
   background: #fff !important;
 }
 
@@ -696,7 +647,7 @@ html[data-theme="light"] #viewMain #daysListContainer .entry-details :is(input:n
 }
 
 @layer journal-navigation {
-  #viewMain .entry-details :is(.time-stepper, .counter-wrap, .entry-edit-switches) {
+  #viewMain .entry-details .entry-edit-switches {
     column-gap: var(--wt-field-spacing) !important;
   }
 }

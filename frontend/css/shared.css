@@ -416,7 +416,7 @@ input[type="number"]:focus,
 input[type="text"]:focus,
 select:focus,
 textarea:focus {
-  border-color: var(--primary) !important;
+  border-color: var(--wt-focus-border, var(--primary)) !important;
   box-shadow: 0 0 0 3px color-mix(in srgb,var(--primary) 13%,transparent);
   transition: border-color .24s ease, box-shadow .28s ease !important;
 }

@@ -372,10 +372,6 @@ html[data-theme] #viewPeriods .wt-period-pane .wt-agg-swipe:has(> .wt-agg-swipe-
   min-width: 0;
 }
 
-#viewPeriods .wt-period-entry-editor input[type=time] {
-  min-width: 0;
-}
-
 #viewPeriods .wt-period-no-work {
   font-size: 12px;
   color: var(--text-sec);
@@ -576,7 +572,7 @@ html[data-theme] #viewPeriods .wt-period-entry-editor :is(.date-stepper, .entry-
    panels (salary and main date selector), whose rarity-colored cores remain. */
 html[data-theme="light"] #viewPeriods .wt-period-pane .wt-agg-swipe > .wt-agg-swipe-card :is(.entry-chip,.wt-card-time-value),
 html[data-theme="light"] #viewPeriods .wt-period-entry :is(.entry-chip,.wt-card-time-value),
-html[data-theme="light"] #viewPeriods .wt-period-entry-editor :is(input:not([type="checkbox"]),select,.date-stepper-center,.date-stepper-btn,.time-stepper,.counter-wrap,.counter-btn) {
+html[data-theme="light"] #viewPeriods .wt-period-entry-editor :is(input[type=text],select,.date-stepper-center,.date-stepper-btn) {
   background: #fff !important;
 }
 

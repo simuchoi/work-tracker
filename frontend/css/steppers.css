@@ -1,200 +1,105 @@
-#viewMain {
-  --wt-stepper-side: 53px;
-}
-
-.counter-wrap {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  flex-shrink: 0;
-}
-
-.counter-btn,
-.time-stepper-btn {
-  border: var(--wt-card-border);
-  font-weight: 600;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  color: var(--text);
-  border-radius: 10px;
-  background: var(--card);
-}
-
-.counter-btn {
-  font-size: 18px;
-  height: 34px;
-  width: 34px;
-}
-
-.counter-input {
-  width: 44px;
-  height: 32px !important;
-  text-align: center;
-  padding: 0;
-  font-size: 16px !important;
-  font-weight: 700;
-  border-radius: 9px !important;
-}
-
-.time-stepper {
+.compact-step-row,
+.entry-edit-step-row {
   display: grid;
-  grid-template-columns: 32px minmax(0,1fr) 32px;
-  gap: 4px;
+  grid-template-columns: var(--wt-label-w) minmax(0, 1fr);
+  gap: var(--wt-control-gap);
   align-items: center;
-  width: 100%;
+  height: var(--wt-field-h);
   min-width: 0;
 }
 
-.time-stepper-btn {
-  min-width: 0;
-  width: 32px;
-  height: 44px;
-  font-size: 22px;
-  line-height: 1;
-  touch-action: manipulation;
-  padding: 0;
+.compact-step-row {
+  gap: var(--wt-field-spacing);
 }
 
-.time-stepper-btn:active {
-  background: var(--primary-light);
-  color: var(--primary);
-}
-
-.time-stepper input[type="time"] {
-  min-width: 0;
-  width: 100%;
-  height: 44px !important;
-  padding: 0 2px;
-  text-align: center;
-  font-size: 15px !important;
-  font-variant-numeric: tabular-nums;
-  border-radius: 10px !important;
-  letter-spacing: -.35px;
-  line-height: 1;
-}
-
-.time-stepper input[type="time"]::-webkit-date-and-time-value {
-  text-align: center;
-  min-height: 1em;
-}
-
-.time-stepper input[type="time"]::-webkit-calendar-picker-indicator {
+.compact-step-row[hidden],
+.entry-edit-step-row[hidden] {
   display: none;
 }
 
-.time-stepper input[type="time"]::-webkit-datetime-edit {
-  padding: 0;
-  justify-content: center;
-}
-
-.time-stepper input[type="time"]::-webkit-datetime-edit-fields-wrapper {
-  padding: 0;
-}
-
-.time-stepper input[type="time"]::-webkit-datetime-edit-hour-field,
-.time-stepper input[type="time"]::-webkit-datetime-edit-minute-field {
-  padding: 0 1px;
-}
-
-.time-stepper input[type="time"]:focus {
-  outline: 2px solid var(--primary);
-  outline-offset: 1px;
-}
-
-@media (max-width:365px) {
-  .time-stepper {
-    grid-template-columns: 29px minmax(0,1fr) 29px;
-    gap: 3px;
-  }
-
-  .time-stepper-btn {
-    width: 29px;
-    height: 42px;
-    font-size: 20px;
-  }
-
-  .time-stepper input[type="time"] {
-    font-size: 13px !important;
-    height: 42px !important;
-  }
-}
-
-:is(.counter-btn, .date-stepper-btn, .time-stepper-btn):active {
-  transform: scale(.965);
-}
-
-.new-entry-card :is(.date-stepper-btn, .time-stepper-btn, .counter-btn) {
-  appearance: none;
+:is(.compact-step-row, .entry-edit-step-row) > .field-label {
+  min-width: 0;
+  margin: 0;
+  font-size: clamp(11px, 3.2vw, 13px);
   font-weight: 600;
-  flex-shrink: 0;
-  touch-action: manipulation;
-  box-sizing: border-box;
-  width: var(--wt-button-w);
-  min-width: var(--wt-button-w);
-  max-width: var(--wt-button-w);
-  color: var(--text);
-  padding: 0;
-  margin: 0;
-  background: var(--bg);
+  line-height: 1.25;
+}
+
+.compact-step-row > .field-label {
+  padding-inline-start: calc(1px + var(--wt-note-text-padding));
+  letter-spacing: 0;
+}
+
+.wt-time-part .field-label {
+  line-height: 1.2;
+}
+
+.entry-edit-step-row > .field-label {
+  letter-spacing: -.1px;
+  white-space: nowrap;
+}
+
+/* The journal follows its date arrows. Period editors use compact buttons. */
+.time-stepper,
+.counter-wrap {
+  display: grid;
+  grid-template-columns: var(--wt-nav-width) minmax(0, 1fr) var(--wt-nav-width);
+  column-gap: var(--wt-field-spacing);
+  align-items: center;
+  min-width: 0;
+  height: var(--wt-field-h);
+}
+
+.wt-period-entry-editor :is(.time-stepper, .counter-wrap) {
+  grid-template-columns: var(--wt-button-w) minmax(0, 1fr) var(--wt-button-w);
+}
+
+#viewMain .time-stepper {
+  align-items: stretch;
+}
+
+.new-entry-card {
+  --step-radius: 14px;
+  --step-padding: 4px;
+}
+
+#orderShiftCountRow {
+  --step-radius: 13px;
+  --step-padding: 5px;
+}
+
+.entry-details {
+  --step-radius: var(--wt-control-radius);
+  --step-padding: 8px;
+  --step-font-size: clamp(13px, 3.8vw, 16px);
+}
+
+.time-stepper-btn,
+.counter-btn,
+.date-stepper-btn {
+  appearance: none;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  height: 100%;
   border: var(--wt-card-border);
-  font-size: 23px;
-}
-
-.new-entry-card .counter-wrap {
-  min-width: 0;
-  flex: 0 0 auto;
-}
-
-.new-entry-card .order-count-row .counter-input {
-  -moz-appearance: textfield;
-  appearance: textfield;
-}
-
-.new-entry-card .order-count-row .counter-input::-webkit-inner-spin-button,
-.new-entry-card .order-count-row .counter-input::-webkit-outer-spin-button {
-  -webkit-appearance: none;
-  margin: 0;
-}
-
-.new-entry-card #newTimeFields .time-stepper {
-  row-gap: 8px !important;
-}
-
-.new-entry-card .order-count-row .counter-wrap {
-  height: var(--wt-field-h, 46px);
-}
-
-.new-entry-card #newTimeFields .time-stepper-btn,
-.new-entry-card #orderCountRow .counter-btn {
-  border-radius: 14px !important;
-}
-
-.new-entry-card :is(#orderCountRow, #orderShiftCountRow) .counter-input {
-  height: var(--wt-field-h) !important;
-  min-height: var(--wt-field-h) !important;
-  max-height: var(--wt-field-h);
-}
-
-.new-entry-card #orderShiftCountRow :is(.counter-btn, .counter-input) {
-  border-radius: 13px !important;
-}
-
-.new-entry-card :is(.date-stepper-center, .counter-input),
-.new-entry-card .time-stepper input[type=time] {
-  width: 100%;
-  min-width: 0;
-  max-width: 100%;
-  padding: 0 8px;
-  margin: 0;
-  box-sizing: border-box;
-  border: var(--wt-card-border) !important;
-  border-radius: 13px !important;
-  background: var(--bg) !important;
+  border-radius: var(--step-radius);
+  background: var(--bg);
   color: var(--text);
-  text-align: center;
-  font-size: clamp(13px,3.8vw,16px) !important;
+  font-size: 23px;
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.entry-details .date-stepper-btn {
+  font-weight: 550;
+}
+
+:is(.time-stepper-btn, .counter-btn, .date-stepper-btn):active {
+  background: var(--wt-neutral-button-active);
 }
 
 @media (hover:hover) {
@@ -203,213 +108,70 @@
   }
 }
 
-/* Time stepper buttons use exactly the widths of Date and Salary arrows. */
-#viewMain .new-entry-card #newTimeFields .time-stepper .time-stepper-btn {
-  flex: 0 0 var(--wt-stepper-side);
-}
-
-html[data-theme="light"] #viewMain .new-entry-card :is(input[type="time"],input[type="number"],input[type="text"],textarea,.time-stepper,.counter-wrap),
-html[data-theme="light"] #viewMain .new-entry-card :is(.time-stepper,.counter-wrap) :is(input,select) {
-  background: #fff !important;
-}
-
-@layer journal-navigation {
-  #viewPeriods .wt-period-entry-editor :is(.time-stepper, .counter-wrap, .date-stepper) {
-    column-gap: var(--wt-field-spacing) !important;
-  }
-}
-
-.entry-details .time-stepper,
-.entry-details .entry-edit-order-row .counter-wrap {
-  width: 100% !important;
-  min-width: 0 !important;
-  display: grid !important;
-  grid-template-columns: var(--wt-button-w) minmax(0,1fr) var(--wt-button-w) !important;
-  gap: var(--wt-control-gap) !important;
+/* Animate the glyph independently of the button's hit area. */
+:is(.time-stepper-btn, .counter-btn, .date-stepper-btn) > .wt-press-label {
+  position: absolute;
+  inset: 0;
+  display: flex;
   align-items: center;
+  justify-content: center;
+  text-align: center;
 }
 
-.entry-details :is(.date-stepper-btn, .time-stepper-btn, .counter-btn) {
-  box-sizing: border-box;
-  width: var(--wt-button-w) !important;
-  min-width: var(--wt-button-w) !important;
-  max-width: var(--wt-button-w) !important;
-  height: var(--wt-field-h) !important;
-  min-height: var(--wt-field-h) !important;
-  max-height: var(--wt-field-h);
-  padding: 0 !important;
-  margin: 0 !important;
-  background: var(--bg);
-  border: var(--wt-card-border);
-  color: var(--text);
-  font-size: 23px;
+.time-stepper input[type=time],
+.counter-wrap .counter-input {
+  height: var(--wt-field-h);
+  padding: 0 var(--step-padding);
+  border-radius: var(--step-radius);
+  font-size: var(--step-font-size, 16px);
+  font-weight: 650;
+  text-align: center;
 }
 
-.entry-details :is(.date-stepper-center, .counter-input),
+.time-stepper input[type=time] {
+  --wt-focus-border: var(--border);
+  letter-spacing: -.35px;
+  line-height: var(--wt-field-h);
+}
+
 .entry-details .time-stepper input[type=time] {
-  width: 100% !important;
-  min-width: 0 !important;
-  max-width: 100% !important;
-  height: var(--wt-field-h) !important;
-  min-height: var(--wt-field-h) !important;
-  max-height: var(--wt-field-h);
-  padding: 0 8px !important;
-  margin: 0 !important;
-  box-sizing: border-box;
-  border: var(--wt-card-border) !important;
-  border-radius: 13px !important;
-  background: var(--bg) !important;
-  color: var(--text);
-  text-align: center;
-  font-size: clamp(13px,3.8vw,16px) !important;
+  border-radius: 13px;
 }
 
-/* Ensure inputs stay the same size when wrapped (a child of the CSS grid). */
-:is(.new-entry-card, .entry-details) :is(.time-stepper, .counter-wrap)>.wt-value-shell {
-  min-width: 0;
-  width: 100%;
+#viewMain .time-stepper > .wt-value-shell {
+  border-radius: var(--wt-control-radius);
 }
 
-/* The whole glyph layer owns the exact center of the button; it can bounce
-   without baseline drift or shifting the hit area. */
-:is(.new-entry-card, .entry-details) :is(.time-stepper-btn,.date-stepper-btn,.counter-btn) {
-  position: relative !important;
-  display: flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  line-height: 1 !important;
+#orderShiftCountRow .wt-value-shell {
+  border-radius: var(--step-radius);
 }
 
-:is(.new-entry-card, .entry-details) :is(.time-stepper-btn,.date-stepper-btn,.counter-btn)>.wt-press-label {
-  position: absolute !important;
-  inset: 0 !important;
-  display: flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  width: 100% !important;
-  height: 100% !important;
-  margin: 0 !important;
-  padding: 0 !important;
-  line-height: 1 !important;
-  transform-origin: 50% 50%;
-  pointer-events: none;
-  text-align: center;
+.time-stepper input[type=time]:focus {
+  outline: 2px solid var(--primary);
+  outline-offset: 1px;
 }
 
-:is(.new-entry-card, .entry-details) .time-stepper input[type=time],
-:is(.new-entry-card, .entry-details) .counter-input {
-  font-weight: 650 !important;
+.time-stepper input[type=time]::-webkit-calendar-picker-indicator {
+  display: none;
 }
 
-:is(.new-entry-card,.entry-details) :is(.date-stepper-btn,.time-stepper-btn,.counter-btn) {
-  color: var(--text) !important;
-  background: var(--bg) !important;
-  border-color: var(--border) !important;
+.time-stepper input[type=time]::-webkit-datetime-edit-hour-field,
+.time-stepper input[type=time]::-webkit-datetime-edit-minute-field {
+  padding: 0 1px;
 }
 
-:is(.new-entry-card,.entry-details) :is(.date-stepper-btn,.time-stepper-btn,.counter-btn):active {
-  color: var(--text) !important;
-  background: var(--wt-neutral-button-active) !important;
+.new-entry-card .counter-input {
+  appearance: textfield;
 }
 
-/* Time stepper buttons use exactly the widths of Date and Salary arrows. */
-#viewMain .wt-work-fields .time-stepper .time-stepper-btn {
-  width: var(--wt-stepper-side) !important;
-  min-width: var(--wt-stepper-side) !important;
-  max-width: var(--wt-stepper-side) !important;
-  flex: 0 0 var(--wt-stepper-side) !important;
+.new-entry-card .counter-input::-webkit-inner-spin-button,
+.new-entry-card .counter-input::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
 }
 
-#viewMain .wt-work-fields .time-stepper {
-  min-width: 0 !important;
-  width: 100% !important;
-  grid-template-columns: var(--wt-stepper-side) minmax(0,1fr) var(--wt-stepper-side) !important;
-}
-
-/* Use the time grid for both order counters and their editors. */
-#viewMain .new-entry-card #newOrderFieldsReveal :is(#orderCountRow,#orderShiftCountRow) .counter-wrap,
-#viewMain .wt-work-fields .counter-wrap {
-  display: grid !important;
-  grid-template-columns: var(--wt-stepper-side) minmax(0,1fr) var(--wt-stepper-side) !important;
-  gap: 8px !important;
-  width: 100% !important;
-  min-width: 0 !important;
-  max-width: 100% !important;
-  align-items: center !important;
-}
-
-#viewMain .new-entry-card #newOrderFieldsReveal :is(#orderCountRow,#orderShiftCountRow) .counter-btn,
-#viewMain .wt-work-fields .counter-btn {
-  width: var(--wt-stepper-side) !important;
-  min-width: var(--wt-stepper-side) !important;
-  max-width: var(--wt-stepper-side) !important;
-  flex: 0 0 var(--wt-stepper-side) !important;
-}
-
-#viewMain .new-entry-card #newOrderFieldsReveal :is(#orderCountRow,#orderShiftCountRow) :is(.counter-input,.wt-value-shell),
-#viewMain .wt-work-fields .counter-wrap :is(.counter-input,.wt-value-shell) {
-  min-width: 0 !important;
-  max-width: 100% !important;
-  width: 100% !important;
-  box-sizing: border-box;
-}
-
-#viewMain .new-entry-card #newTimeFields .time-stepper,
-#viewMain .entry-details .entry-edit-time-fields .time-stepper {
-  display: grid !important;
-  grid-template-columns: var(--wt-stepper-side) minmax(0,1fr) var(--wt-stepper-side) !important;
-  align-items: stretch !important;
-  width: 100% !important;
-  min-width: 0 !important;
-  height: var(--wt-field-h,46px) !important;
-}
-
-#viewMain .new-entry-card #newTimeFields .time-stepper > .time-stepper-btn,
-#viewMain .entry-details .entry-edit-time-fields .time-stepper > .time-stepper-btn {
-  width: 100% !important;
-  min-width: 0 !important;
-  max-width: 100% !important;
-  height: 100% !important;
-  min-height: 100% !important;
-  max-height: 100%;
-  margin: 0 !important;
-  box-sizing: border-box;
-}
-
-#viewMain .new-entry-card #newTimeFields .time-stepper > :is(.wt-value-shell,input[type="time"]),
-#viewMain .entry-details .entry-edit-time-fields .time-stepper > :is(.wt-value-shell,input[type="time"]) {
-  display: block !important;
-  width: 100% !important;
-  min-width: 0 !important;
-  max-width: 100% !important;
-  height: 100% !important;
-  min-height: 100% !important;
-  max-height: 100%;
-  margin: 0 !important;
-  padding: 0 !important;
-  box-sizing: border-box;
-  border-radius: var(--wt-control-radius,13px) !important;
-}
-
-#viewMain .new-entry-card #newTimeFields .time-stepper > .wt-value-shell > input[type="time"],
-#viewMain .entry-details .entry-edit-time-fields .time-stepper > .wt-value-shell > input[type="time"] {
-  width: 100% !important;
-  height: 100% !important;
-  min-width: 0 !important;
-  max-width: 100% !important;
-  min-height: 100% !important;
-  max-height: 100%;
-  margin: 0 !important;
-  box-sizing: border-box;
-  text-align: center !important;
-}
-
-@media (max-width:355px) {
-  #viewMain {
-    --wt-stepper-side: 46px;
-  }
-
-  .new-entry-card :is(.time-stepper, .counter-wrap) {
-    gap: 6px !important;
-  }
+html[data-theme="light"] :is(.time-stepper, .counter-wrap),
+html[data-theme="light"] :is(.time-stepper, .counter-wrap) input,
+html[data-theme="light"] .entry-details .counter-btn {
+  background: #fff;
 }
