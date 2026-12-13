@@ -120,12 +120,8 @@
 #viewPeriods .wt-period-days {
   border-top: 1px solid var(--border);
   padding-top: 10px;
-  margin-top: 2px;
+  margin: 0 11px 10px;
   min-width: 0;
-}
-
-#viewPeriods :is(.wt-period-days, .wt-period-entry-editor)[hidden] {
-  display: none !important;
 }
 
 #viewPeriods .wt-period-days-inner {
@@ -135,46 +131,19 @@
   min-width: 0;
 }
 
-#viewPeriods .wt-period-entry {
-  border: var(--wt-card-border);
-  background: var(--wt-rarity-field);
-  border-radius: 13px;
-  overflow: hidden;
+.wt-period-entry {
   min-width: 0;
-  border-color: var(--wt-entry-outline,var(--border)) !important;
+  overflow: hidden;
+  background: var(--wt-solid-tier, var(--wt-rarity-field));
+  border: 1px solid var(--wt-entry-outline, var(--border));
+  border-radius: 15px;
 }
 
-#viewPeriods .wt-period-entry-head {
-  display: flex;
-  width: 100%;
+.wt-period-entry-head {
+  border-radius: 14px;
+  gap: 10px;
   align-items: center;
   justify-content: space-between;
-  text-align: left;
-  gap: 10px;
-  border: 0;
-  background: transparent;
-  color: var(--text);
-  padding: 9px 10px;
-  cursor: pointer;
-  min-height: 50px;
-}
-
-#viewPeriods .wt-period-entry-editor {
-  padding: 9px 10px 12px;
-  border-top: 1px solid var(--border);
-  min-width: 0;
-}
-
-#viewPeriods .wt-period-entry-editor .entry-details-inner {
-  display: flex;
-  flex-direction: column;
-  gap: 9px;
-  min-width: 0;
-}
-
-#viewPeriods .wt-period-entry-editor .entry-edit-time-fields {
-  width: 100%;
-  min-width: 0;
 }
 
 #viewPeriods .wt-period-no-work {
@@ -207,88 +176,18 @@
   --wt-entry-outline: var(--wt-tier-mythic-edge);
 }
 
-html[data-theme] #viewPeriods .wt-agg-swipe .wt-period-summary {
-  display: block !important;
-  position: relative !important;
-  width: 100%;
-  padding: 12px 11px !important;
-  min-width: 0;
-  min-height: 0 !important;
-  margin: 0;
-  text-align: left;
-  border: 0 !important;
-  border-radius: 18px !important;
-  background: transparent !important;
-  color: var(--text) !important;
-  box-shadow: none !important;
-  cursor: pointer;
+.wt-period-summary {
+  padding: 12px 11px;
+  border-radius: 18px;
   touch-action: pan-y pinch-zoom;
 }
 
-.wt-period-summary .entry-summary-main {
+.wt-period-summary :is(.entry-summary-main, .entry-summary-date) {
   gap: 8px;
 }
 
-.wt-period-summary .entry-summary-date {
-  gap: 8px;
-}
-
-html[data-theme] #viewPeriods .wt-agg-swipe .wt-period-days {
-  margin: 0 11px 10px;
-  padding: 10px 0 0 !important;
-  border-top: 1px solid var(--border) !important;
-}
-
-html[data-theme] #viewPeriods .wt-agg-swipe :is(.wt-period-days, .wt-period-entry-editor)[hidden] {
-  display: none !important;
-}
-
-/* Nested entries repeat the journal's summary hierarchy and expand in-place. */
-html[data-theme] #viewPeriods .wt-period-days-inner {
-  gap: 8px;
-}
-
-html[data-theme] #viewPeriods .wt-period-entry {
-  background: var(--wt-solid-tier,var(--wt-rarity-field)) !important;
-  border: 1px solid var(--wt-entry-outline,var(--border)) !important;
-  border-radius: 15px !important;
-  min-width: 0;
-}
-
-html[data-theme] #viewPeriods .wt-period-entry-head.entry-summary {
-  display: block !important;
-  width: 100%;
-  min-height: 0 !important;
-  padding: 10px !important;
-  text-align: left;
-  background: transparent !important;
-  border: 0 !important;
-  border-radius: 14px !important;
-}
-
-.wt-period-entry-head .entry-summary-main {
+.wt-period-entry-head :is(.entry-summary-main, .entry-summary-date) {
   gap: 7px;
-}
-
-.wt-period-entry-head .entry-summary-date {
-  gap: 7px;
-}
-
-html[data-theme] #viewPeriods .wt-period-entry-editor.entry-details {
-  padding: 10px !important;
-  margin: 0;
-  border-top: 1px solid var(--border) !important;
-  background: transparent !important;
-}
-
-html[data-theme] #viewPeriods .wt-period-entry-editor .entry-edit-time-fields {
-  min-width: 0;
-}
-
-/* Light theme: white value fields everywhere except the two Journal overview
-   panels (salary and main date selector), whose rarity-colored cores remain. */
-html[data-theme="light"] #viewPeriods .wt-period-entry-editor :is(input[type=text],select) {
-  background: #fff !important;
 }
 
 html[data-theme="light"] #viewPeriods .wt-period-entry-off {

@@ -24,7 +24,6 @@
   --wt-history-subcard-inner-r: 17px;
   --wt-history-caret-r: 12px;
   --wt-history-chip-r: 12px;
-  --wt-divider-gap: 10px;
   overflow-anchor: none;
   gap: var(--wt-field-spacing) 12px;
 }
@@ -44,7 +43,6 @@
 
 /* Each nested row resolves its own earnings tier or day-off palette. */
 .wt-full-card-swipe {
-  --wt-tier-face: var(--wt-rarity-card);
   --wt-control-border: var(--wt-tier-edge, var(--wt-tier-gray-edge));
   --wt-edge-hue: var(--wt-control-border);
 }
@@ -154,7 +152,7 @@ html[data-theme="light"] #daysListContainer .entry-summary-note {
   border-radius: 0 0 var(--wt-history-card-inner-r) var(--wt-history-card-inner-r);
 }
 
-.wt-day-group-body:not([hidden])::before {
+.day-card > :is(.wt-day-group-body, .entry-details):not([hidden])::before {
   content: "";
   position: absolute;
   inset: 0 0 auto;

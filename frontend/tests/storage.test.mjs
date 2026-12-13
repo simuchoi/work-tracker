@@ -837,3 +837,71 @@ test('Cancelling a ready swipe resets journal and period cards without deleting 
     assert.deepEqual(await page.evaluate(() => activeEntries().map(entry => entry.id)), ['night']);
   }
 });
+
+test('Journal toggles remove empty rows and restore the order draft after a day off', async t => {
+  const page = await openApp(t, { standalone: true, seed: {
+    settings: { orderShiftsEnabled: true },
+    entries: [{ id: 'one', date: '2026-03-15', start: '08:15', end: '16:30',
+      hasOrder: true, orderCount: 12, orderShiftCount: 2 }]
+  } });
+  await page.setViewportSize({ width: 320, height: 844 });
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  const row = page.locator('#daysListContainer [data-entry-id="one"]');
+  await row.locator('.entry-summary').click();
+  await page.waitForFunction(() => !document.querySelector('#daysListContainer .entry-details').style.height);
+
+  async function toggle(field) {
+    const input = await row.locator('[data-entry-track-' + field + ']').elementHandle();
+    await input.evaluate(el => el.click());
+    await page.waitForFunction(el => !el.isConnected, input);
+  }
+  async function checkOrderLayout() {
+    const result = await row.evaluate(el => {
+      const bounds = selector => el.querySelector(selector).getBoundingClientRect();
+      const switches = bounds('.entry-edit-switches');
+      const orders = bounds('.entry-edit-order-row');
+      const shifts = bounds('.entry-edit-order-shift-row');
+      const description = bounds('.entry-edit-description');
+      return [bounds('.entry-edit-time-fields').height, orders.top - switches.bottom,
+        shifts.top - orders.bottom, description.top - shifts.bottom,
+        el.querySelector('[data-field="orderCount"]').value];
+    });
+    assert.deepEqual(result, [0, 10, 10, 10, '12']);
+  }
+
+  await toggle('time');
+  await checkOrderLayout();
+  await toggle('order');
+  assert.equal(await row.locator('.is-day-off .entry-details').isVisible(), true);
+  assert.equal(await row.locator('.entry-edit-step-row:visible').count(), 0);
+  await toggle('order');
+  await checkOrderLayout();
+  await toggle('time');
+  assert.equal(await row.locator('.entry-edit-step-row:visible').count(), 4);
+});
+
+test('Editing notes keeps the focus ring and field size in journal and period cards', async t => {
+  const page = await openApp(t, { standalone: true, seed: example });
+  await page.setViewportSize({ width: 355, height: 844 });
+  await page.locator('#daysListContainer .entry-summary').click();
+  await page.locator('#daysListContainer .wt-card-pressed').waitFor({ state: 'detached' });
+  for (const root of ['#daysListContainer', '#viewWeekly']) {
+    if (root === '#viewWeekly') {
+      await page.locator('#tabBtnPeriods').click();
+      await page.locator('#viewWeekly .wt-period-summary').first().click();
+    }
+    const note = page.locator(root + ' .entry-details .entry-edit-description').first();
+    await note.waitFor();
+    const before = await note.boundingBox();
+    const text = root === '#daysListContainer' ? 'Вечерняя смена' : 'Ночная смена';
+    await note.fill(text);
+    const focus = await note.evaluate(el => {
+      const style = getComputedStyle(el);
+      return [style.height, style.fontSize, style.outlineWidth, style.boxShadow === 'none'];
+    });
+    assert.deepEqual(focus, ['46px', '16px', '2px', root === '#daysListContainer']);
+    assert.equal((await note.boundingBox()).width, before.width);
+    await note.blur();
+    await page.waitForFunction(text => activeEntries()[0].notes === text, text);
+  }
+});

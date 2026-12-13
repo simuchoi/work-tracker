@@ -1,164 +1,58 @@
-.note-inline-input {
-  width: 100%;
-  padding: 0 8px;
-  border: var(--wt-card-border);
-  background: var(--bg) !important;
-  border-radius: var(--wt-control-radius) !important;
-  height: 42px;
-  font-size: 13px !important;
-  margin-bottom: 11px;
-}
-
-/* One geometry on both the add form and expanded journal editor. */
+/* The card supplies the background. The outer panel clips the reveal,
+   while the inner column keeps the controls at their natural size. */
 .entry-details {
-  padding: 0;
-  border: 0;
-  overflow: hidden;
-  box-sizing: border-box;
-}
-
-.entry-details .entry-edit-time-fields {
-  grid-template-columns: minmax(0,1fr);
-}
-
-.entry-details .entry-edit-description {
-  width: 100%;
+  --editor-inset: 11px;
   min-width: 0;
-  max-width: 100%;
-  height: var(--wt-field-h);
-  min-height: var(--wt-field-h);
-  max-height: var(--wt-field-h);
-  margin: 0;
-  box-sizing: border-box;
-  border: var(--wt-card-border);
-  background: var(--bg) !important;
-  color: var(--text);
-  text-align: left;
-  padding: 0 13px;
-  border-style: solid;
-  scroll-margin: 0;
-  -webkit-text-size-adjust: 100%;
-}
-
-/* Work-day rows already have a gap on the journal editor itself. */
-:is(.is-day-off, .wt-period-entry-editor) :is(.entry-edit-order-row, .entry-edit-order-shift-row, .entry-edit-description) {
-  margin-bottom: var(--wt-row-gap);
-}
-
-/* Expanded details feel attached to the card. */
-.entry-details:not([hidden]) {
+  overflow: hidden;
+  overflow-anchor: none;
   transform-origin: top center;
 }
 
-.entry-details button {
-  overflow: hidden;
+.entry-details-inner {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: var(--wt-field-spacing);
 }
 
-@media (prefers-reduced-motion:reduce) {
-  .entry-details .wt-press-label {
-    animation: none !important;
-    transition: none !important;
-  }
-
-  .entry-details {
-    transition: none !important;
-    animation: none !important;
-  }
-}
-
-/* Each edit stays usable, with 16px or larger computed font-size to avoid iOS zoom. */
-.entry-details .entry-edit-description {
-  font-size: 16px !important;
-  line-height: normal !important;
-}
-
-.swipe-row:has(.entry-details) {
-  overflow-anchor: none;
-}
-
-.entry-details .entry-details-inner {
-  box-sizing: border-box;
-  border-top: 1px solid var(--border);
-  padding: 14px;
-}
-
-.entry-details:not([hidden]) {
-  animation: none !important;
-}
-
-.entry-details[hidden] {
-  display: none !important;
-}
-
-.entry-details :is(.entry-edit-time-fields,.entry-edit-order-row,.entry-edit-order-shift-row) {
-  box-sizing: border-box;
-  animation: none !important;
-  transition: none !important;
-  transform: none !important;
-}
-
-/* All vertical spacing belongs to the panel and is animated together with its height. */
-.entry-details :is(.entry-edit-time-fields,.entry-edit-order-row,.entry-edit-order-shift-row)[hidden] {
-  display: none !important;
-  margin-bottom: 0;
-}
-
-.entry-details :is(.entry-edit-time-fields,.entry-edit-order-row,.entry-edit-order-shift-row),
-.entry-details {
-  overflow-anchor: none;
-  contain: layout;
-}
-
-.entry-details .entry-edit-time-fields {
-  display: block !important;
-  min-height: 0;
-  padding: 0;
-  margin: 0;
-  gap: 0;
-  overflow-anchor: none;
-}
-
-.entry-details .entry-edit-time-fields > .wt-entry-time-part {
-  box-sizing: border-box;
-  display: flow-root;
-  margin: 0 0 var(--wt-row-gap,10px);
-  padding: 0;
-  min-height: 0;
-  border: 0;
-  overflow-anchor: none;
-  contain: layout;
-  transform: none !important;
-  animation: none !important;
-  transition: none !important;
-}
-
-.entry-details .entry-edit-time-fields > .wt-entry-time-part[hidden] {
-  display: none !important;
-  margin: 0;
-}
-
-@media (prefers-reduced-motion:reduce) {
-  .entry-details .entry-edit-time-fields > .wt-entry-time-part {
-    transition: none !important;
-    animation: none !important;
-  }
+.day-card > .entry-details {
+  position: relative;
+  width: 100%;
+  border-radius: 0 0 var(--wt-history-card-inner-r) var(--wt-history-card-inner-r);
 }
 
 .wt-day-subentry .entry-details {
-  background: var(--card);
+  border-radius: 0 0 var(--wt-history-subcard-inner-r) var(--wt-history-subcard-inner-r);
 }
 
-.entry-details .entry-edit-description {
-  border-radius: var(--wt-control-radius) !important;
+.day-card > .entry-details > .entry-details-inner {
+  overflow: hidden;
 }
 
-.entry-details input {
-  letter-spacing: -.3px;
+.is-day-off .entry-details-inner {
+  padding: 13px 12px 12px;
+  border-top: var(--wt-card-border);
+  border-radius: 0 0 var(--radius) var(--radius);
 }
 
-.entry-details .entry-edit-description::placeholder {
-  color: var(--text-sec);
-  opacity: .85;
+#daysListContainer .wt-work-fields {
+  align-items: stretch;
+  --wt-control-gap: 8px;
+  --editor-radius: calc(var(--radius) - var(--wt-stroke-width));
+  padding: calc(var(--wt-stroke-width) + var(--wt-field-spacing)) var(--editor-inset) 12px;
+  border-radius: 0 0 var(--editor-radius) var(--editor-radius);
+}
+
+.wt-period-entry-editor {
+  padding: var(--wt-field-spacing);
+  border-top: var(--wt-card-border);
+  contain: layout;
+}
+
+.wt-period-entry-editor .entry-details-inner {
+  gap: 9px;
+  padding: 14px;
+  border-top: var(--wt-card-border);
 }
 
 @media (max-width:355px) {
@@ -166,9 +60,75 @@
     --wt-label-w: 58px;
   }
 
-  .entry-details .entry-details-inner {
+  .wt-period-entry-editor .entry-details-inner {
     padding: 12px;
   }
+}
+
+/* Time and order rows animate independently. The shared [hidden] rule
+   removes each row from layout once the reveal has finished. */
+.entry-edit-time-fields,
+.wt-entry-time-part,
+.entry-edit-order-row,
+.entry-edit-order-shift-row {
+  overflow-anchor: none;
+  contain: layout;
+}
+
+.entry-edit-time-fields {
+  gap: 0;
+  min-width: 0;
+  min-height: 0;
+}
+
+.wt-entry-time-part {
+  display: flow-root;
+  min-height: 0;
+}
+
+#daysListContainer .wt-work-fields .entry-edit-time-fields {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wt-field-spacing);
+}
+
+/* An empty time stack must not add another gap between switches and orders. */
+#daysListContainer .wt-work-fields .entry-edit-time-fields:not(:has(> .wt-entry-time-part:not([hidden]))) {
+  display: none;
+}
+
+:is(.is-day-off, .wt-period-entry-editor) :is(
+  .wt-entry-time-part, .entry-edit-order-row, .entry-edit-order-shift-row, .entry-edit-description
+):not([hidden]) {
+  margin-bottom: var(--wt-row-gap);
+}
+
+.entry-details input {
+  letter-spacing: -.3px;
+}
+
+.entry-details .entry-edit-description {
+  flex: none;
+  height: var(--wt-field-h);
+  padding: 0 13px;
+  text-align: left;
+  line-height: normal;
+  -webkit-text-size-adjust: 100%;
+}
+
+html[data-theme="light"] .entry-details .entry-edit-description {
+  background: #fff;
+}
+
+#daysListContainer .wt-work-fields .entry-edit-description {
+  --wt-focus-transition: border-color .2s ease, box-shadow .2s ease;
+  transition: var(--wt-focus-transition);
+  box-shadow: none;
+}
+
+.entry-edit-description::placeholder {
+  color: var(--text-sec);
+  opacity: .85;
 }
 
 .date-stepper-entry {
@@ -176,12 +136,12 @@
 }
 
 .wt-work-fields > .date-stepper-entry {
-  margin: 0 -11px;
+  margin: 0 calc(-1 * var(--editor-inset));
   align-self: stretch;
   border-radius: 19px 19px 16px 16px;
 }
 
-#viewMain .wt-work-fields > .date-stepper-entry {
+#daysListContainer .wt-work-fields > .date-stepper-entry {
   border-radius: var(--radius);
 }
 
@@ -195,7 +155,7 @@
 }
 
 .date-stepper-entry .date-stepper-center.is-today {
-  background: var(--wt-tier-face);
+  background: var(--wt-rarity-card);
   border-color: var(--wt-control-border);
 }
 
@@ -231,7 +191,7 @@ html[data-theme="light"] .date-stepper-entry :is(.date-stepper-center, .date-ste
   line-height: 1.3;
 }
 
-#viewMain .wt-work-fields .date-stepper-weekday {
+#daysListContainer .wt-work-fields .date-stepper-weekday {
   max-width: 100%;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -244,211 +204,4 @@ html[data-theme="light"] .date-stepper-entry :is(.date-stepper-center, .date-ste
 
 html[data-theme="light"] .wt-work-fields .date-stepper-weekday.is-today {
   color: color-mix(in srgb, var(--wt-control-border) 30%, #101820);
-}
-
-#viewMain .wt-work-fields .entry-edit-description {
-  outline: none;
-  border-color: var(--border);
-  box-shadow: none;
-  transition: border-color .2s ease,box-shadow .2s ease !important;
-}
-
-#viewMain .wt-day-group .wt-day-subentry.swipe-row:not(.wt-day-off) .entry-details {
-  background: var(--wt-nested-bg) !important;
-}
-
-/* Preserve existing focus colors, with a single one-pixel border */
-#viewMain .wt-work-fields .entry-edit-description:focus {
-  outline: none;
-  box-shadow: none;
-  border-style: solid;
-  border-color: var(--wt-field-focus);
-  border-width: 1px;
-}
-
-#viewMain .swipe-row:has(> .day-card.wt-earnings-colored) .entry-details,
-#viewMain .swipe-row:is(.wt-day-off,:has(> .day-card.is-day-off)) .entry-details {
-  border-top: 1px solid var(--wt-control-border);
-}
-
-#viewMain .swipe-row .entry-details:not([hidden]) {
-  border-radius: 0 0 18px 18px !important;
-  overflow: hidden !important;
-}
-
-#viewMain .swipe-row .entry-details:not([hidden]) > .entry-details-inner {
-  border-radius: 0 0 17px 17px !important;
-}
-
-/* Use a single opaque tier surface on header, editor, and outer card. */
-#viewMain .swipe-row:has(> .day-card.wt-earnings-colored) > .day-card > .entry-details,
-#viewMain .swipe-row:is(.wt-day-off,:has(> .day-card.is-day-off)) > .day-card > .entry-details {
-  background: var(--wt-tier-face) !important;
-}
-
-#viewMain .swipe-row > .day-card > .entry-details:not([hidden]) {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
-  animation: none !important;
-  transform: none !important;
-}
-
-#viewMain .swipe-row > .day-card > .entry-details:not([hidden]) > .entry-details-inner {
-  margin: 0;
-  background: transparent !important;
-  overflow: hidden !important;
-}
-
-#viewMain .swipe-row > .day-card > .entry-details:not([hidden]) {
-  background-clip: padding-box !important;
-  position: relative !important;
-  border-top: 0;
-  box-shadow: none;
-}
-
-html[data-theme="light"] #viewMain .swipe-row:has(> .day-card.is-day-off) > .day-card > .entry-details {
-  background: #ffdae2 !important;
-}
-
-/* All layers of the weekend card, including the swipe shell, must use the
-   light theme surface rather than an inherited dark rarity background. */
-html[data-theme="light"] #viewMain .swipe-row.wt-day-off > .day-card > .entry-details {
-  --wt-tier-face: #ffdae2;
-  background: #ffdae2 !important;
-}
-
-/* One edge-to-edge divider between the summary and the expanded panel. */
-#viewMain .swipe-row > .day-card > .entry-details:not([hidden])::before {
-  content: "";
-  display: block !important;
-  position: absolute !important;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 1px;
-  background: var(--wt-rarity-border,var(--wt-control-border,var(--border))) !important;
-  border-radius: 0 !important;
-  pointer-events: none;
-  z-index: 1;
-}
-
-/* Scope the Add-form spacing to the expanded editing form of WORKING days;
-   the compact weekend-only cards and group shells keep their existing layout. */
-#viewMain .swipe-row > .day-card:not(.is-day-off) > .entry-details:not([hidden]) {
-  --wt-control-gap: 8px;
-}
-
-#viewMain .swipe-row > .day-card:not(.is-day-off) > .entry-details:not([hidden]) > .entry-details-inner {
-  box-sizing: border-box;
-  display: flex !important;
-  flex-direction: column;
-  align-items: stretch;
-  gap: 10px;
-  margin: 0;
-  padding: 12px;
-  border: 0;
-  box-shadow: none;
-  border-radius: 0 0 19px 19px !important;
-}
-
-/* The time fields were display:block in older versions, so row-gap did not
-   apply. Use a column flex layout exactly like the Start/End rows in Add. */
-#viewMain .swipe-row > .day-card:not(.is-day-off) > .entry-details:not([hidden]) .entry-edit-time-fields {
-  display: flex !important;
-  flex-direction: column;
-  gap: 10px;
-  padding: 0;
-}
-
-#viewMain .swipe-row > .day-card:not(.is-day-off) > .entry-details:not([hidden]) .entry-edit-time-fields > .wt-entry-time-part {
-  margin: 0;
-  padding: 0;
-}
-
-#viewMain .swipe-row > .day-card:not(.is-day-off) > .entry-details:not([hidden]) .entry-edit-time-fields > .wt-entry-time-part[hidden],
-#viewMain .swipe-row > .day-card:not(.is-day-off) > .entry-details:not([hidden]) > .entry-details-inner > :is(.entry-edit-order-row,.entry-edit-order-shift-row)[hidden] {
-  display: none !important;
-}
-
-/* Avoid an empty 10px flex gap in entries where time is switched off. */
-#viewMain .swipe-row > .day-card:not(.is-day-off) > .entry-details:not([hidden]) .entry-edit-time-fields:not(:has(> .wt-entry-time-part:not([hidden]))) {
-  display: none !important;
-}
-
-#viewMain .swipe-row>.day-card>.entry-details:not([hidden]) {
-  border-radius: 0 0 var(--wt-history-card-inner-r) var(--wt-history-card-inner-r) !important;
-  overflow: hidden !important;
-}
-
-#viewMain .swipe-row>.day-card>.entry-details:not([hidden])>.entry-details-inner {
-  border-radius: 0 0 calc(var(--wt-history-card-inner-r) - 1px) calc(var(--wt-history-card-inner-r) - 1px) !important;
-  box-sizing: border-box;
-  padding: 13px 12px 12px;
-}
-
-#viewMain .wt-day-group .wt-day-subentry.swipe-row>.day-card>.entry-details:not([hidden]) {
-  border-radius: 0 0 var(--wt-history-subcard-inner-r) var(--wt-history-subcard-inner-r) !important;
-}
-
-#viewMain .wt-work-fields {
-  border-radius: var(--radius) !important;
-}
-
-#viewMain .swipe-row > .day-card:not(.is-day-off) > .entry-details:not([hidden]) > .wt-work-fields {
-  padding-top: calc(1px + var(--wt-divider-gap));
-  padding-inline: 11px;
-  background: var(--wt-tier-face,var(--card)) !important;
-  border-top-left-radius: 0;
-  border-top-right-radius: 0;
-}
-
-html[data-theme="light"] #viewMain :is(.new-entry-card,.entry-details) :is(#newNotes,.entry-edit-description) {
-  background-color: var(--wt-field-face) !important;
-}
-
-#viewMain #daysListContainer .day-card.wt-earnings-colored > .entry-details {
-  background: var(--wt-tier-face) !important;
-}
-
-html[data-theme] #viewMain #daysListContainer .swipe-row > .day-card > .entry-details {
-  background: var(--wt-rarity-card) !important;
-}
-
-/* The nested editor is part of the same neutral card; keep open dividers. */
-html[data-theme] #viewMain #daysListContainer .swipe-row > .day-card > .entry-details:not([hidden]) > :is(.wt-work-fields, .entry-details-inner) {
-  background: var(--wt-rarity-card) !important;
-}
-
-/* Structural wrappers must not paint over their parent's single solid fill. */
-html[data-theme] #viewMain #daysListContainer .swipe-row:has(> .day-card.wt-earnings-colored) > .day-card > .entry-details,
-html[data-theme] #viewMain #daysListContainer .swipe-row:has(> .day-card.wt-earnings-colored) > .day-card > .entry-details:not([hidden]) > :is(.wt-work-fields,.entry-details-inner),
-html[data-theme] #viewMain #daysListContainer .swipe-row:is(.wt-day-off,.wt-day-group-off):has(> .day-card.is-day-off) > .day-card > .entry-details,
-html[data-theme] #viewMain #daysListContainer .swipe-row:is(.wt-day-off,.wt-day-group-off):has(> .day-card.is-day-off) > .day-card > .entry-details:not([hidden]) > :is(.wt-work-fields,.entry-details-inner) {
-  background: transparent !important;
-}
-
-/* Light theme: white value fields everywhere except the two Journal overview
-   panels (salary and main date selector), whose rarity-colored cores remain. */
-html[data-theme="light"] #viewMain #daysListContainer .entry-details :is(input[type=text],select) {
-  background: #fff !important;
-}
-
-#viewMain #daysListContainer .entry-details {
-  position: relative !important;
-  display: block !important;
-  width: 100% !important;
-  min-width: 0 !important;
-  contain: none;
-}
-
-#viewMain #daysListContainer .swipe-row>.day-card>.entry-details:not([hidden])>.entry-details-inner {
-  display: flex !important;
-  flex-direction: column !important;
-  gap: 10px !important;
-  min-width: 0 !important;
-}
-
-#viewMain #daysListContainer .entry-details[hidden] {
-  display: none !important;
 }

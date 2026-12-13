@@ -63,7 +63,7 @@ function entryEditorMarkup(item, { dayOff = false, period = false } = {}) {
         <button type="button" class="counter-btn" data-entry-order-shifts-qty="${id}" data-shift-delta="1" aria-label="На одну смену на заказ больше">+</button>
       </div>
     </div>`:''}
-    <input type="text" class="note-inline-input entry-edit-description" placeholder="Описание" value="${escapeHtml(item.notes||'')}" data-field="notes" data-id="${id}" aria-label="Описание">
+    <input type="text" class="entry-edit-description" placeholder="Описание" value="${escapeHtml(item.notes||'')}" data-field="notes" data-id="${id}" aria-label="Описание">
     </div>
     `;
 }
