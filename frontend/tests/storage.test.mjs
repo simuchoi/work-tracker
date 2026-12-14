@@ -598,6 +598,78 @@ test('Switch hit areas cover the track and captions fit narrow journal and repor
   await checkSwitches('.settings-toggle-row', 4, 50);
 });
 
+test('Journal panels reverse without shrinking rows or leaving a gap above the Add button', async t => {
+  const page = await openApp(t, { standalone: true, seed: {
+    ...example, settings: { ...example.settings, orderShiftsEnabled: true }
+  } });
+  await page.setViewportSize({ width: 320, height: 844 });
+  await page.evaluate(() => {
+    if (!$('newHasOrder').checked) $('newHasOrder').click();
+    if (!$('newTrackTime').checked) $('newTrackTime').click();
+  });
+  const button = page.locator('#addEntryBtn');
+  const initial = await button.boundingBox();
+  assert.equal(initial.height, 50);
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.waitForFunction(() => wtMotionReady);
+  const frames = await page.evaluate(async () => {
+    const panels = [$('newTimeReveal'), $('newOrderFieldsReveal')];
+    const toggle = () => {
+      $('newTrackTime').click();
+      $('newHasOrder').click();
+    };
+    toggle();
+    await new Promise(resolve => requestAnimationFrame(resolve));
+    const heights = panels.map(panel => [...panel.querySelectorAll('.compact-step-row')]
+      .map(row => row.getBoundingClientRect().height));
+    toggle();
+    await Promise.all(panels.map(panel => wtVisibilityAnimations.get(panel).finished));
+    return { heights, restored: panels.map(panel => [
+      panel.offsetHeight, getComputedStyle(panel).marginBottom, panel.style.height, panel.style.opacity
+    ]) };
+  });
+  assert.deepEqual(frames.heights, [[46, 46], [46, 46]]);
+  assert.deepEqual(frames.restored, [[102, '10px', '', ''], [102, '10px', '', '']]);
+  assert.deepEqual(await button.boundingBox(), initial);
+
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.evaluate(() => {
+    $('newTrackTime').click();
+    $('newHasOrder').click();
+  });
+  const notes = await page.locator('#newNotes').boundingBox();
+  const collapsed = await button.boundingBox();
+  assert.equal(collapsed.y, notes.y + notes.height + 10);
+  assert.equal(initial.y - collapsed.y, 224);
+});
+
+test('Add feedback keeps the journal press overlay and a stable button size', async t => {
+  const page = await openApp(t, { standalone: true, seed: example });
+  await page.setViewportSize({ width: 320, height: 844 });
+  const button = page.locator('#addEntryBtn');
+  await button.scrollIntoViewIfNeeded();
+  const box = await button.boundingBox();
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
+  const overlay = await button.evaluate(el => {
+    const style = getComputedStyle(el, '::after');
+    return [parseFloat(style.width) > el.offsetWidth, parseFloat(style.height) > el.offsetHeight];
+  });
+  assert.deepEqual(overlay, [true, true]);
+  await page.mouse.move(1, 1);
+  await page.mouse.up();
+  for (const error of [false, true]) {
+    const feedback = await button.evaluate((el, error) => {
+      if (error) wtShowAddError('Укажите время работы');
+      else wtShowAddConfirmation();
+      const label = el.querySelector('.wt-press-label');
+      return [label.textContent, label.scrollWidth <= el.clientWidth, el.offsetHeight];
+    }, error);
+    assert.deepEqual(feedback, [error ? 'Укажите время работы' : 'Добавлено', true, 50]);
+    assert.deepEqual(await button.boundingBox(), box);
+  }
+});
+
 test('Settings keep the amount and currency aligned and highlight only the focused field', async t => {
   const page = await openApp(t, { standalone: true, seed: example });
   await page.setViewportSize({ width: 320, height: 844 });

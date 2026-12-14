@@ -413,8 +413,8 @@ function wtSetVisible(node, show, {duration=WT_REVEAL_MS, after}={}){
   if(!wtMotionReady || wtShouldReduceMotion() || typeof requestAnimationFrame!=='function' || !node.isConnected){
     wtVisibilityAnimations.delete(node);done=true;cleanup();resolve(true);return finished;
   }
-  node.style.setProperty('min-height','0px','important');
-  node.style.setProperty('overflow','hidden','important');
+  node.style.minHeight='0px';
+  node.style.overflow='hidden';
   // Height is layout work, not a composited layer: do not promote every editor.
   const setFrame=t=>{
     // A day group can grow while a nested entry opens. Keep the animated
@@ -422,9 +422,9 @@ function wtSetVisible(node, show, {duration=WT_REVEAL_MS, after}={}){
     // clips the child and makes adjacent history cards appear to overlap.
     if(show)to.h=Math.max(to.h,node.scrollHeight);
     const e=wtRevealEase(t);
-    node.style.setProperty('height',(from.h+(to.h-from.h)*e)+'px','important');
-    node.style.setProperty('margin-bottom',(from.margin+(to.margin-from.margin)*e)+'px','important');
-    node.style.setProperty('opacity',String(from.opacity+(to.opacity-from.opacity)*e),'important');
+    node.style.height=(from.h+(to.h-from.h)*e)+'px';
+    node.style.marginBottom=(from.margin+(to.margin-from.margin)*e)+'px';
+    node.style.opacity=String(from.opacity+(to.opacity-from.opacity)*e);
   };
   setFrame(0);
   const began=performance.now();

@@ -85,31 +85,6 @@ select {
   display: none !important;
 }
 
-.time-mode-hint {
-  font-size: 12px;
-  color: var(--text-sec);
-  margin: -2px 0 10px;
-  line-height: 1.45;
-}
-
-.btn-submit {
-  width: 100%;
-  border: none;
-  background: var(--primary);
-  color: #ffffff;
-  font-weight: 600;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-}
-
-.btn-submit:active {
-  opacity: 0.8;
-  transform: scale(.965);
-}
-
 .bottom-dock {
   position: fixed;
   bottom: 0;
@@ -150,8 +125,6 @@ body {
   backface-visibility: hidden;
   box-shadow: var(--panel-shadow);
   background: var(--card);
-  border-width: 1px !important;
-  border-style: solid !important;
 }
 
 #localFileBanner {
@@ -190,14 +163,6 @@ input:focus {
   border-color: var(--primary);
 }
 
-.btn-submit {
-  height: 46px;
-  border-radius: 13px;
-  font-size: 14px;
-  letter-spacing: .1px;
-  transition: transform .13s cubic-bezier(.2,.8,.2,1),background-color .16s ease,box-shadow .16s ease,opacity .16s ease;
-}
-
 .empty-state {
   background: var(--card);
 }
@@ -218,10 +183,6 @@ html[data-theme="dark"] .bottom-dock {
   padding: 15px 0 10px;
 }
 
-.new-note-field {
-  margin: 0 0 14px;
-}
-
 @media (prefers-reduced-motion:reduce) {
   button {
     transition: none !important;
@@ -231,8 +192,7 @@ html[data-theme="dark"] .bottom-dock {
     transition: none !important;
   }
 
-  .wt-native-details-content,
-  .wt-form-reveal {
+  .wt-native-details-content {
     transition: none !important;
     animation: none !important;
   }
@@ -277,8 +237,7 @@ option,
 }
 
 /* Smooth press-feedback on every tappable surface. */
-button,
-.btn-submit {
+button {
   -webkit-tap-highlight-color: transparent;
   transition-property: transform,box-shadow,background-color,border-color,color,filter;
   transition-duration: .21s;
@@ -292,12 +251,6 @@ select:focus-visible {
   outline-offset: 2px;
 }
 
-@media (hover:hover) {
-  .btn-submit:hover {
-    filter: brightness(1.055);
-  }
-}
-
 button:not(:disabled) {
   transform-origin: center;
   position: relative;
@@ -307,13 +260,9 @@ button:not(:disabled) {
   backface-visibility: visible;
 }
 
-button:active:not(:disabled, .segment-btn) {
+button:active:not(:disabled, .segment-btn, .btn-submit) {
   transition-duration: var(--wt-motion-fast),.24s,.24s,.24s,.24s,.24s !important;
   transition-timing-function: cubic-bezier(.2,.75,.3,1) !important;
-}
-
-.btn-submit:active:not(:disabled) {
-  transform: scale(.977);
 }
 
 /* Prevent accidental long-press text selection, but keep actual inputs usable. */
@@ -474,10 +423,6 @@ button:disabled {
   box-shadow: 0 -2px 12px rgba(15,25,45,.025);
 }
 
-.wt-tab-enter {
-  animation: wt-ui-pane 200ms var(--wt-decel) both !important;
-}
-
 #monthFilterSelect {
   border-radius: var(--wt-control-radius) !important;
 }
@@ -487,7 +432,7 @@ button:not(:disabled) {
 }
 
 button:not(.segment-btn):is(.wt-pressed, :active) > :is(.wt-press-label, .wt-save-label) {
-  transform: scale(.96) !important;
+  transform: scale(.96);
   transition-duration: 70ms !important;
 }
 
@@ -513,13 +458,13 @@ button:not(.segment-btn):is(.wt-pressed, :active) > :is(.wt-press-label, .wt-sav
 
 @media (prefers-reduced-motion:reduce) {
   button:not(.segment-btn):is(.wt-pressed, :active) > :is(.wt-press-label, .wt-save-label) {
-    transform: none !important;
+    transform: none;
   }
 }
 
 :where(button:not(.segment-btn)) > :is(.wt-press-label, .wt-save-label) {
-  transform: scale(1) !important;
-  transition: transform 560ms cubic-bezier(.18,1.35,.3,1) !important;
+  transform: scale(1);
+  transition: var(--wt-label-transition, transform 560ms cubic-bezier(.18,1.35,.3,1)) !important;
 }
 
 #ordersShiftsSummaryTile {

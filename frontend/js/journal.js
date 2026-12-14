@@ -149,7 +149,6 @@ function updateNewTimeUi() {
   // Show both time fields as one panel, using the same height/opacity motion
   // as the salary configuration toggle in Settings (including rapid reversals).
   wtSetVisible($('newTimeReveal'),useTime,{duration:345});
-  wtSetVisible($('noTimeHint'),!useTime && $('newHasOrder').checked,{duration:345});
   $('newStart').disabled = !useTime;
   $('newEnd').disabled = !useTime;
   if (!useTime) {
@@ -174,7 +173,6 @@ function updateOrderToggleUi() {
   }
   $('orderToggleLabel').textContent = 'Заказ';
   $('orderCountLabel').textContent = 'Заказы';
-  wtSetVisible($('noTimeHint'),!$('newTrackTime').checked && checked,{duration:345});
   input.disabled = !checked;
   syncValue(input);
   updateOrderShiftsUi();
@@ -185,13 +183,11 @@ function updateOrderShiftsUi(){
   const orderOn=$('newHasOrder').checked;
   const active=featureEnabled&&orderOn;
   const layout=$('newOrderFieldsReveal');
-  const countRow=$('newOrderReveal');
   const shiftsRow=$('newOrderShiftReveal');
   const previouslyOpen=layout.dataset.wtOrderOpen==='1';
   // Mirror the Time toggle: one stable set of rows and exactly one animated
   // outer height. Never animate Shifts and the parent simultaneously.
   if(orderOn){
-    countRow.hidden=false;
     if(!previouslyOpen || layout.hidden || wtVisibilityAnimations.has(layout)){
       // Prepare the full internal height BEFORE the parent starts expanding,
       // including rapid reversal of a still-closing disclosure.

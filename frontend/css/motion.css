@@ -1,12 +1,3 @@
-@keyframes wt-ui-pane {
-  from {
-    opacity: .65;
-  }
-  to {
-    opacity: 1;
-  }
-}
-
 @keyframes wt-ui-entry {
   from {
     opacity: 0;

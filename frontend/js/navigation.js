@@ -344,7 +344,6 @@ function switchView(view, {prepared=false}={}) {
       try{panel._wtTabAnimation.cancel();}catch(_){}
       panel._wtTabAnimation=null;
     }
-    panel.classList.remove('wt-tab-enter');
   }
   tracker.currentView=view;
   $('salarySummaryTile').hidden=tracker.settings.hourlyRateEnabled===false || view!=='main';

@@ -1,23 +1,23 @@
+#viewMain,
+.new-entry-card {
+  overflow-anchor: none;
+}
+
+.new-entry-card {
+  --wt-note-text-padding: 13px;
+  padding: var(--wt-field-spacing);
+  margin-bottom: var(--wt-field-spacing);
+}
+
 .field-unit {
   display: flex;
   flex-direction: column;
   gap: 4px;
-}
-
-.field-unit,
-.form-row,
-.form-row > * {
   min-width: 0;
 }
 
-#viewMain .card-box {
-  padding: 15px 13px;
-}
-
-@media (max-width:365px) {
-  #viewMain .card-box {
-    padding: 13px 11px;
-  }
+.new-entry-card input {
+  letter-spacing: -.3px;
 }
 
 .date-stepper-center {
@@ -102,342 +102,35 @@ html[data-theme="dark"] .date-stepper[data-day-tier="off"] {
   --wt-solid-tier: #49252c;
 }
 
-.new-entry-card #noTimeHint {
-  font-size: 11px;
-  margin: 0 0 var(--wt-field-spacing) !important;
-}
-
-.new-entry-card #addEntryBtn {
-  margin: 0 !important;
-}
-
-@media (prefers-reduced-motion:reduce) {
-  .new-entry-card button {
-    transition: none !important;
-  }
-}
-
-.new-entry-card .new-note-field {
-  margin: 0 0 14px !important;
-}
-
-#addEntryBtn:active {
-  transform: scale(.98);
-}
-
-.new-entry-card #newNotes {
-  font-variant-numeric: tabular-nums;
-}
-
-.new-entry-card .time-mode-hint {
-  margin: 2px 0 10px 2px !important;
-  font-size: 12px;
-}
-
-#addEntryBtn {
-  transition: transform .16s ease, box-shadow .16s ease, filter .16s ease;
-  height: 50px !important;
-  border-radius: 14px !important;
-  font-size: 15px !important;
-  font-weight: 650;
-  box-shadow: 0 3px 10px rgba(32,132,89,.12) !important;
-}
-
-#addEntryBtn:hover {
-  filter: brightness(1.02);
-}
-
-@media (max-width:355px) {
-  .new-entry-card {
-    --wt-label-w: 58px;
-  }
-}
-
-.new-entry-card #newNotes {
-  width: 100%;
-  min-width: 0;
-  max-width: 100%;
-  margin: 0;
-  box-sizing: border-box;
-  border: var(--wt-card-border);
-  background: var(--bg);
-  color: var(--text);
-  text-align: left;
-  padding: 0 var(--wt-note-text-padding);
-  font-size: 16px;
-  line-height: normal;
-  scroll-margin: 0;
-  -webkit-text-size-adjust: 100%;
-}
-
-/* Both panels animate their outer wrapper. Internal controls retain their full size. */
-.new-entry-card .wt-form-reveal {
-  display: block;
-  margin: 0 0 9px !important;
-  padding: 0;
-  min-width: 0;
-  box-sizing: border-box;
-  transform: none !important;
-}
-
-.new-entry-card .wt-form-reveal[hidden] {
-  margin: 0 !important;
-}
-
-.new-entry-card #newNotes {
-  height: 46px !important;
-  min-height: 46px !important;
-  max-height: 46px;
-}
-
-.new-entry-card #addEntryBtn {
-  height: 50px !important;
-  min-height: 50px !important;
-  background: var(--wt-action-blue) !important;
-  color: #fff !important;
-  box-shadow: 0 6px 17px rgba(33,69,150,.20) !important;
-  transition: background-color .38s cubic-bezier(.2,.75,.24,1), box-shadow .38s ease !important;
-}
-
-.new-entry-card #noTimeHint {
-  display: none !important;
-}
-
-.new-entry-card button {
-  overflow: hidden;
-}
-
-@media (prefers-reduced-motion:reduce) {
-  .new-entry-card .wt-press-label {
-    animation: none !important;
-    transition: none !important;
-  }
-}
-
-.new-entry-card #addEntryBtn.wt-add-confirmed {
-  background: var(--wt-action-green) !important;
-  box-shadow: 0 6px 17px rgba(32,132,89,.16) !important;
-}
-
-/* A single click spring for Add; changing the caption/status adds no second spring. */
-#addEntryBtn.wt-pressed>.wt-press-label,
-#addEntryBtn:active>.wt-press-label {
-  transform: none !important;
-}
-
-#addEntryBtn .wt-press-label {
-  transition: opacity .26s ease !important;
-}
-
-#addEntryBtn.wt-add-confirmed {
-  background: var(--wt-action-green) !important;
-  box-shadow: 0 6px 17px rgba(32,132,89,.16) !important;
-}
-
-#viewMain {
+/* Animate the outer height and bottom margin together. Keep rows at full
+   height even when the panel reverses direction halfway through a toggle. */
+.wt-form-reveal {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  row-gap: var(--wt-field-spacing);
   overflow-anchor: none;
-  transform: none !important;
+  min-height: 0;
 }
 
-/* Avoid native smooth-scroll overrides while typing. */
-html:has(#newNotes:focus) {
-  scroll-behavior: auto;
-}
-
-.new-entry-card #newOrderShiftReveal {
-  display: block;
-  padding: 0;
+.wt-form-reveal > * {
+  flex: none;
   min-width: 0;
-}
-
-/* All vertical spacing belongs to the panel and is animated together with its height. */
-.new-entry-card .wt-form-reveal[hidden],
-.new-entry-card #noTimeHint[hidden] {
-  display: none !important;
-  margin-bottom: 0 !important;
-}
-
-.new-entry-card .wt-form-reveal {
-  animation: none !important;
-  transition: none !important;
   overflow-anchor: none;
   contain: layout;
 }
 
-.new-entry-card {
-  overflow-anchor: none;
-  border-radius: var(--radius) !important;
-  padding: 14px;
-  background: var(--card);
+.wt-form-reveal:not([hidden]),
+.description-field {
+  margin-bottom: var(--wt-field-spacing);
 }
 
-.new-entry-card #newTimeFields > .wt-time-part {
-  display: flow-root;
-  box-sizing: border-box;
-  margin: 0 0 var(--wt-field-spacing) !important;
-  padding: 0;
-  min-width: 0;
-  min-height: 0 !important;
-  border: 0;
-  overflow-anchor: none;
-  contain: layout;
-  transform: none !important;
-  animation: none !important;
-  transition: none !important;
-}
-
-.new-entry-card #newTimeFields > .wt-time-part[hidden] {
-  display: none !important;
-  margin: 0 !important;
-}
-
-@media (prefers-reduced-motion:reduce) {
-  .new-entry-card #newTimeFields > .wt-time-part {
-    transition: none !important;
-    animation: none !important;
-  }
-}
-
-#addEntryBtn.wt-add-error {
-  background: var(--danger) !important;
-  color: white !important;
-  box-shadow: 0 7px 18px rgba(183,54,76,.18) !important;
-  transition: background-color .33s ease,box-shadow .33s ease !important;
-}
-
-#addEntryBtn.wt-add-error>.wt-press-label {
-  font-size: clamp(12px,3.5vw,15px);
-  font-weight: 750;
-  letter-spacing: -.35px;
-  white-space: nowrap;
-}
-
-@media (max-width:355px) {
-  #addEntryBtn.wt-add-error>.wt-press-label {
-    font-size: 11.8px;
-    letter-spacing: -.45px;
-  }
-
-}
-
-.new-entry-card #newNotes {
-  border-radius: var(--wt-control-radius) !important;
-}
-
-.new-entry-card input {
-  letter-spacing: -.3px;
-}
-
-.new-entry-card #newNotes::placeholder {
-  color: var(--text-sec);
-  opacity: .85;
-}
-
-#addEntryBtn:is(.wt-pressed,:active)>.wt-press-label {
-  transform: scale(.96) !important;
-  transition-duration: 70ms !important;
-}
-
-@media (prefers-reduced-motion:reduce) {
-  #addEntryBtn:is(.wt-pressed,:active)>.wt-press-label {
-    transform: none !important;
-  }
-}
-
-#viewMain.wt-tab-enter {
-  animation: none !important;
-}
-
-/* 4.48 — retain the in-flow anchor so floating never widens the button or shifts the form. */
-#viewMain .wt-add-anchor {
-  min-height: 50px;
-  width: 100%;
-  border-radius: 14px;
-}
-
-/* Floating Add is visually the same width, fill and radius as the form card.
-   An in-flow slot avoids changing geometry while the surface is fixed. */
-#viewMain .wt-add-anchor-slot {
-  width: 100%;
-  min-height: 50px;
-  height: 50px;
-}
-
-#viewMain .wt-add-anchor-slot > .wt-add-anchor {
-  box-sizing: border-box;
-  width: 100%;
-  min-height: 50px;
-  border-radius: 14px;
-}
-
-#viewMain .new-entry-card .description-field {
-  padding: 0;
+.description-field {
   position: relative;
 }
 
-#viewMain .new-entry-card {
-  border-width: 1px !important;
-  border-style: solid !important;
-  border-radius: var(--radius) !important;
-}
-
-/* Consistent reveal gaps while keeping the existing single-panel animations. */
-#viewMain .new-entry-card #newTimeFields > .wt-time-part:not(:last-child) {
-  margin-bottom: var(--wt-field-spacing) !important;
-}
-
-#viewMain .new-entry-card #newTimeFields > .wt-time-part:last-child {
-  margin-bottom: 0 !important;
-}
-
-/* The toggle handlers animate the outer panel height. The form's shared
-   section margin supplies the gap to the next visible field. */
-.new-entry-card #newTimeReveal {
-  display: flow-root !important;
-  min-height: 0;
-  margin: 0 !important;
-  padding: 0;
-  overflow-anchor: none;
-  box-sizing: border-box;
-}
-
-#viewMain .new-entry-card #newOrderFieldsReveal {
-  display: flex !important;
-  flex-direction: column;
-  align-items: stretch;
-  box-sizing: border-box;
-  min-width: 0;
-  min-height: 0;
-  padding: 0;
-  overflow-anchor: none;
-}
-
-#viewMain .new-entry-card :is(#newOrderFieldsReveal, #newTimeReveal)[hidden] {
-  display: none !important;
-  margin-bottom: 0 !important;
-}
-
-/* Remove margin-driven extra space and keep children motionless while
-   the entire wrapper is animated, exactly as with Start/End time fields. */
-#viewMain .new-entry-card #newOrderFieldsReveal #newOrderReveal:not([hidden]),
-#viewMain .new-entry-card #newOrderFieldsReveal #newOrderShiftReveal {
-  display: block;
-  flex: 0 0 auto;
-  width: 100% !important;
-  min-width: 0 !important;
-  margin: 0 !important;
-  padding: 0 !important;
-  box-sizing: border-box;
-  animation: none !important;
-  transform: none !important;
-}
-
-#viewMain .new-entry-card #newOrderFieldsReveal #newOrderShiftReveal[hidden] {
-  display: none !important;
-}
-
 @media (pointer:coarse) {
-  #viewMain .new-entry-card .description-field .wt-description-touch-guard {
+  .description-field .wt-description-touch-guard {
     display: block;
     position: absolute;
     inset: 0;
@@ -448,83 +141,104 @@ html:has(#newNotes:focus) {
     cursor: text;
   }
 
-  #viewMain .new-entry-card .description-field:focus-within .wt-description-touch-guard {
+  .description-field:focus-within .wt-description-touch-guard {
     pointer-events: none;
   }
 }
 
-/* Native scroll-margin complements the visual-viewport adjustment when the
-   on-screen keyboard overlaps the description field in Mobile Safari. */
-#viewMain .new-entry-card #newNotes {
-  outline: none !important;
-  border-color: var(--border) !important;
-  box-shadow: none !important;
-  transition: border-color .2s ease,box-shadow .2s ease !important;
+html:has(#newNotes:focus) {
+  scroll-behavior: auto;
+}
+
+#newNotes {
+  --wt-focus-border: var(--wt-field-focus);
+  --wt-focus-outline: none;
+  --wt-focus-transition: border-color .2s ease, box-shadow .2s ease;
+  --wt-reduced-transition: var(--wt-focus-transition);
+  height: var(--wt-field-h);
+  padding: 0 var(--wt-note-text-padding);
+  text-align: left;
+  transition: var(--wt-focus-transition);
+  /* Leave room for the keyboard and the dock in Mobile Safari. */
   scroll-margin-top: 22px;
-  scroll-margin-bottom: calc(100px + env(safe-area-inset-bottom,0px));
+  scroll-margin-bottom: calc(100px + env(safe-area-inset-bottom, 0px));
 }
 
-#viewMain .new-entry-card #newNotes:focus {
-  outline: none !important;
-  box-shadow: none !important;
-  border-style: solid !important;
-  border-color: var(--wt-field-focus) !important;
+html[data-theme="light"] #newNotes {
+  background: var(--card);
 }
 
-/* Interactive fields, stepper buttons, and settings */
-input[type="date"]:not(.date-stepper-center input),
-#viewMain .new-entry-card #newNotes:focus {
-  border-width: 1px !important;
+#newNotes:focus {
+  box-shadow: none;
 }
 
-@layer journal-navigation {
-  #viewMain .new-entry-card {
-    border-top-color: var(--border) !important;
-    --wt-note-text-padding: 13px;
-    padding: var(--wt-field-spacing) !important;
-    margin-bottom: var(--wt-field-spacing) !important;
+#newNotes::placeholder {
+  color: var(--text-sec);
+  opacity: .85;
+}
+
+.new-entry-card .btn-submit {
+  /* Keep the press overlay relative to the journal pane. */
+  position: static;
+  --wt-button-transition: background-color .38s cubic-bezier(.2,.75,.24,1), box-shadow .38s ease;
+  --wt-label-transition: opacity .26s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  height: 50px;
+  border: none;
+  border-radius: 14px;
+  background: var(--wt-action-blue);
+  color: #fff;
+  box-shadow: 0 6px 17px rgba(33,69,150,.20);
+  font-size: 15px;
+  font-weight: 650;
+  letter-spacing: .1px;
+  cursor: pointer;
+}
+
+.btn-submit:hover {
+  filter: brightness(1.02);
+}
+
+.btn-submit:active {
+  opacity: .8;
+}
+
+.btn-submit.wt-add-confirmed {
+  background: var(--wt-action-green);
+  box-shadow: 0 6px 17px rgba(32,132,89,.16);
+}
+
+.btn-submit.wt-add-error {
+  --wt-button-transition: background-color .33s ease, box-shadow .33s ease;
+  background: var(--danger);
+  box-shadow: 0 7px 18px rgba(183,54,76,.18);
+}
+
+.wt-add-error > .wt-press-label {
+  font-size: clamp(12px, 3.5vw, 15px);
+  font-weight: 750;
+  letter-spacing: -.35px;
+  white-space: nowrap;
+}
+
+@media (max-width: 355px) {
+  .new-entry-card {
+    --wt-label-w: 58px;
   }
 
-  html[data-theme="light"] #viewMain .new-entry-card #newNotes {
-    background: #fff !important;
+  .wt-add-error > .wt-press-label {
+    font-size: 11.8px;
+    letter-spacing: -.45px;
   }
 }
 
-html[data-theme] #viewMain .new-entry-card :is(#wtAddAnchorSlot, #wtAddAnchor) {
-  position: static !important;
-  inset: auto !important;
-  display: block !important;
-  width: 100% !important;
-  max-width: 100% !important;
-  transform: none !important;
-  z-index: auto !important;
-  pointer-events: auto;
-}
-
-html[data-theme] #viewMain .new-entry-card #wtAddAnchor {
-  padding: 0 !important;
-  margin: 0 !important;
-  border: 0 !important;
-  background: transparent !important;
-  box-shadow: none !important;
-}
-
-html[data-theme] #viewMain .new-entry-card #addEntryBtn {
-  position: static !important;
-  inset: auto !important;
-  display: flex !important;
-  width: 100% !important;
-  max-width: 100% !important;
-  margin: 0 !important;
-  z-index: auto !important;
-}
-
-@layer journal-navigation {
-  #viewMain .new-entry-card > :is(#newTimeReveal, #newOrderFieldsReveal, .description-field):not([hidden]) {
-    margin-block: 0 var(--wt-field-spacing) !important;
-  }
-
-  #viewMain .new-entry-card #newOrderFieldsReveal {
-    row-gap: var(--wt-field-spacing) !important;
+@media (prefers-reduced-motion: reduce) {
+  .new-entry-card {
+    --wt-button-transition: none;
+    --wt-label-transition: none;
   }
 }

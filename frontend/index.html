@@ -53,7 +53,7 @@
 
   <div class="wt-app-chrome">
     <div class="top-header">
-      <div class="app-brand"><div class="app-title">Work Tracker <span class="version-mark">6.61</span></div></div>
+      <div class="app-brand"><div class="app-title">Work Tracker <span class="version-mark">6.62</span></div></div>
       <div class="save-pill save-pill-ok" id="saveIndicator" role="status" aria-live="polite">Загрузка…</div>
     </div>
 
@@ -138,56 +138,51 @@
         </label>
       </div>
 
-      <div class="wt-time-reveal-layout" id="newTimeReveal"><div class="form-row compact-inputs" id="newTimeFields">
-        <div class="wt-form-reveal wt-time-part" id="newStartReveal"><div class="field-unit compact-step-row">
+      <div class="wt-form-reveal" id="newTimeReveal">
+        <div class="wt-time-part compact-step-row">
           <label class="field-label" for="newStart">Начало</label>
           <div class="time-stepper">
             <button type="button" class="time-stepper-btn" data-new-time="newStart" data-time-direction="-1" aria-label="Уменьшить начало">−</button>
             <input type="time" id="newStart" aria-label="Время начала смены">
             <button type="button" class="time-stepper-btn" data-new-time="newStart" data-time-direction="1" aria-label="Увеличить начало">+</button>
           </div>
-        </div></div><!-- /newStartReveal -->
-        <div class="wt-form-reveal wt-time-part" id="newEndReveal"><div class="field-unit compact-step-row">
+        </div>
+        <div class="wt-time-part compact-step-row">
           <label class="field-label" for="newEnd">Конец</label>
           <div class="time-stepper">
             <button type="button" class="time-stepper-btn" data-new-time="newEnd" data-time-direction="-1" aria-label="Уменьшить конец">−</button>
             <input type="time" id="newEnd" aria-label="Время конца смены">
             <button type="button" class="time-stepper-btn" data-new-time="newEnd" data-time-direction="1" aria-label="Увеличить конец">+</button>
           </div>
-        </div></div><!-- /newEndReveal -->
-      </div>
-
-      </div><!-- /newTimeReveal -->
-      <div class="wt-order-reveal-layout" id="newOrderFieldsReveal">
-      <div class="wt-form-reveal" id="newOrderReveal"><div class="order-count-row compact-step-row" id="orderCountRow">
-        <label class="field-label" for="newOrderCount" id="orderCountLabel">Заказы</label>
-        <div class="counter-wrap" id="counterWrap">
-          <button type="button" class="counter-btn" id="qtyMinusBtn" aria-label="Уменьшить количество заказов">−</button>
-          <input type="number" id="newOrderCount" class="counter-input" value="1" min="1" inputmode="numeric" aria-label="Количество заказов">
-          <button type="button" class="counter-btn" id="qtyPlusBtn" aria-label="Увеличить количество заказов">+</button>
         </div>
       </div>
-
-      </div><!-- /newOrderReveal -->
-      <div class="wt-form-reveal" id="newOrderShiftReveal" hidden>
-        <div class="order-count-row compact-step-row" id="orderShiftCountRow">
-          <label class="field-label" for="newOrderShiftCount">Смены</label>
-          <div class="counter-wrap">
-            <button type="button" class="counter-btn" id="shiftMinusBtn" aria-label="Уменьшить количество смен на заказ">−</button>
-            <input type="number" id="newOrderShiftCount" class="counter-input" value="1" min="1" inputmode="numeric" aria-label="Количество смен на один заказ">
-            <button type="button" class="counter-btn" id="shiftPlusBtn" aria-label="Увеличить количество смен на заказ">+</button>
+      <div class="wt-form-reveal" id="newOrderFieldsReveal">
+        <div class="order-count-row compact-step-row" id="orderCountRow">
+          <label class="field-label" for="newOrderCount" id="orderCountLabel">Заказы</label>
+          <div class="counter-wrap" id="counterWrap">
+            <button type="button" class="counter-btn" id="qtyMinusBtn" aria-label="Уменьшить количество заказов">−</button>
+            <input type="number" id="newOrderCount" class="counter-input" value="1" min="1" inputmode="numeric" aria-label="Количество заказов">
+            <button type="button" class="counter-btn" id="qtyPlusBtn" aria-label="Увеличить количество заказов">+</button>
+          </div>
+        </div>
+        <div id="newOrderShiftReveal" hidden>
+          <div class="order-count-row compact-step-row" id="orderShiftCountRow">
+            <label class="field-label" for="newOrderShiftCount">Смены</label>
+            <div class="counter-wrap">
+              <button type="button" class="counter-btn" id="shiftMinusBtn" aria-label="Уменьшить количество смен на заказ">−</button>
+              <input type="number" id="newOrderShiftCount" class="counter-input" value="1" min="1" inputmode="numeric" aria-label="Количество смен на один заказ">
+              <button type="button" class="counter-btn" id="shiftPlusBtn" aria-label="Увеличить количество смен на заказ">+</button>
+            </div>
           </div>
         </div>
       </div>
-      </div><!-- /newOrderFieldsReveal -->
-      <p class="time-mode-hint" id="noTimeHint" hidden>Заказы учитываются без рабочих часов.</p>
 
-      <div class="field-unit new-note-field description-field">
+      <div class="field-unit description-field">
         <input type="text" id="newNotes" placeholder="Описание">
         <span class="wt-description-touch-guard" aria-hidden="true"></span>
       </div>
 
-      <div class="wt-add-anchor-slot" id="wtAddAnchorSlot"><div class="wt-add-anchor" id="wtAddAnchor"><button type="button" class="btn-submit" id="addEntryBtn">Добавить</button></div></div>
+      <button type="button" class="btn-submit" id="addEntryBtn">Добавить</button>
     </div>
 
     <select id="monthFilterSelect" hidden aria-hidden="true" tabindex="-1">
