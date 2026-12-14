@@ -203,23 +203,23 @@ async function renderStorageStatus() {
 
 function renderInstallStatus() {
   const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
-  $('installHint').style.display = isStandalone ? 'none' : 'block';
-  $('installedNote').style.display = isStandalone ? 'block' : 'none';
+  $('installHint').hidden = isStandalone;
+  $('installedNote').hidden = !isStandalone;
 }
 
 // ---------- Напоминание о бэкапе ----------
 
 function maybeShowBackupReminder() {
-  if (!tracker.settings.backupReminderDays) { $('backupBanner').style.display = 'none'; return; }
+  if (!tracker.settings.backupReminderDays) { $('backupBanner').hidden = true; return; }
   const last = tracker.settings.lastBackupAt;
   const daysSince = last ? (Date.now() - last) / 86400000 : Infinity;
   if (daysSince >= tracker.settings.backupReminderDays) {
     setText('backupBannerText', last
       ? `Последний бэкап был ${Math.floor(daysSince)} дн. назад. Рекомендуем сделать новый.`
       : 'Вы ещё ни разу не делали бэкап. Рекомендуем сделать его сейчас.');
-    $('backupBanner').style.display = 'flex';
+    $('backupBanner').hidden = false;
   } else {
-    $('backupBanner').style.display = 'none';
+    $('backupBanner').hidden = true;
   }
 }
 

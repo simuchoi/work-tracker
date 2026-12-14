@@ -87,7 +87,7 @@ function wtCopyViaTextarea(str) {
   const node=document.createElement('textarea');
   node.value=str;
   node.setAttribute('readonly','');
-  node.style.cssText='position:fixed;top:0;left:-10000px;opacity:0';
+  node.className='wt-clipboard-source';
   document.body.appendChild(node);
   node.focus(); node.select(); node.setSelectionRange(0,str.length);
   let ok=false;

@@ -78,9 +78,9 @@ function wtInstallScreenTabSwipes(){
       renderSettings();
       preparedSettingsRevision=settingsRevision;
     }
-    $(VIEWS[name].pane).style.display='block';
+    $(VIEWS[name].pane).hidden=false;
     if(name==='main'){
-      summary.style.display='grid';
+      summary.hidden=false;
       $('salarySummaryTile').hidden=tracker.settings.hourlyRateEnabled===false;
     }
   }
@@ -203,9 +203,9 @@ function wtInstallScreenTabSwipes(){
         // Do not run a second render or an opacity fade during the hand-off.
         switchView(g.next,{prepared:true});
       }else{
-        $(VIEWS[g.next].pane).style.display='none';
+        $(VIEWS[g.next].pane).hidden=true;
         if(g.next==='main'){
-          summary.style.display='none';
+          summary.hidden=true;
           $('salarySummaryTile').hidden=true;
         }
         g.nav?.style.setProperty('--tab-index',String(g.startIndex));
@@ -303,7 +303,7 @@ function selectPanel(panels, current, selector) {
     const { pane, button } = panels[name];
     const tab = $(button);
     const selected = name === current;
-    $(pane).style.display = selected ? 'block' : 'none';
+    $(pane).hidden = !selected;
     tab.classList.remove('wt-pressed');
     clearTimeout(tab._wtReleaseTimer);
     tab._wtReleaseTimer = null;
@@ -353,7 +353,7 @@ function switchView(view, {prepared=false}={}) {
     for(const pane of track.querySelectorAll(':scope > .wt-section-pane'))
       pane.classList.toggle('is-active',pane.dataset.view===view);
   }
-  $('summaryGrid').style.display=view==='main'?'grid':'none';
+  $('summaryGrid').hidden=view!=='main';
   if(!prepared){
     if(view==='periods')wtRenderCurrentPeriod();
     if(view==='settings')renderSettings();

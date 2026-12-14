@@ -1,3 +1,7 @@
+.wt-elastic-text {
+  display: inline-block;
+}
+
 .wt-value-shell {
   position: relative;
   display: block;

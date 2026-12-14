@@ -49,7 +49,7 @@
   let frame=0;
   let followUp=0;
   const adjust=()=>{
-    if(document.activeElement!==input||document.getElementById('viewMain')?.style.display==='none')return;
+    if(document.activeElement!==input||document.getElementById('viewMain')?.hidden)return;
     const r=input.getBoundingClientRect();
     if(!r.height)return;
     const viewport=window.visualViewport;
@@ -139,18 +139,18 @@ let wtSheetSerial=0;
 function wtLockSheetBackground(){
   if(wtSheetSession)return;
   const body=document.body;
-  const properties=['position','top','left','right','width','overflow'];
-  const styles=Object.fromEntries(properties.map(key=>[key,body.style[key]]));
   const surfaces=[document.querySelector('.container'),document.querySelector('.bottom-dock')].filter(Boolean);
-  wtSheetSession={focus:document.activeElement,y:window.scrollY,styles,surfaces:surfaces.map(el=>[el,el.inert])};
+  wtSheetSession={focus:document.activeElement,y:window.scrollY,previousTop:body.style.top,surfaces:surfaces.map(el=>[el,el.inert])};
   surfaces.forEach(el=>el.inert=true);
-  Object.assign(body.style,{position:'fixed',top:`-${wtSheetSession.y}px`,left:'0',right:'0',width:'100%',overflow:'hidden'});
+  body.classList.add('wt-sheet-open');
+  body.style.top=`-${wtSheetSession.y}px`;
 }
 function wtUnlockSheetBackground(restoreFocus=true){
   const session=wtSheetSession;
   if(!session)return;
   wtSheetSession=null;
-  Object.assign(document.body.style,session.styles);
+  document.body.classList.remove('wt-sheet-open');
+  document.body.style.top=session.previousTop;
   session.surfaces.forEach(([el,inert])=>el.inert=inert);
   window.scrollTo({top:session.y,behavior:'instant'});
   if(restoreFocus && session.focus?.isConnected && !session.focus.closest('[hidden]')){
@@ -162,7 +162,6 @@ function closeSheet(){
   if(!overlay){wtUnlockSheetBackground();return;}
   if(overlay.classList.contains('wt-sheet-closing'))return;
   overlay.classList.add('wt-sheet-closing');
-  overlay.querySelector('.modal-content')?.style.removeProperty('animation');
   overlay.inert=true;
   const token=++wtSheetSerial;
   const finish=()=>{
@@ -195,8 +194,9 @@ function wtPresentSheet(overlay){
   let drag=null,frame=0,blockClick=false;
   const reset=()=>{
     if(frame)cancelAnimationFrame(frame);frame=0;
-    content.style.removeProperty('transform');content.style.animation='none';
-    content.style.removeProperty('transition');content.style.removeProperty('will-change');
+    content.style.removeProperty('transform');
+    content.classList.remove('wt-sheet-dragging');
+    content.classList.add('wt-skip-intro');
   };
   grabber.addEventListener('pointerdown',event=>{
     if(event.button!==0 || !event.isPrimary)return;
@@ -209,7 +209,7 @@ function wtPresentSheet(overlay){
     drag.distance=Math.min(160,Math.max(0,event.clientY-drag.y));
     if(drag.distance<4 || wtShouldReduceMotion())return;
     blockClick=true;
-    content.style.animation='none';content.style.transition='none';content.style.willChange='transform';
+    content.classList.add('wt-sheet-dragging','wt-skip-intro');
     if(!frame)frame=requestAnimationFrame(()=>{
       frame=0;if(drag)content.style.transform=`translate3d(0,${drag.distance}px,0)`;
     });
@@ -227,7 +227,7 @@ function wtPresentSheet(overlay){
         {duration:180,easing:'ease-in',fill:'forwards'});
       closeSheet();
     }else if(distance>4 && content.animate && !wtShouldReduceMotion()){
-      reset();content.style.animation='none';
+      reset();
       const animation=content.animate([{transform:`translate3d(0,${distance}px,0)`},{transform:'translate3d(0,0,0)'}],
         {duration:260,easing:'cubic-bezier(.22,1.16,.36,1)'});
       animation.onfinish=reset;
@@ -249,7 +249,10 @@ function wtPresentSheet(overlay){
       event.preventDefault();first.focus();
     }
   });
-  if(replacing){overlay.style.animation='none';content.style.animation='none';}
+  if(replacing){
+    overlay.classList.add('wt-skip-intro');
+    content.classList.add('wt-skip-intro');
+  }
   wtPrepareButtons(overlay);
   sheetRoot.replaceChildren(overlay);
   // Keep the keyboard closed until an editable field is explicitly selected.
@@ -386,8 +389,10 @@ function wtSetVisible(node, show, {duration=WT_REVEAL_MS, after}={}){
   }:null;
   if (previous) previous.cancel();
 
-  for(const property of ['height','margin-bottom','min-height','overflow','opacity'])
-    node.style.removeProperty(property);
+  const clearFrame=()=>{
+    node.classList.remove('wt-revealing');
+    for(const property of ['height','margin-bottom','opacity'])node.style.removeProperty(property);
+  };
   node.hidden=false;
   const fullHeight=Math.max(0,node.getBoundingClientRect().height);
   const fullMargin=Math.max(0,parseFloat(getComputedStyle(node).marginBottom)||0);
@@ -397,22 +402,20 @@ function wtSetVisible(node, show, {duration=WT_REVEAL_MS, after}={}){
   const finished=new Promise(r=>resolve=r);
   const record={target:show,finished,cancel(){
     if(done)return;
-    done=true;cancelAnimationFrame(frame);node.style.removeProperty('will-change');
+    done=true;cancelAnimationFrame(frame);clearFrame();
     if(wtVisibilityAnimations.get(node)===record)wtVisibilityAnimations.delete(node);
     resolve(false);
   }};
   wtVisibilityAnimations.set(node,record);
   const cleanup=()=>{
-    for(const property of ['height','margin-bottom','min-height','overflow','opacity'])
-      node.style.removeProperty(property);
+    clearFrame();
     node.hidden=!show;
     after?.();
   };
   if(!wtMotionReady || wtShouldReduceMotion() || typeof requestAnimationFrame!=='function' || !node.isConnected){
     wtVisibilityAnimations.delete(node);done=true;cleanup();resolve(true);return finished;
   }
-  node.style.minHeight='0px';
-  node.style.overflow='hidden';
+  node.classList.add('wt-revealing');
   // Height is layout work, not a composited layer: do not promote every editor.
   const setFrame=t=>{
     // A day group can grow while a nested entry opens. Keep the animated
@@ -434,7 +437,6 @@ function wtSetVisible(node, show, {duration=WT_REVEAL_MS, after}={}){
     if(t<1){frame=requestAnimationFrame(step);return;}
     done=true;
     wtVisibilityAnimations.delete(node);
-    node.style.removeProperty('will-change');
     cleanup();resolve(true);
   };
   frame=requestAnimationFrame(step);

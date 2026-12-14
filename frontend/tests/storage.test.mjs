@@ -329,6 +329,64 @@ test('Web and offline builds load every stylesheet once in the same order', asyn
   }
 });
 
+test('Banners and panels restore the layout of their visible state', async t => {
+  const page = await openApp(t);
+  const display = selector => page.locator(selector).evaluate(el => getComputedStyle(el).display);
+  await page.evaluate(() => setSaveIndicator('error'));
+  assert.equal(await display('#saveErrorBanner'), 'flex');
+  await page.evaluate(() => setSaveIndicator('ok'));
+  assert.equal(await display('#saveErrorBanner'), 'none');
+  await page.locator('#tabBtnPeriods').click();
+  assert.equal(await display('#summaryGrid'), 'none');
+  await page.locator('#periodBtnMonthly').click();
+  assert.equal(await display('#viewWeekly'), 'none');
+  assert.equal(await display('#viewMonthly'), 'block');
+  await page.locator('#tabBtnMain').click();
+  assert.equal(await display('#summaryGrid'), 'grid');
+  assert.equal(await page.locator('[role="tabpanel"]:visible').count(), 1);
+});
+
+test('Clipboard fallback selects the whole text offscreen and removes its field', async t => {
+  const page = await openApp(t, { standalone: true, seed: example });
+  const result = await page.evaluate(() => {
+    let source, selected;
+    document.execCommand = command => {
+      source = document.activeElement;
+      selected = source.value.slice(source.selectionStart, source.selectionEnd);
+      return command === 'copy' && source.getBoundingClientRect().right < 0;
+    };
+    const copied = wtCopyViaTextarea('work tracker');
+    return [copied, selected, source.isConnected];
+  });
+  assert.deepEqual(result, [true, 'work tracker', false]);
+});
+
+test('Cancelling a sheet drag keeps the background locked until dismissal', async t => {
+  const page = await openApp(t, { standalone: true, seed: example });
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.evaluate(() => showActionsSheet());
+  const sheet = page.locator('.modal-content');
+  await sheet.evaluate(el => Promise.all(el.getAnimations().map(animation => animation.finished)));
+  const handle = page.locator('.wt-sheet-grabber');
+  const box = await handle.boundingBox();
+  const x = box.x + box.width / 2, y = box.y + box.height / 2;
+  for (const distance of [25, 82]) {
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await page.mouse.move(x, y + distance, { steps: 4 });
+    assert.equal(await sheet.evaluate(el => getComputedStyle(el).willChange), 'transform');
+    await page.mouse.up();
+    if (distance === 25) {
+      await sheet.evaluate(el => Promise.all(el.getAnimations().map(animation => animation.finished)));
+      assert.equal(await page.evaluate(() => getComputedStyle(document.body).position), 'fixed');
+      assert.equal(await sheet.evaluate(el => getComputedStyle(el).transform), 'none');
+    }
+  }
+  await sheet.waitFor({ state: 'detached' });
+  assert.equal(await page.evaluate(() => getComputedStyle(document.body).position), 'static');
+  assert.equal(await page.locator('.container').evaluate(el => el.inert), false);
+});
+
 test('Compact and typed confirmations keep their layout and disabled feedback', async t => {
   const page = await openApp(t, { standalone: true, seed: example });
   await page.setViewportSize({ width: 320, height: 844 });

@@ -74,7 +74,7 @@
 
   <div class="wt-app-chrome">
     <div class="top-header">
-      <div class="app-brand"><div class="app-title">Work Tracker <span class="version-mark">6.67</span></div></div>
+      <div class="app-brand"><div class="app-title">Work Tracker <span class="version-mark">6.68</span></div></div>
       <div class="save-pill save-pill-ok" id="saveIndicator" role="status" aria-live="polite">Загрузка…</div>
     </div>
 
@@ -85,19 +85,19 @@
     </div>
   </div>
 
-  <div id="saveErrorBanner" class="banner banner-error" style="display:none;">
+  <div id="saveErrorBanner" class="banner banner-error" hidden>
     <span>⚠ Ошибка хранилища. Проверь журнал и сохрани резервную копию.</span>
     <button type="button" id="saveErrorExportBtn" class="banner-btn">Экспортировать</button>
   </div>
 
-  <div id="localFileBanner" class="banner banner-warning" style="display:none;"><span id="localFileBannerText"></span></div>
+  <div id="localFileBanner" class="banner banner-warning" hidden><span id="localFileBannerText"></span></div>
 
-  <div id="backupBanner" class="banner banner-warning" style="display:none;">
+  <div id="backupBanner" class="banner banner-warning" hidden>
     <span id="backupBannerText"></span>
     <button type="button" id="backupBannerBtn" class="banner-btn">Сделать бэкап</button>
   </div>
 
-  <div id="updateBanner" class="banner banner-info" style="display:none;">
+  <div id="updateBanner" class="banner banner-info" hidden>
     <span>Доступно обновление приложения</span>
     <button type="button" id="updateBannerBtn" class="banner-btn">Обновить</button>
   </div>
@@ -215,7 +215,7 @@
   </div>
 
   <!-- ВКЛАДКА: Периоды -->
-  <div id="viewPeriods" class="wt-periods" role="tabpanel" style="display:none;">
+  <div id="viewPeriods" class="wt-periods" role="tabpanel" hidden>
     <div class="segmented-control wt-period-tabs" role="tablist" aria-label="Период статистики">
       <button class="segment-btn active" id="periodBtnWeekly" role="tab" aria-selected="true">Недели</button>
       <button class="segment-btn" id="periodBtnMonthly" role="tab" aria-selected="false">Месяцы</button>
@@ -223,13 +223,13 @@
       <button class="segment-btn" id="periodBtnAllTime" role="tab" aria-selected="false">Всё время</button>
     </div>
     <div id="viewWeekly" class="wt-period-pane" role="tabpanel"><div id="weeklyListContainer" class="wt-period-list"></div></div>
-    <div id="viewMonthly" class="wt-period-pane" role="tabpanel" style="display:none;"><div id="monthlyListContainer" class="wt-period-list"></div></div>
-    <div id="viewYearly" class="wt-period-pane" role="tabpanel" style="display:none;"><div id="yearlyListContainer" class="wt-period-list"></div></div>
-    <div id="viewAllTime" class="wt-period-pane" role="tabpanel" style="display:none;"><div id="allTimeListContainer" class="wt-period-list"></div></div>
+    <div id="viewMonthly" class="wt-period-pane" role="tabpanel" hidden><div id="monthlyListContainer" class="wt-period-list"></div></div>
+    <div id="viewYearly" class="wt-period-pane" role="tabpanel" hidden><div id="yearlyListContainer" class="wt-period-list"></div></div>
+    <div id="viewAllTime" class="wt-period-pane" role="tabpanel" hidden><div id="allTimeListContainer" class="wt-period-list"></div></div>
   </div>
 
   <!-- ВКЛАДКА: Настройки -->
-  <div id="viewSettings" role="tabpanel" style="display:none;">
+  <div id="viewSettings" role="tabpanel" hidden>
 
     <div class="card-box">
       <div class="box-title">Тема оформления</div>
@@ -398,7 +398,7 @@
         <button type="button" class="modal-item-btn" id="addSamplesBtn">Добавить примеры</button>
         <button type="button" class="modal-item-btn danger" id="clearAllBtn">Журнал в корзину</button>
       </div>
-      <input type="file" id="importFile" accept=".json,application/json" style="display:none;">
+      <input type="file" id="importFile" accept=".json,application/json" hidden>
     </div>
 
     <details class="card-box settings-extra-block"><summary class="box-title">Как сохранить резервную копию?</summary>
@@ -416,9 +416,9 @@
       <div id="installHint">
         <p class="sheet-text"><b>iPhone:</b> этот HTML можно хранить в «Файлах» и открывать без интернета. Для ярлыка веб-приложения Safari нужен доступный по HTTPS адрес; установленная таким образом одностраничная версия без service worker не гарантирует запуск без интернета.</p>
         <p class="sheet-text"><b>Локальный ярлык:</b> в приложении «Команды» можно создать команду «Открыть файл» и добавить её на экран «Домой». Возможность запуска JavaScript и хранения данных зависит от просмотрщика.</p>
-        <button type="button" class="modal-item-btn" id="androidInstallBtn" style="display:none;">📲 Установить приложение</button>
+        <button type="button" class="modal-item-btn wt-install-action" id="androidInstallBtn" hidden>📲 Установить приложение</button>
       </div>
-      <div id="installedNote" class="stat-sub" style="display:none;">✓ Приложение уже запущено в установленном режиме.</div>
+      <div id="installedNote" class="stat-sub" hidden>✓ Приложение уже запущено в установленном режиме.</div>
     </details>
 
     <details class="card-box">
@@ -430,7 +430,7 @@
       <p class="sheet-text"><b>Поэтому регулярно делайте экспорт JSON-бэкапа</b> — это единственный способ гарантированно не потерять данные при переустановке, смене телефона или сбросе.</p>
     </details>
 
-    <div class="footer-note">Версия 6.67 · Shortcuts · Локальный JSON</div>
+    <div class="footer-note">Версия 6.68 · Shortcuts · Локальный JSON</div>
   </div>
 
 </div>

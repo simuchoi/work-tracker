@@ -8,9 +8,9 @@ window.addEventListener('beforeinstallprompt', (e) => {
   e.preventDefault();
   deferredInstallPrompt = e;
   const btn = $('androidInstallBtn');
-  btn.style.display = 'block';
+  btn.hidden = false;
   btn.addEventListener('click', async () => {
-    btn.style.display = 'none';
+    btn.hidden = true;
     deferredInstallPrompt.prompt();
     await deferredInstallPrompt.userChoice;
     deferredInstallPrompt = null;
@@ -367,7 +367,7 @@ function setSaveIndicator(state) {
   const labels = { saving: 'Загрузка…', ok: 'Сохранено', error: 'Не сохранено' };
   el.className = 'save-pill save-pill-' + state;
   el.textContent = labels[state];
-  errorBanner.style.display = state === 'error' ? 'flex' : 'none';
+  errorBanner.hidden = state !== 'error';
 }
 
 storageEvents.addEventListener('saving', () => setSaveIndicator('saving'));
@@ -440,7 +440,7 @@ async function init() {
   const mode = await getStorageMode();
   setSaveIndicator(tracker.storageHealthy && mode !== 'memory' ? 'ok' : 'error');
   if ((location.protocol === 'file:' || mode !== 'indexeddb') && !wtSeed) {
-    $('localFileBanner').style.display = 'flex';
+    $('localFileBanner').hidden = false;
     const notes = [];
     if (location.protocol === 'file:') notes.push('Локальный HTML: данные могут исчезнуть при смене способа открытия файла или очистке браузера.');
     if (mode === 'localstorage') notes.push('Используется запасное локальное хранилище.');

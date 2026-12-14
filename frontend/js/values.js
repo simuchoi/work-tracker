@@ -81,7 +81,6 @@ function wtAnimateValue(el) {
     else {
       target = document.createElement('span');
       target.className = 'wt-elastic-text';
-      target.style.display = 'inline-block';
       while (el.firstChild) target.appendChild(el.firstChild);
       el.appendChild(target);
     }

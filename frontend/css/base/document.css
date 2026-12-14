@@ -70,6 +70,19 @@ html[data-theme="light"] ::selection {
   outline-offset: 2px;
 }
 
+/* The fallback copy operation needs a selectable textarea outside the viewport. */
+.wt-clipboard-source {
+  position: fixed;
+  top: 0;
+  left: -10000px;
+  opacity: 0;
+}
+
+.wt-revealing {
+  min-height: 0;
+  overflow: hidden;
+}
+
 .visually-hidden {
   position: absolute;
   width: 1px;

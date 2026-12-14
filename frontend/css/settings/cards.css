@@ -53,8 +53,11 @@ html:has(#hourlyRateInput:focus) {
   scroll-behavior: auto;
 }
 
+.modal-item-btn.wt-install-action {
+  display: block;
+}
+
 #viewSettings .modal-item-btn {
-  display: flex;
   align-items: center;
   justify-content: center;
   height: var(--wt-control-height);
