@@ -125,7 +125,7 @@ body.wt-sheet-open {
   background: var(--wt-field-face);
 }
 
-#confirmYesBtn:disabled {
+.modal-item-btn:disabled {
   opacity: .5;
 }
 

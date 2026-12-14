@@ -17,7 +17,7 @@ select {
   height: 44px;
   border-radius: var(--wt-control-radius);
   background: var(--bg);
-  border: var(--wt-card-border);
+  border: var(--wt-control-stroke);
   font-size: var(--wt-text-field);
   outline: none;
   appearance: none;

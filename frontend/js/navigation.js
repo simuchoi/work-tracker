@@ -106,6 +106,7 @@ function wtInstallScreenTabSwipes(){
     g.nav?.style.setProperty('--tab-index',String(g.startIndex-g.dx/g.width));
   }
   function beginSlide(g){
+    cancelPanelFade();
     // Read dimensions before switching the neighbors to absolute positioning.
     const active=panes[g.view],neighbor=panes[g.next];
     prepareView(g.next);
@@ -318,9 +319,27 @@ function wtRenderCurrentPeriod() {
   renderReport(REPORTS[tracker.currentPeriod]);
 }
 
+// Sections and reports share the visible area. Only the latest fade may run.
+let panelFade = null;
+
+function cancelPanelFade() {
+  panelFade?.cancel();
+  panelFade = null;
+}
+
+function fadePanel(pane, opacity, duration, easing) {
+  if (wtShouldReduceMotion() || !pane?.animate) return;
+  const animation = pane.animate([{ opacity }, { opacity: 1 }], { duration, easing });
+  panelFade = animation;
+  animation.onfinish = animation.oncancel = () => {
+    if (panelFade === animation) panelFade = null;
+  };
+}
+
 function switchPeriod(period){
   if (!Object.hasOwn(REPORTS, period)) return;
   if(tracker.currentPeriod===period)return;
+  cancelPanelFade();
   tracker.currentPeriod=period;
   wtRenderCurrentPeriod();
   if(tracker.currentView==='periods'){
@@ -328,23 +347,14 @@ function switchPeriod(period){
     wtViewScroll.set('periods',0);
     if(wtSheetSession){wtSheetSession.y=0;document.body.style.top='0px';}
     else window.scrollTo({top:0,behavior:'instant'});
-  }
-  const pane=$(REPORTS[period].pane);
-  if(pane && !wtShouldReduceMotion() && pane.animate){
-    try{pane.animate([{opacity:.8},{opacity:1}],{duration:155,easing:'ease-out'});}catch(_){}
+    fadePanel($(REPORTS[period].pane), .8, 155, 'ease-out');
   }
 }
 function switchView(view, {prepared=false}={}) {
   if (!Object.hasOwn(VIEWS, view)) return;
   if(tracker.currentView===view)return;
   wtViewScroll.set(tracker.currentView,wtSheetSession?.y ?? window.scrollY);
-  for(const {pane:id} of Object.values(VIEWS)){
-    const panel=$(id);
-    if(panel._wtTabAnimation){
-      try{panel._wtTabAnimation.cancel();}catch(_){}
-      panel._wtTabAnimation=null;
-    }
-  }
+  cancelPanelFade();
   tracker.currentView=view;
   $('salarySummaryTile').hidden=tracker.settings.hourlyRateEnabled===false || view!=='main';
   selectPanel(VIEWS, view, '.wt-primary-tabs');
@@ -359,16 +369,6 @@ function switchView(view, {prepared=false}={}) {
     if(view==='settings')renderSettings();
   }
   wtRestoreViewScroll(view);
-  const pane=$(VIEWS[view].pane);
-  if(pane && !wtShouldReduceMotion() && pane.animate){
-    try{
-      const animation=pane.animate([{opacity:.84},{opacity:1}],{
-        duration:175,easing:'cubic-bezier(.22,.75,.3,1)',fill:'none'
-      });
-      pane._wtTabAnimation=animation;
-      const clear=()=>{if(pane._wtTabAnimation===animation)pane._wtTabAnimation=null;};
-      animation.onfinish=clear;
-      animation.oncancel=clear;
-    }catch(_){}
-  }
+  // A swipe has already brought the prepared pane into view.
+  if (!prepared) fadePanel($(VIEWS[view].pane), .84, 175, 'cubic-bezier(.22,.75,.3,1)');
 }

@@ -57,9 +57,6 @@
   --wt-focus-halo: color-mix(in srgb, var(--primary) 13%, transparent);
 
   /* Shadow colors. Geometry lives in appearance/shadows.css. */
-  --wt-panel-shade: rgba(20,28,48,.025);
-  --wt-period-shade: rgba(19,29,54,.025);
-  --wt-dock-shade: rgba(15,25,45,.025);
   --wt-pending-shade: rgba(170,45,68,.1);
   --wt-saved-shade: rgba(28,127,87,.1);
   --wt-add-shade: rgba(33,69,150,.20);
@@ -91,10 +88,13 @@
   --warning-light: #ffdfad;
 
   /* Controls and navigation */
+  --wt-control-edge: #78889b;
+  --wt-switch-off: #718198;
+  --wt-disabled-arrow-opacity: .6;
   --wt-input-bg: var(--card);
   --wt-field-face: #dfe5ec;
   --wt-paired-bg: var(--card);
-  --wt-tab-active: #d8dee5;
+  --wt-tab-active: #dae6f7;
   --wt-dock-bg: var(--card);
   --wt-pressed-tint: rgba(44,48,54,.11);
   --wt-neutral-button-active: #d5dbe1;
@@ -104,6 +104,11 @@
   --wt-field-focus-glow: color-mix(in srgb,var(--wt-field-focus) 22%,transparent);
   --wt-selection-bg: #cbd1d8;
   --wt-today-ink: #101820;
+
+  /* Surfaces share one cool shadow, with a stronger edge under the dock. */
+  --wt-panel-shade: rgba(20,28,48,.055);
+  --wt-period-shade: var(--wt-panel-shade);
+  --wt-dock-shade: rgba(20,28,48,.075);
 
   /* History and reports */
   --wt-subentry-accent: #1054bb;
@@ -180,6 +185,12 @@
   --warning-light: #33230a;
 
   /* Controls and navigation */
+  --wt-control-edge: var(--border);
+  --wt-switch-off: var(--border);
+  --wt-disabled-arrow-opacity: .28;
+  --wt-panel-shade: transparent;
+  --wt-period-shade: rgba(19,29,54,.025);
+  --wt-dock-shade: rgba(15,25,45,.025);
   --wt-input-bg: var(--bg);
   --wt-field-face: var(--bg);
   --wt-paired-bg: transparent;
@@ -319,6 +330,7 @@
   --wt-control-radius: 12px;
   --wt-stroke-width: 1px;
   --wt-focus-ring: 2px solid var(--primary);
+  --wt-control-stroke: var(--wt-stroke-width) solid var(--wt-control-edge);
   --wt-card-border: var(--wt-stroke-width) solid var(--border);
   --wt-top-inner-radius: calc(var(--radius) - var(--wt-stroke-width));
   --wt-empty-radius: 16px;
@@ -373,6 +385,8 @@
   --wt-undo-shadow: 0 10px 25px var(--wt-undo-shade);
   --wt-notice-shadow: 0 6px 22px var(--wt-notice-shade);
 
+  --wt-tab-shadow: inset 0 0 0 var(--wt-stroke-width) var(--wt-control-edge);
+
   /* Actions */
   --wt-hover-filter: brightness(1.055);
   --wt-add-hover-filter: brightness(1.02);
@@ -393,6 +407,7 @@
 
 html[data-theme="dark"] {
   --panel-shadow: none;
+  --wt-tab-shadow: none;
 }
 </style>
 <style>:root {
@@ -850,6 +865,7 @@ summary {
   width: calc((100% - 2 * var(--tab-inset) - (var(--tab-count) - 1) * var(--tab-gap)) / var(--tab-count));
   border-radius: var(--wt-tab-radius);
   background: var(--tab-indicator);
+  box-shadow: var(--wt-tab-shadow);
   transform: translate3d(calc(var(--tab-index) * (100% + var(--tab-gap))), 0, 0);
 }
 
@@ -901,12 +917,6 @@ summary {
 
   .wt-primary-tabs .segment-btn {
     font-size: var(--wt-text-badge);
-  }
-}
-
-@media (prefers-reduced-motion:reduce) {
-  :is(.wt-primary-tabs, .wt-period-tabs) .segment-btn:not(.active) {
-    --wt-button-transition: none;
   }
 }
 
@@ -1093,7 +1103,7 @@ select {
   height: 44px;
   border-radius: var(--wt-control-radius);
   background: var(--bg);
-  border: var(--wt-card-border);
+  border: var(--wt-control-stroke);
   font-size: var(--wt-text-field);
   outline: none;
   appearance: none;
@@ -1154,6 +1164,10 @@ textarea:focus {
     transition-duration: .21s;
     transition-timing-function: var(--wt-ease-out);
   }
+
+  button:not(:disabled) {
+    transition: var(--wt-button-transition, background-color 160ms ease, border-color 160ms ease, color 160ms ease);
+  }
 }
 
 button:not(:disabled) {
@@ -1161,7 +1175,6 @@ button:not(:disabled) {
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  transition: var(--wt-button-transition, background-color 160ms ease, border-color 160ms ease, color 160ms ease);
   backface-visibility: visible;
 }
 
@@ -1232,7 +1245,7 @@ button:not(.segment-btn):is(.wt-pressed, :active) > :is(.wt-press-label, .wt-sav
   justify-content: center;
   gap: 8px;
   width: 100%;
-  border: var(--wt-card-border);
+  border: var(--wt-control-stroke);
   border-radius: var(--wt-control-radius);
   background: var(--bg);
   color: var(--text);
@@ -1247,6 +1260,15 @@ button:not(.segment-btn):is(.wt-pressed, :active) > :is(.wt-press-label, .wt-sav
   color: var(--danger);
   background: var(--danger-light);
   border-color: transparent;
+}
+
+/* Retain readable labels without the active action color or elevation. */
+html[data-theme="light"] :is(.modal-item-btn, .dock-btn):disabled {
+  color: var(--text-sec);
+  background: var(--bg);
+  border-color: var(--border);
+  box-shadow: none;
+  opacity: 1;
 }
 
 @media (hover:hover) {
@@ -1420,7 +1442,7 @@ button:not(.segment-btn):is(.wt-pressed, :active) > :is(.wt-press-label, .wt-sav
   position: absolute;
   inset: 0;
   border-radius: var(--radius);
-  background-color: var(--border);
+  background-color: var(--wt-switch-off);
 }
 
 .ios-switch .slider::before {
@@ -1455,7 +1477,7 @@ button:not(.segment-btn):is(.wt-pressed, :active) > :is(.wt-press-label, .wt-sav
 /* Keep the edge on the control itself, outside the clipped press tint. */
 :is(.inline-toggle-row, .entry-edit-switches) > label,
 .wt-settings-toggle-field {
-  --switch-edge: var(--border);
+  --switch-edge: var(--wt-control-edge);
   position: relative;
   isolation: isolate;
   display: flex;
@@ -1698,7 +1720,7 @@ button:not(.segment-btn):is(.wt-pressed, :active) > :is(.wt-press-label, .wt-sav
   justify-content: center;
   min-width: 0;
   height: 100%;
-  border: var(--wt-card-border);
+  border: var(--wt-control-stroke);
   background: var(--bg);
   color: var(--text);
   font-size: 23px;
@@ -1752,7 +1774,7 @@ button:not(.segment-btn):is(.wt-pressed, :active) > :is(.wt-press-label, .wt-sav
 }
 
 .time-stepper input[type=time] {
-  --wt-focus-border: var(--border);
+  --wt-focus-border: var(--wt-control-edge);
   letter-spacing: var(--wt-tracking-number);
   line-height: var(--wt-field-h);
 }
@@ -1947,7 +1969,7 @@ button:not(.segment-btn):is(.wt-pressed, :active) > :is(.wt-press-label, .wt-sav
   align-items: center;
   gap: 3px;
   padding: 3px 6px;
-  border: var(--wt-card-border);
+  border: var(--wt-control-stroke);
   text-align: center;
 }
 
@@ -1991,7 +2013,7 @@ button:not(.segment-btn):is(.wt-pressed, :active) > :is(.wt-press-label, .wt-sav
   display: flex;
   align-items: center;
   justify-content: center;
-  border: var(--wt-card-border);
+  border: var(--wt-control-stroke);
   background: var(--bg);
   color: var(--text);
   font-family: inherit;
@@ -2006,7 +2028,7 @@ button:not(.segment-btn):is(.wt-pressed, :active) > :is(.wt-press-label, .wt-sav
 }
 
 .wt-salary-arrow:disabled {
-  opacity: .28;
+  opacity: var(--wt-disabled-arrow-opacity);
   cursor: default;
 }
 
@@ -2312,7 +2334,6 @@ html:has(.description-field:focus-within) {
 
 @media (prefers-reduced-motion: reduce) {
   .new-entry-card {
-    --wt-button-transition: none;
     --wt-label-transition: none;
   }
 }
@@ -3413,7 +3434,7 @@ html:has(.hourly-rate-row input:focus) {
   min-height: var(--wt-control-height);
   max-height: var(--wt-control-height);
   overflow: hidden;
-  border: var(--wt-card-border);
+  border: var(--wt-control-stroke);
   border-radius: var(--wt-control-radius);
   background: var(--bg);
   outline: none;
@@ -3792,7 +3813,7 @@ html:has(.hourly-rate-row input:focus) {
   width: 100%;
   min-height: 38px;
   background: var(--bg);
-  border: var(--wt-card-border);
+  border: var(--wt-control-stroke);
   border-radius: var(--wt-small-action-radius);
   color: var(--text-sec);
   font-size: var(--wt-text-label);
@@ -3806,7 +3827,7 @@ html:has(.hourly-rate-row input:focus) {
 }
 
 .wt-earnings-colors-list .settings-inline-row input[type="number"] {
-  --wt-focus-border: var(--border);
+  --wt-focus-border: var(--wt-control-edge);
   display: block;
   flex: none;
   font-variant-numeric: tabular-nums;
@@ -4060,7 +4081,7 @@ html:has(.hourly-rate-row input:focus) {
   background: var(--wt-field-face);
 }
 
-#confirmYesBtn:disabled {
+.modal-item-btn:disabled {
   opacity: .5;
 }
 
@@ -4419,7 +4440,7 @@ html:has(.hourly-rate-row input:focus) {
 
   <div class="wt-app-chrome">
     <div class="top-header">
-      <div class="app-brand"><div class="app-title">Work Tracker <span class="version-mark">6.73</span></div></div>
+      <div class="app-brand"><div class="app-title">Work Tracker <span class="version-mark">6.74</span></div></div>
       <div class="save-pill save-pill-ok" id="saveIndicator" role="status" aria-live="polite">Загрузка…</div>
     </div>
 
@@ -4775,7 +4796,7 @@ html:has(.hourly-rate-row input:focus) {
       <p class="wt-help-text"><b>Поэтому регулярно делайте экспорт JSON-бэкапа</b> — это единственный способ гарантированно не потерять данные при переустановке, смене телефона или сбросе.</p>
     </details>
 
-    <div class="footer-note">Версия 6.73 · Shortcuts · Локальный JSON</div>
+    <div class="footer-note">Версия 6.74 · Shortcuts · Локальный JSON</div>
   </div>
 
 </div>
@@ -6938,6 +6959,7 @@ function wtInstallScreenTabSwipes(){
     g.nav?.style.setProperty('--tab-index',String(g.startIndex-g.dx/g.width));
   }
   function beginSlide(g){
+    cancelPanelFade();
     // Read dimensions before switching the neighbors to absolute positioning.
     const active=panes[g.view],neighbor=panes[g.next];
     prepareView(g.next);
@@ -7150,9 +7172,27 @@ function wtRenderCurrentPeriod() {
   renderReport(REPORTS[tracker.currentPeriod]);
 }
 
+// Sections and reports share the visible area. Only the latest fade may run.
+let panelFade = null;
+
+function cancelPanelFade() {
+  panelFade?.cancel();
+  panelFade = null;
+}
+
+function fadePanel(pane, opacity, duration, easing) {
+  if (wtShouldReduceMotion() || !pane?.animate) return;
+  const animation = pane.animate([{ opacity }, { opacity: 1 }], { duration, easing });
+  panelFade = animation;
+  animation.onfinish = animation.oncancel = () => {
+    if (panelFade === animation) panelFade = null;
+  };
+}
+
 function switchPeriod(period){
   if (!Object.hasOwn(REPORTS, period)) return;
   if(tracker.currentPeriod===period)return;
+  cancelPanelFade();
   tracker.currentPeriod=period;
   wtRenderCurrentPeriod();
   if(tracker.currentView==='periods'){
@@ -7160,23 +7200,14 @@ function switchPeriod(period){
     wtViewScroll.set('periods',0);
     if(wtSheetSession){wtSheetSession.y=0;document.body.style.top='0px';}
     else window.scrollTo({top:0,behavior:'instant'});
-  }
-  const pane=$(REPORTS[period].pane);
-  if(pane && !wtShouldReduceMotion() && pane.animate){
-    try{pane.animate([{opacity:.8},{opacity:1}],{duration:155,easing:'ease-out'});}catch(_){}
+    fadePanel($(REPORTS[period].pane), .8, 155, 'ease-out');
   }
 }
 function switchView(view, {prepared=false}={}) {
   if (!Object.hasOwn(VIEWS, view)) return;
   if(tracker.currentView===view)return;
   wtViewScroll.set(tracker.currentView,wtSheetSession?.y ?? window.scrollY);
-  for(const {pane:id} of Object.values(VIEWS)){
-    const panel=$(id);
-    if(panel._wtTabAnimation){
-      try{panel._wtTabAnimation.cancel();}catch(_){}
-      panel._wtTabAnimation=null;
-    }
-  }
+  cancelPanelFade();
   tracker.currentView=view;
   $('salarySummaryTile').hidden=tracker.settings.hourlyRateEnabled===false || view!=='main';
   selectPanel(VIEWS, view, '.wt-primary-tabs');
@@ -7191,18 +7222,8 @@ function switchView(view, {prepared=false}={}) {
     if(view==='settings')renderSettings();
   }
   wtRestoreViewScroll(view);
-  const pane=$(VIEWS[view].pane);
-  if(pane && !wtShouldReduceMotion() && pane.animate){
-    try{
-      const animation=pane.animate([{opacity:.84},{opacity:1}],{
-        duration:175,easing:'cubic-bezier(.22,.75,.3,1)',fill:'none'
-      });
-      pane._wtTabAnimation=animation;
-      const clear=()=>{if(pane._wtTabAnimation===animation)pane._wtTabAnimation=null;};
-      animation.onfinish=clear;
-      animation.oncancel=clear;
-    }catch(_){}
-  }
+  // A swipe has already brought the prepared pane into view.
+  if (!prepared) fadePanel($(VIEWS[view].pane), .84, 175, 'cubic-bezier(.22,.75,.3,1)');
 }
 </script>
 <script>"use strict";

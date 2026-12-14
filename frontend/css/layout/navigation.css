@@ -35,6 +35,7 @@
   width: calc((100% - 2 * var(--tab-inset) - (var(--tab-count) - 1) * var(--tab-gap)) / var(--tab-count));
   border-radius: var(--wt-tab-radius);
   background: var(--tab-indicator);
+  box-shadow: var(--wt-tab-shadow);
   transform: translate3d(calc(var(--tab-index) * (100% + var(--tab-gap))), 0, 0);
 }
 
@@ -86,12 +87,6 @@
 
   .wt-primary-tabs .segment-btn {
     font-size: var(--wt-text-badge);
-  }
-}
-
-@media (prefers-reduced-motion:reduce) {
-  :is(.wt-primary-tabs, .wt-period-tabs) .segment-btn:not(.active) {
-    --wt-button-transition: none;
   }
 }
 

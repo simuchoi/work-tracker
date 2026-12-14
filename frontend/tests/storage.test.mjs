@@ -1351,6 +1351,49 @@ for (const theme of ['light', 'dark']) {
   });
 }
 
+test('Light controls stay distinct from panels and inactive actions remain readable', async t => {
+  const page = await openApp(t, { standalone: true, seed: cardSeed('light') });
+  await page.evaluate(() => {
+    if ($('newHasOrder').checked) $('newHasOrder').click();
+    tracker.settings.hourlyRateEnabled = true;
+    tracker.settings.salaryPeriodUnit = 'all';
+    $('salarySummaryTile').hidden = false;
+    wtUpdateSalarySummary();
+  });
+  const colors = await page.evaluate(() => {
+    const field = getComputedStyle($('newNotes'));
+    const control = getComputedStyle($('datePrevBtn'));
+    const track = $('newHasOrder').nextElementSibling;
+    const label = getComputedStyle(track.closest('label'));
+    const arrow = getComputedStyle($('salaryNextBtn'));
+    return {
+      track: getComputedStyle(track).backgroundColor, thumb: getComputedStyle(track, '::before').backgroundColor,
+      label: label.backgroundColor, field: field.backgroundColor, fieldEdge: field.borderColor,
+      button: control.backgroundColor, buttonEdge: control.borderColor,
+      ink: arrow.color, opacity: Number(arrow.opacity),
+      panel: getComputedStyle($('salarySummaryTile')).backgroundColor
+    };
+  });
+  assert.ok(contrast(colors.track, colors.thumb) >= 3);
+  assert.ok(contrast(colors.track, colors.label) >= 3);
+  assert.ok(contrast(colors.fieldEdge, colors.field) >= 3);
+  assert.ok(contrast(colors.buttonEdge, colors.button) >= 3);
+  assert.ok(await page.locator('#salaryNextBtn').isDisabled());
+  assert.ok(colors.opacity < 1 && contrast(colors.ink, colors.panel, colors.opacity) >= 3);
+  await page.evaluate(() => showConfirm({ title: 'Confirm', text: 'Type OK', requireTypedWord: 'OK', onConfirm() {} }));
+  const yes = page.locator('#confirmYesBtn');
+  const paint = () => yes.evaluate(el => {
+    const s = getComputedStyle(el);
+    return [s.color, s.backgroundColor, Number(s.opacity)];
+  });
+  const disabled = await paint();
+  assert.ok(await yes.isDisabled());
+  assert.ok(contrast(...disabled) >= 4.5);
+  await page.locator('#confirmTypedInput').fill('OK');
+  assert.ok(await yes.isEnabled());
+  assert.notDeepEqual(await paint(), disabled);
+});
+
 test('Light card arrows and their frames contrast with the control surface', async t => {
   const page = await openApp(t, { standalone: true, seed: cardSeed('light') });
   const check = async selector => {
@@ -1580,12 +1623,12 @@ test('Tab indicators stay inside each bar and keyboard focus follows selection',
           height: target.offsetHeight,
           aligned: Math.abs((key === 'Home' ? x : el.clientWidth - x - width) - inset) < .1,
           fits: tabs.every(tab => tab.scrollWidth <= tab.clientWidth),
-          motion: marker.transitionDuration
+          motion: marker.transitionDuration, textMotion: style.transitionDuration
         };
       }, key);
       assert.deepEqual(result, {
         focused: true, selected: 1, active: true, ring: '-2px', height,
-        aligned: true, fits: true, motion: '0s'
+        aligned: true, fits: true, motion: '0s', textMotion: '0s'
       }, selector + ' ' + key);
     }
   }
@@ -1598,6 +1641,23 @@ test('Tab indicators stay inside each bar and keyboard focus follows selection',
     await checkBar('.wt-period-tabs', height);
     await page.locator('#tabBtnSettings').click();
     await checkBar('.wt-rarity-tabs', 50);
+  }
+});
+
+test('Rapid report changes keep one fade and a completed swipe needs no second fade', async t => {
+  const page = await openApp(t, { standalone: true, seed: cardSeed('light') });
+  for (const reducedMotion of ['no-preference', 'reduce']) {
+    await page.emulateMedia({ reducedMotion });
+    const result = await page.evaluate(() => {
+      const panes = [...Object.values(VIEWS), ...Object.values(REPORTS)].map(item => $(item.pane));
+      const fades = () => panes.flatMap(pane => pane.getAnimations().map(() => pane.id));
+      switchView('periods');
+      for (const period of ['monthly', 'yearly', 'weekly', 'monthly']) switchPeriod(period);
+      const during = fades();
+      switchView('main', { prepared: true });
+      return { during, after: fades() };
+    });
+    assert.deepEqual(result, { during: reducedMotion === 'reduce' ? [] : ['viewMonthly'], after: [] });
   }
 });
 

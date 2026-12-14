@@ -24,7 +24,7 @@
   align-items: center;
   gap: 3px;
   padding: 3px 6px;
-  border: var(--wt-card-border);
+  border: var(--wt-control-stroke);
   text-align: center;
 }
 

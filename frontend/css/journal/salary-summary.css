@@ -13,7 +13,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  border: var(--wt-card-border);
+  border: var(--wt-control-stroke);
   background: var(--bg);
   color: var(--text);
   font-family: inherit;
@@ -28,7 +28,7 @@
 }
 
 .wt-salary-arrow:disabled {
-  opacity: .28;
+  opacity: var(--wt-disabled-arrow-opacity);
   cursor: default;
 }
 

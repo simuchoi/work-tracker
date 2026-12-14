@@ -15,6 +15,12 @@ html[data-theme="dark"] {
   --warning-light: #33230a;
 
   /* Controls and navigation */
+  --wt-control-edge: var(--border);
+  --wt-switch-off: var(--border);
+  --wt-disabled-arrow-opacity: .28;
+  --wt-panel-shade: transparent;
+  --wt-period-shade: rgba(19,29,54,.025);
+  --wt-dock-shade: rgba(15,25,45,.025);
   --wt-input-bg: var(--bg);
   --wt-field-face: var(--bg);
   --wt-paired-bg: transparent;

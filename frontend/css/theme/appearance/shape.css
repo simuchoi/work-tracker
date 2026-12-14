@@ -3,6 +3,7 @@
   --wt-control-radius: 12px;
   --wt-stroke-width: 1px;
   --wt-focus-ring: 2px solid var(--primary);
+  --wt-control-stroke: var(--wt-stroke-width) solid var(--wt-control-edge);
   --wt-card-border: var(--wt-stroke-width) solid var(--border);
   --wt-top-inner-radius: calc(var(--radius) - var(--wt-stroke-width));
   --wt-empty-radius: 16px;

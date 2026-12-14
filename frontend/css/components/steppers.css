@@ -84,7 +84,7 @@
   justify-content: center;
   min-width: 0;
   height: 100%;
-  border: var(--wt-card-border);
+  border: var(--wt-control-stroke);
   background: var(--bg);
   color: var(--text);
   font-size: 23px;
@@ -138,7 +138,7 @@
 }
 
 .time-stepper input[type=time] {
-  --wt-focus-border: var(--border);
+  --wt-focus-border: var(--wt-control-edge);
   letter-spacing: var(--wt-tracking-number);
   line-height: var(--wt-field-h);
 }

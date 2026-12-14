@@ -225,7 +225,6 @@ html:has(.description-field:focus-within) {
 
 @media (prefers-reduced-motion: reduce) {
   .new-entry-card {
-    --wt-button-transition: none;
     --wt-label-transition: none;
   }
 }

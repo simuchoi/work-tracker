@@ -34,9 +34,6 @@
   --wt-focus-halo: color-mix(in srgb, var(--primary) 13%, transparent);
 
   /* Shadow colors. Geometry lives in appearance/shadows.css. */
-  --wt-panel-shade: rgba(20,28,48,.025);
-  --wt-period-shade: rgba(19,29,54,.025);
-  --wt-dock-shade: rgba(15,25,45,.025);
   --wt-pending-shade: rgba(170,45,68,.1);
   --wt-saved-shade: rgba(28,127,87,.1);
   --wt-add-shade: rgba(33,69,150,.20);

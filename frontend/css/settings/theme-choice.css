@@ -15,7 +15,7 @@
   min-height: var(--wt-control-height);
   max-height: var(--wt-control-height);
   overflow: hidden;
-  border: var(--wt-card-border);
+  border: var(--wt-control-stroke);
   border-radius: var(--wt-control-radius);
   background: var(--bg);
   outline: none;

@@ -22,7 +22,7 @@
   position: absolute;
   inset: 0;
   border-radius: var(--radius);
-  background-color: var(--border);
+  background-color: var(--wt-switch-off);
 }
 
 .ios-switch .slider::before {
@@ -57,7 +57,7 @@
 /* Keep the edge on the control itself, outside the clipped press tint. */
 :is(.inline-toggle-row, .entry-edit-switches) > label,
 .wt-settings-toggle-field {
-  --switch-edge: var(--border);
+  --switch-edge: var(--wt-control-edge);
   position: relative;
   isolation: isolate;
   display: flex;

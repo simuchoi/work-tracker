@@ -4,6 +4,10 @@
     transition-duration: .21s;
     transition-timing-function: var(--wt-ease-out);
   }
+
+  button:not(:disabled) {
+    transition: var(--wt-button-transition, background-color 160ms ease, border-color 160ms ease, color 160ms ease);
+  }
 }
 
 button:not(:disabled) {
@@ -11,7 +15,6 @@ button:not(:disabled) {
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  transition: var(--wt-button-transition, background-color 160ms ease, border-color 160ms ease, color 160ms ease);
   backface-visibility: visible;
 }
 
@@ -82,7 +85,7 @@ button:not(.segment-btn):is(.wt-pressed, :active) > :is(.wt-press-label, .wt-sav
   justify-content: center;
   gap: 8px;
   width: 100%;
-  border: var(--wt-card-border);
+  border: var(--wt-control-stroke);
   border-radius: var(--wt-control-radius);
   background: var(--bg);
   color: var(--text);
@@ -97,6 +100,15 @@ button:not(.segment-btn):is(.wt-pressed, :active) > :is(.wt-press-label, .wt-sav
   color: var(--danger);
   background: var(--danger-light);
   border-color: transparent;
+}
+
+/* Retain readable labels without the active action color or elevation. */
+html[data-theme="light"] :is(.modal-item-btn, .dock-btn):disabled {
+  color: var(--text-sec);
+  background: var(--bg);
+  border-color: var(--border);
+  box-shadow: none;
+  opacity: 1;
 }
 
 @media (hover:hover) {

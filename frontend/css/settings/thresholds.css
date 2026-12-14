@@ -92,7 +92,7 @@
   width: 100%;
   min-height: 38px;
   background: var(--bg);
-  border: var(--wt-card-border);
+  border: var(--wt-control-stroke);
   border-radius: var(--wt-small-action-radius);
   color: var(--text-sec);
   font-size: var(--wt-text-label);
@@ -106,7 +106,7 @@
 }
 
 .wt-earnings-colors-list .settings-inline-row input[type="number"] {
-  --wt-focus-border: var(--border);
+  --wt-focus-border: var(--wt-control-edge);
   display: block;
   flex: none;
   font-variant-numeric: tabular-nums;

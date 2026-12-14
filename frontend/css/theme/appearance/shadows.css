@@ -8,6 +8,8 @@
   --wt-undo-shadow: 0 10px 25px var(--wt-undo-shade);
   --wt-notice-shadow: 0 6px 22px var(--wt-notice-shade);
 
+  --wt-tab-shadow: inset 0 0 0 var(--wt-stroke-width) var(--wt-control-edge);
+
   /* Actions */
   --wt-hover-filter: brightness(1.055);
   --wt-add-hover-filter: brightness(1.02);
@@ -28,4 +30,5 @@
 
 html[data-theme="dark"] {
   --panel-shadow: none;
+  --wt-tab-shadow: none;
 }

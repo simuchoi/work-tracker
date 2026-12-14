@@ -7,10 +7,11 @@
 | Фон страницы, карточки, текст, акцент | [Светлая тема](colors/light.css) и [тёмная тема](colors/dark.css) — `--bg`, `--card`, `--text`, `--primary` |
 | Подпись текущего дня и обычного дня на золотом фоне | В палитре каждой темы — `--wt-journal-today` и `--wt-mythic-secondary`. Для текста дня недели в журнале тест проверяет контраст не ниже 4,5 к 1 на восьми фонах |
 | Заметки, названия вложенных записей и вторичный текст на золотом фоне | В палитре каждой темы — `--wt-history-note`, `--wt-subentry-accent` и `--wt-mythic-secondary`. Выбор по фону задаёт [карточка](../history/cards.css). |
+| Переключатели, поля и вкладки | В палитре каждой темы цвет выключенного тумблера задаёт `--wt-switch-off`, контуры элементов управления — `--wt-control-edge`, фон выбранной вкладки — `--wt-tab-active`. Для рамок карточек остаётся `--border`. |
 | Стрелки раскрытия карточек | Фон задаёт `--wt-rarity-control`. В светлой теме стрелка использует `--text`, рамка использует `--wt-caret-edge`. В тёмной теме [компонент](../history/disclosure.css) берёт оттенок рамки из записи или периода. |
 | Цвета уровней дохода | В [общей палитре](colors/common.css) задаются границы `--wt-tier-green-edge`, в каждой теме задаётся фон `--wt-tier-green-surface` |
 | Кнопка добавления, фон удаления, затемнение за диалогом | [Общая палитра](colors/common.css) — `--wt-action-bg`, `--wt-delete-bg`, `--wt-scrim` |
-| Тени и подсветка фокуса | [Тени](appearance/shadows.css) — `--panel-shadow`, `--wt-add-shadow`, `--wt-focus-shadow`. Цвет и прозрачность теней заданы в [общей палитре](colors/common.css) |
+| Тени и подсветка фокуса | [Тени](appearance/shadows.css) — `--panel-shadow`, `--wt-add-shadow`, `--wt-focus-shadow`. Цвета теней панелей, периодов и нижней панели заданы в палитре каждой темы, остальные — в [общей палитре](colors/common.css) |
 | Углы карточек, полей и кнопок | [Форма элементов](appearance/shape.css) — `--radius`, `--wt-control-radius`, `--wt-action-radius` |
 | Семейства шрифтов | [Типографика](appearance/typography.css) — `--wt-body-font`, `--wt-ui-font`, `--wt-metric-font` |
 | Размер текста и адаптивные заголовки | [Типографика](appearance/typography.css) — `--wt-text-body`, `--wt-text-action`, `--wt-text-brand` |
