@@ -155,11 +155,6 @@
   border-radius: var(--step-radius);
 }
 
-.time-stepper input[type=time]:focus {
-  outline: 2px solid var(--primary);
-  outline-offset: 1px;
-}
-
 .time-stepper input[type=time]::-webkit-calendar-picker-indicator {
   display: none;
 }

@@ -317,6 +317,7 @@
   --radius: 20px;
   --wt-control-radius: 12px;
   --wt-stroke-width: 1px;
+  --wt-focus-ring: 2px solid var(--primary);
   --wt-card-border: var(--wt-stroke-width) solid var(--border);
   --wt-top-inner-radius: calc(var(--radius) - var(--wt-stroke-width));
   --wt-empty-radius: 16px;
@@ -1099,6 +1100,11 @@ select {
   padding: 0 11px;
 }
 
+input:is([type="text"], [type="number"])[placeholder]::placeholder {
+  color: var(--text-sec);
+  opacity: .85;
+}
+
 select {
   max-width: 100%;
   text-overflow: ellipsis;
@@ -1125,9 +1131,20 @@ textarea:focus {
   transition: var(--wt-focus-transition, border-color .24s ease, box-shadow .28s ease);
 }
 
-:is(button, input, select, summary):focus-visible {
-  outline: var(--wt-focus-outline, 2px solid var(--primary));
-  outline-offset: 3px;
+:is(button, input, select, summary):focus-visible,
+:is(input[type="time"], input[type="number"], input[type="text"], select):focus {
+  outline: var(--wt-focus-outline, var(--wt-focus-ring));
+  outline-offset: var(--wt-focus-offset, 3px);
+}
+
+/* The date input is transparent and the animated value shell clips its contents. */
+:is(.date-stepper-center, .wt-value-shell.wt-persistent) {
+  --wt-focus-outline: none;
+}
+
+:is(.date-stepper-center, .wt-value-shell.wt-persistent):focus-within {
+  outline: var(--wt-focus-ring);
+  outline-offset: 1px;
 }
 </style>
 <style>@media (prefers-reduced-motion: no-preference) {
@@ -1761,11 +1778,6 @@ button:not(.segment-btn):is(.wt-pressed, :active) > :is(.wt-press-label, .wt-sav
   border-radius: var(--step-radius);
 }
 
-.time-stepper input[type=time]:focus {
-  outline: 2px solid var(--primary);
-  outline-offset: 1px;
-}
-
 .time-stepper input[type=time]::-webkit-calendar-picker-indicator {
   display: none;
 }
@@ -2230,13 +2242,13 @@ button:not(.segment-btn):is(.wt-pressed, :active) > :is(.wt-press-label, .wt-sav
   }
 }
 
-html:has(#newNotes:focus) {
+html:has(.description-field:focus-within) {
   scroll-behavior: auto;
 }
 
-#newNotes {
+.description-field input {
   --wt-focus-border: var(--wt-field-focus);
-  --wt-focus-outline: none;
+  --wt-focus-offset: 1px;
   --wt-focus-transition: border-color .2s ease, box-shadow .2s ease;
   height: var(--wt-field-h);
   padding: 0 var(--wt-note-text-padding);
@@ -2248,13 +2260,8 @@ html:has(#newNotes:focus) {
   scroll-margin-bottom: calc(100px + env(safe-area-inset-bottom, 0px));
 }
 
-#newNotes:focus {
+.description-field input:focus {
   box-shadow: none;
-}
-
-#newNotes::placeholder {
-  color: var(--text-sec);
-  opacity: .85;
 }
 
 .new-entry-card .btn-submit {
@@ -2966,9 +2973,8 @@ html:has(#newNotes:focus) {
   box-shadow: none;
 }
 
-.entry-edit-description::placeholder {
-  color: var(--text-sec);
-  opacity: .85;
+:where(.wt-earnings-mythic, .wt-period-entry-mythic) > .entry-details .field-label {
+  color: var(--wt-mythic-secondary);
 }
 
 .date-stepper-entry {
@@ -3549,7 +3555,7 @@ html:has(.hourly-rate-row input:focus) {
 .settings-inline-row :is(input[type="time"], input[type="number"], select) {
   --wt-focus-border: var(--wt-field-focus);
   --wt-focus-transition: border-color .2s ease, box-shadow .2s ease;
-  --wt-focus-outline: none;
+  --wt-focus-offset: 1px;
   background: var(--card);
   font-weight: var(--wt-weight-semibold);
   line-height: normal;
@@ -4417,7 +4423,7 @@ html:has(.hourly-rate-row input:focus) {
 
   <div class="wt-app-chrome">
     <div class="top-header">
-      <div class="app-brand"><div class="app-title">Work Tracker <span class="version-mark">6.71</span></div></div>
+      <div class="app-brand"><div class="app-title">Work Tracker <span class="version-mark">6.72</span></div></div>
       <div class="save-pill save-pill-ok" id="saveIndicator" role="status" aria-live="polite">Загрузка…</div>
     </div>
 
@@ -4542,7 +4548,7 @@ html:has(.hourly-rate-row input:focus) {
       </div>
 
       <div class="field-unit description-field">
-        <input type="text" id="newNotes" placeholder="Описание">
+        <input type="text" id="newNotes" placeholder="Описание" aria-label="Описание">
         <span class="wt-description-touch-guard" aria-hidden="true"></span>
       </div>
 
@@ -4773,7 +4779,7 @@ html:has(.hourly-rate-row input:focus) {
       <p class="wt-help-text"><b>Поэтому регулярно делайте экспорт JSON-бэкапа</b> — это единственный способ гарантированно не потерять данные при переустановке, смене телефона или сбросе.</p>
     </details>
 
-    <div class="footer-note">Версия 6.71 · Shortcuts · Локальный JSON</div>
+    <div class="footer-note">Версия 6.72 · Shortcuts · Локальный JSON</div>
   </div>
 
 </div>
@@ -7345,10 +7351,12 @@ function wtRenderRarityEditor(){
 
 /**
  * @param {WorkEntry} item
+ * @param {string} editorId
  * @param {{dayOff?:boolean, period?:boolean}} [options]
  */
-function entryEditorMarkup(item, { dayOff = false, period = false } = {}) {
+function entryEditorMarkup(item, editorId, { dayOff = false, period = false } = {}) {
   const id = escapeHtml(item.id);
+  const prefix = escapeHtml(editorId);
   const ordCnt = wtEntryOrderCount(item);
   const shiftsPerOrder = wtOrderShiftsPerOrder(item);
   const hasTime = Boolean(item.start || item.end);
@@ -7357,10 +7365,10 @@ function entryEditorMarkup(item, { dayOff = false, period = false } = {}) {
   /** @param {"start"|"end"} field @param {string} label */
   const timeRow = (field, label) => `
       <div class="wt-entry-time-part" ${hasTime?'':'hidden'}><div class="entry-edit-step-row">
-        <label class="field-label">${label}</label>
+        <label class="field-label" for="${prefix}-${field}">${label}</label>
         <div class="time-stepper">
           <button type="button" class="time-stepper-btn" data-step-id="${id}" data-step-field="${field}" data-time-direction="-1" aria-label="${label} на ${TIME_STEP} минут раньше">−</button>
-          <input type="time" value="${escapeHtml(item[field]||'')}" data-field="${field}" data-id="${id}" aria-label="${label} смены">
+          <input type="time" id="${prefix}-${field}" value="${escapeHtml(item[field]||'')}" data-field="${field}" data-id="${id}" aria-label="${label} смены">
           <button type="button" class="time-stepper-btn" data-step-id="${id}" data-step-field="${field}" data-time-direction="1" aria-label="${label} на ${TIME_STEP} минут позже">+</button>
         </div>
       </div></div>`;
@@ -7390,19 +7398,19 @@ function entryEditorMarkup(item, { dayOff = false, period = false } = {}) {
       ${timeRow('end', 'Конец')}
     </div>
     <div class="entry-edit-order-row entry-edit-step-row" ${hasOrders?'':'hidden'}>
-      <label class="field-label">Заказы</label>
+      <label class="field-label" for="${prefix}-orderCount">Заказы</label>
       <div class="counter-wrap">
         <button type="button" class="counter-btn" data-entry-qty="${id}" data-qty-delta="-1" aria-label="На один заказ меньше">−</button>
-        <input type="number" class="counter-input" min="1" inputmode="numeric" value="${ordCnt||1}" data-field="orderCount" data-id="${id}" aria-label="Количество заказов">
+        <input type="number" class="counter-input" min="1" inputmode="numeric" id="${prefix}-orderCount" value="${ordCnt||1}" data-field="orderCount" data-id="${id}" aria-label="Количество заказов">
         <button type="button" class="counter-btn" data-entry-qty="${id}" data-qty-delta="1" aria-label="На один заказ больше">+</button>
       </div>
     </div>
     ${tracker.settings.orderShiftsEnabled!==false?`
     <div class="entry-edit-order-shift-row entry-edit-step-row" ${hasOrders?'':'hidden'}>
-      <label class="field-label">Смены</label>
+      <label class="field-label" for="${prefix}-orderShiftCount">Смены</label>
       <div class="counter-wrap">
         <button type="button" class="counter-btn" data-entry-order-shifts-qty="${id}" data-shift-delta="-1" aria-label="На одну смену на заказ меньше">−</button>
-        <input type="number" class="counter-input" min="1" inputmode="numeric" value="${shiftsPerOrder}" data-field="orderShiftCount" data-id="${id}" aria-label="Количество смен на один заказ">
+        <input type="number" class="counter-input" min="1" inputmode="numeric" id="${prefix}-orderShiftCount" value="${shiftsPerOrder}" data-field="orderShiftCount" data-id="${id}" aria-label="Количество смен на один заказ">
         <button type="button" class="counter-btn" data-entry-order-shifts-qty="${id}" data-shift-delta="1" aria-label="На одну смену на заказ больше">+</button>
       </div>
     </div>`:''}
@@ -7779,7 +7787,7 @@ function shiftNewDate(delta){
 }
 function mountEntryEditor(details, item, options) {
   if (details.firstElementChild) return;
-  details.innerHTML = entryEditorMarkup(item, options);
+  details.innerHTML = entryEditorMarkup(item, details.id, options);
   wtPrepareButtons(details);
   details.addEventListener('change', ({target}) => {
     if (!(target instanceof HTMLInputElement)) return;
@@ -8584,9 +8592,9 @@ function wtPeriodDetailsMarkup(kind,key){
   const id='wt-period-days-'+(kind+':'+key).replace(/[^a-zA-Z0-9:_-]/g,'');
   return `<div class="wt-period-days" id="${id}" ${expanded?'':'hidden'}><div class="wt-period-days-inner"></div></div>`;
 }
-function wtRenderPeriodEntry(item, periodScope){
+function wtRenderPeriodEntry(item, periodScope, index){
   const id=escapeHtml(item.id);
-  const editorId='wt-period-edit-'+(periodScope+'-'+item.id).replace(/[^a-zA-Z0-9_-]/g,'-');
+  const editorId='wt-period-edit-'+(periodScope+'-'+index).replace(/[^a-zA-Z0-9_-]/g,'-');
   const open=tracker.expandedEntries.has(item.id);
   const metrics = entryMetrics(item, tracker.settings);
   const hasTime = Boolean(item.start || item.end);
@@ -8634,7 +8642,7 @@ function wtSetupPeriodDisclosure(container){
       if(inner.dataset.loaded==='true')return;
       const matches=activeEntries().filter(item=>wtAggregateMatches(item,kind,key) && wtHasWorkingContent(item))
         .sort((a,b)=>b.date.localeCompare(a.date)||((a.start||'').localeCompare(b.start||'')));
-      inner.innerHTML=matches.length?matches.map(item=>wtRenderPeriodEntry(item,wtPeriodKey(kind,key))).join(''):'<div class="wt-period-no-work">В этом периоде нет рабочих записей</div>';
+      inner.innerHTML=matches.length?matches.map((item,index)=>wtRenderPeriodEntry(item,wtPeriodKey(kind,key),index)).join(''):'<div class="wt-period-no-work">В этом периоде нет рабочих записей</div>';
       inner.dataset.loaded='true';
       wtBindPeriodEntryControls(inner, matches);
     };

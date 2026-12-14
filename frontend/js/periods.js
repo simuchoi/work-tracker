@@ -30,9 +30,9 @@ function wtPeriodDetailsMarkup(kind,key){
   const id='wt-period-days-'+(kind+':'+key).replace(/[^a-zA-Z0-9:_-]/g,'');
   return `<div class="wt-period-days" id="${id}" ${expanded?'':'hidden'}><div class="wt-period-days-inner"></div></div>`;
 }
-function wtRenderPeriodEntry(item, periodScope){
+function wtRenderPeriodEntry(item, periodScope, index){
   const id=escapeHtml(item.id);
-  const editorId='wt-period-edit-'+(periodScope+'-'+item.id).replace(/[^a-zA-Z0-9_-]/g,'-');
+  const editorId='wt-period-edit-'+(periodScope+'-'+index).replace(/[^a-zA-Z0-9_-]/g,'-');
   const open=tracker.expandedEntries.has(item.id);
   const metrics = entryMetrics(item, tracker.settings);
   const hasTime = Boolean(item.start || item.end);
@@ -80,7 +80,7 @@ function wtSetupPeriodDisclosure(container){
       if(inner.dataset.loaded==='true')return;
       const matches=activeEntries().filter(item=>wtAggregateMatches(item,kind,key) && wtHasWorkingContent(item))
         .sort((a,b)=>b.date.localeCompare(a.date)||((a.start||'').localeCompare(b.start||'')));
-      inner.innerHTML=matches.length?matches.map(item=>wtRenderPeriodEntry(item,wtPeriodKey(kind,key))).join(''):'<div class="wt-period-no-work">В этом периоде нет рабочих записей</div>';
+      inner.innerHTML=matches.length?matches.map((item,index)=>wtRenderPeriodEntry(item,wtPeriodKey(kind,key),index)).join(''):'<div class="wt-period-no-work">В этом периоде нет рабочих записей</div>';
       inner.dataset.loaded='true';
       wtBindPeriodEntryControls(inner, matches);
     };

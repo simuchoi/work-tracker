@@ -2,10 +2,12 @@
 
 /**
  * @param {WorkEntry} item
+ * @param {string} editorId
  * @param {{dayOff?:boolean, period?:boolean}} [options]
  */
-function entryEditorMarkup(item, { dayOff = false, period = false } = {}) {
+function entryEditorMarkup(item, editorId, { dayOff = false, period = false } = {}) {
   const id = escapeHtml(item.id);
+  const prefix = escapeHtml(editorId);
   const ordCnt = wtEntryOrderCount(item);
   const shiftsPerOrder = wtOrderShiftsPerOrder(item);
   const hasTime = Boolean(item.start || item.end);
@@ -14,10 +16,10 @@ function entryEditorMarkup(item, { dayOff = false, period = false } = {}) {
   /** @param {"start"|"end"} field @param {string} label */
   const timeRow = (field, label) => `
       <div class="wt-entry-time-part" ${hasTime?'':'hidden'}><div class="entry-edit-step-row">
-        <label class="field-label">${label}</label>
+        <label class="field-label" for="${prefix}-${field}">${label}</label>
         <div class="time-stepper">
           <button type="button" class="time-stepper-btn" data-step-id="${id}" data-step-field="${field}" data-time-direction="-1" aria-label="${label} на ${TIME_STEP} минут раньше">−</button>
-          <input type="time" value="${escapeHtml(item[field]||'')}" data-field="${field}" data-id="${id}" aria-label="${label} смены">
+          <input type="time" id="${prefix}-${field}" value="${escapeHtml(item[field]||'')}" data-field="${field}" data-id="${id}" aria-label="${label} смены">
           <button type="button" class="time-stepper-btn" data-step-id="${id}" data-step-field="${field}" data-time-direction="1" aria-label="${label} на ${TIME_STEP} минут позже">+</button>
         </div>
       </div></div>`;
@@ -47,19 +49,19 @@ function entryEditorMarkup(item, { dayOff = false, period = false } = {}) {
       ${timeRow('end', 'Конец')}
     </div>
     <div class="entry-edit-order-row entry-edit-step-row" ${hasOrders?'':'hidden'}>
-      <label class="field-label">Заказы</label>
+      <label class="field-label" for="${prefix}-orderCount">Заказы</label>
       <div class="counter-wrap">
         <button type="button" class="counter-btn" data-entry-qty="${id}" data-qty-delta="-1" aria-label="На один заказ меньше">−</button>
-        <input type="number" class="counter-input" min="1" inputmode="numeric" value="${ordCnt||1}" data-field="orderCount" data-id="${id}" aria-label="Количество заказов">
+        <input type="number" class="counter-input" min="1" inputmode="numeric" id="${prefix}-orderCount" value="${ordCnt||1}" data-field="orderCount" data-id="${id}" aria-label="Количество заказов">
         <button type="button" class="counter-btn" data-entry-qty="${id}" data-qty-delta="1" aria-label="На один заказ больше">+</button>
       </div>
     </div>
     ${tracker.settings.orderShiftsEnabled!==false?`
     <div class="entry-edit-order-shift-row entry-edit-step-row" ${hasOrders?'':'hidden'}>
-      <label class="field-label">Смены</label>
+      <label class="field-label" for="${prefix}-orderShiftCount">Смены</label>
       <div class="counter-wrap">
         <button type="button" class="counter-btn" data-entry-order-shifts-qty="${id}" data-shift-delta="-1" aria-label="На одну смену на заказ меньше">−</button>
-        <input type="number" class="counter-input" min="1" inputmode="numeric" value="${shiftsPerOrder}" data-field="orderShiftCount" data-id="${id}" aria-label="Количество смен на один заказ">
+        <input type="number" class="counter-input" min="1" inputmode="numeric" id="${prefix}-orderShiftCount" value="${shiftsPerOrder}" data-field="orderShiftCount" data-id="${id}" aria-label="Количество смен на один заказ">
         <button type="button" class="counter-btn" data-entry-order-shifts-qty="${id}" data-shift-delta="1" aria-label="На одну смену на заказ больше">+</button>
       </div>
     </div>`:''}

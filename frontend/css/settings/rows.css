@@ -57,7 +57,7 @@
 .settings-inline-row :is(input[type="time"], input[type="number"], select) {
   --wt-focus-border: var(--wt-field-focus);
   --wt-focus-transition: border-color .2s ease, box-shadow .2s ease;
-  --wt-focus-outline: none;
+  --wt-focus-offset: 1px;
   background: var(--card);
   font-weight: var(--wt-weight-semibold);
   line-height: normal;

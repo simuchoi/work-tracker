@@ -25,6 +25,11 @@ select {
   padding: 0 11px;
 }
 
+input:is([type="text"], [type="number"])[placeholder]::placeholder {
+  color: var(--text-sec);
+  opacity: .85;
+}
+
 select {
   max-width: 100%;
   text-overflow: ellipsis;
@@ -51,7 +56,18 @@ textarea:focus {
   transition: var(--wt-focus-transition, border-color .24s ease, box-shadow .28s ease);
 }
 
-:is(button, input, select, summary):focus-visible {
-  outline: var(--wt-focus-outline, 2px solid var(--primary));
-  outline-offset: 3px;
+:is(button, input, select, summary):focus-visible,
+:is(input[type="time"], input[type="number"], input[type="text"], select):focus {
+  outline: var(--wt-focus-outline, var(--wt-focus-ring));
+  outline-offset: var(--wt-focus-offset, 3px);
+}
+
+/* The date input is transparent and the animated value shell clips its contents. */
+:is(.date-stepper-center, .wt-value-shell.wt-persistent) {
+  --wt-focus-outline: none;
+}
+
+:is(.date-stepper-center, .wt-value-shell.wt-persistent):focus-within {
+  outline: var(--wt-focus-ring);
+  outline-offset: 1px;
 }

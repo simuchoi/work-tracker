@@ -118,9 +118,8 @@
   box-shadow: none;
 }
 
-.entry-edit-description::placeholder {
-  color: var(--text-sec);
-  opacity: .85;
+:where(.wt-earnings-mythic, .wt-period-entry-mythic) > .entry-details .field-label {
+  color: var(--wt-mythic-secondary);
 }
 
 .date-stepper-entry {

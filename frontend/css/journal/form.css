@@ -146,13 +146,13 @@
   }
 }
 
-html:has(#newNotes:focus) {
+html:has(.description-field:focus-within) {
   scroll-behavior: auto;
 }
 
-#newNotes {
+.description-field input {
   --wt-focus-border: var(--wt-field-focus);
-  --wt-focus-outline: none;
+  --wt-focus-offset: 1px;
   --wt-focus-transition: border-color .2s ease, box-shadow .2s ease;
   height: var(--wt-field-h);
   padding: 0 var(--wt-note-text-padding);
@@ -164,13 +164,8 @@ html:has(#newNotes:focus) {
   scroll-margin-bottom: calc(100px + env(safe-area-inset-bottom, 0px));
 }
 
-#newNotes:focus {
+.description-field input:focus {
   box-shadow: none;
-}
-
-#newNotes::placeholder {
-  color: var(--text-sec);
-  opacity: .85;
 }
 
 .new-entry-card .btn-submit {

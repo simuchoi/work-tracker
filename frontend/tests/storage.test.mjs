@@ -1271,18 +1271,24 @@ test('Field spacing changes leave section gaps and dock buttons in place', async
   assert.deepEqual(await measure(), { ...initial, field: '17px' });
 });
 
-function luminance(color) {
+function channels(color) {
   const match = /^rgb\((\d+), (\d+), (\d+)\)$/.exec(color);
   assert.ok(match, 'Expected opaque sRGB, received ' + color);
-  const [r, g, b] = match.slice(1).map(channel => {
+  return match.slice(1).map(Number);
+}
+
+function luminance(rgb) {
+  const [r, g, b] = rgb.map(channel => {
     const c = Number(channel) / 255;
     return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
   });
   return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 }
 
-function contrast(ink, background) {
-  const a = luminance(ink), b = luminance(background);
+function contrast(ink, background, opacity = 1) {
+  const surface = channels(background);
+  const text = channels(ink).map((value, i) => value * opacity + surface[i] * (1 - opacity));
+  const a = luminance(text), b = luminance(surface);
   return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
 }
 
@@ -1319,6 +1325,109 @@ for (const theme of ['light', 'dark']) {
     assert.deepEqual([...failures], [], theme);
   });
 }
+
+test('Visible field labels and placeholders stay readable across themes and tiers', async t => {
+  const page = await openApp(t, { standalone: true, seed: cardSeed('light') });
+  const failures = new Set();
+  const check = async selector => {
+    const samples = await page.locator(selector).evaluate(root => {
+      const results = [];
+      for (const el of root.querySelectorAll('.field-label, input[placeholder]')) {
+        if (!el.getClientRects().length) continue;
+        const placeholder = el.hasAttribute('placeholder');
+        const text = getComputedStyle(el, placeholder ? '::placeholder' : null);
+        let background;
+        for (let node = el; node; node = node.parentElement) {
+          background = getComputedStyle(node).backgroundColor;
+          if (background !== 'rgba(0, 0, 0, 0)') break;
+        }
+        results.push({ name: el.id || el.className, ink: text.color, opacity: text.opacity, background, placeholder });
+      }
+      return results;
+    });
+    assert.ok(samples.some(s => s.placeholder) && samples.some(s => !s.placeholder), selector);
+    for (const sample of samples) {
+      const { name, ink, background, opacity } = sample;
+      if (contrast(ink, background, Number(opacity)) < 4.5) {
+        failures.add([selector, name, ink, background, opacity].join(' '));
+      }
+    }
+  };
+  await page.locator('#daysListContainer > .swipe-row:not(.wt-day-group) .entry-summary')
+    .evaluateAll(nodes => nodes.forEach(node => node.click()));
+  for (const theme of ['light', 'dark']) {
+    await page.evaluate(theme => setTheme(theme), theme);
+    await page.locator('#tabBtnMain').click();
+    await check('.new-entry-card');
+    await check('#daysListContainer');
+    await page.locator('#tabBtnPeriods').click();
+    await page.locator('#viewWeekly .wt-period-summary[aria-expanded="false"]')
+      .evaluateAll(nodes => nodes.forEach(node => node.click()));
+    await check('#viewWeekly');
+    await page.locator('#tabBtnSettings').click();
+    await check('#viewSettings');
+  }
+  assert.deepEqual([...failures], []);
+});
+
+test('Editor labels focus their own fields even with similar imported IDs', async t => {
+  const page = await openApp(t, { standalone: true, seed: {
+    settings: { orderShiftsEnabled: true },
+    entries: ['a/b', 'a-b'].map((id, i) => ({
+      id, date: '2026-03-' + (15 - i), start: '08:15', end: '16:30',
+      hasOrder: true, orderCount: 2, orderShiftCount: 2
+    }))
+  } });
+  const check = async root => {
+    const labels = page.locator(root + ' .entry-edit-step-row:visible > label');
+    assert.equal(await labels.count(), 8, root);
+    const focused = await labels.evaluateAll(nodes => nodes.map(label => {
+      const field = label.parentElement.querySelector('input');
+      label.click();
+      return label.control === field && document.activeElement === field;
+    }));
+    assert.ok(focused.every(Boolean), root);
+  };
+  await page.locator('#daysListContainer .entry-summary').evaluateAll(nodes => nodes.forEach(node => node.click()));
+  await check('#daysListContainer');
+  await page.locator('#tabBtnPeriods').click();
+  await page.locator('#viewWeekly .wt-period-summary').first().click();
+  await check('#viewWeekly');
+});
+
+test('Focus follows the visible date, time, quantity and settings controls', async t => {
+  const page = await openApp(t, { standalone: true, seed: example });
+  const check = async selector => {
+    const failures = await page.locator(selector).evaluate(root => {
+      const failures = [];
+      const fields = root.querySelectorAll('input:is([type=date], [type=time], [type=number], [type=text]), select');
+      for (const input of fields) {
+        if (!input.getClientRects().length || input.disabled) continue;
+        const frame = input.closest('.wt-persistent, .date-stepper-center') || input;
+        const before = frame.getBoundingClientRect();
+        input.focus({ preventScroll: true });
+        const after = frame.getBoundingClientRect();
+        const style = getComputedStyle(frame);
+        if (document.activeElement !== input || style.outlineStyle !== 'solid' ||
+            parseFloat(style.outlineWidth) < 2 || before.width !== after.width || before.height !== after.height) {
+          failures.push(input.id || input.getAttribute('aria-label'));
+        }
+        input.blur();
+      }
+      return failures;
+    });
+    assert.deepEqual(failures, [], selector);
+  };
+  await page.locator('#newHasOrder').evaluate(el => { if (!el.checked) el.click(); });
+  await check('.new-entry-card');
+  await page.locator('#daysListContainer .entry-summary').first().click();
+  await check('#daysListContainer');
+  await page.locator('#tabBtnPeriods').click();
+  await page.locator('#viewWeekly .wt-period-summary').first().click();
+  await check('#viewWeekly');
+  await page.locator('#tabBtnSettings').click();
+  await check('#viewSettings');
+});
 
 test('Journal weekday text stays legible on every date background', async t => {
   const page = await openApp(t, { standalone: true, seed: example });

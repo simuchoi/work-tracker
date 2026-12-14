@@ -40,7 +40,7 @@ function shiftNewDate(delta){
 }
 function mountEntryEditor(details, item, options) {
   if (details.firstElementChild) return;
-  details.innerHTML = entryEditorMarkup(item, options);
+  details.innerHTML = entryEditorMarkup(item, details.id, options);
   wtPrepareButtons(details);
   details.addEventListener('change', ({target}) => {
     if (!(target instanceof HTMLInputElement)) return;
