@@ -54,7 +54,8 @@
   /* Earnings tiers */
   --wt-rarity-card: #e7eaee;
   --wt-rarity-field: #dfe4eb;
-  --wt-rarity-control: #d9dfe7;
+  --wt-rarity-control: var(--card);
+  --wt-caret-edge: #64748b;
   --wt-tier-gray-surface: #dce2e9;
   --wt-tier-green-surface: #bfe9cf;
   --wt-tier-blue-surface: #c2e1ff;

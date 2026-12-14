@@ -35,15 +35,20 @@
   flex: 0 0 32px;
   width: 32px;
   height: 32px;
-  border: 1px solid var(--wt-edge-hue, var(--border));
+  border: 1px solid var(--wt-caret-edge);
   border-radius: var(--wt-history-caret-r, var(--wt-period-caret-radius));
   background: var(--wt-rarity-control);
-  color: var(--wt-edge-hue, var(--text-sec));
+  color: var(--text);
   font-size: 19px;
 }
 
-.wt-periods .entry-summary-caret {
-  border-color: var(--wt-period-outline, var(--border));
+:where(html[data-theme="dark"]) .entry-summary-caret {
+  --wt-caret-edge: var(--wt-edge-hue, var(--border));
+  color: var(--wt-edge-hue, var(--text-sec));
+}
+
+:where(html[data-theme="dark"]) .wt-periods .entry-summary-caret {
+  --wt-caret-edge: var(--wt-period-outline, var(--border));
   color: var(--text);
 }
 

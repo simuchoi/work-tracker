@@ -54,7 +54,7 @@
   --thumb-shadow: var(--wt-thumb-active-shadow);
 }
 
-/* Settings draw the edge on the field. Journal labels draw it over the press tint. */
+/* Keep the edge on the control itself, outside the clipped press tint. */
 :is(.inline-toggle-row, .entry-edit-switches) > label,
 .wt-settings-toggle-field {
   --switch-edge: var(--border);
@@ -66,6 +66,7 @@
   min-width: 0;
   border-radius: var(--wt-control-radius);
   outline: 0;
+  border: 1px solid var(--switch-edge);
 }
 
 :is(.inline-toggle-row > label, .entry-edit-toggle, .wt-settings-toggle-field):has(input:checked) {
@@ -80,7 +81,6 @@
   z-index: 1;
   height: var(--field-height);
   background: var(--card);
-  border: 1px solid var(--switch-edge);
 }
 
 .wt-settings-toggle-field:has(input:checked) {
@@ -105,7 +105,7 @@
 :is(.inline-toggle-row, .entry-edit-switches) > label {
   height: 48px;
   gap: 8px;
-  padding: 0 7px;
+  padding: 0 6px;
   overflow: hidden;
   background: var(--bg) padding-box;
   color: var(--text);
@@ -134,21 +134,11 @@
   outline-offset: 3px;
 }
 
-:is(.inline-toggle-row, .entry-edit-switches) > label::before,
 :is(.inline-toggle-row, .entry-edit-switches) > label::after {
   content: "";
   position: absolute;
   inset: 0;
-  border-radius: inherit;
   pointer-events: none;
-}
-
-:is(.inline-toggle-row, .entry-edit-switches) > label::before {
-  z-index: 7;
-  border: 1px solid var(--switch-edge);
-}
-
-:is(.inline-toggle-row, .entry-edit-switches) > label::after {
   z-index: 6;
   background-color: var(--wt-pressed-tint);
   opacity: 0;
@@ -165,7 +155,7 @@
 
 .wt-period-entry-editor .entry-edit-switches > label {
   height: var(--wt-field-h);
-  padding: 0 8px;
+  padding: 0 7px;
   background-clip: border-box;
   font-size: var(--wt-text-editor-switch);
   text-align: start;
@@ -180,7 +170,7 @@
 
 @media (max-width: 365px) {
   .wt-period-entry-editor .entry-edit-switches > label {
-    padding: 0 5px;
+    padding: 0 4px;
     font-size: var(--wt-text-label);
   }
 }
@@ -188,7 +178,7 @@
 @media (max-width: 355px) {
   #viewMain :is(.inline-toggle-row, .entry-edit-switches) > label {
     gap: 5px;
-    padding-inline: 4px;
+    padding-inline: 3px;
   }
 
   #viewMain :is(.inline-toggle-row, .entry-edit-switches) .ios-switch + span {
@@ -212,7 +202,7 @@
 
   :is(.inline-toggle-row, .entry-edit-switches) > label,
   .settings-toggle-row {
-    transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease;
+    transition: background-color 160ms ease, color 160ms ease;
   }
 
   :is(.inline-toggle-row, .entry-edit-switches) > label::after {

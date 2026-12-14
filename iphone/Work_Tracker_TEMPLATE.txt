@@ -130,7 +130,8 @@
   /* Earnings tiers */
   --wt-rarity-card: #e7eaee;
   --wt-rarity-field: #dfe4eb;
-  --wt-rarity-control: #d9dfe7;
+  --wt-rarity-control: var(--card);
+  --wt-caret-edge: #64748b;
   --wt-tier-gray-surface: #dce2e9;
   --wt-tier-green-surface: #bfe9cf;
   --wt-tier-blue-surface: #c2e1ff;
@@ -1451,7 +1452,7 @@ button:not(.segment-btn):is(.wt-pressed, :active) > :is(.wt-press-label, .wt-sav
   --thumb-shadow: var(--wt-thumb-active-shadow);
 }
 
-/* Settings draw the edge on the field. Journal labels draw it over the press tint. */
+/* Keep the edge on the control itself, outside the clipped press tint. */
 :is(.inline-toggle-row, .entry-edit-switches) > label,
 .wt-settings-toggle-field {
   --switch-edge: var(--border);
@@ -1463,6 +1464,7 @@ button:not(.segment-btn):is(.wt-pressed, :active) > :is(.wt-press-label, .wt-sav
   min-width: 0;
   border-radius: var(--wt-control-radius);
   outline: 0;
+  border: 1px solid var(--switch-edge);
 }
 
 :is(.inline-toggle-row > label, .entry-edit-toggle, .wt-settings-toggle-field):has(input:checked) {
@@ -1477,7 +1479,6 @@ button:not(.segment-btn):is(.wt-pressed, :active) > :is(.wt-press-label, .wt-sav
   z-index: 1;
   height: var(--field-height);
   background: var(--card);
-  border: 1px solid var(--switch-edge);
 }
 
 .wt-settings-toggle-field:has(input:checked) {
@@ -1502,7 +1503,7 @@ button:not(.segment-btn):is(.wt-pressed, :active) > :is(.wt-press-label, .wt-sav
 :is(.inline-toggle-row, .entry-edit-switches) > label {
   height: 48px;
   gap: 8px;
-  padding: 0 7px;
+  padding: 0 6px;
   overflow: hidden;
   background: var(--bg) padding-box;
   color: var(--text);
@@ -1531,21 +1532,11 @@ button:not(.segment-btn):is(.wt-pressed, :active) > :is(.wt-press-label, .wt-sav
   outline-offset: 3px;
 }
 
-:is(.inline-toggle-row, .entry-edit-switches) > label::before,
 :is(.inline-toggle-row, .entry-edit-switches) > label::after {
   content: "";
   position: absolute;
   inset: 0;
-  border-radius: inherit;
   pointer-events: none;
-}
-
-:is(.inline-toggle-row, .entry-edit-switches) > label::before {
-  z-index: 7;
-  border: 1px solid var(--switch-edge);
-}
-
-:is(.inline-toggle-row, .entry-edit-switches) > label::after {
   z-index: 6;
   background-color: var(--wt-pressed-tint);
   opacity: 0;
@@ -1562,7 +1553,7 @@ button:not(.segment-btn):is(.wt-pressed, :active) > :is(.wt-press-label, .wt-sav
 
 .wt-period-entry-editor .entry-edit-switches > label {
   height: var(--wt-field-h);
-  padding: 0 8px;
+  padding: 0 7px;
   background-clip: border-box;
   font-size: var(--wt-text-editor-switch);
   text-align: start;
@@ -1577,7 +1568,7 @@ button:not(.segment-btn):is(.wt-pressed, :active) > :is(.wt-press-label, .wt-sav
 
 @media (max-width: 365px) {
   .wt-period-entry-editor .entry-edit-switches > label {
-    padding: 0 5px;
+    padding: 0 4px;
     font-size: var(--wt-text-label);
   }
 }
@@ -1585,7 +1576,7 @@ button:not(.segment-btn):is(.wt-pressed, :active) > :is(.wt-press-label, .wt-sav
 @media (max-width: 355px) {
   #viewMain :is(.inline-toggle-row, .entry-edit-switches) > label {
     gap: 5px;
-    padding-inline: 4px;
+    padding-inline: 3px;
   }
 
   #viewMain :is(.inline-toggle-row, .entry-edit-switches) .ios-switch + span {
@@ -1609,7 +1600,7 @@ button:not(.segment-btn):is(.wt-pressed, :active) > :is(.wt-press-label, .wt-sav
 
   :is(.inline-toggle-row, .entry-edit-switches) > label,
   .settings-toggle-row {
-    transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease;
+    transition: background-color 160ms ease, color 160ms ease;
   }
 
   :is(.inline-toggle-row, .entry-edit-switches) > label::after {
@@ -2813,15 +2804,20 @@ html:has(.description-field:focus-within) {
   flex: 0 0 32px;
   width: 32px;
   height: 32px;
-  border: 1px solid var(--wt-edge-hue, var(--border));
+  border: 1px solid var(--wt-caret-edge);
   border-radius: var(--wt-history-caret-r, var(--wt-period-caret-radius));
   background: var(--wt-rarity-control);
-  color: var(--wt-edge-hue, var(--text-sec));
+  color: var(--text);
   font-size: 19px;
 }
 
-.wt-periods .entry-summary-caret {
-  border-color: var(--wt-period-outline, var(--border));
+:where(html[data-theme="dark"]) .entry-summary-caret {
+  --wt-caret-edge: var(--wt-edge-hue, var(--border));
+  color: var(--wt-edge-hue, var(--text-sec));
+}
+
+:where(html[data-theme="dark"]) .wt-periods .entry-summary-caret {
+  --wt-caret-edge: var(--wt-period-outline, var(--border));
   color: var(--text);
 }
 
@@ -4423,7 +4419,7 @@ html:has(.hourly-rate-row input:focus) {
 
   <div class="wt-app-chrome">
     <div class="top-header">
-      <div class="app-brand"><div class="app-title">Work Tracker <span class="version-mark">6.72</span></div></div>
+      <div class="app-brand"><div class="app-title">Work Tracker <span class="version-mark">6.73</span></div></div>
       <div class="save-pill save-pill-ok" id="saveIndicator" role="status" aria-live="polite">Загрузка…</div>
     </div>
 
@@ -4779,7 +4775,7 @@ html:has(.hourly-rate-row input:focus) {
       <p class="wt-help-text"><b>Поэтому регулярно делайте экспорт JSON-бэкапа</b> — это единственный способ гарантированно не потерять данные при переустановке, смене телефона или сбросе.</p>
     </details>
 
-    <div class="footer-note">Версия 6.72 · Shortcuts · Локальный JSON</div>
+    <div class="footer-note">Версия 6.73 · Shortcuts · Локальный JSON</div>
   </div>
 
 </div>

@@ -915,7 +915,7 @@ test('Switches respect reduced motion and keyboard focus takes precedence over c
   const label = page.locator('label[for="newHasOrder"]');
   const durations = () => label.locator('.slider').evaluate(track =>
     [getComputedStyle(track).transitionDuration, getComputedStyle(track, '::before').transitionDuration]);
-  const edge = () => label.evaluate(el => getComputedStyle(el, '::before').borderColor);
+  const edge = () => label.evaluate(el => getComputedStyle(el).borderColor);
 
   assert.deepEqual(await durations(), ['0s', '0s']);
   await input.check({ force: true });
@@ -934,6 +934,30 @@ test('Switches respect reduced motion and keyboard focus takes precedence over c
   assert.notEqual(await edge(), focused);
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   assert.deepEqual(await durations(), ['0.18s', '0.28s']);
+});
+
+test('Changing the date keeps both switch frames and their contents in place', async t => {
+  const page = await openApp(t, { standalone: true, seed: example });
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  const row = page.locator('.inline-toggle-row');
+  const measure = () => row.evaluate(el => [...el.children].map(label => {
+    const style = getComputedStyle(label);
+    const boxes = [label, ...label.children].map(node => {
+      const { x, y, width, height } = node.getBoundingClientRect();
+      return [x, y, width, height];
+    });
+    return { boxes, width: style.borderWidth, edge: style.borderColor };
+  }));
+  for (const width of [320, 355, 365, 390, 430]) {
+    await page.setViewportSize({ width, height: 844 });
+    const before = await measure();
+    assert.deepEqual(before.map(frame => frame.width), ['1px', '1px']);
+    for (const button of ['#dateNextBtn', '#datePrevBtn']) {
+      await page.locator(button).evaluate(el => el.click());
+      await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => resolve())));
+      assert.deepEqual(await measure(), before, String(width));
+    }
+  }
 });
 
 test('Salary and calendar navigation stay aligned across widths and period changes', async t => {
@@ -1191,7 +1215,7 @@ test('Journal toggles remove empty rows and restore the order draft after a day 
   assert.equal(await row.locator('.entry-edit-step-row:visible').count(), 4);
 });
 
-test('Period frames and carets keep the aggregate color across nested earnings tiers', async t => {
+test('Period frames keep their tier and nested carets follow the theme', async t => {
   const page = await openApp(t, { standalone: true, seed: example });
   await page.locator('#tabBtnPeriods').click();
   const row = page.locator('#viewWeekly .wt-agg-swipe').first();
@@ -1199,7 +1223,7 @@ test('Period frames and carets keep the aggregate color across nested earnings t
   await row.locator('.wt-period-entry').first().waitFor();
   for (const theme of ['light', 'dark']) {
     await page.evaluate(theme => setTheme(theme), theme);
-    const mismatches = await row.evaluate(row => {
+    const mismatches = await row.evaluate((row, theme) => {
       const card = row.querySelector('.wt-agg-swipe-card');
       const entry = row.querySelector('.wt-period-entry');
       const reference = document.createElement('span');
@@ -1215,11 +1239,12 @@ test('Period frames and carets keep the aggregate color across nested earnings t
         card.dataset.dominantTier = tier;
         entry.className = 'wt-period-entry wt-period-entry-' + nested;
         const edge = color('tier-' + tier + '-edge');
+        const caretEdge = theme === 'light' ? color('caret-edge') : edge;
         if (getComputedStyle(row).borderTopColor !== edge ||
             getComputedStyle(card).backgroundColor !== color('tier-' + tier + '-surface') ||
             getComputedStyle(entry).borderTopColor !== color('tier-' + nested + '-edge') ||
             getComputedStyle(entry).backgroundColor !== color('tier-' + nested + '-surface') ||
-            getComputedStyle(entry.querySelector('.entry-summary-caret')).borderTopColor !== edge) {
+            getComputedStyle(entry.querySelector('.entry-summary-caret')).borderTopColor !== caretEdge) {
           failures.push(tier);
         }
       }
@@ -1228,7 +1253,7 @@ test('Period frames and carets keep the aggregate color across nested earnings t
           getComputedStyle(entry).backgroundColor !== color('off-surface')) failures.push('off');
       reference.remove();
       return failures;
-    });
+    }, theme);
     assert.deepEqual(mismatches, [], theme);
   }
 });
@@ -1325,6 +1350,29 @@ for (const theme of ['light', 'dark']) {
     assert.deepEqual([...failures], [], theme);
   });
 }
+
+test('Light card arrows and their frames contrast with the control surface', async t => {
+  const page = await openApp(t, { standalone: true, seed: cardSeed('light') });
+  const check = async selector => {
+    const samples = await page.locator(selector + ' .entry-summary-caret:visible').evaluateAll(nodes =>
+      nodes.map(node => {
+        const frame = getComputedStyle(node);
+        return [getComputedStyle(node.querySelector('i')).borderRightColor, frame.borderColor, frame.backgroundColor];
+      }));
+    assert.ok(samples.length >= tiers.length, selector);
+    for (const [arrow, edge, surface] of samples) {
+      assert.ok(contrast(arrow, surface) >= 4.5, selector + ' arrow ' + arrow);
+      assert.ok(contrast(edge, surface) >= 3, selector + ' frame ' + edge);
+    }
+  };
+  await check('#daysListContainer');
+  await page.locator('.wt-day-group-head').evaluateAll(nodes => nodes.forEach(node => node.click()));
+  await check('#daysListContainer');
+  await page.locator('#tabBtnPeriods').click();
+  await check('#viewWeekly');
+  await page.locator('#viewWeekly .wt-period-summary').evaluateAll(nodes => nodes.forEach(node => node.click()));
+  await check('#viewWeekly');
+});
 
 test('Visible field labels and placeholders stay readable across themes and tiers', async t => {
   const page = await openApp(t, { standalone: true, seed: cardSeed('light') });
