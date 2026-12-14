@@ -47,7 +47,7 @@ input[type="text"]:focus,
 select:focus,
 textarea:focus {
   border-color: var(--wt-focus-border, var(--primary));
-  box-shadow: 0 0 0 3px color-mix(in srgb,var(--primary) 13%,transparent);
+  box-shadow: var(--wt-focus-shadow);
   transition: var(--wt-focus-transition, border-color .24s ease, box-shadow .28s ease);
 }
 

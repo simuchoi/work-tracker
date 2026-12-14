@@ -15,7 +15,7 @@
 .wt-value-shell.wt-persistent {
   height: var(--wt-field-h);
   overflow: hidden;
-  border-radius: 14px;
+  border-radius: var(--wt-step-radius);
 }
 
 .wt-value-shell.wt-persistent>input {

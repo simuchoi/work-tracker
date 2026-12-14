@@ -5,13 +5,9 @@
   display: flex;
   justify-content: center;
   padding: 10px 15px calc(10px + var(--safe-bottom));
-  border-top: 1px solid color-mix(in srgb, var(--border) 92%, transparent);
-  background: var(--card);
-  box-shadow: 0 -2px 12px rgba(15,25,45,.025);
-}
-
-html[data-theme="dark"] .bottom-dock {
-  background: rgba(25,28,34,.93);
+  border-top: 1px solid var(--wt-dock-border);
+  background: var(--wt-dock-bg);
+  box-shadow: var(--wt-dock-shadow);
 }
 
 .dock-inner {
@@ -29,14 +25,14 @@ html[data-theme="dark"] .bottom-dock {
   gap: 6px;
   height: 50px;
   border: 0;
-  border-radius: 14px;
+  border-radius: var(--wt-action-radius);
   font-size: 15px;
   font-weight: 650;
 }
 
 @media (hover:hover) {
   .dock-btn:hover {
-    filter: brightness(1.055);
+    filter: var(--wt-hover-filter);
   }
 }
 
@@ -46,17 +42,17 @@ html[data-theme="dark"] .bottom-dock {
 }
 
 .dock-btn-save {
-  color: #fff;
+  color: var(--wt-on-action);
 }
 
 .wt-save-needs {
-  background: var(--wt-save-red);
-  box-shadow: 0 3px 10px rgba(170,45,68,.1);
+  background: var(--wt-save-pending);
+  box-shadow: var(--wt-pending-shadow);
 }
 
 .wt-save-saved {
-  background: var(--wt-action-green);
-  box-shadow: 0 3px 10px rgba(28,127,87,.1);
+  background: var(--wt-action-confirmed);
+  box-shadow: var(--wt-saved-shadow);
 }
 
 .wt-save-label {

@@ -31,6 +31,6 @@
   padding: 30px 16px;
   line-height: 1.7;
   border: 1px dashed var(--border);
-  border-radius: 16px;
+  border-radius: var(--wt-empty-radius);
   font-size: 13px;
 }

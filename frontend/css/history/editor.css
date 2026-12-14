@@ -114,10 +114,7 @@
   text-align: left;
   line-height: normal;
   -webkit-text-size-adjust: 100%;
-}
-
-html[data-theme="light"] .entry-details .entry-edit-description {
-  background: #fff;
+  background: var(--wt-input-bg);
 }
 
 #daysListContainer .wt-work-fields .entry-edit-description {
@@ -137,7 +134,7 @@ html[data-theme="light"] .entry-details .entry-edit-description {
 .wt-work-fields > .date-stepper-entry {
   margin: 0 calc(-1 * var(--editor-inset));
   align-self: stretch;
-  border-radius: 19px 19px 16px 16px;
+  border-radius: var(--wt-editor-date-radius);
 }
 
 #daysListContainer .wt-work-fields > .date-stepper-entry {
@@ -146,7 +143,7 @@ html[data-theme="light"] .entry-details .entry-edit-description {
 
 .date-stepper-entry .date-stepper-center {
   gap: 2px;
-  background: var(--wt-field-face, var(--bg));
+  background: var(--wt-input-bg);
 }
 
 .date-stepper-entry .date-stepper-center:focus-within {
@@ -154,12 +151,8 @@ html[data-theme="light"] .entry-details .entry-edit-description {
 }
 
 .date-stepper-entry .date-stepper-center.is-today {
-  background: var(--wt-rarity-card);
+  background: var(--wt-editor-today-bg);
   border-color: var(--wt-control-border);
-}
-
-html[data-theme="light"] .date-stepper-entry :is(.date-stepper-center, .date-stepper-btn) {
-  background: #fff;
 }
 
 .date-stepper-entry .date-stepper-date,
@@ -202,7 +195,7 @@ html[data-theme="light"] .date-stepper-entry :is(.date-stepper-center, .date-ste
 }
 
 html[data-theme="light"] .wt-work-fields .date-stepper-weekday.is-today {
-  color: color-mix(in srgb, var(--wt-control-border) 30%, #101820);
+  color: color-mix(in srgb, var(--wt-control-border) 30%, var(--wt-today-ink));
 }
 
 @media (prefers-reduced-motion: no-preference) {

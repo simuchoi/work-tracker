@@ -1,0 +1,31 @@
+:root {
+  /* Panels and overlays */
+  --panel-shadow: 0 2px 8px var(--wt-panel-shade);
+  --wt-period-shadow: 0 2px 14px var(--wt-period-shade);
+  --wt-trash-shadow: 0 2px 12px var(--wt-period-shade);
+  --wt-dock-shadow: 0 -2px 12px var(--wt-dock-shade);
+  --wt-sheet-shadow: 0 -8px 36px var(--wt-sheet-shade);
+  --wt-undo-shadow: 0 10px 25px var(--wt-undo-shade);
+  --wt-notice-shadow: 0 6px 22px var(--wt-notice-shade);
+
+  /* Actions */
+  --wt-hover-filter: brightness(1.055);
+  --wt-add-hover-filter: brightness(1.02);
+  --wt-pending-shadow: 0 3px 10px var(--wt-pending-shade);
+  --wt-saved-shadow: 0 3px 10px var(--wt-saved-shade);
+  --wt-add-shadow: 0 6px 17px var(--wt-add-shade);
+  --wt-confirmed-shadow: 0 6px 17px var(--wt-confirmed-shade);
+  --wt-error-shadow: 0 7px 18px var(--wt-error-shade);
+  --wt-caret-shadow: 0 2px 10px var(--wt-caret-shade);
+
+  /* Switches and focus */
+  --wt-thumb-shadow: 0 1px 3px var(--wt-thumb-shade);
+  --wt-thumb-checked-shadow: 0 2px 6px var(--wt-thumb-checked-shade);
+  --wt-thumb-active-shadow: 0 1px 9px var(--wt-thumb-active-shade);
+  --wt-focus-shadow: 0 0 0 3px var(--wt-focus-halo);
+  --wt-settings-focus-shadow: 0 0 0 2px var(--wt-field-focus-glow);
+}
+
+html[data-theme="dark"] {
+  --panel-shadow: none;
+}

@@ -53,49 +53,6 @@
 }
 
 /* Journal value badges use semantic colors independently of the earnings tier. */
-html[data-theme="light"] #daysListContainer {
-  --wt-mini-bg: #cfd7e1;
-  --wt-mini-border: #afbcca;
-  --wt-mini-text: #303e50;
-  --wt-interval-edge: #6e9fcf;
-  --wt-interval-ink: #224967;
-  --wt-hours-edge: #5fa8a9;
-  --wt-hours-ink: #154e54;
-  --wt-orders-edge: #cb829d;
-  --wt-orders-ink: #732440;
-  --wt-shifts-edge: #c49455;
-  --wt-shifts-ink: #633b0a;
-  --wt-count-edge: #a089c7;
-  --wt-count-ink: #523773;
-  --wt-weekday-bg: #d5dce7;
-  --wt-weekday-edge: #99a9be;
-  --wt-weekday-ink: #334357;
-}
-
-html[data-theme="dark"] #daysListContainer {
-  --wt-mini-bg: #252a33;
-  --wt-mini-border: #414853;
-  --wt-mini-text: #d5dae2;
-  --wt-interval-bg: #1d3952;
-  --wt-interval-edge: #4c7da2;
-  --wt-interval-ink: #c6e6ff;
-  --wt-hours-bg: #183d43;
-  --wt-hours-edge: #42808a;
-  --wt-hours-ink: #ace9ea;
-  --wt-orders-bg: #482536;
-  --wt-orders-edge: #a35979;
-  --wt-orders-ink: #ffc8dd;
-  --wt-shifts-bg: #48331f;
-  --wt-shifts-edge: #976e40;
-  --wt-shifts-ink: #ffdbac;
-  --wt-count-bg: #3b2b4c;
-  --wt-count-edge: #816298;
-  --wt-count-ink: #e7ccff;
-  --wt-weekday-bg: #2e3847;
-  --wt-weekday-edge: #66758e;
-  --wt-weekday-ink: #dee5ef;
-}
-
 #daysListContainer :is(.day-badge, .entry-chip, .wt-card-time-value, .wt-subentry-heading) {
   font: 650 12px/1.2 var(--wt-ui-font);
   font-variant-numeric: tabular-nums;
@@ -150,31 +107,31 @@ html[data-theme="dark"] #daysListContainer {
 }
 
 #daysListContainer .wt-card-time-value {
-  background: var(--wt-interval-bg, #fff);
+  background: var(--wt-interval-bg);
   border-color: var(--wt-interval-edge);
   color: var(--wt-interval-ink);
 }
 
 #daysListContainer .entry-chip.hours {
-  background: var(--wt-hours-bg, #fff);
+  background: var(--wt-hours-bg);
   border-color: var(--wt-hours-edge);
   color: var(--wt-hours-ink);
 }
 
 #daysListContainer .entry-chip.orders {
-  background: var(--wt-orders-bg, #fff);
+  background: var(--wt-orders-bg);
   border-color: var(--wt-orders-edge);
   color: var(--wt-orders-ink);
 }
 
 #daysListContainer .entry-chip.order-shifts {
-  background: var(--wt-shifts-bg, #fff);
+  background: var(--wt-shifts-bg);
   border-color: var(--wt-shifts-edge);
   color: var(--wt-shifts-ink);
 }
 
 #daysListContainer .entry-chip.wt-group-count {
-  background: var(--wt-count-bg, #fff);
+  background: var(--wt-count-bg);
   border-color: var(--wt-count-edge);
   color: var(--wt-count-ink);
 }
@@ -197,9 +154,9 @@ html[data-theme="dark"] #daysListContainer {
 }
 
 #daysListContainer .wt-day-off-label {
-  background: var(--wt-off-label-bg, #54252e);
-  border-color: var(--wt-off-label-border, #9b4051);
-  color: var(--wt-off-label-text, #ff7184);
+  background: var(--wt-off-label-bg);
+  border-color: var(--wt-off-label-border);
+  color: var(--wt-off-label-text);
 }
 
 .wt-day-off .entry-summary-metrics {
@@ -213,7 +170,7 @@ html[data-theme="dark"] #daysListContainer {
   justify-content: center;
   align-items: center;
   min-height: 26px;
-  border-radius: 9px;
+  border-radius: var(--wt-chip-radius);
 }
 
 /* Period totals and individual entries use a more compact layout. */
@@ -230,7 +187,7 @@ html[data-theme="dark"] #daysListContainer {
 #viewPeriods .day-badge {
   font-size: 10px;
   font-weight: 700;
-  border-radius: 7px;
+  border-radius: var(--wt-badge-radius);
   background: var(--bg);
   color: var(--text-sec);
 }
@@ -242,11 +199,11 @@ html[data-theme="dark"] #daysListContainer {
 
 #viewPeriods :is(.wt-card-time-value, .entry-chip) {
   padding: 5px 8px;
-  border-radius: 9px;
+  border-radius: var(--wt-chip-radius);
   font-size: 10.5px;
   font-weight: 650;
   line-height: 1.35;
-  background: var(--primary-light);
+  background: var(--wt-period-chip-bg);
   color: var(--primary);
 }
 
@@ -256,16 +213,12 @@ html[data-theme="dark"] #daysListContainer {
 }
 
 #viewPeriods .orders {
-  background: var(--success-light);
+  background: var(--wt-period-order-bg);
   color: var(--success);
 }
 
-html[data-theme="light"] #viewPeriods :is(.entry-chip, .wt-card-time-value) {
-  background: #fff;
-}
-
-html[data-theme="light"] #viewPeriods .wt-period-entry-off .wt-day-off-label {
-  color: #be2536;
+#viewPeriods .wt-period-entry-off .wt-day-off-label {
+  color: var(--wt-period-off-text);
 }
 
 /* Journal presses animate the card as a unit. Period values spring separately. */

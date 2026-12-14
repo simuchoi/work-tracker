@@ -88,11 +88,11 @@
   overflow: hidden;
   background: var(--wt-solid-tier, var(--wt-rarity-field));
   border: 1px solid var(--wt-entry-outline, var(--border));
-  border-radius: 15px;
+  border-radius: var(--wt-period-entry-radius);
 }
 
 .wt-period-entry-head {
-  border-radius: 14px;
+  border-radius: var(--wt-period-head-radius);
   gap: 10px;
   align-items: center;
   justify-content: space-between;
@@ -130,7 +130,7 @@
 
 .wt-period-summary {
   padding: 12px 11px;
-  border-radius: 18px;
+  border-radius: var(--wt-period-summary-radius);
   touch-action: pan-y pinch-zoom;
 }
 
@@ -142,14 +142,9 @@
   gap: 7px;
 }
 
-html[data-theme="light"] #viewPeriods .wt-period-entry-off {
-  --wt-solid-tier: #f6ccd5;
-  --wt-entry-outline: #d84e62;
-}
-
-html[data-theme="dark"] #viewPeriods .wt-period-entry-off {
-  --wt-solid-tier: #49252c;
-  --wt-entry-outline: #e77a8b;
+#viewPeriods .wt-period-entry-off {
+  --wt-solid-tier: var(--wt-off-surface);
+  --wt-entry-outline: var(--wt-off-period-edge);
 }
 
 @media (prefers-reduced-motion: no-preference) {

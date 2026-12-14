@@ -20,10 +20,6 @@
 }
 
 #daysListContainer {
-  --wt-history-card-inner-r: 21px;
-  --wt-history-subcard-inner-r: 17px;
-  --wt-history-caret-r: 12px;
-  --wt-history-chip-r: 12px;
   overflow-anchor: none;
   gap: var(--wt-field-spacing) 12px;
 }
@@ -49,16 +45,9 @@
 
 .wt-day-off,
 .wt-day-group-off {
-  --wt-control-border: #ff5b70;
-  --wt-edge-hue: #ed7184;
-  --wt-solid-tier: #f6ccd5;
-  --wt-dayoff-mix: 54%;
-}
-
-html[data-theme="dark"] :is(.wt-day-off, .wt-day-group-off) {
-  --wt-edge-hue: #e78c9a;
-  --wt-solid-tier: #49252c;
-  --wt-dayoff-mix: 33%;
+  --wt-control-border: var(--wt-off-control-edge);
+  --wt-edge-hue: var(--wt-off-edge);
+  --wt-solid-tier: var(--wt-off-surface);
 }
 
 /* Shared journal and period headers. The moving face clips the press overlay. */
@@ -79,16 +68,16 @@ html[data-theme="dark"] :is(.wt-day-off, .wt-day-group-off) {
 
 @media (hover:hover) {
   .entry-summary:hover {
-    filter: brightness(1.055);
+    filter: var(--wt-hover-filter);
   }
 }
 
-html[data-theme="light"] #daysListContainer .entry-summary {
-  color: #202631;
+#daysListContainer .entry-summary {
+  color: var(--wt-history-text);
 }
 
-html[data-theme="light"] #daysListContainer .entry-summary-note {
-  color: #596271;
+#daysListContainer .entry-summary-note {
+  color: var(--wt-history-note);
 }
 
 .entry-summary-main {
@@ -157,13 +146,13 @@ html[data-theme="light"] #daysListContainer .entry-summary-note {
   position: absolute;
   inset: 0 0 auto;
   height: 1px;
-  background: var(--wt-rarity-border, var(--wt-control-border, var(--border)));
+  background: var(--wt-control-border, var(--border));
   pointer-events: none;
   z-index: 1;
 }
 
 .wt-day-group-inner {
-  --inner-radius: calc(var(--wt-history-card-inner-r) - 1px);
+  --inner-radius: calc(var(--wt-history-card-inner-r) - var(--wt-stroke-width));
   border-radius: 0 0 var(--inner-radius) var(--inner-radius);
   align-items: stretch;
   gap: var(--wt-field-spacing);
@@ -178,8 +167,8 @@ html[data-theme="light"] #daysListContainer .entry-summary-note {
 .wt-entry-time-error {
   padding: 9px 11px;
   margin: 0 0 9px;
-  border-radius: 11px;
-  border: 1px solid color-mix(in srgb,var(--danger) 42%,transparent);
+  border-radius: var(--wt-error-radius);
+  border: 1px solid var(--wt-error-border);
   background: var(--danger-light);
   color: var(--danger);
   font-size: 12px;

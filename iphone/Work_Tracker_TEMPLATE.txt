@@ -21,96 +21,389 @@
 <!-- Полностью автономная версия: манифест и service worker не требуются для просмотра файла. -->
 <link rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMAAAADACAIAAADdvvtQAAAEDElEQVR42u3dwVXbQBSGUZgj6CEdUgOs6YEO6QEWZJFNcnIwkixrZv53vzUxWLp+M45l+355/rqT9tYcAgEkgASQAJIAEkACSABJAAkgASSAJIAEkAASQBJAAkgACSABJAEkgASQAJJWtYz/J36+lj5DDy9D/3n3Y743vjiaiTCNBYib6SSNAgidSRn1B4TO1IwaPbPX9xh2m0DoZIyiRo9RNBkgepKObaOHoWkA0ZN3nBs9DE0AiJ5UQ40ehuZ7Gq+YWsCDQB2Pf6OHIUuYEpcw46fCEDKBNCQg46fIEDKBBJDCAFm/6qxiJpAAEkACyAao4jbIBBJAAkgAqWKLQ/B3j0/vP/7Mx9svBwqgbWi++3mYFnSuv4XKjBZ0jrq1mowWdDACqDOdyowaPQG/zgQKPJdFRlGjxygygY48eZdnxo7bfHx6D55DCz1r3Pz/Y5tuP9jQUlzP7vO6VVKqoUbPla2/kcj9UNH/iT52GPy5tTpP3ZMBHfJy+nc3cvkffrz9+vG35y1kjZ6TB1vYoKp1QdkJj/5qr4XlAPrxkX3aqd29RAJETzlDJZawLstKkbUsAdDlR3PHE3n4qyIAyQSyeFnIkgBNvRAErGLJE2iQR3/2ELIHUmFAAUvA7HchdgINtXAEr2KWMAEkgGpugALuSOYEGnDPkboNsoQJIAFkszJpPqFsm5Irr4rP2wkBtEfYbgf73u9hCQs0ZDkDCCOAMAJotPZtR8oaaqlToYuhC783VdjEgLq/SfmoFW3q5/aexq89r1s/UequxlvD7IE2eNoKosL+OhbQjc4cRlGAeq0ROxhFboAsYaMwAqjQKhY2QqoDGuH87R5FAfh8Ur0VDSAbI4But4p1eQq9hlGGsxITqIuhIi+vhgAa7TMJR/vMRoBmMlRHT7lN9AmGql0YFAWo+wfFd/+ofIAmNlRQz13x740/6nS6JrrcEDrwxJ/89WQm0EmG1n+R4L6zW+q61YpL2HpDmyTd4ot8AQoxdKMNjY/5LbEfSv0DTKBjTuH5T5R8W49RRI8JdPooqnZNWbn/SLwdo5oXR5f+3vijGFW+rr70W5uvZ+RtPd4b/w+Cmi+IAmQf42m8ABJAEkACSAAJIOl8QA8vjuq4HX52TCABJIAEkG1QuQ2QCSSAFAnIKlZh/TKBNDAgQyh+/JhAGhuQIZQ9fs6YQAwF67GEaQZAhlDq+DlvAjEUqefUJYyhPD1n74EYyjvOLfi+0RMIiKGwY9uK3E96btT98vzV8T5/vjrvcz8gW9l7Tk/CBDKKZn/4jQIIo0kn91iASJpuxR8UEEyzbBMnAKSRczmHABJAAkgASQAJIAEkgCSABJAAEkASQAJIAAkgCSABJIAEkACSABJAAkiF+g0E8qnuqMHXBQAAAABJRU5ErkJggg==">
 <link rel="icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMAAAADACAIAAADdvvtQAAAEDElEQVR42u3dwVXbQBSGUZgj6CEdUgOs6YEO6QEWZJFNcnIwkixrZv53vzUxWLp+M45l+355/rqT9tYcAgEkgASQAJIAEkACSABJAAkgASSAJIAEkAASQBJAAkgACSABJAEkgASQAJJWtYz/J36+lj5DDy9D/3n3Y743vjiaiTCNBYib6SSNAgidSRn1B4TO1IwaPbPX9xh2m0DoZIyiRo9RNBkgepKObaOHoWkA0ZN3nBs9DE0AiJ5UQ40ehuZ7Gq+YWsCDQB2Pf6OHIUuYEpcw46fCEDKBNCQg46fIEDKBBJDCAFm/6qxiJpAAEkACyAao4jbIBBJAAkgAqWKLQ/B3j0/vP/7Mx9svBwqgbWi++3mYFnSuv4XKjBZ0jrq1mowWdDACqDOdyowaPQG/zgQKPJdFRlGjxygygY48eZdnxo7bfHx6D55DCz1r3Pz/Y5tuP9jQUlzP7vO6VVKqoUbPla2/kcj9UNH/iT52GPy5tTpP3ZMBHfJy+nc3cvkffrz9+vG35y1kjZ6TB1vYoKp1QdkJj/5qr4XlAPrxkX3aqd29RAJETzlDJZawLstKkbUsAdDlR3PHE3n4qyIAyQSyeFnIkgBNvRAErGLJE2iQR3/2ELIHUmFAAUvA7HchdgINtXAEr2KWMAEkgGpugALuSOYEGnDPkboNsoQJIAFkszJpPqFsm5Irr4rP2wkBtEfYbgf73u9hCQs0ZDkDCCOAMAJotPZtR8oaaqlToYuhC783VdjEgLq/SfmoFW3q5/aexq89r1s/UequxlvD7IE2eNoKosL+OhbQjc4cRlGAeq0ROxhFboAsYaMwAqjQKhY2QqoDGuH87R5FAfh8Ur0VDSAbI4But4p1eQq9hlGGsxITqIuhIi+vhgAa7TMJR/vMRoBmMlRHT7lN9AmGql0YFAWo+wfFd/+ofIAmNlRQz13x740/6nS6JrrcEDrwxJ/89WQm0EmG1n+R4L6zW+q61YpL2HpDmyTd4ot8AQoxdKMNjY/5LbEfSv0DTKBjTuH5T5R8W49RRI8JdPooqnZNWbn/SLwdo5oXR5f+3vijGFW+rr70W5uvZ+RtPd4b/w+Cmi+IAmQf42m8ABJAEkACSAAJIOl8QA8vjuq4HX52TCABJIAEkG1QuQ2QCSSAFAnIKlZh/TKBNDAgQyh+/JhAGhuQIZQ9fs6YQAwF67GEaQZAhlDq+DlvAjEUqefUJYyhPD1n74EYyjvOLfi+0RMIiKGwY9uK3E96btT98vzV8T5/vjrvcz8gW9l7Tk/CBDKKZn/4jQIIo0kn91iASJpuxR8UEEyzbBMnAKSRczmHABJAAkgASQAJIAEkgCSABJAAEkASQAJIAAkgCSABJIAEkACSABJAAkiF+g0E8qnuqMHXBQAAAABJRU5ErkJggg==" type="image/png">
-<style>/* Shared geometry and theme defaults. Component overrides follow in source order. */
-
+<style>/* Shared between light and dark unless overridden by a theme. */
 :root {
-  --warning: #985000;
-  --warning-light: #ffdfad;
-  --safe-bottom: env(safe-area-inset-bottom, 16px);
+  --wt-action-bg: #365fbd;
+  --wt-on-action: #fff;
+  --wt-delete-bg: #d72e45;
+  --wt-delete-ready-bg: #bf2630;
+  --wt-switch-thumb: #fff;
+  --wt-banner-button: rgba(0,0,0,.07);
+  --wt-tier-dot-border: rgba(0,0,0,.1);
+
+  /* Earnings tiers and days off */
+  --wt-tier-gray-edge: #a4a8b0;
+  --wt-tier-green-edge: #35e65a;
+  --wt-tier-blue-edge: #28a9ff;
+  --wt-tier-purple-edge: #bb65ff;
+  --wt-tier-orange-edge: #ff9c24;
+  --wt-tier-mythic-edge: #ffe12d;
+  --wt-off-date-edge: #dc526a;
+  --wt-off-control-edge: #ff5b70;
+
+  /* Sheets and notifications */
+  --wt-scrim: rgba(10,14,23,.38);
+  --wt-undo-bg: #252a33;
+  --wt-undo-action: #9bb9ff;
+  --wt-message-text: #fff;
+  --wt-notice-bg: #202a2b;
+  --wt-notice-warning: #674213;
+  --wt-notice-success: #193d2a;
+
+  /* Derived colors follow the active palette. */
+  --wt-checked-field: color-mix(in srgb, var(--card) 94%, var(--success-light) 6%);
+  --wt-dock-border: color-mix(in srgb, var(--border) 92%, transparent);
+  --wt-error-border: color-mix(in srgb, var(--danger) 42%, transparent);
+  --wt-focus-halo: color-mix(in srgb, var(--primary) 13%, transparent);
+
+  /* Shadow colors. Geometry lives in appearance/shadows.css. */
+  --wt-panel-shade: rgba(20,28,48,.025);
+  --wt-period-shade: rgba(19,29,54,.025);
+  --wt-dock-shade: rgba(15,25,45,.025);
+  --wt-pending-shade: rgba(170,45,68,.1);
+  --wt-saved-shade: rgba(28,127,87,.1);
+  --wt-add-shade: rgba(33,69,150,.20);
+  --wt-confirmed-shade: rgba(32,132,89,.16);
+  --wt-error-shade: rgba(183,54,76,.18);
+  --wt-caret-shade: rgba(118,160,255,.15);
+  --wt-thumb-shade: rgba(0,0,0,.18);
+  --wt-thumb-checked-shade: rgba(0,0,0,.2);
+  --wt-thumb-active-shade: rgba(0,0,0,.22);
+  --wt-sheet-shade: rgba(0,0,0,.1);
+  --wt-undo-shade: rgba(0,0,0,.17);
+  --wt-notice-shade: rgba(0,0,0,.22);
+}
+</style>
+<style>:root {
   color-scheme: light;
   --bg: #edf0f4;
   --card: #ffffff;
+  --text: #192333;
+  --text-sec: #505c6d;
+  --border: #c9d1dc;
   --primary: #135bc9;
   --primary-light: #dceaff;
-  --text: #192333;
-  --border: #c9d1dc;
   --success: #067747;
   --success-light: #ceefdc;
   --danger: #bb2946;
   --danger-light: #ffdce3;
-  --wt-field-h: 48px;
-  --wt-row-gap: 12px;
-  --wt-label-w: 72px;
-  --wt-button-w: 42px;
-  --wt-control-gap: 8px;
-  --wt-pressed-tint: rgba(50,103,235,.12);
-  --wt-action-blue: #365fbd;
-  --wt-action-green: #22855e;
-  --wt-delete-bg: #d72e45;
-  --wt-delete-ready-bg: #bf2630;
-  --wt-save-red: #c33d52;
+  --warning: #985000;
+  --warning-light: #ffdfad;
+
+  /* Controls and navigation */
+  --wt-input-bg: var(--card);
+  --wt-field-face: #dfe5ec;
+  --wt-paired-bg: var(--card);
+  --wt-tab-active: #d8dee5;
+  --wt-dock-bg: var(--card);
+  --wt-pressed-tint: rgba(44,48,54,.11);
+  --wt-neutral-button-active: #d5dbe1;
+  --wt-action-confirmed: #22855e;
+  --wt-save-pending: #c33d52;
+  --wt-field-focus: #3874bc;
+  --wt-field-focus-glow: color-mix(in srgb,var(--wt-field-focus) 22%,transparent);
+  --wt-selection-bg: #cbd1d8;
+  --wt-today-ink: #101820;
+
+  /* History and reports */
+  --wt-history-press: var(--wt-pressed-tint);
+  --wt-history-text: #202631;
+  --wt-history-note: #596271;
+  --wt-period-chip-bg: var(--wt-input-bg);
+  --wt-period-order-bg: var(--wt-input-bg);
+  --wt-period-off-text: #be2536;
+  --wt-editor-step-active: var(--wt-input-bg);
+  --wt-editor-today-bg: var(--wt-input-bg);
+
+  /* Days off */
+  --wt-off-surface: #f6ccd5;
+  --wt-off-edge: #ed7184;
+  --wt-off-period-edge: #d84e62;
+  --wt-dayoff-mix: 54%;
+  --wt-off-label-bg: #ffc1ce;
+  --wt-off-label-border: #db8d9e;
+  --wt-off-label-text: #92243c;
+
+  /* Earnings tiers */
+  --wt-rarity-card: #e7eaee;
+  --wt-rarity-field: #dfe4eb;
+  --wt-rarity-control: #d9dfe7;
+  --wt-tier-gray-surface: #dce2e9;
+  --wt-tier-green-surface: #bfe9cf;
+  --wt-tier-blue-surface: #c2e1ff;
+  --wt-tier-purple-surface: #dfceff;
+  --wt-tier-orange-surface: #ffd5a6;
+  --wt-tier-mythic-surface: #ffe89b;
+
+  /* Journal badges */
+  --wt-mini-bg: #cfd7e1;
+  --wt-mini-border: #afbcca;
+  --wt-mini-text: #303e50;
+  --wt-interval-bg: var(--wt-input-bg);
+  --wt-interval-edge: #6e9fcf;
+  --wt-interval-ink: #224967;
+  --wt-hours-bg: var(--wt-input-bg);
+  --wt-hours-edge: #5fa8a9;
+  --wt-hours-ink: #154e54;
+  --wt-orders-bg: var(--wt-input-bg);
+  --wt-orders-edge: #cb829d;
+  --wt-orders-ink: #732440;
+  --wt-shifts-bg: var(--wt-input-bg);
+  --wt-shifts-edge: #c49455;
+  --wt-shifts-ink: #633b0a;
+  --wt-count-bg: var(--wt-input-bg);
+  --wt-count-edge: #a089c7;
+  --wt-count-ink: #523773;
+  --wt-weekday-bg: #d5dce7;
+  --wt-weekday-edge: #99a9be;
+  --wt-weekday-ink: #334357;
+}
+</style>
+<style>html[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #101216;
+  --card: #1c2027;
+  --text: #f2f4f8;
+  --text-sec: #aab1bd;
+  --border: #303640;
+  --primary: #76a0ff;
+  --primary-light: #222e47;
+  --success: #53d09a;
+  --success-light: #17372a;
+  --danger: #ff6c7d;
+  --danger-light: #41242c;
+  --warning: #ff9f0a;
+  --warning-light: #33230a;
+
+  /* Controls and navigation */
+  --wt-input-bg: var(--bg);
+  --wt-field-face: var(--bg);
+  --wt-paired-bg: transparent;
+  --wt-tab-active: var(--card);
+  --wt-dock-bg: rgba(25,28,34,.93);
+  --wt-pressed-tint: rgba(118,160,255,.17);
+  --wt-neutral-button-active: color-mix(in srgb, var(--bg) 85%, var(--text) 15%);
+  --wt-action-confirmed: #258963;
+  --wt-save-pending: #b83b53;
+  --wt-field-focus: #78b8f4;
+  --wt-field-focus-glow: color-mix(in srgb,var(--wt-field-focus) 24%,transparent);
+
+  /* History and reports */
+  --wt-history-press: rgba(255,255,255,.33);
+  --wt-history-text: var(--text);
+  --wt-history-note: var(--text-sec);
+  --wt-period-chip-bg: var(--primary-light);
+  --wt-period-order-bg: var(--success-light);
+  --wt-period-off-text: var(--primary);
+  --wt-editor-step-active: var(--wt-neutral-button-active);
+  --wt-editor-today-bg: var(--wt-rarity-card);
+
+  /* Days off */
+  --wt-off-surface: #49252c;
+  --wt-off-edge: #e78c9a;
+  --wt-off-period-edge: #e77a8b;
+  --wt-dayoff-mix: 33%;
+  --wt-off-label-bg: #54252e;
+  --wt-off-label-border: #9b4051;
+  --wt-off-label-text: #ff7184;
+
+  /* Earnings tiers */
+  --wt-rarity-card: #242a33;
+  --wt-rarity-field: #303640;
+  --wt-rarity-control: #303742;
+  --wt-tier-gray-surface: #303640;
+  --wt-tier-green-surface: #17402b;
+  --wt-tier-blue-surface: #173c55;
+  --wt-tier-purple-surface: #3d2857;
+  --wt-tier-orange-surface: #533516;
+  --wt-tier-mythic-surface: #56491b;
+
+  /* Journal badges */
+  --wt-mini-bg: #252a33;
+  --wt-mini-border: #414853;
+  --wt-mini-text: #d5dae2;
+  --wt-interval-bg: #1d3952;
+  --wt-interval-edge: #4c7da2;
+  --wt-interval-ink: #c6e6ff;
+  --wt-hours-bg: #183d43;
+  --wt-hours-edge: #42808a;
+  --wt-hours-ink: #ace9ea;
+  --wt-orders-bg: #482536;
+  --wt-orders-edge: #a35979;
+  --wt-orders-ink: #ffc8dd;
+  --wt-shifts-bg: #48331f;
+  --wt-shifts-edge: #976e40;
+  --wt-shifts-ink: #ffdbac;
+  --wt-count-bg: #3b2b4c;
+  --wt-count-edge: #816298;
+  --wt-count-ink: #e7ccff;
+  --wt-weekday-bg: #2e3847;
+  --wt-weekday-edge: #66758e;
+  --wt-weekday-ink: #dee5ef;
+}
+</style>
+
+<style>:root {
   --wt-ui-font: "SFMono-Regular","SF Mono",Menlo,Monaco,"DejaVu Sans Mono",Consolas,"Liberation Mono",monospace;
+  --wt-body-font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", Roboto, Helvetica, Arial, sans-serif;
+  --wt-metric-font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", Roboto, Helvetica, Arial, sans-serif;
+}
+</style>
+<style>:root {
+  --radius: 20px;
+  --wt-control-radius: 12px;
+  --wt-stroke-width: 1px;
+  --wt-card-border: var(--wt-stroke-width) solid var(--border);
+  --wt-top-inner-radius: calc(var(--radius) - var(--wt-stroke-width));
+  --wt-empty-radius: 16px;
+  --wt-error-radius: 11px;
+
+  /* Buttons, tabs and fields */
+  --wt-action-radius: 14px;
+  --wt-step-radius: 14px;
+  --wt-compact-step-radius: 13px;
+  --wt-nav-radius: 13px;
+  --wt-tabs-radius: 14px;
+  --wt-tab-radius: 10px;
+  --wt-row-radius: 14px;
+  --wt-settings-action-radius: 13px;
+  --wt-small-action-radius: 11px;
+  --wt-help-radius: 18px;
+
+  /* Header, notifications and sheets */
+  --wt-version-radius: 6px;
+  --wt-banner-radius: 10px;
+  --wt-banner-button-radius: 8px;
+  --wt-undo-radius: 14px;
+  --wt-trash-item-radius: 15px;
+  --wt-sheet-radius: 24px;
+  --wt-trash-radius: 22px;
+  --wt-notice-radius: 13px;
+
+  /* History and reports */
+  --wt-badge-radius: 7px;
+  --wt-editor-date-radius: 19px 19px 16px 16px;
+  --wt-period-caret-radius: 10px;
+  --wt-period-entry-radius: 15px;
+  --wt-period-head-radius: calc(var(--wt-period-entry-radius) - var(--wt-stroke-width));
+  --wt-period-summary-radius: 18px;
+  --wt-chip-radius: 9px;
+}
+
+#daysListContainer {
+  --wt-history-card-inner-r: 21px;
+  --wt-history-subcard-inner-r: 17px;
+  --wt-history-caret-r: var(--wt-control-radius);
+  --wt-history-chip-r: var(--wt-control-radius);
+}
+</style>
+<style>:root {
+  /* Panels and overlays */
+  --panel-shadow: 0 2px 8px var(--wt-panel-shade);
+  --wt-period-shadow: 0 2px 14px var(--wt-period-shade);
+  --wt-trash-shadow: 0 2px 12px var(--wt-period-shade);
+  --wt-dock-shadow: 0 -2px 12px var(--wt-dock-shade);
+  --wt-sheet-shadow: 0 -8px 36px var(--wt-sheet-shade);
+  --wt-undo-shadow: 0 10px 25px var(--wt-undo-shade);
+  --wt-notice-shadow: 0 6px 22px var(--wt-notice-shade);
+
+  /* Actions */
+  --wt-hover-filter: brightness(1.055);
+  --wt-add-hover-filter: brightness(1.02);
+  --wt-pending-shadow: 0 3px 10px var(--wt-pending-shade);
+  --wt-saved-shadow: 0 3px 10px var(--wt-saved-shade);
+  --wt-add-shadow: 0 6px 17px var(--wt-add-shade);
+  --wt-confirmed-shadow: 0 6px 17px var(--wt-confirmed-shade);
+  --wt-error-shadow: 0 7px 18px var(--wt-error-shade);
+  --wt-caret-shadow: 0 2px 10px var(--wt-caret-shade);
+
+  /* Switches and focus */
+  --wt-thumb-shadow: 0 1px 3px var(--wt-thumb-shade);
+  --wt-thumb-checked-shadow: 0 2px 6px var(--wt-thumb-checked-shade);
+  --wt-thumb-active-shadow: 0 1px 9px var(--wt-thumb-active-shade);
+  --wt-focus-shadow: 0 0 0 3px var(--wt-focus-halo);
+  --wt-settings-focus-shadow: 0 0 0 2px var(--wt-field-focus-glow);
+}
+
+html[data-theme="dark"] {
+  --panel-shadow: none;
+}
+</style>
+<style>:root {
   --wt-motion-fast: 120ms;
-  --wt-motion-slow: 340ms;
   --wt-spring: cubic-bezier(.22,1.16,.36,1);
   --wt-decel: cubic-bezier(.2,.8,.2,1);
   --wt-text-spring: var(--wt-spring);
   --wt-ease-out: var(--wt-decel);
   --wt-press-in: 70ms;
   --wt-press-out: 230ms;
-  --text-sec: #505c6d;
-  --radius: 20px;
-  --wt-control-radius: 12px;
-  --panel-shadow: 0 2px 8px rgba(20,28,48,.025);
-  --wt-neutral-button-active: color-mix(in srgb,var(--bg) 85%,var(--text) 15%);
-  --wt-period-shadow: 0 2px 14px rgba(19,29,54,.025);
-  --wt-field-focus: #3874bc;
-  --wt-field-focus-glow: color-mix(in srgb,var(--wt-field-focus) 22%,transparent);
-  --wt-stroke-width: 1px;
-  --wt-card-border: 1px solid var(--border);
-  --wt-rarity-card: #e7eaee;
-  --wt-rarity-field: #dfe4eb;
-  --wt-rarity-control: #d9dfe7;
+}
+
+@keyframes wt-ui-entry {
+  from {
+    opacity: 0;
+    translate: 0 6px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+@keyframes wt-ui-dim-in {
+  from {
+    background-color: transparent;
+  }
+  to {
+    background-color: var(--wt-scrim);
+  }
+}
+
+@keyframes wt-ui-dim-out {
+  from {
+    background-color: var(--wt-scrim);
+  }
+  to {
+    background-color: transparent;
+  }
+}
+
+@keyframes wt-ui-sheet-in {
+  from {
+    transform: translate3d(0,28px,0);
+    opacity: 0;
+  }
+  to {
+    transform: translate3d(0,0,0);
+    opacity: 1;
+  }
+}
+
+@keyframes wt-ui-sheet-out {
+  to {
+    transform: translate3d(0,32px,0);
+    opacity: 0;
+  }
+}
+
+@keyframes wt-ui-message-out {
+  to {
+    opacity: 0;
+    translate: 0 4px;
+  }
+}
+</style>
+
+<style>/* Shared dimensions and spacing */
+:root {
+  --safe-bottom: env(safe-area-inset-bottom, 16px);
+  --wt-field-h: 48px;
+  --wt-row-gap: 12px;
+  --wt-label-w: 72px;
+  --wt-button-w: 42px;
+  --wt-control-gap: 8px;
   --wt-field-spacing: 10px;
   --wt-nav-width: 53px;
-  --wt-top-inner-radius: calc(var(--radius) - var(--wt-stroke-width));
-  --wt-top-control-radius: calc(var(--wt-top-inner-radius) - var(--wt-field-spacing));
-}
-
-html[data-theme="light"] {
-  --wt-neutral-button-active: #d5dbe1;
-  --wt-off-label-bg: #ffc1ce;
-  --wt-off-label-text: #92243c;
-  --wt-off-label-border: #db8d9e;
-  --wt-field-face: #dfe5ec;
-  --wt-pressed-tint: rgba(44,48,54,.11);
-  --wt-history-press: var(--wt-pressed-tint);
-}
-
-html[data-theme="dark"] {
-  --warning: #ff9f0a;
-  --warning-light: #33230a;
-  color-scheme: dark;
-  --wt-pressed-tint: rgba(118,160,255,.17);
-  --bg: #101216;
-  --card: #1c2027;
-  --primary: #76a0ff;
-  --primary-light: #222e47;
-  --text: #f2f4f8;
-  --border: #303640;
-  --success: #53d09a;
-  --success-light: #17372a;
-  --danger: #ff6c7d;
-  --danger-light: #41242c;
-  --wt-action-green: #258963;
-  --wt-save-red: #b83b53;
-  --text-sec: #aab1bd;
-  --panel-shadow: none;
-  --wt-field-focus: #78b8f4;
-  --wt-field-focus-glow: color-mix(in srgb,var(--wt-field-focus) 24%,transparent);
-  --wt-rarity-card: #242a33;
-  --wt-rarity-field: #303640;
-  --wt-rarity-control: #303742;
 }
 
 @media (max-width:365px) {
@@ -139,7 +432,7 @@ html[data-theme="dark"] {
   margin: 0;
   padding: 0;
   -webkit-tap-highlight-color: transparent;
-  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", Roboto, Helvetica, Arial, sans-serif;
+  font-family: var(--wt-body-font);
 }
 
 /* Узкие экраны Safari: поля и подписи не расширяют карточки за границы экрана. */
@@ -198,7 +491,7 @@ option,
 
 html[data-theme="light"] ::selection {
   color: var(--text);
-  background: #cbd1d8;
+  background: var(--wt-selection-bg);
 }
 
 :focus-visible {
@@ -258,60 +551,6 @@ summary {
   }
 }
 </style>
-<style>@keyframes wt-ui-entry {
-  from {
-    opacity: 0;
-    translate: 0 6px;
-  }
-  to {
-    opacity: 1;
-    translate: 0 0;
-  }
-}
-
-@keyframes wt-ui-dim-in {
-  from {
-    background-color: transparent;
-  }
-  to {
-    background-color: rgba(10,14,23,.38);
-  }
-}
-
-@keyframes wt-ui-dim-out {
-  from {
-    background-color: rgba(10,14,23,.38);
-  }
-  to {
-    background-color: transparent;
-  }
-}
-
-@keyframes wt-ui-sheet-in {
-  from {
-    transform: translate3d(0,28px,0);
-    opacity: 0;
-  }
-  to {
-    transform: translate3d(0,0,0);
-    opacity: 1;
-  }
-}
-
-@keyframes wt-ui-sheet-out {
-  to {
-    transform: translate3d(0,32px,0);
-    opacity: 0;
-  }
-}
-
-@keyframes wt-ui-message-out {
-  to {
-    opacity: 0;
-    translate: 0 4px;
-  }
-}
-</style>
 
 <style>.wt-app-chrome {
   position: relative;
@@ -364,7 +603,7 @@ summary {
   padding: 3px 5px;
   color: var(--primary);
   background: var(--primary-light);
-  border-radius: 6px;
+  border-radius: var(--wt-version-radius);
   font-size: 9.5px;
   font-weight: 800;
   line-height: 1.2;
@@ -380,7 +619,7 @@ summary {
   max-width: 100%;
   height: 28px;
   padding: 3px 8px;
-  border-radius: 10px;
+  border-radius: var(--wt-banner-radius);
   text-align: center;
   font-size: 10.5px;
   font-weight: 650;
@@ -420,7 +659,7 @@ summary {
   align-items: center;
   gap: 10px;
   padding: 10px 12px;
-  border-radius: 10px;
+  border-radius: var(--wt-banner-radius);
   font-size: 13px;
   margin-bottom: 10px;
 }
@@ -441,12 +680,12 @@ summary {
 }
 
 .banner-btn {
-  background: rgba(0,0,0,.07);
+  background: var(--wt-banner-button);
   color: inherit;
   border: 1px solid currentColor;
   min-height: 34px;
   padding: 6px 10px;
-  border-radius: 8px;
+  border-radius: var(--wt-banner-button-radius);
   font-weight: 700;
   font-size: 12px;
   flex-shrink: 0;
@@ -497,12 +736,12 @@ summary {
   padding: var(--tab-inset);
   margin-bottom: var(--wt-field-spacing);
   border: var(--wt-card-border);
-  border-radius: 14px;
+  border-radius: var(--wt-tabs-radius);
   background: var(--bg);
 }
 
-html[data-theme="light"] :is(.wt-primary-tabs, .wt-period-tabs) {
-  --tab-indicator: #d8dee5;
+:is(.wt-primary-tabs, .wt-period-tabs) {
+  --tab-indicator: var(--wt-tab-active);
 }
 
 .segmented-control::before {
@@ -512,7 +751,7 @@ html[data-theme="light"] :is(.wt-primary-tabs, .wt-period-tabs) {
   pointer-events: none;
   inset: var(--tab-inset) auto var(--tab-inset) var(--tab-inset);
   width: calc((100% - 2 * var(--tab-inset) - (var(--tab-count) - 1) * var(--tab-gap)) / var(--tab-count));
-  border-radius: 10px;
+  border-radius: var(--wt-tab-radius);
   background: var(--tab-indicator);
   transform: translate3d(calc(var(--tab-index) * (100% + var(--tab-gap))), 0, 0);
 }
@@ -534,7 +773,7 @@ html[data-theme="light"] :is(.wt-primary-tabs, .wt-period-tabs) {
   height: var(--tab-height);
   padding: 0 2px;
   border: 0;
-  border-radius: 10px;
+  border-radius: var(--wt-tab-radius);
   background: transparent;
   color: var(--text-sec);
   font-size: clamp(10px, 2.75vw, 12px);
@@ -643,13 +882,9 @@ html.wt-screen-swiping #wt-section-track {
   display: flex;
   justify-content: center;
   padding: 10px 15px calc(10px + var(--safe-bottom));
-  border-top: 1px solid color-mix(in srgb, var(--border) 92%, transparent);
-  background: var(--card);
-  box-shadow: 0 -2px 12px rgba(15,25,45,.025);
-}
-
-html[data-theme="dark"] .bottom-dock {
-  background: rgba(25,28,34,.93);
+  border-top: 1px solid var(--wt-dock-border);
+  background: var(--wt-dock-bg);
+  box-shadow: var(--wt-dock-shadow);
 }
 
 .dock-inner {
@@ -667,14 +902,14 @@ html[data-theme="dark"] .bottom-dock {
   gap: 6px;
   height: 50px;
   border: 0;
-  border-radius: 14px;
+  border-radius: var(--wt-action-radius);
   font-size: 15px;
   font-weight: 650;
 }
 
 @media (hover:hover) {
   .dock-btn:hover {
-    filter: brightness(1.055);
+    filter: var(--wt-hover-filter);
   }
 }
 
@@ -684,17 +919,17 @@ html[data-theme="dark"] .bottom-dock {
 }
 
 .dock-btn-save {
-  color: #fff;
+  color: var(--wt-on-action);
 }
 
 .wt-save-needs {
-  background: var(--wt-save-red);
-  box-shadow: 0 3px 10px rgba(170,45,68,.1);
+  background: var(--wt-save-pending);
+  box-shadow: var(--wt-pending-shadow);
 }
 
 .wt-save-saved {
-  background: var(--wt-action-green);
-  box-shadow: 0 3px 10px rgba(28,127,87,.1);
+  background: var(--wt-action-confirmed);
+  box-shadow: var(--wt-saved-shadow);
 }
 
 .wt-save-label {
@@ -738,7 +973,7 @@ html[data-theme="dark"] .bottom-dock {
   padding: 30px 16px;
   line-height: 1.7;
   border: 1px dashed var(--border);
-  border-radius: 16px;
+  border-radius: var(--wt-empty-radius);
   font-size: 13px;
 }
 </style>
@@ -791,7 +1026,7 @@ input[type="text"]:focus,
 select:focus,
 textarea:focus {
   border-color: var(--wt-focus-border, var(--primary));
-  box-shadow: 0 0 0 3px color-mix(in srgb,var(--primary) 13%,transparent);
+  box-shadow: var(--wt-focus-shadow);
   transition: var(--wt-focus-transition, border-color .24s ease, box-shadow .28s ease);
 }
 
@@ -876,84 +1111,56 @@ button:not(.segment-btn):is(.wt-pressed, :active) > :is(.wt-press-label, .wt-sav
   }
 }
 </style>
-<style>:root {
-  --wt-tier-gray-edge: #a4a8b0;
-  --wt-tier-green-edge: #35e65a;
-  --wt-tier-blue-edge: #28a9ff;
-  --wt-tier-purple-edge: #bb65ff;
-  --wt-tier-orange-edge: #ff9c24;
-  --wt-tier-mythic-edge: #ffe12d;
-}
-
-/* Earnings tiers share their surface across the journal, history and periods. */
-html[data-theme="light"] {
-  --wt-tier-gray-surface: #dce2e9;
-  --wt-tier-green-surface: #bfe9cf;
-  --wt-tier-blue-surface: #c2e1ff;
-  --wt-tier-purple-surface: #dfceff;
-  --wt-tier-orange-surface: #ffd5a6;
-  --wt-tier-mythic-surface: #ffe89b;
-}
-
-html[data-theme="dark"] {
-  --wt-tier-gray-surface: #303640;
-  --wt-tier-green-surface: #17402b;
-  --wt-tier-blue-surface: #173c55;
-  --wt-tier-purple-surface: #3d2857;
-  --wt-tier-orange-surface: #533516;
-  --wt-tier-mythic-surface: #56491b;
-}
-
-html[data-theme] #salarySummaryTile[data-dominant-tier="gray"],
-html[data-theme] #viewPeriods .wt-agg-swipe-card[data-dominant-tier="gray"],
-html[data-theme] #viewMain #daysListContainer .swipe-row:has(> .day-card.wt-earnings-gray),
-html[data-theme] #viewMain .new-entry-card .date-stepper.journal-nav[data-day-tier="gray"],
-html[data-theme] #viewPeriods .wt-period-entry-gray {
+<style>#salarySummaryTile[data-dominant-tier="gray"],
+#viewPeriods .wt-agg-swipe-card[data-dominant-tier="gray"],
+.swipe-row:has(> .day-card.wt-earnings-gray),
+.date-stepper[data-day-tier="gray"],
+#viewPeriods .wt-period-entry-gray {
   --wt-solid-tier: var(--wt-tier-gray-surface);
   --wt-tier-edge: var(--wt-tier-gray-edge);
 }
 
-html[data-theme] #salarySummaryTile[data-dominant-tier="green"],
-html[data-theme] #viewPeriods .wt-agg-swipe-card[data-dominant-tier="green"],
-html[data-theme] #viewMain #daysListContainer .swipe-row:has(> .day-card.wt-earnings-green),
-html[data-theme] #viewMain .new-entry-card .date-stepper.journal-nav[data-day-tier="green"],
-html[data-theme] #viewPeriods .wt-period-entry-green {
+#salarySummaryTile[data-dominant-tier="green"],
+#viewPeriods .wt-agg-swipe-card[data-dominant-tier="green"],
+.swipe-row:has(> .day-card.wt-earnings-green),
+.date-stepper[data-day-tier="green"],
+#viewPeriods .wt-period-entry-green {
   --wt-solid-tier: var(--wt-tier-green-surface);
   --wt-tier-edge: var(--wt-tier-green-edge);
 }
 
-html[data-theme] #salarySummaryTile[data-dominant-tier="blue"],
-html[data-theme] #viewPeriods .wt-agg-swipe-card[data-dominant-tier="blue"],
-html[data-theme] #viewMain #daysListContainer .swipe-row:has(> .day-card.wt-earnings-blue),
-html[data-theme] #viewMain .new-entry-card .date-stepper.journal-nav[data-day-tier="blue"],
-html[data-theme] #viewPeriods .wt-period-entry-blue {
+#salarySummaryTile[data-dominant-tier="blue"],
+#viewPeriods .wt-agg-swipe-card[data-dominant-tier="blue"],
+.swipe-row:has(> .day-card.wt-earnings-blue),
+.date-stepper[data-day-tier="blue"],
+#viewPeriods .wt-period-entry-blue {
   --wt-solid-tier: var(--wt-tier-blue-surface);
   --wt-tier-edge: var(--wt-tier-blue-edge);
 }
 
-html[data-theme] #salarySummaryTile[data-dominant-tier="purple"],
-html[data-theme] #viewPeriods .wt-agg-swipe-card[data-dominant-tier="purple"],
-html[data-theme] #viewMain #daysListContainer .swipe-row:has(> .day-card.wt-earnings-purple),
-html[data-theme] #viewMain .new-entry-card .date-stepper.journal-nav[data-day-tier="purple"],
-html[data-theme] #viewPeriods .wt-period-entry-purple {
+#salarySummaryTile[data-dominant-tier="purple"],
+#viewPeriods .wt-agg-swipe-card[data-dominant-tier="purple"],
+.swipe-row:has(> .day-card.wt-earnings-purple),
+.date-stepper[data-day-tier="purple"],
+#viewPeriods .wt-period-entry-purple {
   --wt-solid-tier: var(--wt-tier-purple-surface);
   --wt-tier-edge: var(--wt-tier-purple-edge);
 }
 
-html[data-theme] #salarySummaryTile[data-dominant-tier="orange"],
-html[data-theme] #viewPeriods .wt-agg-swipe-card[data-dominant-tier="orange"],
-html[data-theme] #viewMain #daysListContainer .swipe-row:has(> .day-card.wt-earnings-orange),
-html[data-theme] #viewMain .new-entry-card .date-stepper.journal-nav[data-day-tier="orange"],
-html[data-theme] #viewPeriods .wt-period-entry-orange {
+#salarySummaryTile[data-dominant-tier="orange"],
+#viewPeriods .wt-agg-swipe-card[data-dominant-tier="orange"],
+.swipe-row:has(> .day-card.wt-earnings-orange),
+.date-stepper[data-day-tier="orange"],
+#viewPeriods .wt-period-entry-orange {
   --wt-solid-tier: var(--wt-tier-orange-surface);
   --wt-tier-edge: var(--wt-tier-orange-edge);
 }
 
-html[data-theme] #salarySummaryTile[data-dominant-tier="mythic"],
-html[data-theme] #viewPeriods .wt-agg-swipe-card[data-dominant-tier="mythic"],
-html[data-theme] #viewMain #daysListContainer .swipe-row:has(> .day-card.wt-earnings-mythic),
-html[data-theme] #viewMain .new-entry-card .date-stepper.journal-nav[data-day-tier="mythic"],
-html[data-theme] #viewPeriods .wt-period-entry-mythic {
+#salarySummaryTile[data-dominant-tier="mythic"],
+#viewPeriods .wt-agg-swipe-card[data-dominant-tier="mythic"],
+.swipe-row:has(> .day-card.wt-earnings-mythic),
+.date-stepper[data-day-tier="mythic"],
+#viewPeriods .wt-period-entry-mythic {
   --wt-solid-tier: var(--wt-tier-mythic-surface);
   --wt-tier-edge: var(--wt-tier-mythic-edge);
 }
@@ -975,7 +1182,7 @@ html[data-theme] #viewPeriods .wt-period-entry-mythic {
 .wt-value-shell.wt-persistent {
   height: var(--wt-field-h);
   overflow: hidden;
-  border-radius: 14px;
+  border-radius: var(--wt-step-radius);
 }
 
 .wt-value-shell.wt-persistent>input {
@@ -1075,8 +1282,8 @@ html[data-theme] #viewPeriods .wt-period-entry-mythic {
   width: calc(var(--track-height) - 4px);
   aspect-ratio: 1;
   border-radius: 50%;
-  background: white;
-  box-shadow: var(--thumb-shadow, 0 1px 3px rgba(0,0,0,.18));
+  background: var(--wt-switch-thumb);
+  box-shadow: var(--thumb-shadow, var(--wt-thumb-shadow));
 }
 
 .ios-switch input:checked + .slider {
@@ -1089,11 +1296,11 @@ html[data-theme] #viewPeriods .wt-period-entry-mythic {
 
 /* Editors keep the resting shadow while toggling. */
 :is(.inline-toggle-row, .wt-settings-toggle-field) input:checked + .slider {
-  --thumb-shadow: 0 2px 6px rgba(0,0,0,.2);
+  --thumb-shadow: var(--wt-thumb-checked-shadow);
 }
 
 :is(.inline-toggle-row, .wt-settings-toggle-field) input:active + .slider {
-  --thumb-shadow: 0 1px 9px rgba(0,0,0,.22);
+  --thumb-shadow: var(--wt-thumb-active-shadow);
 }
 
 /* Settings draw the edge on the field. Journal labels draw it over the press tint. */
@@ -1126,7 +1333,7 @@ html[data-theme] #viewPeriods .wt-period-entry-mythic {
 }
 
 .wt-settings-toggle-field:has(input:checked) {
-  background: color-mix(in srgb, var(--card) 94%, var(--success-light) 6%);
+  background: var(--wt-checked-field);
 }
 
 .inline-toggle-row,
@@ -1327,12 +1534,12 @@ html[data-theme] #viewPeriods .wt-period-entry-mythic {
 }
 
 .new-entry-card {
-  --step-radius: 14px;
+  --step-radius: var(--wt-step-radius);
   --step-padding: 4px;
 }
 
 #orderShiftCountRow {
-  --step-radius: 13px;
+  --step-radius: var(--wt-compact-step-radius);
   --step-padding: 5px;
 }
 
@@ -1366,17 +1573,22 @@ html[data-theme] #viewPeriods .wt-period-entry-mythic {
   border-radius: var(--step-radius);
 }
 
+.entry-details :is(.counter-btn, .date-stepper-btn) {
+  background: var(--wt-input-bg);
+  --step-active: var(--wt-editor-step-active);
+}
+
 .entry-details .date-stepper-btn {
   font-weight: 550;
 }
 
 :is(.time-stepper-btn, .counter-btn, .date-stepper-btn):active {
-  background: var(--wt-neutral-button-active);
+  background: var(--step-active, var(--wt-neutral-button-active));
 }
 
 @media (hover:hover) {
   :is(.date-stepper-btn, .time-stepper-btn, .counter-btn):hover {
-    filter: brightness(1.055);
+    filter: var(--wt-hover-filter);
   }
 }
 
@@ -1407,7 +1619,7 @@ html[data-theme] #viewPeriods .wt-period-entry-mythic {
 }
 
 .entry-details .time-stepper input[type=time] {
-  border-radius: 13px;
+  border-radius: var(--wt-compact-step-radius);
 }
 
 #viewMain .time-stepper > .wt-value-shell {
@@ -1442,10 +1654,12 @@ html[data-theme] #viewPeriods .wt-period-entry-mythic {
   margin: 0;
 }
 
-html[data-theme="light"] :is(.time-stepper, .counter-wrap),
-html[data-theme="light"] :is(.time-stepper, .counter-wrap) input,
-html[data-theme="light"] .entry-details .counter-btn {
-  background: #fff;
+:is(.time-stepper, .counter-wrap) {
+  background: var(--wt-paired-bg);
+}
+
+:is(.time-stepper, .counter-wrap) input {
+  background: var(--wt-input-bg);
 }
 </style>
 
@@ -1497,7 +1711,7 @@ html[data-theme="light"] .entry-details .counter-btn {
   height: 27px;
   line-height: 27px;
   margin-top: 5px;
-  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", Roboto, Helvetica, Arial, sans-serif;
+  font-family: var(--wt-metric-font);
   font-size: clamp(20px, 6vw, 26px);
   font-weight: 750;
   letter-spacing: -.55px;
@@ -1588,7 +1802,7 @@ html[data-theme="light"] .entry-details .counter-btn {
   position: relative;
   min-width: 0;
   min-height: 0;
-  border-radius: 13px;
+  border-radius: var(--wt-nav-radius);
 }
 
 .journal-salary-value,
@@ -1830,12 +2044,8 @@ html[data-theme="light"] .entry-details .counter-btn {
 }
 
 .date-stepper[data-day-tier="off"] {
-  --wt-solid-tier: #f6ccd5;
-  --wt-tier-edge: #dc526a;
-}
-
-html[data-theme="dark"] .date-stepper[data-day-tier="off"] {
-  --wt-solid-tier: #49252c;
+  --wt-solid-tier: var(--wt-off-surface);
+  --wt-tier-edge: var(--wt-off-date-edge);
 }
 
 /* Animate the outer height and bottom margin together. Keep rows at full
@@ -1896,15 +2106,12 @@ html:has(#newNotes:focus) {
   --wt-focus-transition: border-color .2s ease, box-shadow .2s ease;
   height: var(--wt-field-h);
   padding: 0 var(--wt-note-text-padding);
+  background: var(--wt-input-bg);
   text-align: left;
   transition: var(--wt-focus-transition);
   /* Leave room for the keyboard and the dock in Mobile Safari. */
   scroll-margin-top: 22px;
   scroll-margin-bottom: calc(100px + env(safe-area-inset-bottom, 0px));
-}
-
-html[data-theme="light"] #newNotes {
-  background: var(--card);
 }
 
 #newNotes:focus {
@@ -1928,10 +2135,10 @@ html[data-theme="light"] #newNotes {
   width: 100%;
   height: 50px;
   border: none;
-  border-radius: 14px;
-  background: var(--wt-action-blue);
-  color: #fff;
-  box-shadow: 0 6px 17px rgba(33,69,150,.20);
+  border-radius: var(--wt-action-radius);
+  background: var(--wt-action-bg);
+  color: var(--wt-on-action);
+  box-shadow: var(--wt-add-shadow);
   font-size: 15px;
   font-weight: 650;
   letter-spacing: .1px;
@@ -1939,7 +2146,7 @@ html[data-theme="light"] #newNotes {
 }
 
 .btn-submit:hover {
-  filter: brightness(1.02);
+  filter: var(--wt-add-hover-filter);
 }
 
 .btn-submit:active {
@@ -1947,14 +2154,14 @@ html[data-theme="light"] #newNotes {
 }
 
 .btn-submit.wt-add-confirmed {
-  background: var(--wt-action-green);
-  box-shadow: 0 6px 17px rgba(32,132,89,.16);
+  background: var(--wt-action-confirmed);
+  box-shadow: var(--wt-confirmed-shadow);
 }
 
 .btn-submit.wt-add-error {
   --wt-button-transition: background-color .33s ease, box-shadow .33s ease;
   background: var(--danger);
-  box-shadow: 0 7px 18px rgba(183,54,76,.18);
+  box-shadow: var(--wt-error-shadow);
 }
 
 .wt-add-error > .wt-press-label {
@@ -2019,10 +2226,6 @@ html[data-theme="light"] #newNotes {
 }
 
 #daysListContainer {
-  --wt-history-card-inner-r: 21px;
-  --wt-history-subcard-inner-r: 17px;
-  --wt-history-caret-r: 12px;
-  --wt-history-chip-r: 12px;
   overflow-anchor: none;
   gap: var(--wt-field-spacing) 12px;
 }
@@ -2048,16 +2251,9 @@ html[data-theme="light"] #newNotes {
 
 .wt-day-off,
 .wt-day-group-off {
-  --wt-control-border: #ff5b70;
-  --wt-edge-hue: #ed7184;
-  --wt-solid-tier: #f6ccd5;
-  --wt-dayoff-mix: 54%;
-}
-
-html[data-theme="dark"] :is(.wt-day-off, .wt-day-group-off) {
-  --wt-edge-hue: #e78c9a;
-  --wt-solid-tier: #49252c;
-  --wt-dayoff-mix: 33%;
+  --wt-control-border: var(--wt-off-control-edge);
+  --wt-edge-hue: var(--wt-off-edge);
+  --wt-solid-tier: var(--wt-off-surface);
 }
 
 /* Shared journal and period headers. The moving face clips the press overlay. */
@@ -2078,16 +2274,16 @@ html[data-theme="dark"] :is(.wt-day-off, .wt-day-group-off) {
 
 @media (hover:hover) {
   .entry-summary:hover {
-    filter: brightness(1.055);
+    filter: var(--wt-hover-filter);
   }
 }
 
-html[data-theme="light"] #daysListContainer .entry-summary {
-  color: #202631;
+#daysListContainer .entry-summary {
+  color: var(--wt-history-text);
 }
 
-html[data-theme="light"] #daysListContainer .entry-summary-note {
-  color: #596271;
+#daysListContainer .entry-summary-note {
+  color: var(--wt-history-note);
 }
 
 .entry-summary-main {
@@ -2156,13 +2352,13 @@ html[data-theme="light"] #daysListContainer .entry-summary-note {
   position: absolute;
   inset: 0 0 auto;
   height: 1px;
-  background: var(--wt-rarity-border, var(--wt-control-border, var(--border)));
+  background: var(--wt-control-border, var(--border));
   pointer-events: none;
   z-index: 1;
 }
 
 .wt-day-group-inner {
-  --inner-radius: calc(var(--wt-history-card-inner-r) - 1px);
+  --inner-radius: calc(var(--wt-history-card-inner-r) - var(--wt-stroke-width));
   border-radius: 0 0 var(--inner-radius) var(--inner-radius);
   align-items: stretch;
   gap: var(--wt-field-spacing);
@@ -2177,8 +2373,8 @@ html[data-theme="light"] #daysListContainer .entry-summary-note {
 .wt-entry-time-error {
   padding: 9px 11px;
   margin: 0 0 9px;
-  border-radius: 11px;
-  border: 1px solid color-mix(in srgb,var(--danger) 42%,transparent);
+  border-radius: var(--wt-error-radius);
+  border: 1px solid var(--wt-error-border);
   background: var(--danger-light);
   color: var(--danger);
   font-size: 12px;
@@ -2241,7 +2437,7 @@ html[data-theme="light"] #daysListContainer .entry-summary-note {
   align-items: center;
   justify-content: flex-end;
   background: var(--wt-delete-bg);
-  color: #fff;
+  color: var(--wt-on-action);
   font-size: 13px;
   font-weight: 750;
   letter-spacing: 0;
@@ -2272,7 +2468,7 @@ html[data-theme="light"] #daysListContainer .entry-summary-note {
 
 /* Use the shared button overlay, clipped by the moving face at all four corners. */
 .wt-full-card-swipe > .day-card > .entry-summary::after {
-  background: var(--wt-history-press, rgba(255,255,255,.33));
+  background: var(--wt-history-press);
 }
 
 .wt-full-card-swipe.is-swiping > .day-card > .entry-summary::after {
@@ -2418,11 +2614,11 @@ html[data-theme="light"] #daysListContainer .entry-summary-note {
   overflow: hidden;
   background: var(--wt-solid-tier, var(--wt-rarity-field));
   border: 1px solid var(--wt-entry-outline, var(--border));
-  border-radius: 15px;
+  border-radius: var(--wt-period-entry-radius);
 }
 
 .wt-period-entry-head {
-  border-radius: 14px;
+  border-radius: var(--wt-period-head-radius);
   gap: 10px;
   align-items: center;
   justify-content: space-between;
@@ -2460,7 +2656,7 @@ html[data-theme="light"] #daysListContainer .entry-summary-note {
 
 .wt-period-summary {
   padding: 12px 11px;
-  border-radius: 18px;
+  border-radius: var(--wt-period-summary-radius);
   touch-action: pan-y pinch-zoom;
 }
 
@@ -2472,14 +2668,9 @@ html[data-theme="light"] #daysListContainer .entry-summary-note {
   gap: 7px;
 }
 
-html[data-theme="light"] #viewPeriods .wt-period-entry-off {
-  --wt-solid-tier: #f6ccd5;
-  --wt-entry-outline: #d84e62;
-}
-
-html[data-theme="dark"] #viewPeriods .wt-period-entry-off {
-  --wt-solid-tier: #49252c;
-  --wt-entry-outline: #e77a8b;
+#viewPeriods .wt-period-entry-off {
+  --wt-solid-tier: var(--wt-off-surface);
+  --wt-entry-outline: var(--wt-off-period-edge);
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -2526,7 +2717,7 @@ html[data-theme="dark"] #viewPeriods .wt-period-entry-off {
   width: 32px;
   height: 32px;
   border: 1px solid var(--wt-edge-hue, var(--border));
-  border-radius: var(--wt-history-caret-r, 10px);
+  border-radius: var(--wt-history-caret-r, var(--wt-period-caret-radius));
   background: var(--wt-rarity-control);
   color: var(--wt-edge-hue, var(--text-sec));
   font-size: 19px;
@@ -2538,7 +2729,7 @@ html[data-theme="dark"] #viewPeriods .wt-period-entry-off {
 }
 
 #viewPeriods [aria-expanded="true"] .entry-summary-caret {
-  box-shadow: 0 2px 10px rgba(118,160,255,.15);
+  box-shadow: var(--wt-caret-shadow);
 }
 
 .entry-summary-caret i {
@@ -2681,10 +2872,7 @@ html[data-theme="dark"] #viewPeriods .wt-period-entry-off {
   text-align: left;
   line-height: normal;
   -webkit-text-size-adjust: 100%;
-}
-
-html[data-theme="light"] .entry-details .entry-edit-description {
-  background: #fff;
+  background: var(--wt-input-bg);
 }
 
 #daysListContainer .wt-work-fields .entry-edit-description {
@@ -2704,7 +2892,7 @@ html[data-theme="light"] .entry-details .entry-edit-description {
 .wt-work-fields > .date-stepper-entry {
   margin: 0 calc(-1 * var(--editor-inset));
   align-self: stretch;
-  border-radius: 19px 19px 16px 16px;
+  border-radius: var(--wt-editor-date-radius);
 }
 
 #daysListContainer .wt-work-fields > .date-stepper-entry {
@@ -2713,7 +2901,7 @@ html[data-theme="light"] .entry-details .entry-edit-description {
 
 .date-stepper-entry .date-stepper-center {
   gap: 2px;
-  background: var(--wt-field-face, var(--bg));
+  background: var(--wt-input-bg);
 }
 
 .date-stepper-entry .date-stepper-center:focus-within {
@@ -2721,12 +2909,8 @@ html[data-theme="light"] .entry-details .entry-edit-description {
 }
 
 .date-stepper-entry .date-stepper-center.is-today {
-  background: var(--wt-rarity-card);
+  background: var(--wt-editor-today-bg);
   border-color: var(--wt-control-border);
-}
-
-html[data-theme="light"] .date-stepper-entry :is(.date-stepper-center, .date-stepper-btn) {
-  background: #fff;
 }
 
 .date-stepper-entry .date-stepper-date,
@@ -2769,7 +2953,7 @@ html[data-theme="light"] .date-stepper-entry :is(.date-stepper-center, .date-ste
 }
 
 html[data-theme="light"] .wt-work-fields .date-stepper-weekday.is-today {
-  color: color-mix(in srgb, var(--wt-control-border) 30%, #101820);
+  color: color-mix(in srgb, var(--wt-control-border) 30%, var(--wt-today-ink));
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -2833,49 +3017,6 @@ html[data-theme="light"] .wt-work-fields .date-stepper-weekday.is-today {
 }
 
 /* Journal value badges use semantic colors independently of the earnings tier. */
-html[data-theme="light"] #daysListContainer {
-  --wt-mini-bg: #cfd7e1;
-  --wt-mini-border: #afbcca;
-  --wt-mini-text: #303e50;
-  --wt-interval-edge: #6e9fcf;
-  --wt-interval-ink: #224967;
-  --wt-hours-edge: #5fa8a9;
-  --wt-hours-ink: #154e54;
-  --wt-orders-edge: #cb829d;
-  --wt-orders-ink: #732440;
-  --wt-shifts-edge: #c49455;
-  --wt-shifts-ink: #633b0a;
-  --wt-count-edge: #a089c7;
-  --wt-count-ink: #523773;
-  --wt-weekday-bg: #d5dce7;
-  --wt-weekday-edge: #99a9be;
-  --wt-weekday-ink: #334357;
-}
-
-html[data-theme="dark"] #daysListContainer {
-  --wt-mini-bg: #252a33;
-  --wt-mini-border: #414853;
-  --wt-mini-text: #d5dae2;
-  --wt-interval-bg: #1d3952;
-  --wt-interval-edge: #4c7da2;
-  --wt-interval-ink: #c6e6ff;
-  --wt-hours-bg: #183d43;
-  --wt-hours-edge: #42808a;
-  --wt-hours-ink: #ace9ea;
-  --wt-orders-bg: #482536;
-  --wt-orders-edge: #a35979;
-  --wt-orders-ink: #ffc8dd;
-  --wt-shifts-bg: #48331f;
-  --wt-shifts-edge: #976e40;
-  --wt-shifts-ink: #ffdbac;
-  --wt-count-bg: #3b2b4c;
-  --wt-count-edge: #816298;
-  --wt-count-ink: #e7ccff;
-  --wt-weekday-bg: #2e3847;
-  --wt-weekday-edge: #66758e;
-  --wt-weekday-ink: #dee5ef;
-}
-
 #daysListContainer :is(.day-badge, .entry-chip, .wt-card-time-value, .wt-subentry-heading) {
   font: 650 12px/1.2 var(--wt-ui-font);
   font-variant-numeric: tabular-nums;
@@ -2930,31 +3071,31 @@ html[data-theme="dark"] #daysListContainer {
 }
 
 #daysListContainer .wt-card-time-value {
-  background: var(--wt-interval-bg, #fff);
+  background: var(--wt-interval-bg);
   border-color: var(--wt-interval-edge);
   color: var(--wt-interval-ink);
 }
 
 #daysListContainer .entry-chip.hours {
-  background: var(--wt-hours-bg, #fff);
+  background: var(--wt-hours-bg);
   border-color: var(--wt-hours-edge);
   color: var(--wt-hours-ink);
 }
 
 #daysListContainer .entry-chip.orders {
-  background: var(--wt-orders-bg, #fff);
+  background: var(--wt-orders-bg);
   border-color: var(--wt-orders-edge);
   color: var(--wt-orders-ink);
 }
 
 #daysListContainer .entry-chip.order-shifts {
-  background: var(--wt-shifts-bg, #fff);
+  background: var(--wt-shifts-bg);
   border-color: var(--wt-shifts-edge);
   color: var(--wt-shifts-ink);
 }
 
 #daysListContainer .entry-chip.wt-group-count {
-  background: var(--wt-count-bg, #fff);
+  background: var(--wt-count-bg);
   border-color: var(--wt-count-edge);
   color: var(--wt-count-ink);
 }
@@ -2977,9 +3118,9 @@ html[data-theme="dark"] #daysListContainer {
 }
 
 #daysListContainer .wt-day-off-label {
-  background: var(--wt-off-label-bg, #54252e);
-  border-color: var(--wt-off-label-border, #9b4051);
-  color: var(--wt-off-label-text, #ff7184);
+  background: var(--wt-off-label-bg);
+  border-color: var(--wt-off-label-border);
+  color: var(--wt-off-label-text);
 }
 
 .wt-day-off .entry-summary-metrics {
@@ -2993,7 +3134,7 @@ html[data-theme="dark"] #daysListContainer {
   justify-content: center;
   align-items: center;
   min-height: 26px;
-  border-radius: 9px;
+  border-radius: var(--wt-chip-radius);
 }
 
 /* Period totals and individual entries use a more compact layout. */
@@ -3010,7 +3151,7 @@ html[data-theme="dark"] #daysListContainer {
 #viewPeriods .day-badge {
   font-size: 10px;
   font-weight: 700;
-  border-radius: 7px;
+  border-radius: var(--wt-badge-radius);
   background: var(--bg);
   color: var(--text-sec);
 }
@@ -3022,11 +3163,11 @@ html[data-theme="dark"] #daysListContainer {
 
 #viewPeriods :is(.wt-card-time-value, .entry-chip) {
   padding: 5px 8px;
-  border-radius: 9px;
+  border-radius: var(--wt-chip-radius);
   font-size: 10.5px;
   font-weight: 650;
   line-height: 1.35;
-  background: var(--primary-light);
+  background: var(--wt-period-chip-bg);
   color: var(--primary);
 }
 
@@ -3036,16 +3177,12 @@ html[data-theme="dark"] #daysListContainer {
 }
 
 #viewPeriods .orders {
-  background: var(--success-light);
+  background: var(--wt-period-order-bg);
   color: var(--success);
 }
 
-html[data-theme="light"] #viewPeriods :is(.entry-chip, .wt-card-time-value) {
-  background: #fff;
-}
-
-html[data-theme="light"] #viewPeriods .wt-period-entry-off .wt-day-off-label {
-  color: #be2536;
+#viewPeriods .wt-period-entry-off .wt-day-off-label {
+  color: var(--wt-period-off-text);
 }
 
 /* Journal presses animate the card as a unit. Period values spring separately. */
@@ -3133,7 +3270,7 @@ html:has(#hourlyRateInput:focus) {
   min-height: var(--wt-settings-field-height);
   margin: 0 0 9px;
   padding: 6px 12px;
-  border-radius: 13px;
+  border-radius: var(--wt-settings-action-radius);
   font-size: 14px;
   font-weight: 650;
   line-height: 1.25;
@@ -3284,7 +3421,7 @@ html:has(#hourlyRateInput:focus) {
   min-height: calc(var(--field-height) + 2 * var(--field-inset));
   padding: var(--field-inset);
   margin-bottom: 8px;
-  border-radius: 14px;
+  border-radius: var(--wt-row-radius);
   background: var(--bg);
 }
 
@@ -3347,7 +3484,7 @@ html:has(#hourlyRateInput:focus) {
 }
 
 .settings-inline-row :is(input[type="time"], input[type="number"], select):focus {
-  box-shadow: var(--settings-focus-shadow, 0 0 0 2px var(--wt-field-focus-glow));
+  box-shadow: var(--settings-focus-shadow, var(--wt-settings-focus-shadow));
 }
 
 .settings-inline-row :is(select, input[type="time"]) {
@@ -3393,10 +3530,7 @@ html:has(#hourlyRateInput:focus) {
   gap: 6px;
   border-radius: var(--wt-control-radius);
   position: relative;
-}
-
-html[data-theme="light"] .rate-entry-fields {
-  background: var(--card);
+  background: var(--wt-paired-bg);
 }
 
 .rate-entry-fields input[type="number"] {
@@ -3505,7 +3639,7 @@ html[data-theme="light"] .rate-entry-fields {
   height: 13px;
   border-radius: 5px;
   flex: none;
-  border: 1px solid rgba(0,0,0,.1);
+  border: 1px solid var(--wt-tier-dot-border);
 }
 
 #viewSettings .wt-earnings-colors-settings > .box-title {
@@ -3576,7 +3710,7 @@ html[data-theme="light"] .rate-entry-fields {
   min-height: 38px;
   background: var(--bg);
   border: var(--wt-card-border);
-  border-radius: 11px;
+  border-radius: var(--wt-small-action-radius);
   color: var(--text-sec);
   font-size: 11px;
   font-weight: 650;
@@ -3649,7 +3783,7 @@ html[data-theme="light"] .rate-entry-fields {
   overflow-anchor: none;
   padding: 0;
   overflow: hidden;
-  border-radius: 18px;
+  border-radius: var(--wt-help-radius);
 }
 
 #viewSettings .settings-extra-block {
@@ -3720,7 +3854,7 @@ html[data-theme="light"] .rate-entry-fields {
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  background: rgba(10,14,23,.38);
+  background: var(--wt-scrim);
   overscroll-behavior: contain;
 }
 
@@ -3733,14 +3867,14 @@ html[data-theme="light"] .rate-entry-fields {
   overscroll-behavior-y: contain;
   padding: 6px 16px calc(16px + var(--safe-bottom));
   background: var(--card);
-  border-radius: 24px 24px 0 0;
-  box-shadow: 0 -8px 36px rgba(0,0,0,.1);
+  border-radius: var(--wt-sheet-radius) var(--wt-sheet-radius) 0 0;
+  box-shadow: var(--wt-sheet-shadow);
 }
 
 @media (min-width:700px) {
   .modal-content {
     margin: 0 16px 20px;
-    border-radius: 24px;
+    border-radius: var(--wt-sheet-radius);
     max-height: calc(100dvh - 40px);
   }
 }
@@ -3828,7 +3962,7 @@ html[data-theme="light"] .rate-entry-fields {
 
 @media (hover:hover) {
   .modal-item-btn:hover {
-    filter: brightness(1.055);
+    filter: var(--wt-hover-filter);
   }
 }
 
@@ -3855,9 +3989,6 @@ html[data-theme="light"] .rate-entry-fields {
 
 #confirmTypedInput {
   margin-bottom: 10px;
-}
-
-html[data-theme="light"] #confirmTypedInput {
   background: var(--wt-field-face);
 }
 
@@ -3904,10 +4035,10 @@ html[data-theme="light"] #confirmTypedInput {
   justify-content: space-between;
   gap: 10px;
   padding: 12px 13px;
-  border-radius: 14px;
-  background: #252a33;
-  color: white;
-  box-shadow: 0 10px 25px rgba(0,0,0,.17);
+  border-radius: var(--wt-undo-radius);
+  background: var(--wt-undo-bg);
+  color: var(--wt-message-text);
+  box-shadow: var(--wt-undo-shadow);
   font-size: 13px;
   font-weight: 650;
 }
@@ -3916,7 +4047,7 @@ html[data-theme="light"] #confirmTypedInput {
   flex-shrink: 0;
   min-height: 44px;
   padding: 6px 10px;
-  color: #9bb9ff;
+  color: var(--wt-undo-action);
   background: transparent;
   border: 0;
   font: inherit;
@@ -3932,11 +4063,11 @@ html[data-theme="light"] #confirmTypedInput {
   transform: translateX(-50%);
   width: max-content;
   max-width: calc(100% - 28px);
-  border-radius: 13px;
+  border-radius: var(--wt-notice-radius);
   padding: 11px 16px;
-  background: #202a2b;
-  color: white;
-  box-shadow: 0 6px 22px rgba(0,0,0,.22);
+  background: var(--wt-notice-bg);
+  color: var(--wt-message-text);
+  box-shadow: var(--wt-notice-shadow);
   font-size: 13px;
   font-weight: 650;
   line-height: 1.4;
@@ -3945,11 +4076,11 @@ html[data-theme="light"] #confirmTypedInput {
 }
 
 .wt-notice.warning {
-  background: #674213;
+  background: var(--wt-notice-warning);
 }
 
 .wt-notice.success {
-  background: #193d2a;
+  background: var(--wt-notice-success);
 }
 
 :is(.wt-notice, .undo-bar):not([hidden]) {
@@ -3981,7 +4112,7 @@ html[data-theme="light"] #confirmTypedInput {
   overflow: hidden;
   min-height: 185px;
   background: var(--bg);
-  border-radius: 22px 22px 0 0;
+  border-radius: var(--wt-trash-radius) var(--wt-trash-radius) 0 0;
 }
 
 .trash-header {
@@ -4022,7 +4153,7 @@ html[data-theme="light"] #confirmTypedInput {
   font-weight: 700;
   vertical-align: middle;
   margin-left: 3px;
-  border-radius: 7px;
+  border-radius: var(--wt-badge-radius);
   padding: 4px 7px;
   background: var(--primary-light);
   color: var(--primary);
@@ -4056,10 +4187,10 @@ html[data-theme="light"] #confirmTypedInput {
   gap: 8px;
   min-width: 0;
   border: var(--wt-card-border);
-  box-shadow: 0 2px 12px rgba(19,29,54,.025);
+  box-shadow: var(--wt-trash-shadow);
   padding: 13px 11px;
   margin: 0 0 9px;
-  border-radius: 15px;
+  border-radius: var(--wt-trash-item-radius);
   background: var(--card);
 }
 
@@ -4164,7 +4295,7 @@ html[data-theme="light"] #confirmTypedInput {
 
 .trash-action-restore,
 .trash-action-delete {
-  border-radius: 11px;
+  border-radius: var(--wt-small-action-radius);
 }
 
 .trash-sheet>.wt-sheet-grabber {
@@ -4203,7 +4334,7 @@ html[data-theme="light"] #confirmTypedInput {
 
 @media (min-width: 700px) {
   .trash-sheet {
-    border-radius: 24px;
+    border-radius: var(--wt-sheet-radius);
   }
 }
 </style>
@@ -4215,7 +4346,7 @@ html[data-theme="light"] #confirmTypedInput {
 
   <div class="wt-app-chrome">
     <div class="top-header">
-      <div class="app-brand"><div class="app-title">Work Tracker <span class="version-mark">6.63</span></div></div>
+      <div class="app-brand"><div class="app-title">Work Tracker <span class="version-mark">6.64</span></div></div>
       <div class="save-pill save-pill-ok" id="saveIndicator" role="status" aria-live="polite">Загрузка…</div>
     </div>
 
@@ -4571,7 +4702,7 @@ html[data-theme="light"] #confirmTypedInput {
       <p class="sheet-text"><b>Поэтому регулярно делайте экспорт JSON-бэкапа</b> — это единственный способ гарантированно не потерять данные при переустановке, смене телефона или сбросе.</p>
     </details>
 
-    <div class="footer-note">Версия 6.63 · Shortcuts · Локальный JSON</div>
+    <div class="footer-note">Версия 6.64 · Shortcuts · Локальный JSON</div>
   </div>
 
 </div>

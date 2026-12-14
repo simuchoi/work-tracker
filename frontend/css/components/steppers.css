@@ -59,12 +59,12 @@
 }
 
 .new-entry-card {
-  --step-radius: 14px;
+  --step-radius: var(--wt-step-radius);
   --step-padding: 4px;
 }
 
 #orderShiftCountRow {
-  --step-radius: 13px;
+  --step-radius: var(--wt-compact-step-radius);
   --step-padding: 5px;
 }
 
@@ -98,17 +98,22 @@
   border-radius: var(--step-radius);
 }
 
+.entry-details :is(.counter-btn, .date-stepper-btn) {
+  background: var(--wt-input-bg);
+  --step-active: var(--wt-editor-step-active);
+}
+
 .entry-details .date-stepper-btn {
   font-weight: 550;
 }
 
 :is(.time-stepper-btn, .counter-btn, .date-stepper-btn):active {
-  background: var(--wt-neutral-button-active);
+  background: var(--step-active, var(--wt-neutral-button-active));
 }
 
 @media (hover:hover) {
   :is(.date-stepper-btn, .time-stepper-btn, .counter-btn):hover {
-    filter: brightness(1.055);
+    filter: var(--wt-hover-filter);
   }
 }
 
@@ -139,7 +144,7 @@
 }
 
 .entry-details .time-stepper input[type=time] {
-  border-radius: 13px;
+  border-radius: var(--wt-compact-step-radius);
 }
 
 #viewMain .time-stepper > .wt-value-shell {
@@ -174,8 +179,10 @@
   margin: 0;
 }
 
-html[data-theme="light"] :is(.time-stepper, .counter-wrap),
-html[data-theme="light"] :is(.time-stepper, .counter-wrap) input,
-html[data-theme="light"] .entry-details .counter-btn {
-  background: #fff;
+:is(.time-stepper, .counter-wrap) {
+  background: var(--wt-paired-bg);
+}
+
+:is(.time-stepper, .counter-wrap) input {
+  background: var(--wt-input-bg);
 }

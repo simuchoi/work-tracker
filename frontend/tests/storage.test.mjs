@@ -537,6 +537,61 @@ test('iPhone fields stay in sync and period captions replace previous dates', as
   });
 });
 
+test('Palette, shadow and corner changes leave the journal layout intact', async t => {
+  const page = await openApp(t, { standalone: true, seed: example });
+  const card = page.locator('.new-entry-card');
+  for (const theme of ['light', 'dark']) {
+    await page.evaluate(theme => setTheme(theme), theme);
+    const before = await card.boundingBox();
+    const preview = await page.addStyleTag({ content: `
+      html[data-theme="${theme}"] {
+        --card: rgb(250 230 210);
+        --wt-panel-shade: rgb(26 47 89 / 12%);
+        --panel-shadow: 0 6px 20px var(--wt-panel-shade);
+        --radius: 17px;
+      }
+    ` });
+    const style = await card.evaluate(el => {
+      const css = getComputedStyle(el);
+      return [css.backgroundColor, css.boxShadow, css.borderRadius];
+    });
+    assert.deepEqual(style, ['rgb(250, 230, 210)', 'rgba(26, 47, 89, 0.12) 0px 6px 20px 0px', '17px']);
+    assert.deepEqual(await card.boundingBox(), before);
+    await preview.evaluate(el => el.remove());
+  }
+});
+
+test('Editor date and quantity buttons follow the active theme while held', async t => {
+  const page = await openApp(t, { standalone: true, seed: {
+    entries: [{ id: 'one', date: '2026-03-15', start: '08:15', end: '16:30', hasOrder: true, orderCount: 2 }]
+  } });
+  await page.locator('#daysListContainer .entry-summary').click();
+  for (const theme of ['light', 'dark']) {
+    await page.evaluate(theme => setTheme(theme), theme);
+    for (const selector of ['.date-stepper-btn', '.counter-btn']) {
+      const button = page.locator('#daysListContainer .entry-details ' + selector).first();
+      // Keep the hold target clear of the fixed bottom dock.
+      await button.evaluate(el => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+      await button.hover();
+      await page.mouse.down();
+      const state = await button.evaluate(el => {
+        for (const animation of el.getAnimations()) animation.finish();
+        const reference = document.createElement('span');
+        reference.style.backgroundColor = document.documentElement.dataset.theme === 'dark'
+          ? 'var(--wt-neutral-button-active)' : 'var(--wt-input-bg)';
+        document.body.append(reference);
+        const expected = getComputedStyle(reference).backgroundColor;
+        reference.remove();
+        return { pressed: el.matches(':active'), color: getComputedStyle(el).backgroundColor, expected };
+      });
+      await page.mouse.move(1, 1);
+      await page.mouse.up();
+      assert.ok(state.pressed, theme + ' ' + selector);
+      assert.equal(state.color, state.expected, theme + ' ' + selector);
+    }
+  }
+});
+
 test('Period cards inherit the press tint of the selected theme', async t => {
   const page = await openApp(t, { standalone: true, seed: example });
   const tints = await page.evaluate(() => {

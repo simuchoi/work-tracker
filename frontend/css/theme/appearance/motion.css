@@ -1,3 +1,13 @@
+:root {
+  --wt-motion-fast: 120ms;
+  --wt-spring: cubic-bezier(.22,1.16,.36,1);
+  --wt-decel: cubic-bezier(.2,.8,.2,1);
+  --wt-text-spring: var(--wt-spring);
+  --wt-ease-out: var(--wt-decel);
+  --wt-press-in: 70ms;
+  --wt-press-out: 230ms;
+}
+
 @keyframes wt-ui-entry {
   from {
     opacity: 0;
@@ -14,13 +24,13 @@
     background-color: transparent;
   }
   to {
-    background-color: rgba(10,14,23,.38);
+    background-color: var(--wt-scrim);
   }
 }
 
 @keyframes wt-ui-dim-out {
   from {
-    background-color: rgba(10,14,23,.38);
+    background-color: var(--wt-scrim);
   }
   to {
     background-color: transparent;

@@ -46,7 +46,7 @@
   height: 27px;
   line-height: 27px;
   margin-top: 5px;
-  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", Roboto, Helvetica, Arial, sans-serif;
+  font-family: var(--wt-metric-font);
   font-size: clamp(20px, 6vw, 26px);
   font-weight: 750;
   letter-spacing: -.55px;

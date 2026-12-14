@@ -11,10 +11,10 @@
   justify-content: space-between;
   gap: 10px;
   padding: 12px 13px;
-  border-radius: 14px;
-  background: #252a33;
-  color: white;
-  box-shadow: 0 10px 25px rgba(0,0,0,.17);
+  border-radius: var(--wt-undo-radius);
+  background: var(--wt-undo-bg);
+  color: var(--wt-message-text);
+  box-shadow: var(--wt-undo-shadow);
   font-size: 13px;
   font-weight: 650;
 }
@@ -23,7 +23,7 @@
   flex-shrink: 0;
   min-height: 44px;
   padding: 6px 10px;
-  color: #9bb9ff;
+  color: var(--wt-undo-action);
   background: transparent;
   border: 0;
   font: inherit;
@@ -39,11 +39,11 @@
   transform: translateX(-50%);
   width: max-content;
   max-width: calc(100% - 28px);
-  border-radius: 13px;
+  border-radius: var(--wt-notice-radius);
   padding: 11px 16px;
-  background: #202a2b;
-  color: white;
-  box-shadow: 0 6px 22px rgba(0,0,0,.22);
+  background: var(--wt-notice-bg);
+  color: var(--wt-message-text);
+  box-shadow: var(--wt-notice-shadow);
   font-size: 13px;
   font-weight: 650;
   line-height: 1.4;
@@ -52,11 +52,11 @@
 }
 
 .wt-notice.warning {
-  background: #674213;
+  background: var(--wt-notice-warning);
 }
 
 .wt-notice.success {
-  background: #193d2a;
+  background: var(--wt-notice-success);
 }
 
 :is(.wt-notice, .undo-bar):not([hidden]) {

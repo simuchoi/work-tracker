@@ -18,7 +18,7 @@
   overflow: hidden;
   min-height: 185px;
   background: var(--bg);
-  border-radius: 22px 22px 0 0;
+  border-radius: var(--wt-trash-radius) var(--wt-trash-radius) 0 0;
 }
 
 .trash-header {
@@ -59,7 +59,7 @@
   font-weight: 700;
   vertical-align: middle;
   margin-left: 3px;
-  border-radius: 7px;
+  border-radius: var(--wt-badge-radius);
   padding: 4px 7px;
   background: var(--primary-light);
   color: var(--primary);
@@ -93,10 +93,10 @@
   gap: 8px;
   min-width: 0;
   border: var(--wt-card-border);
-  box-shadow: 0 2px 12px rgba(19,29,54,.025);
+  box-shadow: var(--wt-trash-shadow);
   padding: 13px 11px;
   margin: 0 0 9px;
-  border-radius: 15px;
+  border-radius: var(--wt-trash-item-radius);
   background: var(--card);
 }
 
@@ -201,7 +201,7 @@
 
 .trash-action-restore,
 .trash-action-delete {
-  border-radius: 11px;
+  border-radius: var(--wt-small-action-radius);
 }
 
 .trash-sheet>.wt-sheet-grabber {
@@ -240,6 +240,6 @@
 
 @media (min-width: 700px) {
   .trash-sheet {
-    border-radius: 24px;
+    border-radius: var(--wt-sheet-radius);
   }
 }

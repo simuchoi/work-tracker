@@ -1,0 +1,47 @@
+:root {
+  --radius: 20px;
+  --wt-control-radius: 12px;
+  --wt-stroke-width: 1px;
+  --wt-card-border: var(--wt-stroke-width) solid var(--border);
+  --wt-top-inner-radius: calc(var(--radius) - var(--wt-stroke-width));
+  --wt-empty-radius: 16px;
+  --wt-error-radius: 11px;
+
+  /* Buttons, tabs and fields */
+  --wt-action-radius: 14px;
+  --wt-step-radius: 14px;
+  --wt-compact-step-radius: 13px;
+  --wt-nav-radius: 13px;
+  --wt-tabs-radius: 14px;
+  --wt-tab-radius: 10px;
+  --wt-row-radius: 14px;
+  --wt-settings-action-radius: 13px;
+  --wt-small-action-radius: 11px;
+  --wt-help-radius: 18px;
+
+  /* Header, notifications and sheets */
+  --wt-version-radius: 6px;
+  --wt-banner-radius: 10px;
+  --wt-banner-button-radius: 8px;
+  --wt-undo-radius: 14px;
+  --wt-trash-item-radius: 15px;
+  --wt-sheet-radius: 24px;
+  --wt-trash-radius: 22px;
+  --wt-notice-radius: 13px;
+
+  /* History and reports */
+  --wt-badge-radius: 7px;
+  --wt-editor-date-radius: 19px 19px 16px 16px;
+  --wt-period-caret-radius: 10px;
+  --wt-period-entry-radius: 15px;
+  --wt-period-head-radius: calc(var(--wt-period-entry-radius) - var(--wt-stroke-width));
+  --wt-period-summary-radius: 18px;
+  --wt-chip-radius: 9px;
+}
+
+#daysListContainer {
+  --wt-history-card-inner-r: 21px;
+  --wt-history-subcard-inner-r: 17px;
+  --wt-history-caret-r: var(--wt-control-radius);
+  --wt-history-chip-r: var(--wt-control-radius);
+}

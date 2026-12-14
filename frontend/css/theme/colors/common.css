@@ -1,0 +1,52 @@
+/* Shared between light and dark unless overridden by a theme. */
+:root {
+  --wt-action-bg: #365fbd;
+  --wt-on-action: #fff;
+  --wt-delete-bg: #d72e45;
+  --wt-delete-ready-bg: #bf2630;
+  --wt-switch-thumb: #fff;
+  --wt-banner-button: rgba(0,0,0,.07);
+  --wt-tier-dot-border: rgba(0,0,0,.1);
+
+  /* Earnings tiers and days off */
+  --wt-tier-gray-edge: #a4a8b0;
+  --wt-tier-green-edge: #35e65a;
+  --wt-tier-blue-edge: #28a9ff;
+  --wt-tier-purple-edge: #bb65ff;
+  --wt-tier-orange-edge: #ff9c24;
+  --wt-tier-mythic-edge: #ffe12d;
+  --wt-off-date-edge: #dc526a;
+  --wt-off-control-edge: #ff5b70;
+
+  /* Sheets and notifications */
+  --wt-scrim: rgba(10,14,23,.38);
+  --wt-undo-bg: #252a33;
+  --wt-undo-action: #9bb9ff;
+  --wt-message-text: #fff;
+  --wt-notice-bg: #202a2b;
+  --wt-notice-warning: #674213;
+  --wt-notice-success: #193d2a;
+
+  /* Derived colors follow the active palette. */
+  --wt-checked-field: color-mix(in srgb, var(--card) 94%, var(--success-light) 6%);
+  --wt-dock-border: color-mix(in srgb, var(--border) 92%, transparent);
+  --wt-error-border: color-mix(in srgb, var(--danger) 42%, transparent);
+  --wt-focus-halo: color-mix(in srgb, var(--primary) 13%, transparent);
+
+  /* Shadow colors. Geometry lives in appearance/shadows.css. */
+  --wt-panel-shade: rgba(20,28,48,.025);
+  --wt-period-shade: rgba(19,29,54,.025);
+  --wt-dock-shade: rgba(15,25,45,.025);
+  --wt-pending-shade: rgba(170,45,68,.1);
+  --wt-saved-shade: rgba(28,127,87,.1);
+  --wt-add-shade: rgba(33,69,150,.20);
+  --wt-confirmed-shade: rgba(32,132,89,.16);
+  --wt-error-shade: rgba(183,54,76,.18);
+  --wt-caret-shade: rgba(118,160,255,.15);
+  --wt-thumb-shade: rgba(0,0,0,.18);
+  --wt-thumb-checked-shade: rgba(0,0,0,.2);
+  --wt-thumb-active-shade: rgba(0,0,0,.22);
+  --wt-sheet-shade: rgba(0,0,0,.1);
+  --wt-undo-shade: rgba(0,0,0,.17);
+  --wt-notice-shade: rgba(0,0,0,.22);
+}

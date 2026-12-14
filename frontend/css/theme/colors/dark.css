@@ -1,0 +1,82 @@
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #101216;
+  --card: #1c2027;
+  --text: #f2f4f8;
+  --text-sec: #aab1bd;
+  --border: #303640;
+  --primary: #76a0ff;
+  --primary-light: #222e47;
+  --success: #53d09a;
+  --success-light: #17372a;
+  --danger: #ff6c7d;
+  --danger-light: #41242c;
+  --warning: #ff9f0a;
+  --warning-light: #33230a;
+
+  /* Controls and navigation */
+  --wt-input-bg: var(--bg);
+  --wt-field-face: var(--bg);
+  --wt-paired-bg: transparent;
+  --wt-tab-active: var(--card);
+  --wt-dock-bg: rgba(25,28,34,.93);
+  --wt-pressed-tint: rgba(118,160,255,.17);
+  --wt-neutral-button-active: color-mix(in srgb, var(--bg) 85%, var(--text) 15%);
+  --wt-action-confirmed: #258963;
+  --wt-save-pending: #b83b53;
+  --wt-field-focus: #78b8f4;
+  --wt-field-focus-glow: color-mix(in srgb,var(--wt-field-focus) 24%,transparent);
+
+  /* History and reports */
+  --wt-history-press: rgba(255,255,255,.33);
+  --wt-history-text: var(--text);
+  --wt-history-note: var(--text-sec);
+  --wt-period-chip-bg: var(--primary-light);
+  --wt-period-order-bg: var(--success-light);
+  --wt-period-off-text: var(--primary);
+  --wt-editor-step-active: var(--wt-neutral-button-active);
+  --wt-editor-today-bg: var(--wt-rarity-card);
+
+  /* Days off */
+  --wt-off-surface: #49252c;
+  --wt-off-edge: #e78c9a;
+  --wt-off-period-edge: #e77a8b;
+  --wt-dayoff-mix: 33%;
+  --wt-off-label-bg: #54252e;
+  --wt-off-label-border: #9b4051;
+  --wt-off-label-text: #ff7184;
+
+  /* Earnings tiers */
+  --wt-rarity-card: #242a33;
+  --wt-rarity-field: #303640;
+  --wt-rarity-control: #303742;
+  --wt-tier-gray-surface: #303640;
+  --wt-tier-green-surface: #17402b;
+  --wt-tier-blue-surface: #173c55;
+  --wt-tier-purple-surface: #3d2857;
+  --wt-tier-orange-surface: #533516;
+  --wt-tier-mythic-surface: #56491b;
+
+  /* Journal badges */
+  --wt-mini-bg: #252a33;
+  --wt-mini-border: #414853;
+  --wt-mini-text: #d5dae2;
+  --wt-interval-bg: #1d3952;
+  --wt-interval-edge: #4c7da2;
+  --wt-interval-ink: #c6e6ff;
+  --wt-hours-bg: #183d43;
+  --wt-hours-edge: #42808a;
+  --wt-hours-ink: #ace9ea;
+  --wt-orders-bg: #482536;
+  --wt-orders-edge: #a35979;
+  --wt-orders-ink: #ffc8dd;
+  --wt-shifts-bg: #48331f;
+  --wt-shifts-edge: #976e40;
+  --wt-shifts-ink: #ffdbac;
+  --wt-count-bg: #3b2b4c;
+  --wt-count-edge: #816298;
+  --wt-count-ink: #e7ccff;
+  --wt-weekday-bg: #2e3847;
+  --wt-weekday-edge: #66758e;
+  --wt-weekday-ink: #dee5ef;
+}

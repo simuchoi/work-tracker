@@ -49,7 +49,7 @@
   padding: 3px 5px;
   color: var(--primary);
   background: var(--primary-light);
-  border-radius: 6px;
+  border-radius: var(--wt-version-radius);
   font-size: 9.5px;
   font-weight: 800;
   line-height: 1.2;
@@ -65,7 +65,7 @@
   max-width: 100%;
   height: 28px;
   padding: 3px 8px;
-  border-radius: 10px;
+  border-radius: var(--wt-banner-radius);
   text-align: center;
   font-size: 10.5px;
   font-weight: 650;
@@ -105,7 +105,7 @@
   align-items: center;
   gap: 10px;
   padding: 10px 12px;
-  border-radius: 10px;
+  border-radius: var(--wt-banner-radius);
   font-size: 13px;
   margin-bottom: 10px;
 }
@@ -126,12 +126,12 @@
 }
 
 .banner-btn {
-  background: rgba(0,0,0,.07);
+  background: var(--wt-banner-button);
   color: inherit;
   border: 1px solid currentColor;
   min-height: 34px;
   padding: 6px 10px;
-  border-radius: 8px;
+  border-radius: var(--wt-banner-button-radius);
   font-weight: 700;
   font-size: 12px;
   flex-shrink: 0;

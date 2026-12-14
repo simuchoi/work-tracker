@@ -5,7 +5,7 @@
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  background: rgba(10,14,23,.38);
+  background: var(--wt-scrim);
   overscroll-behavior: contain;
 }
 
@@ -18,14 +18,14 @@
   overscroll-behavior-y: contain;
   padding: 6px 16px calc(16px + var(--safe-bottom));
   background: var(--card);
-  border-radius: 24px 24px 0 0;
-  box-shadow: 0 -8px 36px rgba(0,0,0,.1);
+  border-radius: var(--wt-sheet-radius) var(--wt-sheet-radius) 0 0;
+  box-shadow: var(--wt-sheet-shadow);
 }
 
 @media (min-width:700px) {
   .modal-content {
     margin: 0 16px 20px;
-    border-radius: 24px;
+    border-radius: var(--wt-sheet-radius);
     max-height: calc(100dvh - 40px);
   }
 }
@@ -113,7 +113,7 @@
 
 @media (hover:hover) {
   .modal-item-btn:hover {
-    filter: brightness(1.055);
+    filter: var(--wt-hover-filter);
   }
 }
 
@@ -140,9 +140,6 @@
 
 #confirmTypedInput {
   margin-bottom: 10px;
-}
-
-html[data-theme="light"] #confirmTypedInput {
   background: var(--wt-field-face);
 }
 

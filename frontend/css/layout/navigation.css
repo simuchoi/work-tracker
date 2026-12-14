@@ -18,12 +18,12 @@
   padding: var(--tab-inset);
   margin-bottom: var(--wt-field-spacing);
   border: var(--wt-card-border);
-  border-radius: 14px;
+  border-radius: var(--wt-tabs-radius);
   background: var(--bg);
 }
 
-html[data-theme="light"] :is(.wt-primary-tabs, .wt-period-tabs) {
-  --tab-indicator: #d8dee5;
+:is(.wt-primary-tabs, .wt-period-tabs) {
+  --tab-indicator: var(--wt-tab-active);
 }
 
 .segmented-control::before {
@@ -33,7 +33,7 @@ html[data-theme="light"] :is(.wt-primary-tabs, .wt-period-tabs) {
   pointer-events: none;
   inset: var(--tab-inset) auto var(--tab-inset) var(--tab-inset);
   width: calc((100% - 2 * var(--tab-inset) - (var(--tab-count) - 1) * var(--tab-gap)) / var(--tab-count));
-  border-radius: 10px;
+  border-radius: var(--wt-tab-radius);
   background: var(--tab-indicator);
   transform: translate3d(calc(var(--tab-index) * (100% + var(--tab-gap))), 0, 0);
 }
@@ -55,7 +55,7 @@ html[data-theme="light"] :is(.wt-primary-tabs, .wt-period-tabs) {
   height: var(--tab-height);
   padding: 0 2px;
   border: 0;
-  border-radius: 10px;
+  border-radius: var(--wt-tab-radius);
   background: transparent;
   color: var(--text-sec);
   font-size: clamp(10px, 2.75vw, 12px);

@@ -3,7 +3,7 @@
   margin: 0;
   padding: 0;
   -webkit-tap-highlight-color: transparent;
-  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", Roboto, Helvetica, Arial, sans-serif;
+  font-family: var(--wt-body-font);
 }
 
 /* Узкие экраны Safari: поля и подписи не расширяют карточки за границы экрана. */
@@ -62,7 +62,7 @@ option,
 
 html[data-theme="light"] ::selection {
   color: var(--text);
-  background: #cbd1d8;
+  background: var(--wt-selection-bg);
 }
 
 :focus-visible {

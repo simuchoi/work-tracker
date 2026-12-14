@@ -9,7 +9,7 @@
   min-height: calc(var(--field-height) + 2 * var(--field-inset));
   padding: var(--field-inset);
   margin-bottom: 8px;
-  border-radius: 14px;
+  border-radius: var(--wt-row-radius);
   background: var(--bg);
 }
 
@@ -72,7 +72,7 @@
 }
 
 .settings-inline-row :is(input[type="time"], input[type="number"], select):focus {
-  box-shadow: var(--settings-focus-shadow, 0 0 0 2px var(--wt-field-focus-glow));
+  box-shadow: var(--settings-focus-shadow, var(--wt-settings-focus-shadow));
 }
 
 .settings-inline-row :is(select, input[type="time"]) {
@@ -118,10 +118,7 @@
   gap: 6px;
   border-radius: var(--wt-control-radius);
   position: relative;
-}
-
-html[data-theme="light"] .rate-entry-fields {
-  background: var(--card);
+  background: var(--wt-paired-bg);
 }
 
 .rate-entry-fields input[type="number"] {

@@ -21,7 +21,7 @@
   height: 13px;
   border-radius: 5px;
   flex: none;
-  border: 1px solid rgba(0,0,0,.1);
+  border: 1px solid var(--wt-tier-dot-border);
 }
 
 #viewSettings .wt-earnings-colors-settings > .box-title {
@@ -92,7 +92,7 @@
   min-height: 38px;
   background: var(--bg);
   border: var(--wt-card-border);
-  border-radius: 11px;
+  border-radius: var(--wt-small-action-radius);
   color: var(--text-sec);
   font-size: 11px;
   font-weight: 650;

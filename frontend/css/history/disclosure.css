@@ -36,7 +36,7 @@
   width: 32px;
   height: 32px;
   border: 1px solid var(--wt-edge-hue, var(--border));
-  border-radius: var(--wt-history-caret-r, 10px);
+  border-radius: var(--wt-history-caret-r, var(--wt-period-caret-radius));
   background: var(--wt-rarity-control);
   color: var(--wt-edge-hue, var(--text-sec));
   font-size: 19px;
@@ -48,7 +48,7 @@
 }
 
 #viewPeriods [aria-expanded="true"] .entry-summary-caret {
-  box-shadow: 0 2px 10px rgba(118,160,255,.15);
+  box-shadow: var(--wt-caret-shadow);
 }
 
 .entry-summary-caret i {

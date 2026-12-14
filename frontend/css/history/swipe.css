@@ -53,7 +53,7 @@
   align-items: center;
   justify-content: flex-end;
   background: var(--wt-delete-bg);
-  color: #fff;
+  color: var(--wt-on-action);
   font-size: 13px;
   font-weight: 750;
   letter-spacing: 0;
@@ -84,7 +84,7 @@
 
 /* Use the shared button overlay, clipped by the moving face at all four corners. */
 .wt-full-card-swipe > .day-card > .entry-summary::after {
-  background: var(--wt-history-press, rgba(255,255,255,.33));
+  background: var(--wt-history-press);
 }
 
 .wt-full-card-swipe.is-swiping > .day-card > .entry-summary::after {
