@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { webkit } from 'playwright';
+import { cardSeed, cardText, tiers } from './fixtures/cards.mjs';
 
 const root = new URL('../', import.meta.url);
 const template = await readFile(new URL('../iphone/Work_Tracker_TEMPLATE.txt', root), 'utf8');
@@ -1270,6 +1271,55 @@ test('Field spacing changes leave section gaps and dock buttons in place', async
   assert.deepEqual(await measure(), { ...initial, field: '17px' });
 });
 
+function luminance(color) {
+  const match = /^rgb\((\d+), (\d+), (\d+)\)$/.exec(color);
+  assert.ok(match, 'Expected opaque sRGB, received ' + color);
+  const [r, g, b] = match.slice(1).map(channel => {
+    const c = Number(channel) / 255;
+    return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+function contrast(ink, background) {
+  const a = luminance(ink), b = luminance(background);
+  return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+}
+
+for (const theme of ['light', 'dark']) {
+  test('Journal and period cards keep readable text across all tiers and days off in ' + theme, async t => {
+    const page = await openApp(t, { standalone: true, seed: cardSeed(theme) });
+    const journal = page.locator('#daysListContainer');
+    await journal.locator('.wt-day-group-head').evaluateAll(nodes => nodes.forEach(node => node.click()));
+    const samples = await journal.evaluate(cardText);
+    await page.locator('#tabBtnPeriods').click();
+    const weeks = page.locator('#viewWeekly');
+    await weeks.locator('.wt-period-summary').evaluateAll(nodes => nodes.forEach(node => node.click()));
+    samples.push(...await weeks.evaluate(cardText));
+
+    for (const tier of tiers) {
+      assert.ok(await journal.locator('.wt-earnings-' + tier).count(), tier);
+      assert.ok(await weeks.locator('[data-dominant-tier="' + tier + '"]').count(), tier);
+      assert.ok(await weeks.locator('.wt-period-entry-' + tier).count(), tier);
+    }
+    const roles = [
+      'wt-day-off-label', 'wt-period-no-work', 'wt-subentry-heading', 'wt-group-count',
+      'entry-summary-note', 'wt-history-tier-name', 'wt-period-tier-name', 'day-badge',
+      'wt-card-time-value', 'earnings', 'hours', 'orders', 'order-shifts'
+    ];
+    for (const name of roles) {
+      assert.ok(samples.some(sample => sample.role.split(' ').includes(name)), name);
+    }
+    const failures = new Set();
+    for (const { role, ink, background } of samples) {
+      const ratio = contrast(ink, background);
+      if (ratio < 4.5) failures.add([role, ink, background, ratio.toFixed(2)].join(' '));
+    }
+    t.diagnostic(theme + ' ' + samples.length + ' labels');
+    assert.deepEqual([...failures], [], theme);
+  });
+}
+
 test('Journal weekday text stays legible on every date background', async t => {
   const page = await openApp(t, { standalone: true, seed: example });
   await page.setViewportSize({ width: 320, height: 844 });
@@ -1295,19 +1345,9 @@ test('Journal weekday text stays legible on every date background', async t => {
     return result;
   });
 
-  function luminance(color) {
-    const match = /^rgb\((\d+), (\d+), (\d+)\)$/.exec(color);
-    assert.ok(match, 'Expected opaque sRGB, received ' + color);
-    const [r, g, b] = match.slice(1).map(channel => {
-      const c = Number(channel) / 255;
-      return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
-    });
-    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
-  }
   const failures = [];
   for (const { theme, today, tier, ink, background } of samples) {
-    const a = luminance(ink), b = luminance(background);
-    const ratio = (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+    const ratio = contrast(ink, background);
     if (ratio < 4.5) failures.push({ theme, today, tier, ratio: ratio.toFixed(2) });
   }
   assert.deepEqual(failures, []);

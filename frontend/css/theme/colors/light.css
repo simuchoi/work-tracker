@@ -30,6 +30,7 @@
   --wt-today-ink: #101820;
 
   /* History and reports */
+  --wt-subentry-accent: #1054bb;
   --wt-history-press: var(--wt-pressed-tint);
   --wt-history-text: #202631;
   --wt-history-note: #596271;
@@ -38,7 +39,7 @@
   --wt-period-off-text: #be2536;
   --wt-editor-step-active: var(--wt-input-bg);
   --wt-journal-today: #05683e;
-  --wt-mythic-weekday: var(--text-sec);
+  --wt-mythic-secondary: var(--text-sec);
   --wt-editor-today-bg: var(--wt-input-bg);
 
   /* Days off */

@@ -28,6 +28,7 @@ html[data-theme="dark"] {
   --wt-field-focus-glow: color-mix(in srgb,var(--wt-field-focus) 24%,transparent);
 
   /* History and reports */
+  --wt-subentry-accent: #a2bfff;
   --wt-history-press: rgba(255,255,255,.33);
   --wt-history-text: var(--text);
   --wt-history-note: var(--text-sec);
@@ -36,7 +37,7 @@ html[data-theme="dark"] {
   --wt-period-off-text: var(--primary);
   --wt-editor-step-active: var(--wt-neutral-button-active);
   --wt-journal-today: var(--success);
-  --wt-mythic-weekday: #b3bcc9;
+  --wt-mythic-secondary: #b3bcc9;
   --wt-editor-today-bg: var(--wt-rarity-card);
 
   /* Days off */

@@ -86,7 +86,7 @@
 }
 
 .date-field-new :where([data-day-tier="mythic"]) .date-stepper-weekday {
-  color: var(--wt-mythic-weekday);
+  color: var(--wt-mythic-secondary);
 }
 
 .date-field-new .date-stepper-weekday.is-today {

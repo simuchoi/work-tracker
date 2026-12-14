@@ -76,10 +76,6 @@
   color: var(--wt-history-text);
 }
 
-.wt-journal-list .entry-summary-note {
-  color: var(--wt-history-note);
-}
-
 .entry-summary-main {
   display: flex;
   align-items: center;
@@ -118,13 +114,30 @@
   width: 100%;
 }
 
-.wt-day-subentry .wt-subentry-heading {
-  color: var(--primary);
+/* Set colors on the immediate summary so nested days keep their own palette. */
+:where(.wt-earnings-orange, .wt-earnings-purple) > .entry-summary {
+  --wt-history-note: var(--text-sec);
+}
+
+:where(html[data-theme="dark"]) :is(
+  .wt-earnings-mythic, .wt-period-entry-mythic, .wt-agg-swipe-card[data-dominant-tier="mythic"]
+) > .entry-summary {
+  --wt-history-note: var(--wt-mythic-secondary);
+  --wt-tier-caption: var(--wt-mythic-secondary);
+}
+
+:where(html[data-theme="light"]) :is(.wt-earnings-purple, .is-day-off) > .entry-summary,
+:where(html[data-theme="dark"]) :is(.wt-earnings-orange, .wt-earnings-mythic) > .entry-summary {
+  --wt-subentry-ink: var(--wt-subentry-accent);
+}
+
+.wt-subentry-heading {
+  color: var(--wt-subentry-ink, var(--primary));
   letter-spacing: var(--wt-tracking-tab);
 }
 
 .entry-summary-note {
-  color: var(--text-sec);
+  color: var(--wt-history-note);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;

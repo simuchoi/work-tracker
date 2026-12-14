@@ -23,7 +23,7 @@
 .wt-period-tier-name {
   flex: none;
   font: var(--wt-weight-bold) var(--wt-text-micro)/var(--wt-leading-tight) var(--wt-ui-font);
-  color: var(--text-sec);
+  color: var(--wt-tier-caption, var(--text-sec));
   white-space: nowrap;
 }
 

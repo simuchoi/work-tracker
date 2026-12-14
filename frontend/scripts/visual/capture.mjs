@@ -1,15 +1,11 @@
 import { Buffer } from 'node:buffer';
+import { cardSeed } from '../../tests/fixtures/cards.mjs';
 
 const marker = 'WT_SEED_BASE64_REPLACE_ME';
 
-async function openTracker(page, html, theme) {
+async function openTracker(page, html, seed) {
   page.setDefaultTimeout(6000);
   await page.clock.setFixedTime(new Date('2026-03-15T12:00:00Z'));
-  const seed = {
-    settings: { theme, orderShiftsEnabled: true },
-    entries: [{ id: 'one', date: '2026-03-15', start: '08:15', end: '16:30',
-      hasOrder: true, orderCount: 12, orderShiftCount: 2 }]
-  };
   if (html.split(marker).length !== 2) throw Error('Expected one WT Open marker');
   const body = html.replace(marker, Buffer.from(JSON.stringify(seed)).toString('base64'));
   const url = 'https://tracker.test/index.html';
@@ -46,7 +42,7 @@ function measure(root) {
   return { nodes, layout };
 }
 
-export async function capture(browser, html, width, theme) {
+async function capturePage(browser, html, width, seed, scenario) {
   const page = await browser.newPage({
     viewport: { width, height: 1100 }, isMobile: true, hasTouch: true,
     timezoneId: 'Europe/Moscow', locale: 'ru-RU', reducedMotion: 'reduce', serviceWorkers: 'block'
@@ -57,12 +53,29 @@ export async function capture(browser, html, width, theme) {
   async function shot(name, selector) {
     const root = page.locator(selector).first();
     await root.waitFor();
+    // A quick click retains press feedback even with reduced motion.
+    await page.waitForFunction(() => !document.querySelector('.wt-pressed, .wt-card-pressed'));
     await root.evaluate(el => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
     const pixels = await root.screenshot({ animations: 'disabled', caret: 'hide' });
     results.set(name, { pixels, ...await root.evaluate(measure) });
   }
   try {
-    await openTracker(page, html, theme);
+    await openTracker(page, html, seed);
+    await scenario(page, shot);
+    if (errors.length) throw Error(errors.join('\n'));
+    return results;
+  } finally {
+    await page.context().close();
+  }
+}
+
+export async function capture(browser, html, width, theme) {
+  const seed = {
+    settings: { theme, orderShiftsEnabled: true },
+    entries: [{ id: 'one', date: '2026-03-15', start: '08:15', end: '16:30',
+      hasOrder: true, orderCount: 12, orderShiftCount: 2 }]
+  };
+  const main = await capturePage(browser, html, width, seed, async (page, shot) => {
     await shot('journal', '.new-entry-card');
     await shot('summary', '#summaryGrid');
     await page.locator('#datePrevBtn').click();
@@ -72,7 +85,6 @@ export async function capture(browser, html, width, theme) {
     await page.locator('#dateNextBtn').click();
     await shot('history', '#daysListContainer');
     await page.locator('#daysListContainer .entry-summary').first().click();
-    await page.locator('#daysListContainer .wt-card-pressed').waitFor({ state: 'detached' });
     await shot('editor', '#daysListContainer .entry-details');
     await page.locator('#tabBtnPeriods').click();
     await shot('week', '#viewWeekly .wt-period-summary');
@@ -87,9 +99,13 @@ export async function capture(browser, html, width, theme) {
     await shot('help', 'details:has(#installHint)');
     await page.evaluate(() => showActionsSheet());
     await shot('actions', '.modal-content');
-    if (errors.length) throw Error(errors.join('\n'));
-    return results;
-  } finally {
-    await page.context().close();
-  }
+  });
+  const cards = await capturePage(browser, html, width, cardSeed(theme), async (page, shot) => {
+    await page.locator('#daysListContainer .wt-day-group-head').evaluateAll(nodes => nodes.forEach(node => node.click()));
+    await shot('journal-tiers', '#daysListContainer');
+    await page.locator('#tabBtnPeriods').click();
+    await page.locator('#viewWeekly .wt-period-summary').evaluateAll(nodes => nodes.forEach(node => node.click()));
+    await shot('weekly-tiers', '#viewWeekly');
+  });
+  return new Map([...main, ...cards]);
 }
