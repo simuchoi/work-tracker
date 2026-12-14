@@ -1,7 +1,7 @@
 .wt-period-list {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: var(--wt-field-spacing);
+  gap: var(--wt-section-gap);
   margin: 0;
   padding: 0;
 }
@@ -71,8 +71,8 @@
 
 #viewPeriods .wt-period-days {
   border-top: 1px solid var(--border);
-  padding-top: 10px;
-  margin: 0 11px 10px;
+  padding-top: var(--wt-card-inset);
+  margin: 0 11px var(--wt-card-inset);
   min-width: 0;
 }
 
@@ -93,7 +93,7 @@
 
 .wt-period-entry-head {
   border-radius: var(--wt-period-head-radius);
-  gap: 10px;
+  gap: var(--wt-item-gap);
   align-items: center;
   justify-content: space-between;
 }

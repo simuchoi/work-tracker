@@ -44,7 +44,7 @@
 }
 
 .wt-period-entry-editor {
-  padding: var(--wt-field-spacing);
+  padding: var(--wt-card-inset);
   border-top: var(--wt-card-border);
   contain: layout;
 }
@@ -56,10 +56,6 @@
 }
 
 @media (max-width:355px) {
-  .entry-details {
-    --wt-label-w: 58px;
-  }
-
   .wt-period-entry-editor .entry-details-inner {
     padding: 12px;
   }
@@ -100,7 +96,7 @@
 :is(.is-day-off, .wt-period-entry-editor) :is(
   .wt-entry-time-part, .entry-edit-order-row, .entry-edit-order-shift-row, .entry-edit-description
 ):not([hidden]) {
-  margin-bottom: var(--wt-row-gap);
+  margin-bottom: var(--wt-field-spacing);
 }
 
 .entry-details input {
@@ -110,7 +106,7 @@
 .entry-details .entry-edit-description {
   flex: none;
   height: var(--wt-field-h);
-  padding: 0 13px;
+  padding: 0 var(--wt-note-text-padding);
   text-align: left;
   line-height: normal;
   -webkit-text-size-adjust: 100%;

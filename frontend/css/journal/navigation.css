@@ -4,8 +4,8 @@
   grid-template-columns: var(--wt-nav-width) minmax(0, 1fr) var(--wt-nav-width);
   grid-template-rows: 68px;
   align-items: stretch;
-  column-gap: var(--wt-field-spacing);
-  padding-inline: var(--wt-field-spacing);
+  column-gap: var(--wt-item-gap);
+  padding-inline: var(--wt-card-inset);
   min-width: 0;
 }
 

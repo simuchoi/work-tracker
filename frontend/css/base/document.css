@@ -27,7 +27,7 @@ body {
   font-size: var(--wt-text-body);
   line-height: var(--wt-leading-body);
   padding: max(12px, env(safe-area-inset-top, 0px)) max(14px, env(safe-area-inset-right))
-    calc(90px + var(--safe-bottom)) max(14px, env(safe-area-inset-left));
+    calc(var(--wt-dock-height) + 19px) max(14px, env(safe-area-inset-left));
   -webkit-font-smoothing: antialiased;
   -webkit-text-size-adjust: 100%;
 }

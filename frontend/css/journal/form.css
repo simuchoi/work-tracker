@@ -4,9 +4,8 @@
 }
 
 .new-entry-card {
-  --wt-note-text-padding: 13px;
-  padding: var(--wt-field-spacing);
-  margin-bottom: var(--wt-field-spacing);
+  padding: var(--wt-card-inset);
+  margin-bottom: var(--wt-section-gap);
 }
 
 .field-unit {
@@ -180,7 +179,7 @@ html:has(#newNotes:focus) {
   justify-content: center;
   gap: 8px;
   width: 100%;
-  height: 50px;
+  height: var(--wt-action-height);
   border: none;
   border-radius: var(--wt-action-radius);
   background: var(--wt-action-bg);
@@ -219,10 +218,6 @@ html:has(#newNotes:focus) {
 }
 
 @media (max-width: 355px) {
-  .new-entry-card {
-    --wt-label-w: 58px;
-  }
-
   .wt-add-error > .wt-press-label {
     font-size: 11.8px;
     letter-spacing: var(--wt-tracking-date);

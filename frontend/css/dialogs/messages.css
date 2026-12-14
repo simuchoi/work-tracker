@@ -1,7 +1,7 @@
 .undo-bar {
   position: fixed;
   z-index: 1500;
-  bottom: calc(79px + var(--safe-bottom));
+  bottom: calc(var(--wt-dock-height) + 8px);
   left: 50%;
   transform: translateX(-50%);
   width: calc(100% - 30px);
@@ -9,7 +9,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: var(--wt-item-gap);
   padding: 12px 13px;
   border-radius: var(--wt-undo-radius);
   background: var(--wt-undo-bg);
@@ -35,7 +35,7 @@
   position: fixed;
   z-index: 1650;
   left: 50%;
-  bottom: calc(125px + var(--safe-bottom));
+  bottom: calc(var(--wt-dock-height) + 54px);
   transform: translateX(-50%);
   width: max-content;
   max-width: calc(100% - 28px);

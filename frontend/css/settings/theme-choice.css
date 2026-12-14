@@ -11,9 +11,9 @@
   align-items: center;
   justify-content: center;
   min-width: 0;
-  height: var(--wt-settings-field-height);
-  min-height: var(--wt-settings-field-height);
-  max-height: var(--wt-settings-field-height);
+  height: var(--wt-control-height);
+  min-height: var(--wt-control-height);
+  max-height: var(--wt-control-height);
   overflow: hidden;
   border: var(--wt-card-border);
   border-radius: var(--wt-control-radius);

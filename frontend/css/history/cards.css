@@ -21,7 +21,7 @@
 
 #daysListContainer {
   overflow-anchor: none;
-  gap: var(--wt-field-spacing) 12px;
+  gap: var(--wt-section-gap) 12px;
 }
 
 #daysListContainer,
@@ -55,7 +55,7 @@
   display: block;
   width: 100%;
   min-width: 0;
-  padding: var(--wt-field-spacing);
+  padding: var(--wt-card-inset);
   border: 0;
   border-radius: 0;
   background: transparent;
@@ -98,7 +98,7 @@
   min-width: 0;
   max-width: 100%;
   flex: 1 1 auto;
-  gap: var(--wt-field-spacing);
+  gap: var(--wt-item-gap);
 }
 
 .day-date-text {
@@ -130,7 +130,7 @@
   white-space: nowrap;
   font-size: var(--wt-text-caption);
   line-height: var(--wt-leading-body);
-  margin-top: var(--wt-field-spacing);
+  margin-top: var(--wt-item-gap);
 }
 
 .wt-day-group-body {
@@ -155,8 +155,8 @@
   --inner-radius: calc(var(--wt-history-card-inner-r) - var(--wt-stroke-width));
   border-radius: 0 0 var(--inner-radius) var(--inner-radius);
   align-items: stretch;
-  gap: var(--wt-field-spacing);
-  padding: var(--wt-field-spacing);
+  gap: var(--wt-item-gap);
+  padding: var(--wt-card-inset);
 }
 
 .wt-day-group-off .wt-day-group-inner {

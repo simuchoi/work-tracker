@@ -41,7 +41,7 @@
 .wt-full-card-swipe > .day-card {
   overflow: hidden;
   border-radius: var(--wt-swipe-inner-radius);
-  gap: var(--wt-field-spacing);
+  gap: var(--wt-item-gap);
   background: var(--wt-solid-tier, var(--wt-rarity-card));
 }
 

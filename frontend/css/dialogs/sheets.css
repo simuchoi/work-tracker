@@ -12,7 +12,7 @@
 .modal-content {
   width: 100%;
   min-width: 0;
-  max-width: 520px;
+  max-width: var(--wt-overlay-max-width);
   max-height: 88dvh;
   overflow-y: auto;
   overscroll-behavior-y: contain;
@@ -134,8 +134,8 @@
 
 .wt-confirm-actions .modal-item-btn {
   margin: 0;
-  height: 46px;
-  min-height: 46px;
+  height: var(--wt-control-height);
+  min-height: var(--wt-control-height);
 }
 
 #confirmTypedInput {

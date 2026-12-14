@@ -1098,6 +1098,44 @@ test('Journal toggles remove empty rows and restore the order draft after a day 
   assert.equal(await row.locator('.entry-edit-step-row:visible').count(), 4);
 });
 
+test('Page and message offsets follow dock size and the bottom safe area', async t => {
+  const page = await openApp(t, { standalone: true, seed: example });
+  const measure = () => page.evaluate(() => {
+    const dock = document.querySelector('.bottom-dock').getBoundingClientRect().height;
+    const bottom = id => parseFloat(getComputedStyle(document.getElementById(id)).bottom);
+    return {
+      dock,
+      pageGap: parseFloat(getComputedStyle(document.body).paddingBottom) - dock,
+      undoGap: bottom('undoBar') - dock,
+      noticeGap: bottom('wtNotice') - dock
+    };
+  });
+  const initial = await measure();
+  assert.ok(initial.pageGap > 0 && initial.undoGap > 0 && initial.noticeGap > initial.undoGap);
+  await page.evaluate(() => {
+    const root = document.documentElement.style;
+    root.setProperty('--safe-bottom', '34px');
+    root.setProperty('--wt-action-height', '56px');
+    root.setProperty('--wt-dock-padding', '12px');
+  });
+  assert.deepEqual(await measure(), { ...initial, dock: 115 });
+});
+
+test('Field spacing changes leave section gaps and dock buttons in place', async t => {
+  const page = await openApp(t, { standalone: true, seed: example });
+  const measure = () => page.evaluate(() => {
+    const style = selector => getComputedStyle(document.querySelector(selector));
+    return {
+      field: style('.new-entry-card .description-field').marginBottom,
+      section: style('.new-entry-card').marginBottom,
+      dock: style('.dock-inner').columnGap
+    };
+  });
+  const initial = await measure();
+  await page.evaluate(() => document.documentElement.style.setProperty('--wt-field-spacing', '17px'));
+  assert.deepEqual(await measure(), { ...initial, field: '17px' });
+});
+
 test('Action typography can be shared or scoped without resizing note fields', async t => {
   const page = await openApp(t, { standalone: true, seed: example });
   const sizes = () => page.evaluate(() =>

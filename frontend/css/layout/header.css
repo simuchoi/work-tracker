@@ -8,7 +8,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding: 0 2px var(--wt-field-spacing);
+  padding: 0 2px var(--wt-section-gap);
 }
 
 .app-brand,

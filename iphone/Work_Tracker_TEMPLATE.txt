@@ -454,13 +454,26 @@ html[data-theme="dark"] {
 
 <style>/* Shared dimensions and spacing */
 :root {
+  /* Page, cards and controls */
+  --wt-section-gap: 10px;
+  --wt-card-inset: 10px;
+  --wt-item-gap: 10px;
+  --wt-field-spacing: 10px;
+  --wt-control-height: 46px;
+  --wt-action-height: 50px;
+  --wt-overlay-max-width: 520px;
+
+  /* Reserve the full dock including its border and the device safe area. */
   --safe-bottom: env(safe-area-inset-bottom, 16px);
+  --wt-dock-padding: 10px;
+  --wt-dock-border-width: 1px;
+  --wt-dock-height: calc(var(--wt-action-height) + 2 * var(--wt-dock-padding) + var(--wt-dock-border-width) + var(--safe-bottom));
+
+  /* Steppers and date navigation */
   --wt-field-h: 48px;
-  --wt-row-gap: 12px;
   --wt-label-w: 72px;
   --wt-button-w: 42px;
   --wt-control-gap: 8px;
-  --wt-field-spacing: 10px;
   --wt-nav-width: 53px;
 }
 
@@ -474,15 +487,20 @@ html[data-theme="dark"] {
 
 .new-entry-card,
 .entry-details {
-  --wt-field-h: 46px;
+  --wt-field-h: var(--wt-control-height);
   --wt-button-w: 44px;
   --wt-control-gap: 8px;
-  --wt-row-gap: var(--wt-field-spacing);
+  --wt-note-text-padding: 13px;
 }
 
 @media (max-width:355px) {
   :root { --wt-nav-width: 46px; }
-  .new-entry-card, .entry-details { --wt-control-gap: 6px; }
+
+  .new-entry-card,
+  .entry-details {
+    --wt-label-w: 58px;
+    --wt-control-gap: 6px;
+  }
 }
 </style>
 <style>* {
@@ -514,7 +532,7 @@ body {
   font-size: var(--wt-text-body);
   line-height: var(--wt-leading-body);
   padding: max(12px, env(safe-area-inset-top, 0px)) max(14px, env(safe-area-inset-right))
-    calc(90px + var(--safe-bottom)) max(14px, env(safe-area-inset-left));
+    calc(var(--wt-dock-height) + 19px) max(14px, env(safe-area-inset-left));
   -webkit-font-smoothing: antialiased;
   -webkit-text-size-adjust: 100%;
 }
@@ -620,7 +638,7 @@ summary {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding: 0 2px var(--wt-field-spacing);
+  padding: 0 2px var(--wt-section-gap);
 }
 
 .app-brand,
@@ -792,7 +810,7 @@ summary {
   isolation: isolate;
   overflow: hidden;
   padding: var(--tab-inset);
-  margin-bottom: var(--wt-field-spacing);
+  margin-bottom: var(--wt-section-gap);
   border: var(--wt-card-border);
   border-radius: var(--wt-tabs-radius);
   background: var(--bg);
@@ -939,18 +957,18 @@ html.wt-screen-swiping #wt-section-track {
   z-index: 999;
   display: flex;
   justify-content: center;
-  padding: 10px 15px calc(10px + var(--safe-bottom));
-  border-top: 1px solid var(--wt-dock-border);
+  padding: var(--wt-dock-padding) 15px calc(var(--wt-dock-padding) + var(--safe-bottom));
+  border-top: var(--wt-dock-border-width) solid var(--wt-dock-border);
   background: var(--wt-dock-bg);
   box-shadow: var(--wt-dock-shadow);
 }
 
 .dock-inner {
-  max-width: 520px;
+  max-width: var(--wt-overlay-max-width);
   width: 100%;
   display: grid;
   grid-template-columns: 1.65fr 1fr;
-  gap: var(--wt-field-spacing);
+  gap: var(--wt-item-gap);
 }
 
 .dock-btn {
@@ -958,7 +976,7 @@ html.wt-screen-swiping #wt-section-track {
   align-items: center;
   justify-content: center;
   gap: 6px;
-  height: 50px;
+  height: var(--wt-action-height);
   border: 0;
   border-radius: var(--wt-action-radius);
   font-size: var(--wt-text-action);
@@ -1724,8 +1742,8 @@ button:not(.segment-btn):is(.wt-pressed, :active) > :is(.wt-press-label, .wt-sav
 <style>.summary-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--wt-field-spacing);
-  margin-bottom: var(--wt-field-spacing);
+  gap: var(--wt-item-gap);
+  margin-bottom: var(--wt-section-gap);
 }
 
 .stat-tile {
@@ -1851,8 +1869,8 @@ button:not(.segment-btn):is(.wt-pressed, :active) > :is(.wt-press-label, .wt-sav
   grid-template-columns: var(--wt-nav-width) minmax(0, 1fr) var(--wt-nav-width);
   grid-template-rows: 68px;
   align-items: stretch;
-  column-gap: var(--wt-field-spacing);
-  padding-inline: var(--wt-field-spacing);
+  column-gap: var(--wt-item-gap);
+  padding-inline: var(--wt-card-inset);
   min-width: 0;
 }
 
@@ -1905,7 +1923,7 @@ button:not(.segment-btn):is(.wt-pressed, :active) > :is(.wt-press-label, .wt-sav
 }
 
 .wt-salary-display-panel {
-  padding-block: var(--wt-field-spacing);
+  padding-block: var(--wt-card-inset);
   border-radius: var(--wt-top-inner-radius);
   overflow: hidden;
 }
@@ -2015,9 +2033,8 @@ button:not(.segment-btn):is(.wt-pressed, :active) > :is(.wt-press-label, .wt-sav
 }
 
 .new-entry-card {
-  --wt-note-text-padding: 13px;
-  padding: var(--wt-field-spacing);
-  margin-bottom: var(--wt-field-spacing);
+  padding: var(--wt-card-inset);
+  margin-bottom: var(--wt-section-gap);
 }
 
 .field-unit {
@@ -2191,7 +2208,7 @@ html:has(#newNotes:focus) {
   justify-content: center;
   gap: 8px;
   width: 100%;
-  height: 50px;
+  height: var(--wt-action-height);
   border: none;
   border-radius: var(--wt-action-radius);
   background: var(--wt-action-bg);
@@ -2230,10 +2247,6 @@ html:has(#newNotes:focus) {
 }
 
 @media (max-width: 355px) {
-  .new-entry-card {
-    --wt-label-w: 58px;
-  }
-
   .wt-add-error > .wt-press-label {
     font-size: 11.8px;
     letter-spacing: var(--wt-tracking-date);
@@ -2285,7 +2298,7 @@ html:has(#newNotes:focus) {
 
 #daysListContainer {
   overflow-anchor: none;
-  gap: var(--wt-field-spacing) 12px;
+  gap: var(--wt-section-gap) 12px;
 }
 
 #daysListContainer,
@@ -2319,7 +2332,7 @@ html:has(#newNotes:focus) {
   display: block;
   width: 100%;
   min-width: 0;
-  padding: var(--wt-field-spacing);
+  padding: var(--wt-card-inset);
   border: 0;
   border-radius: 0;
   background: transparent;
@@ -2362,7 +2375,7 @@ html:has(#newNotes:focus) {
   min-width: 0;
   max-width: 100%;
   flex: 1 1 auto;
-  gap: var(--wt-field-spacing);
+  gap: var(--wt-item-gap);
 }
 
 .day-date-text {
@@ -2394,7 +2407,7 @@ html:has(#newNotes:focus) {
   white-space: nowrap;
   font-size: var(--wt-text-caption);
   line-height: var(--wt-leading-body);
-  margin-top: var(--wt-field-spacing);
+  margin-top: var(--wt-item-gap);
 }
 
 .wt-day-group-body {
@@ -2419,8 +2432,8 @@ html:has(#newNotes:focus) {
   --inner-radius: calc(var(--wt-history-card-inner-r) - var(--wt-stroke-width));
   border-radius: 0 0 var(--inner-radius) var(--inner-radius);
   align-items: stretch;
-  gap: var(--wt-field-spacing);
-  padding: var(--wt-field-spacing);
+  gap: var(--wt-item-gap);
+  padding: var(--wt-card-inset);
 }
 
 .wt-day-group-off .wt-day-group-inner {
@@ -2483,7 +2496,7 @@ html:has(#newNotes:focus) {
 .wt-full-card-swipe > .day-card {
   overflow: hidden;
   border-radius: var(--wt-swipe-inner-radius);
-  gap: var(--wt-field-spacing);
+  gap: var(--wt-item-gap);
   background: var(--wt-solid-tier, var(--wt-rarity-card));
 }
 
@@ -2585,7 +2598,7 @@ html:has(#newNotes:focus) {
 <style>.wt-period-list {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: var(--wt-field-spacing);
+  gap: var(--wt-section-gap);
   margin: 0;
   padding: 0;
 }
@@ -2655,8 +2668,8 @@ html:has(#newNotes:focus) {
 
 #viewPeriods .wt-period-days {
   border-top: 1px solid var(--border);
-  padding-top: 10px;
-  margin: 0 11px 10px;
+  padding-top: var(--wt-card-inset);
+  margin: 0 11px var(--wt-card-inset);
   min-width: 0;
 }
 
@@ -2677,7 +2690,7 @@ html:has(#newNotes:focus) {
 
 .wt-period-entry-head {
   border-radius: var(--wt-period-head-radius);
-  gap: 10px;
+  gap: var(--wt-item-gap);
   align-items: center;
   justify-content: space-between;
 }
@@ -2755,7 +2768,7 @@ html:has(#newNotes:focus) {
 }
 
 #daysListContainer .wt-history-disclosure {
-  gap: var(--wt-field-spacing);
+  gap: var(--wt-item-gap);
 }
 
 .wt-history-tier-name,
@@ -2860,7 +2873,7 @@ html:has(#newNotes:focus) {
 }
 
 .wt-period-entry-editor {
-  padding: var(--wt-field-spacing);
+  padding: var(--wt-card-inset);
   border-top: var(--wt-card-border);
   contain: layout;
 }
@@ -2872,10 +2885,6 @@ html:has(#newNotes:focus) {
 }
 
 @media (max-width:355px) {
-  .entry-details {
-    --wt-label-w: 58px;
-  }
-
   .wt-period-entry-editor .entry-details-inner {
     padding: 12px;
   }
@@ -2916,7 +2925,7 @@ html:has(#newNotes:focus) {
 :is(.is-day-off, .wt-period-entry-editor) :is(
   .wt-entry-time-part, .entry-edit-order-row, .entry-edit-order-shift-row, .entry-edit-description
 ):not([hidden]) {
-  margin-bottom: var(--wt-row-gap);
+  margin-bottom: var(--wt-field-spacing);
 }
 
 .entry-details input {
@@ -2926,7 +2935,7 @@ html:has(#newNotes:focus) {
 .entry-details .entry-edit-description {
   flex: none;
   height: var(--wt-field-h);
-  padding: 0 13px;
+  padding: 0 var(--wt-note-text-padding);
   text-align: left;
   line-height: normal;
   -webkit-text-size-adjust: 100%;
@@ -3026,8 +3035,8 @@ html[data-theme="light"] .wt-work-fields .date-stepper-weekday.is-today {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--wt-field-spacing);
-  margin-top: var(--wt-field-spacing);
+  gap: var(--wt-item-gap);
+  margin-top: var(--wt-item-gap);
 }
 
 .wt-card-time-top {
@@ -3265,13 +3274,12 @@ html[data-theme="light"] .wt-work-fields .date-stepper-weekday.is-today {
 </style>
 
 <style>#viewSettings {
-  --wt-settings-field-height: 46px;
   overflow-anchor: none;
 }
 
 #viewSettings > .card-box {
   padding: 16px 16px 12px;
-  margin-bottom: var(--wt-field-spacing);
+  margin-bottom: var(--wt-section-gap);
 }
 
 #viewSettings .box-title {
@@ -3324,8 +3332,8 @@ html:has(#hourlyRateInput:focus) {
   display: flex;
   align-items: center;
   justify-content: center;
-  height: var(--wt-settings-field-height);
-  min-height: var(--wt-settings-field-height);
+  height: var(--wt-control-height);
+  min-height: var(--wt-control-height);
   margin: 0 0 9px;
   padding: 6px 12px;
   border-radius: var(--wt-settings-action-radius);
@@ -3385,9 +3393,9 @@ html:has(#hourlyRateInput:focus) {
   align-items: center;
   justify-content: center;
   min-width: 0;
-  height: var(--wt-settings-field-height);
-  min-height: var(--wt-settings-field-height);
-  max-height: var(--wt-settings-field-height);
+  height: var(--wt-control-height);
+  min-height: var(--wt-control-height);
+  max-height: var(--wt-control-height);
   overflow: hidden;
   border: var(--wt-card-border);
   border-radius: var(--wt-control-radius);
@@ -3919,7 +3927,7 @@ html:has(#hourlyRateInput:focus) {
 .modal-content {
   width: 100%;
   min-width: 0;
-  max-width: 520px;
+  max-width: var(--wt-overlay-max-width);
   max-height: 88dvh;
   overflow-y: auto;
   overscroll-behavior-y: contain;
@@ -4041,8 +4049,8 @@ html:has(#hourlyRateInput:focus) {
 
 .wt-confirm-actions .modal-item-btn {
   margin: 0;
-  height: 46px;
-  min-height: 46px;
+  height: var(--wt-control-height);
+  min-height: var(--wt-control-height);
 }
 
 #confirmTypedInput {
@@ -4083,7 +4091,7 @@ html:has(#hourlyRateInput:focus) {
 <style>.undo-bar {
   position: fixed;
   z-index: 1500;
-  bottom: calc(79px + var(--safe-bottom));
+  bottom: calc(var(--wt-dock-height) + 8px);
   left: 50%;
   transform: translateX(-50%);
   width: calc(100% - 30px);
@@ -4091,7 +4099,7 @@ html:has(#hourlyRateInput:focus) {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: var(--wt-item-gap);
   padding: 12px 13px;
   border-radius: var(--wt-undo-radius);
   background: var(--wt-undo-bg);
@@ -4117,7 +4125,7 @@ html:has(#hourlyRateInput:focus) {
   position: fixed;
   z-index: 1650;
   left: 50%;
-  bottom: calc(125px + var(--safe-bottom));
+  bottom: calc(var(--wt-dock-height) + 54px);
   transform: translateX(-50%);
   width: max-content;
   max-width: calc(100% - 28px);
@@ -4404,7 +4412,7 @@ html:has(#hourlyRateInput:focus) {
 
   <div class="wt-app-chrome">
     <div class="top-header">
-      <div class="app-brand"><div class="app-title">Work Tracker <span class="version-mark">6.65</span></div></div>
+      <div class="app-brand"><div class="app-title">Work Tracker <span class="version-mark">6.66</span></div></div>
       <div class="save-pill save-pill-ok" id="saveIndicator" role="status" aria-live="polite">Загрузка…</div>
     </div>
 
@@ -4760,7 +4768,7 @@ html:has(#hourlyRateInput:focus) {
       <p class="sheet-text"><b>Поэтому регулярно делайте экспорт JSON-бэкапа</b> — это единственный способ гарантированно не потерять данные при переустановке, смене телефона или сбросе.</p>
     </details>
 
-    <div class="footer-note">Версия 6.65 · Shortcuts · Локальный JSON</div>
+    <div class="footer-note">Версия 6.66 · Shortcuts · Локальный JSON</div>
   </div>
 
 </div>

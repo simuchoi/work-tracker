@@ -16,7 +16,7 @@
 }
 
 #daysListContainer .wt-history-disclosure {
-  gap: var(--wt-field-spacing);
+  gap: var(--wt-item-gap);
 }
 
 .wt-history-tier-name,

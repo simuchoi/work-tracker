@@ -3,7 +3,7 @@
 }
 
 .wt-salary-display-panel {
-  padding-block: var(--wt-field-spacing);
+  padding-block: var(--wt-card-inset);
   border-radius: var(--wt-top-inner-radius);
   overflow: hidden;
 }

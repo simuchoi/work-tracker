@@ -1,11 +1,10 @@
 #viewSettings {
-  --wt-settings-field-height: 46px;
   overflow-anchor: none;
 }
 
 #viewSettings > .card-box {
   padding: 16px 16px 12px;
-  margin-bottom: var(--wt-field-spacing);
+  margin-bottom: var(--wt-section-gap);
 }
 
 #viewSettings .box-title {
@@ -58,8 +57,8 @@ html:has(#hourlyRateInput:focus) {
   display: flex;
   align-items: center;
   justify-content: center;
-  height: var(--wt-settings-field-height);
-  min-height: var(--wt-settings-field-height);
+  height: var(--wt-control-height);
+  min-height: var(--wt-control-height);
   margin: 0 0 9px;
   padding: 6px 12px;
   border-radius: var(--wt-settings-action-radius);

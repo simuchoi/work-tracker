@@ -4,18 +4,18 @@
   z-index: 999;
   display: flex;
   justify-content: center;
-  padding: 10px 15px calc(10px + var(--safe-bottom));
-  border-top: 1px solid var(--wt-dock-border);
+  padding: var(--wt-dock-padding) 15px calc(var(--wt-dock-padding) + var(--safe-bottom));
+  border-top: var(--wt-dock-border-width) solid var(--wt-dock-border);
   background: var(--wt-dock-bg);
   box-shadow: var(--wt-dock-shadow);
 }
 
 .dock-inner {
-  max-width: 520px;
+  max-width: var(--wt-overlay-max-width);
   width: 100%;
   display: grid;
   grid-template-columns: 1.65fr 1fr;
-  gap: var(--wt-field-spacing);
+  gap: var(--wt-item-gap);
 }
 
 .dock-btn {
@@ -23,7 +23,7 @@
   align-items: center;
   justify-content: center;
   gap: 6px;
-  height: 50px;
+  height: var(--wt-action-height);
   border: 0;
   border-radius: var(--wt-action-radius);
   font-size: var(--wt-text-action);

@@ -4,8 +4,8 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--wt-field-spacing);
-  margin-top: var(--wt-field-spacing);
+  gap: var(--wt-item-gap);
+  margin-top: var(--wt-item-gap);
 }
 
 .wt-card-time-top {

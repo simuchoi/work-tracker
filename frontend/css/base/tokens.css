@@ -1,12 +1,25 @@
 /* Shared dimensions and spacing */
 :root {
+  /* Page, cards and controls */
+  --wt-section-gap: 10px;
+  --wt-card-inset: 10px;
+  --wt-item-gap: 10px;
+  --wt-field-spacing: 10px;
+  --wt-control-height: 46px;
+  --wt-action-height: 50px;
+  --wt-overlay-max-width: 520px;
+
+  /* Reserve the full dock including its border and the device safe area. */
   --safe-bottom: env(safe-area-inset-bottom, 16px);
+  --wt-dock-padding: 10px;
+  --wt-dock-border-width: 1px;
+  --wt-dock-height: calc(var(--wt-action-height) + 2 * var(--wt-dock-padding) + var(--wt-dock-border-width) + var(--safe-bottom));
+
+  /* Steppers and date navigation */
   --wt-field-h: 48px;
-  --wt-row-gap: 12px;
   --wt-label-w: 72px;
   --wt-button-w: 42px;
   --wt-control-gap: 8px;
-  --wt-field-spacing: 10px;
   --wt-nav-width: 53px;
 }
 
@@ -20,13 +33,18 @@
 
 .new-entry-card,
 .entry-details {
-  --wt-field-h: 46px;
+  --wt-field-h: var(--wt-control-height);
   --wt-button-w: 44px;
   --wt-control-gap: 8px;
-  --wt-row-gap: var(--wt-field-spacing);
+  --wt-note-text-padding: 13px;
 }
 
 @media (max-width:355px) {
   :root { --wt-nav-width: 46px; }
-  .new-entry-card, .entry-details { --wt-control-gap: 6px; }
+
+  .new-entry-card,
+  .entry-details {
+    --wt-label-w: 58px;
+    --wt-control-gap: 6px;
+  }
 }
