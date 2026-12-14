@@ -15,7 +15,7 @@
   min-width: 0;
 }
 
-#daysListContainer .wt-history-disclosure {
+.wt-journal-list .wt-history-disclosure {
   gap: var(--wt-item-gap);
 }
 
@@ -42,12 +42,12 @@
   font-size: 19px;
 }
 
-#viewPeriods .entry-summary-caret {
-  border-color: var(--wt-rarity-outline, var(--border));
+.wt-periods .entry-summary-caret {
+  border-color: var(--wt-period-outline, var(--border));
   color: var(--text);
 }
 
-#viewPeriods [aria-expanded="true"] .entry-summary-caret {
+.wt-periods [aria-expanded="true"] .entry-summary-caret {
   box-shadow: var(--wt-caret-shadow);
 }
 

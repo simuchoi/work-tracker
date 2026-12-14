@@ -19,19 +19,19 @@
   font-weight: var(--wt-weight-strong);
 }
 
-#daysListContainer {
+.wt-journal-list {
   overflow-anchor: none;
   gap: var(--wt-section-gap) 12px;
 }
 
-#daysListContainer,
+.wt-journal-list,
 .wt-day-group-inner {
   display: flex;
   flex-direction: column;
   min-width: 0;
 }
 
-#daysListContainer > *,
+.wt-journal-list > *,
 .wt-day-group-inner > .swipe-row {
   flex: none;
   min-width: 0;
@@ -72,11 +72,11 @@
   }
 }
 
-#daysListContainer .entry-summary {
+.wt-journal-list .entry-summary {
   color: var(--wt-history-text);
 }
 
-#daysListContainer .entry-summary-note {
+.wt-journal-list .entry-summary-note {
   color: var(--wt-history-note);
 }
 

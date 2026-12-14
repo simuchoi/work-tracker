@@ -1,53 +1,54 @@
-#salarySummaryTile[data-dominant-tier="gray"],
-#viewPeriods .wt-agg-swipe-card[data-dominant-tier="gray"],
+/* The stationary swipe row owns the border. Its moving card inherits the surface. */
+.stat-tile-salary[data-dominant-tier="gray"],
+.wt-agg-swipe:has(> .wt-agg-swipe-card[data-dominant-tier="gray"]),
 .swipe-row:has(> .day-card.wt-earnings-gray),
 .date-stepper[data-day-tier="gray"],
-#viewPeriods .wt-period-entry-gray {
+.wt-period-entry-gray {
   --wt-solid-tier: var(--wt-tier-gray-surface);
   --wt-tier-edge: var(--wt-tier-gray-edge);
 }
 
-#salarySummaryTile[data-dominant-tier="green"],
-#viewPeriods .wt-agg-swipe-card[data-dominant-tier="green"],
+.stat-tile-salary[data-dominant-tier="green"],
+.wt-agg-swipe:has(> .wt-agg-swipe-card[data-dominant-tier="green"]),
 .swipe-row:has(> .day-card.wt-earnings-green),
 .date-stepper[data-day-tier="green"],
-#viewPeriods .wt-period-entry-green {
+.wt-period-entry-green {
   --wt-solid-tier: var(--wt-tier-green-surface);
   --wt-tier-edge: var(--wt-tier-green-edge);
 }
 
-#salarySummaryTile[data-dominant-tier="blue"],
-#viewPeriods .wt-agg-swipe-card[data-dominant-tier="blue"],
+.stat-tile-salary[data-dominant-tier="blue"],
+.wt-agg-swipe:has(> .wt-agg-swipe-card[data-dominant-tier="blue"]),
 .swipe-row:has(> .day-card.wt-earnings-blue),
 .date-stepper[data-day-tier="blue"],
-#viewPeriods .wt-period-entry-blue {
+.wt-period-entry-blue {
   --wt-solid-tier: var(--wt-tier-blue-surface);
   --wt-tier-edge: var(--wt-tier-blue-edge);
 }
 
-#salarySummaryTile[data-dominant-tier="purple"],
-#viewPeriods .wt-agg-swipe-card[data-dominant-tier="purple"],
+.stat-tile-salary[data-dominant-tier="purple"],
+.wt-agg-swipe:has(> .wt-agg-swipe-card[data-dominant-tier="purple"]),
 .swipe-row:has(> .day-card.wt-earnings-purple),
 .date-stepper[data-day-tier="purple"],
-#viewPeriods .wt-period-entry-purple {
+.wt-period-entry-purple {
   --wt-solid-tier: var(--wt-tier-purple-surface);
   --wt-tier-edge: var(--wt-tier-purple-edge);
 }
 
-#salarySummaryTile[data-dominant-tier="orange"],
-#viewPeriods .wt-agg-swipe-card[data-dominant-tier="orange"],
+.stat-tile-salary[data-dominant-tier="orange"],
+.wt-agg-swipe:has(> .wt-agg-swipe-card[data-dominant-tier="orange"]),
 .swipe-row:has(> .day-card.wt-earnings-orange),
 .date-stepper[data-day-tier="orange"],
-#viewPeriods .wt-period-entry-orange {
+.wt-period-entry-orange {
   --wt-solid-tier: var(--wt-tier-orange-surface);
   --wt-tier-edge: var(--wt-tier-orange-edge);
 }
 
-#salarySummaryTile[data-dominant-tier="mythic"],
-#viewPeriods .wt-agg-swipe-card[data-dominant-tier="mythic"],
+.stat-tile-salary[data-dominant-tier="mythic"],
+.wt-agg-swipe:has(> .wt-agg-swipe-card[data-dominant-tier="mythic"]),
 .swipe-row:has(> .day-card.wt-earnings-mythic),
 .date-stepper[data-day-tier="mythic"],
-#viewPeriods .wt-period-entry-mythic {
+.wt-period-entry-mythic {
   --wt-solid-tier: var(--wt-tier-mythic-surface);
   --wt-tier-edge: var(--wt-tier-mythic-edge);
 }

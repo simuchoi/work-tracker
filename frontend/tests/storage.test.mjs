@@ -1098,6 +1098,48 @@ test('Journal toggles remove empty rows and restore the order draft after a day 
   assert.equal(await row.locator('.entry-edit-step-row:visible').count(), 4);
 });
 
+test('Period frames and carets keep the aggregate color across nested earnings tiers', async t => {
+  const page = await openApp(t, { standalone: true, seed: example });
+  await page.locator('#tabBtnPeriods').click();
+  const row = page.locator('#viewWeekly .wt-agg-swipe').first();
+  await row.locator('.wt-period-summary').click();
+  await row.locator('.wt-period-entry').first().waitFor();
+  for (const theme of ['light', 'dark']) {
+    await page.evaluate(theme => setTheme(theme), theme);
+    const mismatches = await row.evaluate(row => {
+      const card = row.querySelector('.wt-agg-swipe-card');
+      const entry = row.querySelector('.wt-period-entry');
+      const reference = document.createElement('span');
+      row.append(reference);
+      const color = name => {
+        reference.style.color = 'var(--wt-' + name + ')';
+        return getComputedStyle(reference).color;
+      };
+      const tiers = ['gray', 'green', 'blue', 'purple', 'orange', 'mythic'];
+      const failures = [];
+      for (const [i, tier] of tiers.entries()) {
+        const nested = tiers[(i + 1) % tiers.length];
+        card.dataset.dominantTier = tier;
+        entry.className = 'wt-period-entry wt-period-entry-' + nested;
+        const edge = color('tier-' + tier + '-edge');
+        if (getComputedStyle(row).borderTopColor !== edge ||
+            getComputedStyle(card).backgroundColor !== color('tier-' + tier + '-surface') ||
+            getComputedStyle(entry).borderTopColor !== color('tier-' + nested + '-edge') ||
+            getComputedStyle(entry).backgroundColor !== color('tier-' + nested + '-surface') ||
+            getComputedStyle(entry.querySelector('.entry-summary-caret')).borderTopColor !== edge) {
+          failures.push(tier);
+        }
+      }
+      entry.className = 'wt-period-entry wt-period-entry-gray wt-period-entry-off';
+      if (getComputedStyle(entry).borderTopColor !== color('off-period-edge') ||
+          getComputedStyle(entry).backgroundColor !== color('off-surface')) failures.push('off');
+      reference.remove();
+      return failures;
+    });
+    assert.deepEqual(mismatches, [], theme);
+  }
+});
+
 test('Page and message offsets follow dock size and the bottom safe area', async t => {
   const page = await openApp(t, { standalone: true, seed: example });
   const measure = () => page.evaluate(() => {

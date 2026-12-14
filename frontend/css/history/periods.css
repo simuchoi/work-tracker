@@ -4,18 +4,17 @@
   gap: var(--wt-section-gap);
   margin: 0;
   padding: 0;
-}
-
-:is(#viewWeekly, #viewMonthly) > .wt-period-list {
   min-width: 0;
   align-content: start;
 }
 
 /* The period outline stays on the stationary row throughout the gesture. */
 .wt-agg-swipe {
+  /* Nested entries change their own tier, but their carets keep the period color. */
+  --wt-period-outline: var(--wt-tier-edge, var(--border));
   width: 100%;
   min-width: 0;
-  border: 1px solid var(--wt-rarity-outline, var(--border));
+  border: 1px solid var(--wt-period-outline);
   border-radius: var(--radius);
   background: var(--wt-rarity-card);
   box-shadow: var(--wt-period-shadow);
@@ -29,54 +28,26 @@
   gap: 0;
   border-radius: calc(var(--radius) - var(--wt-stroke-width));
   background: var(--wt-solid-tier);
-}
-
-:is(#viewWeekly, #viewMonthly) .wt-agg-swipe-card {
   isolation: isolate;
 }
 
-.wt-agg-swipe:has(> .wt-agg-swipe-card[data-dominant-tier="gray"]) {
-  --wt-rarity-outline: var(--wt-tier-gray-edge);
-}
-
-.wt-agg-swipe:has(> .wt-agg-swipe-card[data-dominant-tier="green"]) {
-  --wt-rarity-outline: var(--wt-tier-green-edge);
-}
-
-.wt-agg-swipe:has(> .wt-agg-swipe-card[data-dominant-tier="blue"]) {
-  --wt-rarity-outline: var(--wt-tier-blue-edge);
-}
-
-.wt-agg-swipe:has(> .wt-agg-swipe-card[data-dominant-tier="purple"]) {
-  --wt-rarity-outline: var(--wt-tier-purple-edge);
-}
-
-.wt-agg-swipe:has(> .wt-agg-swipe-card[data-dominant-tier="orange"]) {
-  --wt-rarity-outline: var(--wt-tier-orange-edge);
-}
-
-.wt-agg-swipe:has(> .wt-agg-swipe-card[data-dominant-tier="mythic"]) {
-  --wt-rarity-outline: var(--wt-tier-mythic-edge);
-}
-
-#viewPeriods,
+.wt-periods,
 .wt-period-pane {
   min-width: 0;
 }
 
-#viewWeekly,
-#viewMonthly {
+.wt-period-pane {
   overflow-anchor: none;
 }
 
-#viewPeriods .wt-period-days {
+.wt-period-days {
   border-top: 1px solid var(--border);
   padding-top: var(--wt-card-inset);
   margin: 0 11px var(--wt-card-inset);
   min-width: 0;
 }
 
-#viewPeriods .wt-period-days-inner {
+.wt-period-days-inner {
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -87,7 +58,7 @@
   min-width: 0;
   overflow: hidden;
   background: var(--wt-solid-tier, var(--wt-rarity-field));
-  border: 1px solid var(--wt-entry-outline, var(--border));
+  border: 1px solid var(--wt-tier-edge, var(--border));
   border-radius: var(--wt-period-entry-radius);
 }
 
@@ -98,34 +69,10 @@
   justify-content: space-between;
 }
 
-#viewPeriods .wt-period-no-work {
+.wt-period-no-work {
   font-size: var(--wt-text-caption);
   color: var(--text-sec);
   padding: 8px 0;
-}
-
-#viewPeriods .wt-period-entry-gray {
-  --wt-entry-outline: var(--wt-tier-gray-edge);
-}
-
-#viewPeriods .wt-period-entry-green {
-  --wt-entry-outline: var(--wt-tier-green-edge);
-}
-
-#viewPeriods .wt-period-entry-blue {
-  --wt-entry-outline: var(--wt-tier-blue-edge);
-}
-
-#viewPeriods .wt-period-entry-purple {
-  --wt-entry-outline: var(--wt-tier-purple-edge);
-}
-
-#viewPeriods .wt-period-entry-orange {
-  --wt-entry-outline: var(--wt-tier-orange-edge);
-}
-
-#viewPeriods .wt-period-entry-mythic {
-  --wt-entry-outline: var(--wt-tier-mythic-edge);
 }
 
 .wt-period-summary {
@@ -142,9 +89,9 @@
   gap: 7px;
 }
 
-#viewPeriods .wt-period-entry-off {
+.wt-period-entry-off {
   --wt-solid-tier: var(--wt-off-surface);
-  --wt-entry-outline: var(--wt-off-period-edge);
+  --wt-tier-edge: var(--wt-off-period-edge);
 }
 
 @media (prefers-reduced-motion: no-preference) {

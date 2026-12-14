@@ -35,7 +35,7 @@
   border-radius: 0 0 var(--radius) var(--radius);
 }
 
-#daysListContainer .wt-work-fields {
+.wt-journal-list .wt-work-fields {
   align-items: stretch;
   --wt-control-gap: 8px;
   --editor-radius: calc(var(--radius) - var(--wt-stroke-width));
@@ -82,14 +82,14 @@
   min-height: 0;
 }
 
-#daysListContainer .wt-work-fields .entry-edit-time-fields {
+.wt-journal-list .wt-work-fields .entry-edit-time-fields {
   display: flex;
   flex-direction: column;
   gap: var(--wt-field-spacing);
 }
 
 /* An empty time stack must not add another gap between switches and orders. */
-#daysListContainer .wt-work-fields .entry-edit-time-fields:not(:has(> .wt-entry-time-part:not([hidden]))) {
+.wt-journal-list .wt-work-fields .entry-edit-time-fields:not(:has(> .wt-entry-time-part:not([hidden]))) {
   display: none;
 }
 
@@ -113,7 +113,7 @@
   background: var(--wt-input-bg);
 }
 
-#daysListContainer .wt-work-fields .entry-edit-description {
+.wt-journal-list .wt-work-fields .entry-edit-description {
   --wt-focus-transition: border-color .2s ease, box-shadow .2s ease;
   box-shadow: none;
 }
@@ -133,7 +133,7 @@
   border-radius: var(--wt-editor-date-radius);
 }
 
-#daysListContainer .wt-work-fields > .date-stepper-entry {
+.wt-journal-list .wt-work-fields > .date-stepper-entry {
   border-radius: var(--radius);
 }
 
@@ -179,7 +179,7 @@
   line-height: var(--wt-leading-heading);
 }
 
-#daysListContainer .wt-work-fields .date-stepper-weekday {
+.wt-journal-list .wt-work-fields .date-stepper-weekday {
   max-width: 100%;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -195,7 +195,7 @@ html[data-theme="light"] .wt-work-fields .date-stepper-weekday.is-today {
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  #daysListContainer .wt-work-fields .entry-edit-description {
+  .wt-journal-list .wt-work-fields .entry-edit-description {
     transition: var(--wt-focus-transition);
   }
 }
