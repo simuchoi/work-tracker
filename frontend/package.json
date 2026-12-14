@@ -6,7 +6,8 @@
     "release": "node scripts/build-iphone.mjs --bump",
     "test": "npm run typecheck && node scripts/build-iphone.mjs --check && node --test tests/*.test.mjs",
     "typecheck": "tsc --noEmit",
-    "audit:css": "node --test tests/css.test.mjs"
+    "audit:css": "node --test tests/css.test.mjs",
+    "compare:visual": "node scripts/build-iphone.mjs --check && node scripts/visual/compare.mjs"
   },
   "devDependencies": {
     "css-tree": "3.2.1",

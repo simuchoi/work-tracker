@@ -37,6 +37,8 @@
   --wt-period-order-bg: var(--wt-input-bg);
   --wt-period-off-text: #be2536;
   --wt-editor-step-active: var(--wt-input-bg);
+  --wt-journal-today: #05683e;
+  --wt-mythic-weekday: var(--text-sec);
   --wt-editor-today-bg: var(--wt-input-bg);
 
   /* Days off */

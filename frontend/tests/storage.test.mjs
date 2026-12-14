@@ -1270,6 +1270,49 @@ test('Field spacing changes leave section gaps and dock buttons in place', async
   assert.deepEqual(await measure(), { ...initial, field: '17px' });
 });
 
+test('Journal weekday text stays legible on every date background', async t => {
+  const page = await openApp(t, { standalone: true, seed: example });
+  await page.setViewportSize({ width: 320, height: 844 });
+  const samples = await page.evaluate(() => {
+    const label = $('newDateWeekday');
+    const center = label.closest('.date-stepper-center');
+    const stepper = label.closest('.date-stepper');
+    const result = [];
+    for (const theme of ['light', 'dark']) {
+      setTheme(theme);
+      for (const today of [false, true]) {
+        for (const node of [stepper, center, label]) node.classList.toggle('is-today', today);
+        for (const tier of ['empty', 'off', 'gray', 'green', 'blue', 'purple', 'orange', 'mythic']) {
+          stepper.dataset.dayTier = tier;
+          result.push({
+            theme, today, tier,
+            ink: getComputedStyle(label).color,
+            background: getComputedStyle(center).backgroundColor
+          });
+        }
+      }
+    }
+    return result;
+  });
+
+  function luminance(color) {
+    const match = /^rgb\((\d+), (\d+), (\d+)\)$/.exec(color);
+    assert.ok(match, 'Expected opaque sRGB, received ' + color);
+    const [r, g, b] = match.slice(1).map(channel => {
+      const c = Number(channel) / 255;
+      return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+    });
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  }
+  const failures = [];
+  for (const { theme, today, tier, ink, background } of samples) {
+    const a = luminance(ink), b = luminance(background);
+    const ratio = (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+    if (ratio < 4.5) failures.push({ theme, today, tier, ratio: ratio.toFixed(2) });
+  }
+  assert.deepEqual(failures, []);
+});
+
 test('Action typography can be shared or scoped without resizing note fields', async t => {
   const page = await openApp(t, { standalone: true, seed: example });
   const sizes = () => page.evaluate(() =>

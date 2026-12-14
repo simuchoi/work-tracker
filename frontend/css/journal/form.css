@@ -85,8 +85,12 @@
   max-width: 100%;
 }
 
+.date-field-new :where([data-day-tier="mythic"]) .date-stepper-weekday {
+  color: var(--wt-mythic-weekday);
+}
+
 .date-field-new .date-stepper-weekday.is-today {
-  color: var(--success);
+  color: var(--wt-journal-today);
 }
 
 .date-stepper[data-day-tier="off"] {

@@ -35,6 +35,8 @@ html[data-theme="dark"] {
   --wt-period-order-bg: var(--success-light);
   --wt-period-off-text: var(--primary);
   --wt-editor-step-active: var(--wt-neutral-button-active);
+  --wt-journal-today: var(--success);
+  --wt-mythic-weekday: #b3bcc9;
   --wt-editor-today-bg: var(--wt-rarity-card);
 
   /* Days off */

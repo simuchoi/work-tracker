@@ -113,6 +113,8 @@
   --wt-period-order-bg: var(--wt-input-bg);
   --wt-period-off-text: #be2536;
   --wt-editor-step-active: var(--wt-input-bg);
+  --wt-journal-today: #05683e;
+  --wt-mythic-weekday: var(--text-sec);
   --wt-editor-today-bg: var(--wt-input-bg);
 
   /* Days off */
@@ -196,6 +198,8 @@
   --wt-period-order-bg: var(--success-light);
   --wt-period-off-text: var(--primary);
   --wt-editor-step-active: var(--wt-neutral-button-active);
+  --wt-journal-today: var(--success);
+  --wt-mythic-weekday: #b3bcc9;
   --wt-editor-today-bg: var(--wt-rarity-card);
 
   /* Days off */
@@ -2163,8 +2167,12 @@ button:not(.segment-btn):is(.wt-pressed, :active) > :is(.wt-press-label, .wt-sav
   max-width: 100%;
 }
 
+.date-field-new :where([data-day-tier="mythic"]) .date-stepper-weekday {
+  color: var(--wt-mythic-weekday);
+}
+
 .date-field-new .date-stepper-weekday.is-today {
-  color: var(--success);
+  color: var(--wt-journal-today);
 }
 
 .date-stepper[data-day-tier="off"] {
@@ -4394,7 +4402,7 @@ html:has(.hourly-rate-row input:focus) {
 
   <div class="wt-app-chrome">
     <div class="top-header">
-      <div class="app-brand"><div class="app-title">Work Tracker <span class="version-mark">6.69</span></div></div>
+      <div class="app-brand"><div class="app-title">Work Tracker <span class="version-mark">6.70</span></div></div>
       <div class="save-pill save-pill-ok" id="saveIndicator" role="status" aria-live="polite">Загрузка…</div>
     </div>
 
@@ -4750,7 +4758,7 @@ html:has(.hourly-rate-row input:focus) {
       <p class="wt-help-text"><b>Поэтому регулярно делайте экспорт JSON-бэкапа</b> — это единственный способ гарантированно не потерять данные при переустановке, смене телефона или сбросе.</p>
     </details>
 
-    <div class="footer-note">Версия 6.69 · Shortcuts · Локальный JSON</div>
+    <div class="footer-note">Версия 6.70 · Shortcuts · Локальный JSON</div>
   </div>
 
 </div>
