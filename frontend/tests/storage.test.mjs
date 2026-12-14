@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
-import { readFile, mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { readFile, readdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -305,6 +305,57 @@ test('1,000 records survive validation, serialization and an IndexedDB transacti
       saved.reduce((total, item) => total + getMinutesWorked(item.start, item.end), 0)];
   });
   assert.deepEqual(result, [1000, 100, 240000]);
+});
+
+test('Web and offline builds load every stylesheet once in the same order', async t => {
+  const web = await openApp(t);
+  const offline = await openApp(t, { standalone: true, seed: example });
+  const files = await readdir(new URL('css/', root), { recursive: true });
+  const paths = files.filter(path => path.endsWith('.css')).map(path => 'css/' + path.replaceAll('\\', '/'));
+  const links = await web.locator('link[rel="stylesheet"]').evaluateAll(nodes =>
+    nodes.map(node => node.getAttribute('href')));
+  assert.deepEqual([...links].sort(), paths.sort());
+
+  const styles = page => page.evaluate(() => Array.from(document.styleSheets, sheet =>
+    Array.from(sheet.cssRules, rule => rule.cssText)));
+  const rules = await styles(web);
+  assert.equal(rules.length, links.length);
+  assert.ok(rules.every(sheet => sheet.length > 0));
+  assert.deepEqual(await styles(offline), rules);
+  const version = await web.locator('.version-mark').textContent();
+  for (const page of [web, offline]) {
+    assert.equal(await page.locator('.version-mark').textContent(), version);
+    assert.ok((await page.locator('.footer-note').textContent()).startsWith('Версия ' + version + ' ·'));
+  }
+});
+
+test('Compact and typed confirmations keep their layout and disabled feedback', async t => {
+  const page = await openApp(t, { standalone: true, seed: example });
+  await page.setViewportSize({ width: 320, height: 844 });
+  await page.evaluate(() => showConfirm({
+    title: 'Удалить запись?', text: 'Подтвердите действие', compact: true, danger: true, onConfirm() {}
+  }));
+  const yes = page.locator('#confirmYesBtn');
+  const no = page.locator('#confirmNoBtn');
+  const left = await yes.boundingBox();
+  const right = await no.boundingBox();
+  assert.equal(left.y, right.y);
+  assert.equal(left.height, 46);
+  assert.equal(right.height, 46);
+  assert.equal(right.x - left.x - left.width, 9);
+  await no.click();
+  await page.locator('.modal-overlay').waitFor({ state: 'detached' });
+
+  await page.evaluate(() => showConfirm({
+    title: 'Удалить запись?', text: 'Подтвердите действие', requireTypedWord: 'ДА', onConfirm() {}
+  }));
+  const input = page.locator('#confirmTypedInput');
+  for (const [value, disabled] of [['Д', true], ['да', false], ['', true]]) {
+    await input.fill(value);
+    assert.equal(await yes.isDisabled(), disabled);
+    assert.equal(await yes.evaluate(el => getComputedStyle(el).opacity), disabled ? '0.5' : '1');
+  }
+  await no.click();
 });
 
 test('Journal form and history match the offline build in both themes', async t => {

@@ -293,7 +293,7 @@ function showConfirm({ title, text, confirmLabel = 'Подтвердить', dan
     <div class="modal-content${compact ? ' wt-compact-confirm' : ''}">
       <div class="sheet-title">${escapeHtml(title)}</div>
       <p class="sheet-text">${escapeHtml(text)}</p>
-      ${requireTypedWord ? `<input type="text" id="confirmTypedInput" placeholder="Введите слово: ${escapeHtml(requireTypedWord)}" style="margin-bottom:10px;">` : ''}
+      ${requireTypedWord ? `<input type="text" id="confirmTypedInput" placeholder="Введите слово: ${escapeHtml(requireTypedWord)}">` : ''}
       ${compact ? '<div class="wt-confirm-actions">' : ''}
       <button type="button" class="modal-item-btn ${danger ? 'danger' : ''}" id="confirmYesBtn">${escapeHtml(confirmLabel)}</button>
       <button type="button" class="modal-item-btn" id="confirmNoBtn">Отмена</button>
@@ -306,11 +306,9 @@ function showConfirm({ title, text, confirmLabel = 'Подтвердить', dan
 
   if (requireTypedWord) {
     yesBtn.disabled = true;
-    yesBtn.style.opacity = '0.5';
     typedInput.addEventListener('input', () => {
       const ok = typedInput.value.trim().toUpperCase() === requireTypedWord.toUpperCase();
       yesBtn.disabled = !ok;
-      yesBtn.style.opacity = ok ? '1' : '0.5';
     });
   }
 
@@ -334,7 +332,7 @@ function showActionsSheet() {
       <button type="button" class="modal-item-btn" id="actExportCsv">📊 Экспорт CSV (Excel)</button>
       <button type="button" class="modal-item-btn" id="actImport">Импорт JSON</button>
       <button type="button" class="modal-item-btn" id="actSettings">⚙️ Открыть настройки</button>
-      <button type="button" class="modal-item-btn" id="actCancel" style="margin-top:4px;">Отмена</button>
+      <button type="button" class="modal-item-btn" id="actCancel">Отмена</button>
     </div>`;
   wtPresentSheet(overlay);
   overlay.querySelector('#actSaveFiles').addEventListener('click', () => { closeSheet(); exportJson(); });

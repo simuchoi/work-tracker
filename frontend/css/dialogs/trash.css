@@ -201,12 +201,7 @@
 
 .trash-action-restore,
 .trash-action-delete {
-  transition: transform .13s cubic-bezier(.2,.8,.2,1),background-color .16s ease,box-shadow .16s ease,opacity .16s ease;
   border-radius: 11px;
-}
-
-:is(.trash-action-restore, .trash-action-delete):active {
-  transform: scale(.965);
 }
 
 .trash-sheet>.wt-sheet-grabber {

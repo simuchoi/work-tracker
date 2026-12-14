@@ -1,0 +1,69 @@
+.undo-bar {
+  position: fixed;
+  z-index: 1500;
+  bottom: calc(79px + var(--safe-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  width: calc(100% - 30px);
+  max-width: 510px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 13px;
+  border-radius: 14px;
+  background: #252a33;
+  color: white;
+  box-shadow: 0 10px 25px rgba(0,0,0,.17);
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.undo-bar button {
+  flex-shrink: 0;
+  min-height: 44px;
+  padding: 6px 10px;
+  color: #9bb9ff;
+  background: transparent;
+  border: 0;
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.wt-notice {
+  position: fixed;
+  z-index: 1650;
+  left: 50%;
+  bottom: calc(125px + var(--safe-bottom));
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: calc(100% - 28px);
+  border-radius: 13px;
+  padding: 11px 16px;
+  background: #202a2b;
+  color: white;
+  box-shadow: 0 6px 22px rgba(0,0,0,.22);
+  font-size: 13px;
+  font-weight: 650;
+  line-height: 1.4;
+  text-align: center;
+  pointer-events: none;
+}
+
+.wt-notice.warning {
+  background: #674213;
+}
+
+.wt-notice.success {
+  background: #193d2a;
+}
+
+:is(.wt-notice, .undo-bar):not([hidden]) {
+  animation: wt-ui-entry 240ms var(--wt-decel) both;
+}
+
+:is(.wt-notice, .undo-bar).wt-ui-leaving {
+  animation: wt-ui-message-out 160ms ease both;
+  pointer-events: none;
+}

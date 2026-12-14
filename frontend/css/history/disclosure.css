@@ -40,7 +40,6 @@
   background: var(--wt-rarity-control);
   color: var(--wt-edge-hue, var(--text-sec));
   font-size: 19px;
-  transition: background .18s ease;
 }
 
 #viewPeriods .entry-summary-caret {
@@ -60,9 +59,18 @@
   border-bottom: 1px solid currentColor;
   transform: rotate(45deg) translate(-1px,-1px);
   border-radius: 1px;
-  transition: transform 280ms var(--wt-spring);
 }
 
 .entry-summary[aria-expanded="true"] .entry-summary-caret i {
   transform: rotate(225deg) translate(-1px,-1px);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .entry-summary-caret {
+    transition: background .18s ease;
+  }
+
+  .entry-summary-caret i {
+    transition: transform 280ms var(--wt-spring);
+  }
 }

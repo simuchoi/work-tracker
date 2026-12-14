@@ -8,9 +8,11 @@ const read = path => readFileSync(new URL(path, root), 'utf8').replace(/\r\n/g, 
 const version = /(<span class="version-mark">)(\d+)\.(\d+)(<\/span>)/;
 const index = read('index.html');
 if (!version.test(index)) throw Error('Нет номера версии в index.html');
-const html = process.argv.includes('--bump')
+const versioned = process.argv.includes('--bump')
   ? index.replace(version, (_, tag, major, minor, end) => tag + major + '.' + String(+minor + 1).padStart(2, '0') + end)
   : index;
+const [, , major, minor] = versioned.match(version);
+const html = versioned.replace(/(<div class="footer-note">Версия )\d+\.\d+/, (_, prefix) => prefix + major + '.' + minor);
 
 const icon = readFileSync(new URL('assets/icon.png', root)).toString('base64');
 const bundle = html

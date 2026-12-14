@@ -61,7 +61,6 @@
   white-space: nowrap;
   pointer-events: none;
   visibility: hidden;
-  transition: opacity .21s ease;
 }
 
 .swipe-back {
@@ -106,6 +105,11 @@
 }
 
 @media (prefers-reduced-motion:no-preference) {
+  .swipe-back,
+  .wt-period-delete {
+    transition: opacity .21s ease;
+  }
+
   .wt-full-card-swipe.wt-just-added:not(.swipe-collapse) {
     animation: wt-ui-entry 300ms var(--wt-decel) both;
   }

@@ -1,3 +1,13 @@
+.wt-native-details-content {
+  display: flow-root;
+  min-height: 0;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  overflow-anchor: none;
+  contain: layout;
+}
+
 #viewSettings > details.card-box {
   --help-title-height: 52px;
   overflow-anchor: none;

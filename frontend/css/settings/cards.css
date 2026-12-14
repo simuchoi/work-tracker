@@ -28,6 +28,7 @@
 }
 
 #viewSettings .stat-sub {
+  color: var(--text-sec);
   margin-top: 7px;
   overflow-wrap: normal;
   word-break: normal;
@@ -96,4 +97,11 @@ html:has(#hourlyRateInput:focus) {
 
 #viewSettings .wt-storage-information > :last-child {
   margin-bottom: 0;
+}
+
+.footer-note {
+  padding: 15px 0 10px;
+  text-align: center;
+  font-size: 11px;
+  color: var(--text-sec);
 }

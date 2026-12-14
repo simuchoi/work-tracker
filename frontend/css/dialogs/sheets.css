@@ -1,0 +1,177 @@
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  background: rgba(10,14,23,.38);
+  overscroll-behavior: contain;
+}
+
+.modal-content {
+  width: 100%;
+  min-width: 0;
+  max-width: 520px;
+  max-height: 88dvh;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  padding: 6px 16px calc(16px + var(--safe-bottom));
+  background: var(--card);
+  border-radius: 24px 24px 0 0;
+  box-shadow: 0 -8px 36px rgba(0,0,0,.1);
+}
+
+@media (min-width:700px) {
+  .modal-content {
+    margin: 0 16px 20px;
+    border-radius: 24px;
+    max-height: calc(100dvh - 40px);
+  }
+}
+
+.wt-sheet-grabber {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  align-self: stretch;
+  flex: 0 0 36px;
+  width: 100%;
+  height: 36px;
+  min-height: 36px;
+  border: 0;
+  background: transparent;
+  color: var(--text-sec);
+  cursor: grab;
+  touch-action: none;
+}
+
+.wt-sheet-grabber::before {
+  content: "";
+  width: 34px;
+  height: 5px;
+  border-radius: 4px;
+  background: var(--border);
+}
+
+.wt-sheet-grabber:active {
+  cursor: grabbing;
+}
+
+.sheet-title,
+.sheet-text {
+  font-family: var(--wt-ui-font);
+  font-variant-numeric: tabular-nums;
+}
+
+.sheet-title {
+  margin-bottom: 10px;
+  text-align: center;
+  font-weight: 650;
+  font-size: 16px;
+  letter-spacing: -.4px;
+}
+
+.sheet-text {
+  color: var(--text-sec);
+  font-size: 13px;
+  line-height: 1.6;
+  margin-bottom: 16px;
+  overflow-wrap: break-word;
+}
+
+.modal-item-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 48px;
+  padding: 12px;
+  margin-bottom: 8px;
+  border: var(--wt-card-border);
+  border-radius: var(--wt-control-radius);
+  background: var(--bg);
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+  text-align: center;
+  overflow-wrap: break-word;
+}
+
+.modal-item-btn:last-child {
+  margin-bottom: 0;
+}
+
+.modal-item-btn.danger {
+  color: var(--danger);
+  background: var(--danger-light);
+  border-color: transparent;
+}
+
+@media (hover:hover) {
+  .modal-item-btn:hover {
+    filter: brightness(1.055);
+  }
+}
+
+.wt-compact-confirm .sheet-title {
+  margin-bottom: 5px;
+}
+
+.wt-compact-confirm .sheet-text {
+  text-align: center;
+  margin-bottom: 15px;
+}
+
+.wt-confirm-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 9px;
+}
+
+.wt-confirm-actions .modal-item-btn {
+  margin: 0;
+  height: 46px;
+  min-height: 46px;
+}
+
+#confirmTypedInput {
+  margin-bottom: 10px;
+}
+
+html[data-theme="light"] #confirmTypedInput {
+  background: var(--wt-field-face);
+}
+
+#confirmYesBtn:disabled {
+  opacity: .5;
+}
+
+#actCancel {
+  margin-top: 4px;
+}
+
+.modal-overlay.wt-sheet-closing {
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .modal-overlay {
+    animation: wt-ui-dim-in 180ms ease both;
+  }
+
+  .modal-content {
+    animation: wt-ui-sheet-in 320ms var(--wt-decel) both;
+  }
+
+  .modal-overlay.wt-sheet-closing {
+    animation: wt-ui-dim-out 180ms ease both;
+  }
+
+  .wt-sheet-closing .modal-content {
+    animation: wt-ui-sheet-out 180ms cubic-bezier(.4,0,1,1) both;
+  }
+}

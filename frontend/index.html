@@ -21,30 +21,43 @@
 <!-- Полностью автономная версия: манифест и service worker не требуются для просмотра файла. -->
 <link rel="apple-touch-icon" href="assets/icon.png">
 <link rel="icon" href="assets/icon.png" type="image/png">
-<link rel="stylesheet" href="css/tokens.css">
-<link rel="stylesheet" href="css/shared.css">
-<link rel="stylesheet" href="css/earnings-tiers.css">
-<link rel="stylesheet" href="css/navigation.css">
-<link rel="stylesheet" href="css/dashboard.css">
-<link rel="stylesheet" href="css/salary-summary.css">
-<link rel="stylesheet" href="css/value-fields.css">
-<link rel="stylesheet" href="css/journal-form.css">
-<link rel="stylesheet" href="css/history.css">
-<link rel="stylesheet" href="css/history-swipe.css">
-<link rel="stylesheet" href="css/periods.css">
-<link rel="stylesheet" href="css/entry-disclosure.css">
-<link rel="stylesheet" href="css/settings.css">
-<link rel="stylesheet" href="css/theme-choice.css">
-<link rel="stylesheet" href="css/settings-rows.css">
-<link rel="stylesheet" href="css/settings-thresholds.css">
-<link rel="stylesheet" href="css/settings-help.css">
-<link rel="stylesheet" href="css/dialogs.css">
-<link rel="stylesheet" href="css/trash.css">
-<link rel="stylesheet" href="css/motion.css">
-<link rel="stylesheet" href="css/history-editor.css">
-<link rel="stylesheet" href="css/switches.css">
-<link rel="stylesheet" href="css/steppers.css">
-<link rel="stylesheet" href="css/history-badges.css">
+<link rel="stylesheet" href="css/base/tokens.css">
+<link rel="stylesheet" href="css/base/document.css">
+<link rel="stylesheet" href="css/base/motion.css">
+
+<link rel="stylesheet" href="css/layout/header.css">
+<link rel="stylesheet" href="css/layout/navigation.css">
+<link rel="stylesheet" href="css/layout/dock.css">
+
+<link rel="stylesheet" href="css/components/cards.css">
+<link rel="stylesheet" href="css/components/fields.css">
+<link rel="stylesheet" href="css/components/buttons.css">
+<link rel="stylesheet" href="css/components/earnings-tiers.css">
+<link rel="stylesheet" href="css/components/value-fields.css">
+<link rel="stylesheet" href="css/components/switches.css">
+<link rel="stylesheet" href="css/components/steppers.css">
+
+<link rel="stylesheet" href="css/journal/dashboard.css">
+<link rel="stylesheet" href="css/journal/navigation.css">
+<link rel="stylesheet" href="css/journal/salary-summary.css">
+<link rel="stylesheet" href="css/journal/form.css">
+
+<link rel="stylesheet" href="css/history/cards.css">
+<link rel="stylesheet" href="css/history/swipe.css">
+<link rel="stylesheet" href="css/history/periods.css">
+<link rel="stylesheet" href="css/history/disclosure.css">
+<link rel="stylesheet" href="css/history/editor.css">
+<link rel="stylesheet" href="css/history/badges.css">
+
+<link rel="stylesheet" href="css/settings/cards.css">
+<link rel="stylesheet" href="css/settings/theme-choice.css">
+<link rel="stylesheet" href="css/settings/rows.css">
+<link rel="stylesheet" href="css/settings/thresholds.css">
+<link rel="stylesheet" href="css/settings/help.css">
+
+<link rel="stylesheet" href="css/dialogs/sheets.css">
+<link rel="stylesheet" href="css/dialogs/messages.css">
+<link rel="stylesheet" href="css/dialogs/trash.css">
 <title>Work Tracker — журнал</title>
 </head>
 <body>
@@ -53,7 +66,7 @@
 
   <div class="wt-app-chrome">
     <div class="top-header">
-      <div class="app-brand"><div class="app-title">Work Tracker <span class="version-mark">6.62</span></div></div>
+      <div class="app-brand"><div class="app-title">Work Tracker <span class="version-mark">6.63</span></div></div>
       <div class="save-pill save-pill-ok" id="saveIndicator" role="status" aria-live="polite">Загрузка…</div>
     </div>
 
@@ -409,7 +422,7 @@
       <p class="sheet-text"><b>Поэтому регулярно делайте экспорт JSON-бэкапа</b> — это единственный способ гарантированно не потерять данные при переустановке, смене телефона или сбросе.</p>
     </details>
 
-    <div class="footer-note">Версия 6.40 · Shortcuts · Локальный JSON</div>
+    <div class="footer-note">Версия 6.63 · Shortcuts · Локальный JSON</div>
   </div>
 
 </div>

@@ -1,0 +1,163 @@
+.wt-app-chrome {
+  position: relative;
+}
+
+.top-header {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 2px var(--wt-field-spacing);
+}
+
+.app-brand,
+.app-title {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  min-width: 0;
+  height: 28px;
+  text-align: left;
+}
+
+.app-brand {
+  gap: 2px;
+}
+
+.app-title {
+  gap: 6px;
+  font-family: var(--wt-ui-font);
+  font-size: clamp(18px, 5.3vw, 24px);
+  font-weight: 750;
+  line-height: 1;
+  letter-spacing: -.9px;
+  white-space: nowrap;
+}
+
+@media (max-width:365px) {
+  .app-title {
+    font-size: clamp(17px, 5vw, 20px);
+  }
+}
+
+.version-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  padding: 3px 5px;
+  color: var(--primary);
+  background: var(--primary-light);
+  border-radius: 6px;
+  font-size: 9.5px;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: 0;
+}
+
+.save-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  justify-self: end;
+  min-width: 0;
+  max-width: 100%;
+  height: 28px;
+  padding: 3px 8px;
+  border-radius: 10px;
+  text-align: center;
+  font-size: 10.5px;
+  font-weight: 650;
+  letter-spacing: -.1px;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.save-pill::before {
+  content: "";
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: currentColor;
+  margin-right: 6px;
+  flex-shrink: 0;
+}
+
+.save-pill-ok {
+  background: var(--success-light);
+  color: var(--success);
+}
+
+.save-pill-error {
+  background: var(--danger-light);
+  color: var(--danger);
+}
+
+.save-pill-saving {
+  background: var(--primary-light);
+  color: var(--primary);
+}
+
+.banner {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  font-size: 13px;
+  margin-bottom: 10px;
+}
+
+.banner-error {
+  background: var(--danger-light);
+  color: var(--danger);
+}
+
+.banner-warning {
+  background: var(--warning-light);
+  color: var(--warning);
+}
+
+.banner-info {
+  background: var(--primary-light);
+  color: var(--primary);
+}
+
+.banner-btn {
+  background: rgba(0,0,0,.07);
+  color: inherit;
+  border: 1px solid currentColor;
+  min-height: 34px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  font-weight: 700;
+  font-size: 12px;
+  flex-shrink: 0;
+  overflow-wrap: break-word;
+}
+
+.banner > span {
+  min-width: 0;
+}
+
+#localFileBanner {
+  line-height: 1.4;
+}
+
+@media (max-width: 355px) {
+  .top-header {
+    row-gap: 6px;
+  }
+
+  .save-pill {
+    font-size: 10px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .save-pill {
+    transition: background .18s ease, color .18s ease, transform .18s ease;
+  }
+}

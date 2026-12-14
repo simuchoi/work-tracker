@@ -1,0 +1,75 @@
+@media (prefers-reduced-motion: no-preference) {
+  button {
+    transition-property: transform,box-shadow,background-color,border-color,color,filter;
+    transition-duration: .21s;
+    transition-timing-function: var(--wt-ease-out);
+  }
+}
+
+button:not(:disabled) {
+  transform-origin: center;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  transition: var(--wt-button-transition, background-color 160ms ease, border-color 160ms ease, color 160ms ease);
+  backface-visibility: visible;
+}
+
+button:disabled {
+  cursor: default;
+  opacity: .45;
+}
+
+button:active:not(:disabled, .segment-btn, .btn-submit) {
+  transition-duration: var(--wt-motion-fast),.24s,.24s,.24s,.24s,.24s;
+  transition-timing-function: cubic-bezier(.2,.75,.3,1);
+}
+
+/* Tab lists provide their own sliding indicator instead of a button overlay. */
+button:not(:disabled, .segment-btn)::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-color: var(--wt-pressed-tint);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 6;
+  border-radius: inherit;
+  transition: opacity var(--wt-press-out) ease;
+}
+
+button:not(:disabled, .segment-btn):is(.wt-pressed, :active)::after {
+  opacity: 1;
+  transition-duration: var(--wt-press-in);
+}
+
+button:active:not(:disabled),
+button.wt-pressed:not(:disabled) {
+  filter: none;
+}
+
+/* Button labels use the exact same easing and rebound as field values.
+   Unlike transform on a button, this cannot change touch target geometry. */
+.wt-press-label {
+  display: inline-block;
+  will-change: auto;
+  transform-origin: 50% 50%;
+  backface-visibility: hidden;
+  pointer-events: none;
+}
+
+:where(button:not(.segment-btn)) > :is(.wt-press-label, .wt-save-label) {
+  transform: scale(1);
+  transition: var(--wt-label-transition, transform 560ms cubic-bezier(.18,1.35,.3,1));
+}
+
+button:not(.segment-btn):is(.wt-pressed, :active) > :is(.wt-press-label, .wt-save-label) {
+  transform: scale(.96);
+  transition-duration: 70ms;
+}
+
+@media (prefers-reduced-motion:reduce) {
+  button:not(.segment-btn):is(.wt-pressed, :active) > :is(.wt-press-label, .wt-save-label) {
+    transform: none;
+  }
+}

@@ -1,0 +1,54 @@
+/* Salary and calendar controls share the same three tracks and touch targets. */
+.journal-nav {
+  display: grid;
+  grid-template-columns: var(--wt-nav-width) minmax(0, 1fr) var(--wt-nav-width);
+  grid-template-rows: 68px;
+  align-items: stretch;
+  column-gap: var(--wt-field-spacing);
+  padding-inline: var(--wt-field-spacing);
+  min-width: 0;
+}
+
+.journal-nav > * {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  border-radius: 13px;
+}
+
+.journal-salary-value,
+.date-stepper-center {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 3px;
+  padding: 3px 6px;
+  border: var(--wt-card-border);
+  text-align: center;
+}
+
+.wt-salary-amount,
+.date-field-new .date-stepper-date {
+  font-family: var(--wt-ui-font);
+  font-size: clamp(17px, 5.15vw, 21px);
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.15;
+  letter-spacing: -.3px;
+  white-space: nowrap;
+}
+
+.journal-nav .wt-elastic-text {
+  font-family: inherit;
+}
+
+.wt-salary-period-hint,
+.date-field-new .date-stepper-weekday {
+  font-family: var(--wt-ui-font);
+  font-size: 11px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.25;
+  letter-spacing: 0;
+}

@@ -122,7 +122,6 @@ html[data-theme="light"] .entry-details .entry-edit-description {
 
 #daysListContainer .wt-work-fields .entry-edit-description {
   --wt-focus-transition: border-color .2s ease, box-shadow .2s ease;
-  transition: var(--wt-focus-transition);
   box-shadow: none;
 }
 
@@ -204,4 +203,10 @@ html[data-theme="light"] .date-stepper-entry :is(.date-stepper-center, .date-ste
 
 html[data-theme="light"] .wt-work-fields .date-stepper-weekday.is-today {
   color: color-mix(in srgb, var(--wt-control-border) 30%, #101820);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  #daysListContainer .wt-work-fields .entry-edit-description {
+    transition: var(--wt-focus-transition);
+  }
 }

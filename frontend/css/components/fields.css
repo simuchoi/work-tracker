@@ -1,0 +1,57 @@
+.field-label {
+  color: var(--text-sec);
+  line-height: 1.4;
+  font-size: 11px;
+  font-weight: 700;
+  margin-bottom: 3px;
+  overflow-wrap: break-word;
+}
+
+input[type="date"],
+input[type="time"],
+input[type="number"],
+input[type="text"],
+select {
+  width: 100%;
+  min-width: 0;
+  height: 44px;
+  border-radius: var(--wt-control-radius);
+  background: var(--bg);
+  border: var(--wt-card-border);
+  font-size: 16px;
+  outline: none;
+  appearance: none;
+  color: var(--text);
+  padding: 0 11px;
+}
+
+select {
+  max-width: 100%;
+  text-overflow: ellipsis;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  input:is([type="date"], [type="time"], [type="number"], [type="text"]),
+  select {
+    transition: border .15s ease;
+  }
+}
+
+input:focus {
+  border-color: var(--primary);
+}
+
+input[type="time"]:focus,
+input[type="number"]:focus,
+input[type="text"]:focus,
+select:focus,
+textarea:focus {
+  border-color: var(--wt-focus-border, var(--primary));
+  box-shadow: 0 0 0 3px color-mix(in srgb,var(--primary) 13%,transparent);
+  transition: var(--wt-focus-transition, border-color .24s ease, box-shadow .28s ease);
+}
+
+:is(button, input, select, summary):focus-visible {
+  outline: var(--wt-focus-outline, 2px solid var(--primary));
+  outline-offset: 3px;
+}

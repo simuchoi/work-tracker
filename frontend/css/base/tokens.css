@@ -1,5 +1,4 @@
 /* Shared geometry and theme defaults. Component overrides follow in source order. */
-@layer journal-navigation;
 
 :root {
   --warning: #985000;

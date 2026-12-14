@@ -28,7 +28,6 @@
   overflow: hidden;
   isolation: isolate;
   container-type: inline-size;
-  transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease;
 }
 
 .date-stepper-center input[type=date] {
@@ -50,12 +49,10 @@
   pointer-events: none;
   z-index: 6;
   border-radius: inherit;
-  transition: opacity var(--wt-press-out) ease;
 }
 
 .date-stepper-center:is(.wt-pressed, :active)::after {
   opacity: 1;
-  transition-duration: var(--wt-press-in);
 }
 
 .date-field-new {
@@ -129,6 +126,10 @@ html[data-theme="dark"] .date-stepper[data-day-tier="off"] {
   position: relative;
 }
 
+.wt-description-touch-guard {
+  display: none;
+}
+
 @media (pointer:coarse) {
   .description-field .wt-description-touch-guard {
     display: block;
@@ -154,7 +155,6 @@ html:has(#newNotes:focus) {
   --wt-focus-border: var(--wt-field-focus);
   --wt-focus-outline: none;
   --wt-focus-transition: border-color .2s ease, box-shadow .2s ease;
-  --wt-reduced-transition: var(--wt-focus-transition);
   height: var(--wt-field-h);
   padding: 0 var(--wt-note-text-padding);
   text-align: left;
@@ -240,5 +240,19 @@ html[data-theme="light"] #newNotes {
   .new-entry-card {
     --wt-button-transition: none;
     --wt-label-transition: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .date-stepper-center {
+    transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease;
+  }
+
+  .date-stepper-center::after {
+    transition: opacity var(--wt-press-out) ease;
+  }
+
+  .date-stepper-center:is(.wt-pressed, :active)::after {
+    transition-duration: var(--wt-press-in);
   }
 }

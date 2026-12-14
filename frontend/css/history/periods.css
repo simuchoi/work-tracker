@@ -21,7 +21,6 @@
   box-shadow: var(--wt-period-shadow);
   contain: paint;
   -webkit-mask-image: -webkit-radial-gradient(white,black);
-  transition: height 200ms var(--wt-decel), margin-bottom 200ms var(--wt-decel), opacity 160ms ease;
 }
 
 .wt-agg-swipe-card {
@@ -151,4 +150,10 @@ html[data-theme="light"] #viewPeriods .wt-period-entry-off {
 html[data-theme="dark"] #viewPeriods .wt-period-entry-off {
   --wt-solid-tier: #49252c;
   --wt-entry-outline: #e77a8b;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .wt-agg-swipe {
+    transition: height 200ms var(--wt-decel), margin-bottom 200ms var(--wt-decel), opacity 160ms ease;
+  }
 }

@@ -1,0 +1,36 @@
+.container {
+  min-width: 0;
+  max-width: 540px;
+  margin: 0 auto;
+}
+
+.card-box {
+  min-width: 0;
+  border: var(--wt-card-border);
+  border-radius: var(--radius);
+  padding: 17px;
+  margin-bottom: 14px;
+  backface-visibility: hidden;
+  box-shadow: var(--panel-shadow);
+  background: var(--card);
+}
+
+.box-title {
+  color: var(--text-sec);
+  text-transform: uppercase;
+  font-size: 11px;
+  margin-bottom: 14px;
+  letter-spacing: .25px;
+  font-weight: 600;
+}
+
+.empty-state {
+  text-align: center;
+  color: var(--text-sec);
+  background: var(--card);
+  padding: 30px 16px;
+  line-height: 1.7;
+  border: 1px dashed var(--border);
+  border-radius: 16px;
+  font-size: 13px;
+}
