@@ -25,7 +25,7 @@
   padding: 5px 8px;
   font-family: var(--wt-ui-font);
   font-variant-numeric: tabular-nums;
-  letter-spacing: -.5px;
+  letter-spacing: var(--wt-tracking-tight);
   white-space: nowrap;
 }
 
@@ -54,7 +54,7 @@
 
 /* Journal value badges use semantic colors independently of the earnings tier. */
 #daysListContainer :is(.day-badge, .entry-chip, .wt-card-time-value, .wt-subentry-heading) {
-  font: 650 12px/1.2 var(--wt-ui-font);
+  font: var(--wt-weight-strong) var(--wt-text-caption)/var(--wt-leading-tight) var(--wt-ui-font);
   font-variant-numeric: tabular-nums;
 }
 
@@ -185,8 +185,8 @@
 }
 
 #viewPeriods .day-badge {
-  font-size: 10px;
-  font-weight: 700;
+  font-size: var(--wt-text-micro);
+  font-weight: var(--wt-weight-bold);
   border-radius: var(--wt-badge-radius);
   background: var(--bg);
   color: var(--text-sec);
@@ -200,15 +200,15 @@
 #viewPeriods :is(.wt-card-time-value, .entry-chip) {
   padding: 5px 8px;
   border-radius: var(--wt-chip-radius);
-  font-size: 10.5px;
-  font-weight: 650;
-  line-height: 1.35;
+  font-size: var(--wt-text-badge);
+  font-weight: var(--wt-weight-strong);
+  line-height: var(--wt-leading-caption);
   background: var(--wt-period-chip-bg);
   color: var(--primary);
 }
 
 #viewPeriods .wt-period-summary :is(.wt-card-time-value, .entry-chip) {
-  font-size: 11px;
+  font-size: var(--wt-text-label);
   white-space: normal;
 }
 

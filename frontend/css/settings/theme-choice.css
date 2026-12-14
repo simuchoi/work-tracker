@@ -20,8 +20,8 @@
   background: var(--bg);
   outline: none;
   cursor: pointer;
-  font-size: 16px;
-  font-weight: 600;
+  font-size: var(--wt-text-field);
+  font-weight: var(--wt-weight-semibold);
   -webkit-tap-highlight-color: transparent;
   transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease;
 }
@@ -45,8 +45,8 @@
 .wt-theme-choice > span {
   display: block;
   min-width: 0;
-  font-size: 14px;
-  font-weight: 700;
+  font-size: var(--wt-text-body);
+  font-weight: var(--wt-weight-bold);
   transition: transform 560ms var(--wt-text-spring), color .4s ease;
 }
 
@@ -78,7 +78,7 @@
 
 @media (max-width: 355px) {
   .wt-theme-choice > span {
-    font-size: 13px;
+    font-size: var(--wt-text-secondary);
   }
 }
 

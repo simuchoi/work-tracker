@@ -26,8 +26,8 @@
   height: 50px;
   border: 0;
   border-radius: var(--wt-action-radius);
-  font-size: 15px;
-  font-weight: 650;
+  font-size: var(--wt-text-action);
+  font-weight: var(--wt-weight-strong);
 }
 
 @media (hover:hover) {

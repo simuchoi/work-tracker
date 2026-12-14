@@ -35,8 +35,8 @@
   line-height: 16px;
   color: var(--text-sec);
   font-family: var(--wt-ui-font);
-  font-size: clamp(10px, 2.85vw, 12px);
-  font-weight: 700;
+  font-size: var(--wt-text-metric-label);
+  font-weight: var(--wt-weight-bold);
   letter-spacing: .35px;
   font-variant-numeric: tabular-nums;
 }
@@ -47,8 +47,8 @@
   line-height: 27px;
   margin-top: 5px;
   font-family: var(--wt-metric-font);
-  font-size: clamp(20px, 6vw, 26px);
-  font-weight: 750;
+  font-size: var(--wt-text-metric);
+  font-weight: var(--wt-weight-heavy);
   letter-spacing: -.55px;
   white-space: nowrap;
   color: var(--primary);
@@ -92,7 +92,7 @@
 }
 
 .wt-orders-shifts-column .stat-num {
-  font-size: clamp(19px, 5.5vw, 26px);
+  font-size: var(--wt-text-metric-split);
   color: var(--danger);
 }
 
@@ -106,11 +106,11 @@
   }
 
   .stat-label {
-    font-size: 10px;
+    font-size: var(--wt-text-micro);
   }
 
   .stat-num {
-    font-size: clamp(19px, 5.5vw, 24px);
+    font-size: var(--wt-text-metric-compact);
   }
 
   .wt-orders-shifts-column .stat-num {

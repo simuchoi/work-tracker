@@ -109,23 +109,23 @@
   overflow: hidden;
   background: var(--bg) padding-box;
   color: var(--text);
-  font-size: 13px;
-  font-weight: 700;
+  font-size: var(--wt-text-secondary);
+  font-weight: var(--wt-weight-bold);
   text-align: center;
   white-space: nowrap;
   cursor: pointer;
 }
 
 .inline-toggle-row > label {
-  font-weight: 750;
+  font-weight: var(--wt-weight-heavy);
   line-height: 1.1;
 }
 
 :is(.inline-toggle-row, .entry-edit-switches) .ios-switch + span {
   min-width: 0;
   overflow: hidden;
-  font-size: clamp(11px, 3.15vw, 13px);
-  line-height: 1.2;
+  font-size: var(--wt-text-switch-label);
+  line-height: var(--wt-leading-tight);
   text-align: left;
 }
 
@@ -167,7 +167,7 @@
   height: var(--wt-field-h);
   padding: 0 8px;
   background-clip: border-box;
-  font-size: clamp(11px, 3.3vw, 13px);
+  font-size: var(--wt-text-editor-switch);
   text-align: start;
 }
 
@@ -181,7 +181,7 @@
 @media (max-width: 365px) {
   .wt-period-entry-editor .entry-edit-switches > label {
     padding: 0 5px;
-    font-size: 11px;
+    font-size: var(--wt-text-label);
   }
 }
 
@@ -192,8 +192,8 @@
   }
 
   #viewMain :is(.inline-toggle-row, .entry-edit-switches) .ios-switch + span {
-    font-size: 11px;
-    letter-spacing: -.35px;
+    font-size: var(--wt-text-label);
+    letter-spacing: var(--wt-tracking-number);
   }
 }
 

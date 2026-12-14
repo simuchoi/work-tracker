@@ -12,13 +12,13 @@
   font-size: 15px;
   letter-spacing: 0;
   text-transform: none;
-  font-weight: 800;
+  font-weight: var(--wt-weight-extra-bold);
   margin: 0 0 13px;
 }
 
 #viewSettings :is(.stat-sub, .settings-help, .sheet-text) {
-  font-size: 13px;
-  line-height: 1.5;
+  font-size: var(--wt-text-secondary);
+  line-height: var(--wt-leading-help);
 }
 
 .settings-help {
@@ -35,8 +35,8 @@
 }
 
 #viewSettings .wt-order-shifts-hint {
-  font-size: 11.5px;
-  line-height: 1.4;
+  font-size: var(--wt-text-hint);
+  line-height: var(--wt-leading-label);
   color: var(--text-sec);
   margin: 4px 12px 10px;
 }
@@ -63,9 +63,9 @@ html:has(#hourlyRateInput:focus) {
   margin: 0 0 9px;
   padding: 6px 12px;
   border-radius: var(--wt-settings-action-radius);
-  font-size: 14px;
-  font-weight: 650;
-  line-height: 1.25;
+  font-size: var(--wt-text-body);
+  font-weight: var(--wt-weight-strong);
+  line-height: var(--wt-leading-compact);
   white-space: normal;
   text-align: center;
 }
@@ -88,9 +88,9 @@ html:has(#hourlyRateInput:focus) {
   min-width: 0;
   margin: 0;
   border-radius: var(--wt-control-radius);
-  font-size: 12px;
-  line-height: 1.4;
-  font-weight: 600;
+  font-size: var(--wt-text-caption);
+  line-height: var(--wt-leading-label);
+  font-weight: var(--wt-weight-semibold);
   height: auto;
   padding: 9px 7px;
 }
@@ -102,6 +102,6 @@ html:has(#hourlyRateInput:focus) {
 .footer-note {
   padding: 15px 0 10px;
   text-align: center;
-  font-size: 11px;
+  font-size: var(--wt-text-label);
   color: var(--text-sec);
 }

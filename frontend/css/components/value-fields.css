@@ -36,7 +36,7 @@
   align-items: center;
   justify-content: center;
   padding: 0 6px;
-  line-height: 1.15;
+  line-height: var(--wt-leading-dense);
   white-space: nowrap;
   user-select: none;
   opacity: 1;
@@ -45,11 +45,11 @@
   pointer-events: none;
   transform-origin: center;
   text-align: center;
-  letter-spacing: -.3px;
+  letter-spacing: var(--wt-tracking-field);
   color: var(--text);
   font-family: var(--wt-ui-font);
-  font-size: 16px;
-  font-weight: 650;
+  font-size: var(--wt-text-field);
+  font-weight: var(--wt-weight-strong);
 }
 
 .wt-value-shell.wt-persistent.wt-editing .wt-value-ghost {

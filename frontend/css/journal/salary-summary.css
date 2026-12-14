@@ -18,7 +18,7 @@
   color: var(--text);
   font-family: inherit;
   font-size: 26px;
-  line-height: 1;
+  line-height: var(--wt-leading-single);
   cursor: pointer;
   overflow: hidden;
 }
@@ -77,11 +77,11 @@
 .wt-salary-single-date,
 .wt-salary-period-hint time {
   font: inherit;
-  line-height: 1.2;
+  line-height: var(--wt-leading-tight);
 }
 
 .wt-salary-date-line time {
-  letter-spacing: -.2px;
+  letter-spacing: var(--wt-tracking-compact);
 }
 
 .wt-salary-range-sep {
@@ -90,7 +90,7 @@
   justify-content: center;
   min-width: 9px;
   opacity: .7;
-  font-weight: 600;
+  font-weight: var(--wt-weight-semibold);
 }
 
 @media (max-width: 355px) {
@@ -103,6 +103,6 @@
   }
 
   .wt-salary-date-line time {
-    letter-spacing: -.25px;
+    letter-spacing: var(--wt-tracking-tab);
   }
 }

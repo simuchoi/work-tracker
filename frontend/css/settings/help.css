@@ -17,7 +17,7 @@
 }
 
 #viewSettings .settings-extra-block {
-  --help-title-line-height: 1.3;
+  --help-title-line-height: var(--wt-leading-heading);
 }
 
 #viewSettings > details.card-box > summary.box-title {
@@ -32,9 +32,9 @@
   margin: 0;
   padding: 0 15px;
   cursor: pointer;
-  font-size: 12px;
-  line-height: var(--help-title-line-height, 1.25);
-  font-weight: 700;
+  font-size: var(--wt-text-caption);
+  line-height: var(--help-title-line-height, var(--wt-leading-compact));
+  font-weight: var(--wt-weight-bold);
   list-style: none;
   user-select: none;
 }

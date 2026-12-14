@@ -3,8 +3,8 @@
   color: var(--danger);
   margin: 0;
   background: var(--danger-light);
-  font-size: 12px;
-  font-weight: 750;
+  font-size: var(--wt-text-caption);
+  font-weight: var(--wt-weight-heavy);
   cursor: pointer;
   flex-shrink: 0;
   border-radius: var(--wt-control-radius);
@@ -40,23 +40,23 @@
 }
 
 .trash-overline {
-  font-weight: 750;
+  font-weight: var(--wt-weight-heavy);
   margin-bottom: 3px;
-  font-size: 10px;
+  font-size: var(--wt-text-micro);
   letter-spacing: .6px;
   color: var(--text-sec);
 }
 
 .trash-heading {
   font-weight: 770;
-  line-height: 1.2;
+  line-height: var(--wt-leading-tight);
   font-size: 19px;
-  letter-spacing: -.5px;
+  letter-spacing: var(--wt-tracking-tight);
 }
 
 .trash-heading span {
-  font-size: 12px;
-  font-weight: 700;
+  font-size: var(--wt-text-caption);
+  font-weight: var(--wt-weight-bold);
   vertical-align: middle;
   margin-left: 3px;
   border-radius: var(--wt-badge-radius);
@@ -68,7 +68,7 @@
 .trash-close {
   border: 0;
   background: var(--bg);
-  line-height: 1;
+  line-height: var(--wt-leading-single);
   flex-shrink: 0;
   cursor: pointer;
   border-radius: var(--wt-control-radius);
@@ -106,17 +106,17 @@
 }
 
 .trash-entry-main strong {
-  letter-spacing: -.2px;
+  letter-spacing: var(--wt-tracking-compact);
   display: block;
   white-space: nowrap;
-  font-size: 13px;
-  font-weight: 750;
+  font-size: var(--wt-text-secondary);
+  font-weight: var(--wt-weight-heavy);
 }
 
 .trash-entry-main strong span {
-  font-size: 11px;
+  font-size: var(--wt-text-label);
   color: var(--text-sec);
-  font-weight: 600;
+  font-weight: var(--wt-weight-semibold);
   margin-left: 3px;
 }
 
@@ -126,11 +126,11 @@
   overflow: hidden;
   text-overflow: ellipsis;
   margin-top: 4px;
-  font-size: 11.5px;
+  font-size: var(--wt-text-hint);
 }
 
 .trash-entry-extra {
-  font-size: 10.5px;
+  font-size: var(--wt-text-badge);
   color: var(--text-sec);
   margin-top: 2px;
 }
@@ -147,8 +147,8 @@
   color: var(--primary);
   border: 0;
   padding: 0 10px;
-  font-size: 12px;
-  font-weight: 750;
+  font-size: var(--wt-text-caption);
+  font-weight: var(--wt-weight-heavy);
   cursor: pointer;
 }
 
@@ -158,12 +158,12 @@
   border: 0;
   font-size: 22px;
   cursor: pointer;
-  line-height: 1;
+  line-height: var(--wt-leading-single);
 }
 
 .trash-footer {
   padding: 13px 16px calc(14px + var(--safe-bottom));
-  font-size: 11px;
+  font-size: var(--wt-text-label);
   color: var(--text-sec);
   text-align: center;
   flex-shrink: 0;
@@ -177,7 +177,7 @@
   align-items: center;
   gap: 6px;
   color: var(--text-sec);
-  font-size: 12px;
+  font-size: var(--wt-text-caption);
   padding: 32px 12px;
 }
 
@@ -234,7 +234,7 @@
 
 @media (max-width: 380px) {
   .trash-clear-all {
-    font-size: 11px;
+    font-size: var(--wt-text-label);
   }
 }
 

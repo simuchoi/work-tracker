@@ -24,8 +24,8 @@ body {
   min-height: 100dvh;
   color: var(--text);
   background: var(--bg);
-  font-size: 14px;
-  line-height: 1.45;
+  font-size: var(--wt-text-body);
+  line-height: var(--wt-leading-body);
   padding: max(12px, env(safe-area-inset-top, 0px)) max(14px, env(safe-area-inset-right))
     calc(90px + var(--safe-bottom)) max(14px, env(safe-area-inset-left));
   -webkit-font-smoothing: antialiased;
@@ -49,12 +49,12 @@ option,
 .field-label {
   font-family: var(--wt-ui-font);
   font-variant-numeric: tabular-nums;
-  letter-spacing: -.5px;
+  letter-spacing: var(--wt-tracking-tight);
 }
 
 .wt-currency-glyph {
   font-family: var(--wt-ui-font);
-  font-weight: 800;
+  font-weight: var(--wt-weight-extra-bold);
   font-variant-numeric: tabular-nums;
   font-size: 1em;
   line-height: inherit;

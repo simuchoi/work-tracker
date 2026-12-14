@@ -247,6 +247,64 @@
   --wt-ui-font: "SFMono-Regular","SF Mono",Menlo,Monaco,"DejaVu Sans Mono",Consolas,"Liberation Mono",monospace;
   --wt-body-font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", Roboto, Helvetica, Arial, sans-serif;
   --wt-metric-font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", Roboto, Helvetica, Arial, sans-serif;
+
+  /* Text sizes */
+  --wt-text-micro: 10px;
+  --wt-text-badge: 10.5px;
+  --wt-text-label: 11px;
+  --wt-text-hint: 11.5px;
+  --wt-text-caption: 12px;
+  --wt-text-secondary: 13px;
+  --wt-text-body: 14px;
+  --wt-text-action: 15px;
+  --wt-text-field: 16px;
+  --wt-text-title: 16px;
+
+  /* Fluid text sizes. Keep container units relative to the editor. */
+  --wt-text-brand: clamp(18px, 5.3vw, 24px);
+  --wt-text-brand-compact: clamp(17px, 5vw, 20px);
+  --wt-text-tab: clamp(10px, 2.75vw, 12px);
+  --wt-text-primary-tab: clamp(10.5px, 3vw, 12px);
+  --wt-text-step-label: clamp(11px, 3.2vw, 13px);
+  --wt-text-step-value: clamp(13px, 3.8vw, 16px);
+  --wt-text-switch-label: clamp(11px, 3.15vw, 13px);
+  --wt-text-editor-switch: clamp(11px, 3.3vw, 13px);
+  --wt-text-editor-date: clamp(12px, 9cqi, 18px);
+  --wt-text-journal-date: clamp(17px, 5.15vw, 21px);
+  --wt-text-action-error: clamp(12px, 3.5vw, 15px);
+  --wt-text-tier-caption: clamp(9px, 2.5vw, 11px);
+  --wt-text-metric-label: clamp(10px, 2.85vw, 12px);
+  --wt-text-metric: clamp(20px, 6vw, 26px);
+  --wt-text-metric-split: clamp(19px, 5.5vw, 26px);
+  --wt-text-metric-compact: clamp(19px, 5.5vw, 24px);
+
+  /* Weight */
+  --wt-weight-medium: 550;
+  --wt-weight-semibold: 600;
+  --wt-weight-strong: 650;
+  --wt-weight-bold: 700;
+  --wt-weight-heavy: 750;
+  --wt-weight-extra-bold: 800;
+
+  /* Unitless line heights */
+  --wt-leading-single: 1;
+  --wt-leading-dense: 1.15;
+  --wt-leading-tight: 1.2;
+  --wt-leading-compact: 1.25;
+  --wt-leading-heading: 1.3;
+  --wt-leading-caption: 1.35;
+  --wt-leading-label: 1.4;
+  --wt-leading-body: 1.45;
+  --wt-leading-help: 1.5;
+
+  /* Letter spacing */
+  --wt-tracking-subtle: -.1px;
+  --wt-tracking-compact: -.2px;
+  --wt-tracking-tab: -.25px;
+  --wt-tracking-field: -.3px;
+  --wt-tracking-number: -.35px;
+  --wt-tracking-date: -.45px;
+  --wt-tracking-tight: -.5px;
 }
 </style>
 <style>:root {
@@ -453,8 +511,8 @@ body {
   min-height: 100dvh;
   color: var(--text);
   background: var(--bg);
-  font-size: 14px;
-  line-height: 1.45;
+  font-size: var(--wt-text-body);
+  line-height: var(--wt-leading-body);
   padding: max(12px, env(safe-area-inset-top, 0px)) max(14px, env(safe-area-inset-right))
     calc(90px + var(--safe-bottom)) max(14px, env(safe-area-inset-left));
   -webkit-font-smoothing: antialiased;
@@ -478,12 +536,12 @@ option,
 .field-label {
   font-family: var(--wt-ui-font);
   font-variant-numeric: tabular-nums;
-  letter-spacing: -.5px;
+  letter-spacing: var(--wt-tracking-tight);
 }
 
 .wt-currency-glyph {
   font-family: var(--wt-ui-font);
-  font-weight: 800;
+  font-weight: var(--wt-weight-extra-bold);
   font-variant-numeric: tabular-nums;
   font-size: 1em;
   line-height: inherit;
@@ -582,16 +640,16 @@ summary {
 .app-title {
   gap: 6px;
   font-family: var(--wt-ui-font);
-  font-size: clamp(18px, 5.3vw, 24px);
-  font-weight: 750;
-  line-height: 1;
+  font-size: var(--wt-text-brand);
+  font-weight: var(--wt-weight-heavy);
+  line-height: var(--wt-leading-single);
   letter-spacing: -.9px;
   white-space: nowrap;
 }
 
 @media (max-width:365px) {
   .app-title {
-    font-size: clamp(17px, 5vw, 20px);
+    font-size: var(--wt-text-brand-compact);
   }
 }
 
@@ -605,8 +663,8 @@ summary {
   background: var(--primary-light);
   border-radius: var(--wt-version-radius);
   font-size: 9.5px;
-  font-weight: 800;
-  line-height: 1.2;
+  font-weight: var(--wt-weight-extra-bold);
+  line-height: var(--wt-leading-tight);
   letter-spacing: 0;
 }
 
@@ -621,10 +679,10 @@ summary {
   padding: 3px 8px;
   border-radius: var(--wt-banner-radius);
   text-align: center;
-  font-size: 10.5px;
-  font-weight: 650;
-  letter-spacing: -.1px;
-  line-height: 1;
+  font-size: var(--wt-text-badge);
+  font-weight: var(--wt-weight-strong);
+  letter-spacing: var(--wt-tracking-subtle);
+  line-height: var(--wt-leading-single);
   white-space: nowrap;
 }
 
@@ -660,7 +718,7 @@ summary {
   gap: 10px;
   padding: 10px 12px;
   border-radius: var(--wt-banner-radius);
-  font-size: 13px;
+  font-size: var(--wt-text-secondary);
   margin-bottom: 10px;
 }
 
@@ -686,8 +744,8 @@ summary {
   min-height: 34px;
   padding: 6px 10px;
   border-radius: var(--wt-banner-button-radius);
-  font-weight: 700;
-  font-size: 12px;
+  font-weight: var(--wt-weight-bold);
+  font-size: var(--wt-text-caption);
   flex-shrink: 0;
   overflow-wrap: break-word;
 }
@@ -697,7 +755,7 @@ summary {
 }
 
 #localFileBanner {
-  line-height: 1.4;
+  line-height: var(--wt-leading-label);
 }
 
 @media (max-width: 355px) {
@@ -706,7 +764,7 @@ summary {
   }
 
   .save-pill {
-    font-size: 10px;
+    font-size: var(--wt-text-micro);
   }
 }
 
@@ -776,9 +834,9 @@ summary {
   border-radius: var(--wt-tab-radius);
   background: transparent;
   color: var(--text-sec);
-  font-size: clamp(10px, 2.75vw, 12px);
-  font-weight: 650;
-  letter-spacing: -.25px;
+  font-size: var(--wt-text-tab);
+  font-weight: var(--wt-weight-strong);
+  letter-spacing: var(--wt-tracking-tab);
   line-height: 1.18;
   white-space: nowrap;
   text-align: center;
@@ -793,8 +851,8 @@ summary {
 }
 
 .wt-primary-tabs .segment-btn {
-  font-size: clamp(10.5px, 3vw, 12px);
-  letter-spacing: -.35px;
+  font-size: var(--wt-text-primary-tab);
+  letter-spacing: var(--wt-tracking-number);
 }
 
 @media (max-width:355px) {
@@ -803,7 +861,7 @@ summary {
   }
 
   .wt-primary-tabs .segment-btn {
-    font-size: 10.5px;
+    font-size: var(--wt-text-badge);
   }
 }
 
@@ -903,8 +961,8 @@ html.wt-screen-swiping #wt-section-track {
   height: 50px;
   border: 0;
   border-radius: var(--wt-action-radius);
-  font-size: 15px;
-  font-weight: 650;
+  font-size: var(--wt-text-action);
+  font-weight: var(--wt-weight-strong);
 }
 
 @media (hover:hover) {
@@ -960,10 +1018,10 @@ html.wt-screen-swiping #wt-section-track {
 .box-title {
   color: var(--text-sec);
   text-transform: uppercase;
-  font-size: 11px;
+  font-size: var(--wt-text-label);
   margin-bottom: 14px;
   letter-spacing: .25px;
-  font-weight: 600;
+  font-weight: var(--wt-weight-semibold);
 }
 
 .empty-state {
@@ -974,14 +1032,14 @@ html.wt-screen-swiping #wt-section-track {
   line-height: 1.7;
   border: 1px dashed var(--border);
   border-radius: var(--wt-empty-radius);
-  font-size: 13px;
+  font-size: var(--wt-text-secondary);
 }
 </style>
 <style>.field-label {
   color: var(--text-sec);
-  line-height: 1.4;
-  font-size: 11px;
-  font-weight: 700;
+  line-height: var(--wt-leading-label);
+  font-size: var(--wt-text-label);
+  font-weight: var(--wt-weight-bold);
   margin-bottom: 3px;
   overflow-wrap: break-word;
 }
@@ -997,7 +1055,7 @@ select {
   border-radius: var(--wt-control-radius);
   background: var(--bg);
   border: var(--wt-card-border);
-  font-size: 16px;
+  font-size: var(--wt-text-field);
   outline: none;
   appearance: none;
   color: var(--text);
@@ -1203,7 +1261,7 @@ button:not(.segment-btn):is(.wt-pressed, :active) > :is(.wt-press-label, .wt-sav
   align-items: center;
   justify-content: center;
   padding: 0 6px;
-  line-height: 1.15;
+  line-height: var(--wt-leading-dense);
   white-space: nowrap;
   user-select: none;
   opacity: 1;
@@ -1212,11 +1270,11 @@ button:not(.segment-btn):is(.wt-pressed, :active) > :is(.wt-press-label, .wt-sav
   pointer-events: none;
   transform-origin: center;
   text-align: center;
-  letter-spacing: -.3px;
+  letter-spacing: var(--wt-tracking-field);
   color: var(--text);
   font-family: var(--wt-ui-font);
-  font-size: 16px;
-  font-weight: 650;
+  font-size: var(--wt-text-field);
+  font-weight: var(--wt-weight-strong);
 }
 
 .wt-value-shell.wt-persistent.wt-editing .wt-value-ghost {
@@ -1358,23 +1416,23 @@ button:not(.segment-btn):is(.wt-pressed, :active) > :is(.wt-press-label, .wt-sav
   overflow: hidden;
   background: var(--bg) padding-box;
   color: var(--text);
-  font-size: 13px;
-  font-weight: 700;
+  font-size: var(--wt-text-secondary);
+  font-weight: var(--wt-weight-bold);
   text-align: center;
   white-space: nowrap;
   cursor: pointer;
 }
 
 .inline-toggle-row > label {
-  font-weight: 750;
+  font-weight: var(--wt-weight-heavy);
   line-height: 1.1;
 }
 
 :is(.inline-toggle-row, .entry-edit-switches) .ios-switch + span {
   min-width: 0;
   overflow: hidden;
-  font-size: clamp(11px, 3.15vw, 13px);
-  line-height: 1.2;
+  font-size: var(--wt-text-switch-label);
+  line-height: var(--wt-leading-tight);
   text-align: left;
 }
 
@@ -1416,7 +1474,7 @@ button:not(.segment-btn):is(.wt-pressed, :active) > :is(.wt-press-label, .wt-sav
   height: var(--wt-field-h);
   padding: 0 8px;
   background-clip: border-box;
-  font-size: clamp(11px, 3.3vw, 13px);
+  font-size: var(--wt-text-editor-switch);
   text-align: start;
 }
 
@@ -1430,7 +1488,7 @@ button:not(.segment-btn):is(.wt-pressed, :active) > :is(.wt-press-label, .wt-sav
 @media (max-width: 365px) {
   .wt-period-entry-editor .entry-edit-switches > label {
     padding: 0 5px;
-    font-size: 11px;
+    font-size: var(--wt-text-label);
   }
 }
 
@@ -1441,8 +1499,8 @@ button:not(.segment-btn):is(.wt-pressed, :active) > :is(.wt-press-label, .wt-sav
   }
 
   #viewMain :is(.inline-toggle-row, .entry-edit-switches) .ios-switch + span {
-    font-size: 11px;
-    letter-spacing: -.35px;
+    font-size: var(--wt-text-label);
+    letter-spacing: var(--wt-tracking-number);
   }
 }
 
@@ -1495,9 +1553,9 @@ button:not(.segment-btn):is(.wt-pressed, :active) > :is(.wt-press-label, .wt-sav
 :is(.compact-step-row, .entry-edit-step-row) > .field-label {
   min-width: 0;
   margin: 0;
-  font-size: clamp(11px, 3.2vw, 13px);
-  font-weight: 600;
-  line-height: 1.25;
+  font-size: var(--wt-text-step-label);
+  font-weight: var(--wt-weight-semibold);
+  line-height: var(--wt-leading-compact);
 }
 
 .compact-step-row > .field-label {
@@ -1506,11 +1564,11 @@ button:not(.segment-btn):is(.wt-pressed, :active) > :is(.wt-press-label, .wt-sav
 }
 
 .wt-time-part .field-label {
-  line-height: 1.2;
+  line-height: var(--wt-leading-tight);
 }
 
 .entry-edit-step-row > .field-label {
-  letter-spacing: -.1px;
+  letter-spacing: var(--wt-tracking-subtle);
   white-space: nowrap;
 }
 
@@ -1546,7 +1604,7 @@ button:not(.segment-btn):is(.wt-pressed, :active) > :is(.wt-press-label, .wt-sav
 .entry-details {
   --step-radius: var(--wt-control-radius);
   --step-padding: 8px;
-  --step-font-size: clamp(13px, 3.8vw, 16px);
+  --step-font-size: var(--wt-text-step-value);
 }
 
 .time-stepper-btn,
@@ -1563,8 +1621,8 @@ button:not(.segment-btn):is(.wt-pressed, :active) > :is(.wt-press-label, .wt-sav
   background: var(--bg);
   color: var(--text);
   font-size: 23px;
-  font-weight: 600;
-  line-height: 1;
+  font-weight: var(--wt-weight-semibold);
+  line-height: var(--wt-leading-single);
   cursor: pointer;
 }
 
@@ -1579,7 +1637,7 @@ button:not(.segment-btn):is(.wt-pressed, :active) > :is(.wt-press-label, .wt-sav
 }
 
 .entry-details .date-stepper-btn {
-  font-weight: 550;
+  font-weight: var(--wt-weight-medium);
 }
 
 :is(.time-stepper-btn, .counter-btn, .date-stepper-btn):active {
@@ -1607,14 +1665,14 @@ button:not(.segment-btn):is(.wt-pressed, :active) > :is(.wt-press-label, .wt-sav
   height: var(--wt-field-h);
   padding: 0 var(--step-padding);
   border-radius: var(--step-radius);
-  font-size: var(--step-font-size, 16px);
-  font-weight: 650;
+  font-size: var(--step-font-size, var(--wt-text-field));
+  font-weight: var(--wt-weight-strong);
   text-align: center;
 }
 
 .time-stepper input[type=time] {
   --wt-focus-border: var(--border);
-  letter-spacing: -.35px;
+  letter-spacing: var(--wt-tracking-number);
   line-height: var(--wt-field-h);
 }
 
@@ -1700,8 +1758,8 @@ button:not(.segment-btn):is(.wt-pressed, :active) > :is(.wt-press-label, .wt-sav
   line-height: 16px;
   color: var(--text-sec);
   font-family: var(--wt-ui-font);
-  font-size: clamp(10px, 2.85vw, 12px);
-  font-weight: 700;
+  font-size: var(--wt-text-metric-label);
+  font-weight: var(--wt-weight-bold);
   letter-spacing: .35px;
   font-variant-numeric: tabular-nums;
 }
@@ -1712,8 +1770,8 @@ button:not(.segment-btn):is(.wt-pressed, :active) > :is(.wt-press-label, .wt-sav
   line-height: 27px;
   margin-top: 5px;
   font-family: var(--wt-metric-font);
-  font-size: clamp(20px, 6vw, 26px);
-  font-weight: 750;
+  font-size: var(--wt-text-metric);
+  font-weight: var(--wt-weight-heavy);
   letter-spacing: -.55px;
   white-space: nowrap;
   color: var(--primary);
@@ -1757,7 +1815,7 @@ button:not(.segment-btn):is(.wt-pressed, :active) > :is(.wt-press-label, .wt-sav
 }
 
 .wt-orders-shifts-column .stat-num {
-  font-size: clamp(19px, 5.5vw, 26px);
+  font-size: var(--wt-text-metric-split);
   color: var(--danger);
 }
 
@@ -1771,11 +1829,11 @@ button:not(.segment-btn):is(.wt-pressed, :active) > :is(.wt-press-label, .wt-sav
   }
 
   .stat-label {
-    font-size: 10px;
+    font-size: var(--wt-text-micro);
   }
 
   .stat-num {
-    font-size: clamp(19px, 5.5vw, 24px);
+    font-size: var(--wt-text-metric-compact);
   }
 
   .wt-orders-shifts-column .stat-num {
@@ -1820,11 +1878,11 @@ button:not(.segment-btn):is(.wt-pressed, :active) > :is(.wt-press-label, .wt-sav
 .wt-salary-amount,
 .date-field-new .date-stepper-date {
   font-family: var(--wt-ui-font);
-  font-size: clamp(17px, 5.15vw, 21px);
-  font-weight: 750;
+  font-size: var(--wt-text-journal-date);
+  font-weight: var(--wt-weight-heavy);
   font-variant-numeric: tabular-nums;
-  line-height: 1.15;
-  letter-spacing: -.3px;
+  line-height: var(--wt-leading-dense);
+  letter-spacing: var(--wt-tracking-field);
   white-space: nowrap;
 }
 
@@ -1835,10 +1893,10 @@ button:not(.segment-btn):is(.wt-pressed, :active) > :is(.wt-press-label, .wt-sav
 .wt-salary-period-hint,
 .date-field-new .date-stepper-weekday {
   font-family: var(--wt-ui-font);
-  font-size: 11px;
-  font-weight: 650;
+  font-size: var(--wt-text-label);
+  font-weight: var(--wt-weight-strong);
   font-variant-numeric: tabular-nums;
-  line-height: 1.25;
+  line-height: var(--wt-leading-compact);
   letter-spacing: 0;
 }
 </style>
@@ -1862,7 +1920,7 @@ button:not(.segment-btn):is(.wt-pressed, :active) > :is(.wt-press-label, .wt-sav
   color: var(--text);
   font-family: inherit;
   font-size: 26px;
-  line-height: 1;
+  line-height: var(--wt-leading-single);
   cursor: pointer;
   overflow: hidden;
 }
@@ -1921,11 +1979,11 @@ button:not(.segment-btn):is(.wt-pressed, :active) > :is(.wt-press-label, .wt-sav
 .wt-salary-single-date,
 .wt-salary-period-hint time {
   font: inherit;
-  line-height: 1.2;
+  line-height: var(--wt-leading-tight);
 }
 
 .wt-salary-date-line time {
-  letter-spacing: -.2px;
+  letter-spacing: var(--wt-tracking-compact);
 }
 
 .wt-salary-range-sep {
@@ -1934,7 +1992,7 @@ button:not(.segment-btn):is(.wt-pressed, :active) > :is(.wt-press-label, .wt-sav
   justify-content: center;
   min-width: 9px;
   opacity: .7;
-  font-weight: 600;
+  font-weight: var(--wt-weight-semibold);
 }
 
 @media (max-width: 355px) {
@@ -1947,7 +2005,7 @@ button:not(.segment-btn):is(.wt-pressed, :active) > :is(.wt-press-label, .wt-sav
   }
 
   .wt-salary-date-line time {
-    letter-spacing: -.25px;
+    letter-spacing: var(--wt-tracking-tab);
   }
 }
 </style>
@@ -1970,11 +2028,11 @@ button:not(.segment-btn):is(.wt-pressed, :active) > :is(.wt-press-label, .wt-sav
 }
 
 .new-entry-card input {
-  letter-spacing: -.3px;
+  letter-spacing: var(--wt-tracking-field);
 }
 
 .date-stepper-center {
-  font-size: clamp(13px, 3.8vw, 16px);
+  font-size: var(--wt-text-step-value);
   color: var(--text);
   cursor: pointer;
   touch-action: manipulation;
@@ -2139,8 +2197,8 @@ html:has(#newNotes:focus) {
   background: var(--wt-action-bg);
   color: var(--wt-on-action);
   box-shadow: var(--wt-add-shadow);
-  font-size: 15px;
-  font-weight: 650;
+  font-size: var(--wt-text-action);
+  font-weight: var(--wt-weight-strong);
   letter-spacing: .1px;
   cursor: pointer;
 }
@@ -2165,9 +2223,9 @@ html:has(#newNotes:focus) {
 }
 
 .wt-add-error > .wt-press-label {
-  font-size: clamp(12px, 3.5vw, 15px);
-  font-weight: 750;
-  letter-spacing: -.35px;
+  font-size: var(--wt-text-action-error);
+  font-weight: var(--wt-weight-heavy);
+  letter-spacing: var(--wt-tracking-number);
   white-space: nowrap;
 }
 
@@ -2178,7 +2236,7 @@ html:has(#newNotes:focus) {
 
   .wt-add-error > .wt-press-label {
     font-size: 11.8px;
-    letter-spacing: -.45px;
+    letter-spacing: var(--wt-tracking-date);
   }
 }
 
@@ -2214,15 +2272,15 @@ html:has(#newNotes:focus) {
 }
 
 .journal-section-head span {
-  font-size: 11px;
+  font-size: var(--wt-text-label);
   color: var(--text-sec);
   text-align: right;
 }
 
 .journal-section-head strong {
-  letter-spacing: -.35px;
-  font-size: 14px;
-  font-weight: 650;
+  letter-spacing: var(--wt-tracking-number);
+  font-size: var(--wt-text-body);
+  font-weight: var(--wt-weight-strong);
 }
 
 #daysListContainer {
@@ -2269,7 +2327,7 @@ html:has(#newNotes:focus) {
   text-align: left;
   font-family: var(--wt-ui-font);
   font-variant-numeric: tabular-nums;
-  letter-spacing: -.5px;
+  letter-spacing: var(--wt-tracking-tight);
 }
 
 @media (hover:hover) {
@@ -2313,9 +2371,9 @@ html:has(#newNotes:focus) {
   text-overflow: ellipsis;
   font-family: var(--wt-ui-font);
   font-variant-numeric: tabular-nums;
-  font-weight: 650;
-  font-size: 14px;
-  letter-spacing: -.45px;
+  font-weight: var(--wt-weight-strong);
+  font-size: var(--wt-text-body);
+  letter-spacing: var(--wt-tracking-date);
   white-space: nowrap;
   flex-shrink: 0;
 }
@@ -2326,7 +2384,7 @@ html:has(#newNotes:focus) {
 
 .wt-day-subentry .wt-subentry-heading {
   color: var(--primary);
-  letter-spacing: -.25px;
+  letter-spacing: var(--wt-tracking-tab);
 }
 
 .entry-summary-note {
@@ -2334,8 +2392,8 @@ html:has(#newNotes:focus) {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 12px;
-  line-height: 1.45;
+  font-size: var(--wt-text-caption);
+  line-height: var(--wt-leading-body);
   margin-top: var(--wt-field-spacing);
 }
 
@@ -2377,9 +2435,9 @@ html:has(#newNotes:focus) {
   border: 1px solid var(--wt-error-border);
   background: var(--danger-light);
   color: var(--danger);
-  font-size: 12px;
-  font-weight: 750;
-  line-height: 1.35;
+  font-size: var(--wt-text-caption);
+  font-weight: var(--wt-weight-heavy);
+  line-height: var(--wt-leading-caption);
 }
 </style>
 <style>/* The row owns the stationary frame. Only its direct face follows the finger. */
@@ -2438,8 +2496,8 @@ html:has(#newNotes:focus) {
   justify-content: flex-end;
   background: var(--wt-delete-bg);
   color: var(--wt-on-action);
-  font-size: 13px;
-  font-weight: 750;
+  font-size: var(--wt-text-secondary);
+  font-weight: var(--wt-weight-heavy);
   letter-spacing: 0;
   text-align: right;
   white-space: nowrap;
@@ -2625,7 +2683,7 @@ html:has(#newNotes:focus) {
 }
 
 #viewPeriods .wt-period-no-work {
-  font-size: 12px;
+  font-size: var(--wt-text-caption);
   color: var(--text-sec);
   padding: 8px 0;
 }
@@ -2703,7 +2761,7 @@ html:has(#newNotes:focus) {
 .wt-history-tier-name,
 .wt-period-tier-name {
   flex: none;
-  font: 700 10px/1.2 var(--wt-ui-font);
+  font: var(--wt-weight-bold) var(--wt-text-micro)/var(--wt-leading-tight) var(--wt-ui-font);
   color: var(--text-sec);
   white-space: nowrap;
 }
@@ -2862,7 +2920,7 @@ html:has(#newNotes:focus) {
 }
 
 .entry-details input {
-  letter-spacing: -.3px;
+  letter-spacing: var(--wt-tracking-field);
 }
 
 .entry-details .entry-edit-description {
@@ -2918,27 +2976,27 @@ html:has(#newNotes:focus) {
   font-family: var(--wt-ui-font);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
-  line-height: 1.2;
+  line-height: var(--wt-leading-tight);
 }
 
 .date-stepper-entry .date-stepper-date {
-  font-size: clamp(12px, 9cqi, 18px);
-  font-weight: 650;
+  font-size: var(--wt-text-editor-date);
+  font-weight: var(--wt-weight-strong);
 }
 
 .date-stepper-entry .date-stepper-weekday {
-  font-size: 12px;
-  font-weight: 600;
+  font-size: var(--wt-text-caption);
+  font-weight: var(--wt-weight-semibold);
   color: var(--text-sec);
 }
 
 .wt-work-fields .date-stepper-date {
-  font-weight: 700;
-  letter-spacing: -.35px;
+  font-weight: var(--wt-weight-bold);
+  letter-spacing: var(--wt-tracking-number);
 }
 
 .wt-work-fields .date-stepper-weekday {
-  line-height: 1.3;
+  line-height: var(--wt-leading-heading);
 }
 
 #daysListContainer .wt-work-fields .date-stepper-weekday {
@@ -2948,7 +3006,7 @@ html:has(#newNotes:focus) {
 }
 
 .wt-work-fields .date-stepper-weekday.is-today {
-  font-weight: 800;
+  font-weight: var(--wt-weight-extra-bold);
   color: var(--wt-control-border);
 }
 
@@ -2989,7 +3047,7 @@ html[data-theme="light"] .wt-work-fields .date-stepper-weekday.is-today {
   padding: 5px 8px;
   font-family: var(--wt-ui-font);
   font-variant-numeric: tabular-nums;
-  letter-spacing: -.5px;
+  letter-spacing: var(--wt-tracking-tight);
   white-space: nowrap;
 }
 
@@ -3018,7 +3076,7 @@ html[data-theme="light"] .wt-work-fields .date-stepper-weekday.is-today {
 
 /* Journal value badges use semantic colors independently of the earnings tier. */
 #daysListContainer :is(.day-badge, .entry-chip, .wt-card-time-value, .wt-subentry-heading) {
-  font: 650 12px/1.2 var(--wt-ui-font);
+  font: var(--wt-weight-strong) var(--wt-text-caption)/var(--wt-leading-tight) var(--wt-ui-font);
   font-variant-numeric: tabular-nums;
 }
 
@@ -3149,8 +3207,8 @@ html[data-theme="light"] .wt-work-fields .date-stepper-weekday.is-today {
 }
 
 #viewPeriods .day-badge {
-  font-size: 10px;
-  font-weight: 700;
+  font-size: var(--wt-text-micro);
+  font-weight: var(--wt-weight-bold);
   border-radius: var(--wt-badge-radius);
   background: var(--bg);
   color: var(--text-sec);
@@ -3164,15 +3222,15 @@ html[data-theme="light"] .wt-work-fields .date-stepper-weekday.is-today {
 #viewPeriods :is(.wt-card-time-value, .entry-chip) {
   padding: 5px 8px;
   border-radius: var(--wt-chip-radius);
-  font-size: 10.5px;
-  font-weight: 650;
-  line-height: 1.35;
+  font-size: var(--wt-text-badge);
+  font-weight: var(--wt-weight-strong);
+  line-height: var(--wt-leading-caption);
   background: var(--wt-period-chip-bg);
   color: var(--primary);
 }
 
 #viewPeriods .wt-period-summary :is(.wt-card-time-value, .entry-chip) {
-  font-size: 11px;
+  font-size: var(--wt-text-label);
   white-space: normal;
 }
 
@@ -3220,13 +3278,13 @@ html[data-theme="light"] .wt-work-fields .date-stepper-weekday.is-today {
   font-size: 15px;
   letter-spacing: 0;
   text-transform: none;
-  font-weight: 800;
+  font-weight: var(--wt-weight-extra-bold);
   margin: 0 0 13px;
 }
 
 #viewSettings :is(.stat-sub, .settings-help, .sheet-text) {
-  font-size: 13px;
-  line-height: 1.5;
+  font-size: var(--wt-text-secondary);
+  line-height: var(--wt-leading-help);
 }
 
 .settings-help {
@@ -3243,8 +3301,8 @@ html[data-theme="light"] .wt-work-fields .date-stepper-weekday.is-today {
 }
 
 #viewSettings .wt-order-shifts-hint {
-  font-size: 11.5px;
-  line-height: 1.4;
+  font-size: var(--wt-text-hint);
+  line-height: var(--wt-leading-label);
   color: var(--text-sec);
   margin: 4px 12px 10px;
 }
@@ -3271,9 +3329,9 @@ html:has(#hourlyRateInput:focus) {
   margin: 0 0 9px;
   padding: 6px 12px;
   border-radius: var(--wt-settings-action-radius);
-  font-size: 14px;
-  font-weight: 650;
-  line-height: 1.25;
+  font-size: var(--wt-text-body);
+  font-weight: var(--wt-weight-strong);
+  line-height: var(--wt-leading-compact);
   white-space: normal;
   text-align: center;
 }
@@ -3296,9 +3354,9 @@ html:has(#hourlyRateInput:focus) {
   min-width: 0;
   margin: 0;
   border-radius: var(--wt-control-radius);
-  font-size: 12px;
-  line-height: 1.4;
-  font-weight: 600;
+  font-size: var(--wt-text-caption);
+  line-height: var(--wt-leading-label);
+  font-weight: var(--wt-weight-semibold);
   height: auto;
   padding: 9px 7px;
 }
@@ -3310,7 +3368,7 @@ html:has(#hourlyRateInput:focus) {
 .footer-note {
   padding: 15px 0 10px;
   text-align: center;
-  font-size: 11px;
+  font-size: var(--wt-text-label);
   color: var(--text-sec);
 }
 </style>
@@ -3336,8 +3394,8 @@ html:has(#hourlyRateInput:focus) {
   background: var(--bg);
   outline: none;
   cursor: pointer;
-  font-size: 16px;
-  font-weight: 600;
+  font-size: var(--wt-text-field);
+  font-weight: var(--wt-weight-semibold);
   -webkit-tap-highlight-color: transparent;
   transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease;
 }
@@ -3361,8 +3419,8 @@ html:has(#hourlyRateInput:focus) {
 .wt-theme-choice > span {
   display: block;
   min-width: 0;
-  font-size: 14px;
-  font-weight: 700;
+  font-size: var(--wt-text-body);
+  font-weight: var(--wt-weight-bold);
   transition: transform 560ms var(--wt-text-spring), color .4s ease;
 }
 
@@ -3394,7 +3452,7 @@ html:has(#hourlyRateInput:focus) {
 
 @media (max-width: 355px) {
   .wt-theme-choice > span {
-    font-size: 13px;
+    font-size: var(--wt-text-secondary);
   }
 }
 
@@ -3438,10 +3496,10 @@ html:has(#hourlyRateInput:focus) {
   min-width: 0;
   margin: 0;
   padding-inline-start: calc((var(--field-height) - var(--caption-line)) / 2);
-  font-size: 14px;
-  font-weight: 600;
+  font-size: var(--wt-text-body);
+  font-weight: var(--wt-weight-semibold);
   line-height: var(--caption-line);
-  letter-spacing: -.2px;
+  letter-spacing: var(--wt-tracking-compact);
   word-break: normal;
   hyphens: none;
   overflow-wrap: normal;
@@ -3449,8 +3507,8 @@ html:has(#hourlyRateInput:focus) {
 
 #viewSettings input,
 #viewSettings select {
-  font-size: 16px;
-  letter-spacing: -.3px;
+  font-size: var(--wt-text-field);
+  letter-spacing: var(--wt-tracking-field);
 }
 
 .hourly-rate-row {
@@ -3471,7 +3529,7 @@ html:has(#hourlyRateInput:focus) {
   --wt-focus-transition: border-color .2s ease, box-shadow .2s ease;
   --wt-focus-outline: none;
   background: var(--card);
-  font-weight: 600;
+  font-weight: var(--wt-weight-semibold);
   line-height: normal;
   text-align: center;
   transition: var(--wt-focus-transition);
@@ -3548,7 +3606,7 @@ html:has(#hourlyRateInput:focus) {
 
 .hourly-rate-row select option {
   font-family: var(--wt-ui-font);
-  font-weight: 800;
+  font-weight: var(--wt-weight-extra-bold);
   font-variant-numeric: tabular-nums;
 }
 
@@ -3578,7 +3636,7 @@ html:has(#hourlyRateInput:focus) {
 
 .settings-inline-row .wt-salary-period-fields select {
   display: block;
-  font-weight: 650;
+  font-weight: var(--wt-weight-strong);
   padding: 0 23px;
 }
 
@@ -3602,8 +3660,8 @@ html:has(#hourlyRateInput:focus) {
   }
 
   .settings-inline-row > .field-label {
-    font-size: 13px;
-    letter-spacing: -.25px;
+    font-size: var(--wt-text-secondary);
+    letter-spacing: var(--wt-tracking-tab);
   }
 
   /* Keep the time picker tappable without crowding narrow value fields. */
@@ -3617,8 +3675,8 @@ html:has(#hourlyRateInput:focus) {
 }
 </style>
 <style>.wt-earnings-colors-hint {
-  font-size: 12px;
-  line-height: 1.5;
+  font-size: var(--wt-text-caption);
+  line-height: var(--wt-leading-help);
   color: var(--text-sec);
   margin: 8px 2px 12px;
 }
@@ -3658,7 +3716,7 @@ html:has(#hourlyRateInput:focus) {
 .wt-rarity-tab {
   --wt-button-transition: color .24s ease;
   font-variant-numeric: normal;
-  line-height: 1.3;
+  line-height: var(--wt-leading-heading);
 }
 
 .wt-rarity-tab-captions {
@@ -3671,7 +3729,7 @@ html:has(#hourlyRateInput:focus) {
   padding: 0 3px;
   text-align: center;
   color: var(--text-sec);
-  font: 600 clamp(9px, 2.5vw, 11px)/1.35 var(--wt-ui-font);
+  font: var(--wt-weight-semibold) var(--wt-text-tier-caption)/var(--wt-leading-caption) var(--wt-ui-font);
 }
 
 .wt-rarity-tab-captions > span {
@@ -3698,8 +3756,8 @@ html:has(#hourlyRateInput:focus) {
 
 .wt-rarity-unit-hint {
   text-align: left;
-  font-size: 11px;
-  line-height: 1.4;
+  font-size: var(--wt-text-label);
+  line-height: var(--wt-leading-label);
   color: var(--text-sec);
   margin: 12px 2px 14px;
 }
@@ -3712,8 +3770,8 @@ html:has(#hourlyRateInput:focus) {
   border: var(--wt-card-border);
   border-radius: var(--wt-small-action-radius);
   color: var(--text-sec);
-  font-size: 11px;
-  font-weight: 650;
+  font-size: var(--wt-text-label);
+  font-weight: var(--wt-weight-strong);
   padding: 8px 12px;
   margin-top: 10px;
 }
@@ -3787,7 +3845,7 @@ html:has(#hourlyRateInput:focus) {
 }
 
 #viewSettings .settings-extra-block {
-  --help-title-line-height: 1.3;
+  --help-title-line-height: var(--wt-leading-heading);
 }
 
 #viewSettings > details.card-box > summary.box-title {
@@ -3802,9 +3860,9 @@ html:has(#hourlyRateInput:focus) {
   margin: 0;
   padding: 0 15px;
   cursor: pointer;
-  font-size: 12px;
-  line-height: var(--help-title-line-height, 1.25);
-  font-weight: 700;
+  font-size: var(--wt-text-caption);
+  line-height: var(--help-title-line-height, var(--wt-leading-compact));
+  font-weight: var(--wt-weight-bold);
   list-style: none;
   user-select: none;
 }
@@ -3917,14 +3975,14 @@ html:has(#hourlyRateInput:focus) {
 .sheet-title {
   margin-bottom: 10px;
   text-align: center;
-  font-weight: 650;
-  font-size: 16px;
+  font-weight: var(--wt-weight-strong);
+  font-size: var(--wt-text-title);
   letter-spacing: -.4px;
 }
 
 .sheet-text {
   color: var(--text-sec);
-  font-size: 13px;
+  font-size: var(--wt-text-secondary);
   line-height: 1.6;
   margin-bottom: 16px;
   overflow-wrap: break-word;
@@ -3943,9 +4001,9 @@ html:has(#hourlyRateInput:focus) {
   border-radius: var(--wt-control-radius);
   background: var(--bg);
   color: var(--text);
-  font-size: 14px;
-  font-weight: 600;
-  line-height: 1.4;
+  font-size: var(--wt-text-body);
+  font-weight: var(--wt-weight-semibold);
+  line-height: var(--wt-leading-label);
   text-align: center;
   overflow-wrap: break-word;
 }
@@ -4039,8 +4097,8 @@ html:has(#hourlyRateInput:focus) {
   background: var(--wt-undo-bg);
   color: var(--wt-message-text);
   box-shadow: var(--wt-undo-shadow);
-  font-size: 13px;
-  font-weight: 650;
+  font-size: var(--wt-text-secondary);
+  font-weight: var(--wt-weight-strong);
 }
 
 .undo-bar button {
@@ -4051,7 +4109,7 @@ html:has(#hourlyRateInput:focus) {
   background: transparent;
   border: 0;
   font: inherit;
-  font-weight: 800;
+  font-weight: var(--wt-weight-extra-bold);
   cursor: pointer;
 }
 
@@ -4068,9 +4126,9 @@ html:has(#hourlyRateInput:focus) {
   background: var(--wt-notice-bg);
   color: var(--wt-message-text);
   box-shadow: var(--wt-notice-shadow);
-  font-size: 13px;
-  font-weight: 650;
-  line-height: 1.4;
+  font-size: var(--wt-text-secondary);
+  font-weight: var(--wt-weight-strong);
+  line-height: var(--wt-leading-label);
   text-align: center;
   pointer-events: none;
 }
@@ -4097,8 +4155,8 @@ html:has(#hourlyRateInput:focus) {
   color: var(--danger);
   margin: 0;
   background: var(--danger-light);
-  font-size: 12px;
-  font-weight: 750;
+  font-size: var(--wt-text-caption);
+  font-weight: var(--wt-weight-heavy);
   cursor: pointer;
   flex-shrink: 0;
   border-radius: var(--wt-control-radius);
@@ -4134,23 +4192,23 @@ html:has(#hourlyRateInput:focus) {
 }
 
 .trash-overline {
-  font-weight: 750;
+  font-weight: var(--wt-weight-heavy);
   margin-bottom: 3px;
-  font-size: 10px;
+  font-size: var(--wt-text-micro);
   letter-spacing: .6px;
   color: var(--text-sec);
 }
 
 .trash-heading {
   font-weight: 770;
-  line-height: 1.2;
+  line-height: var(--wt-leading-tight);
   font-size: 19px;
-  letter-spacing: -.5px;
+  letter-spacing: var(--wt-tracking-tight);
 }
 
 .trash-heading span {
-  font-size: 12px;
-  font-weight: 700;
+  font-size: var(--wt-text-caption);
+  font-weight: var(--wt-weight-bold);
   vertical-align: middle;
   margin-left: 3px;
   border-radius: var(--wt-badge-radius);
@@ -4162,7 +4220,7 @@ html:has(#hourlyRateInput:focus) {
 .trash-close {
   border: 0;
   background: var(--bg);
-  line-height: 1;
+  line-height: var(--wt-leading-single);
   flex-shrink: 0;
   cursor: pointer;
   border-radius: var(--wt-control-radius);
@@ -4200,17 +4258,17 @@ html:has(#hourlyRateInput:focus) {
 }
 
 .trash-entry-main strong {
-  letter-spacing: -.2px;
+  letter-spacing: var(--wt-tracking-compact);
   display: block;
   white-space: nowrap;
-  font-size: 13px;
-  font-weight: 750;
+  font-size: var(--wt-text-secondary);
+  font-weight: var(--wt-weight-heavy);
 }
 
 .trash-entry-main strong span {
-  font-size: 11px;
+  font-size: var(--wt-text-label);
   color: var(--text-sec);
-  font-weight: 600;
+  font-weight: var(--wt-weight-semibold);
   margin-left: 3px;
 }
 
@@ -4220,11 +4278,11 @@ html:has(#hourlyRateInput:focus) {
   overflow: hidden;
   text-overflow: ellipsis;
   margin-top: 4px;
-  font-size: 11.5px;
+  font-size: var(--wt-text-hint);
 }
 
 .trash-entry-extra {
-  font-size: 10.5px;
+  font-size: var(--wt-text-badge);
   color: var(--text-sec);
   margin-top: 2px;
 }
@@ -4241,8 +4299,8 @@ html:has(#hourlyRateInput:focus) {
   color: var(--primary);
   border: 0;
   padding: 0 10px;
-  font-size: 12px;
-  font-weight: 750;
+  font-size: var(--wt-text-caption);
+  font-weight: var(--wt-weight-heavy);
   cursor: pointer;
 }
 
@@ -4252,12 +4310,12 @@ html:has(#hourlyRateInput:focus) {
   border: 0;
   font-size: 22px;
   cursor: pointer;
-  line-height: 1;
+  line-height: var(--wt-leading-single);
 }
 
 .trash-footer {
   padding: 13px 16px calc(14px + var(--safe-bottom));
-  font-size: 11px;
+  font-size: var(--wt-text-label);
   color: var(--text-sec);
   text-align: center;
   flex-shrink: 0;
@@ -4271,7 +4329,7 @@ html:has(#hourlyRateInput:focus) {
   align-items: center;
   gap: 6px;
   color: var(--text-sec);
-  font-size: 12px;
+  font-size: var(--wt-text-caption);
   padding: 32px 12px;
 }
 
@@ -4328,7 +4386,7 @@ html:has(#hourlyRateInput:focus) {
 
 @media (max-width: 380px) {
   .trash-clear-all {
-    font-size: 11px;
+    font-size: var(--wt-text-label);
   }
 }
 
@@ -4346,7 +4404,7 @@ html:has(#hourlyRateInput:focus) {
 
   <div class="wt-app-chrome">
     <div class="top-header">
-      <div class="app-brand"><div class="app-title">Work Tracker <span class="version-mark">6.64</span></div></div>
+      <div class="app-brand"><div class="app-title">Work Tracker <span class="version-mark">6.65</span></div></div>
       <div class="save-pill save-pill-ok" id="saveIndicator" role="status" aria-live="polite">Загрузка…</div>
     </div>
 
@@ -4702,7 +4760,7 @@ html:has(#hourlyRateInput:focus) {
       <p class="sheet-text"><b>Поэтому регулярно делайте экспорт JSON-бэкапа</b> — это единственный способ гарантированно не потерять данные при переустановке, смене телефона или сбросе.</p>
     </details>
 
-    <div class="footer-note">Версия 6.64 · Shortcuts · Локальный JSON</div>
+    <div class="footer-note">Версия 6.65 · Shortcuts · Локальный JSON</div>
   </div>
 
 </div>

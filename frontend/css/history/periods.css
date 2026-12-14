@@ -99,7 +99,7 @@
 }
 
 #viewPeriods .wt-period-no-work {
-  font-size: 12px;
+  font-size: var(--wt-text-caption);
   color: var(--text-sec);
   padding: 8px 0;
 }

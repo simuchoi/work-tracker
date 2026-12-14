@@ -20,9 +20,9 @@
 :is(.compact-step-row, .entry-edit-step-row) > .field-label {
   min-width: 0;
   margin: 0;
-  font-size: clamp(11px, 3.2vw, 13px);
-  font-weight: 600;
-  line-height: 1.25;
+  font-size: var(--wt-text-step-label);
+  font-weight: var(--wt-weight-semibold);
+  line-height: var(--wt-leading-compact);
 }
 
 .compact-step-row > .field-label {
@@ -31,11 +31,11 @@
 }
 
 .wt-time-part .field-label {
-  line-height: 1.2;
+  line-height: var(--wt-leading-tight);
 }
 
 .entry-edit-step-row > .field-label {
-  letter-spacing: -.1px;
+  letter-spacing: var(--wt-tracking-subtle);
   white-space: nowrap;
 }
 
@@ -71,7 +71,7 @@
 .entry-details {
   --step-radius: var(--wt-control-radius);
   --step-padding: 8px;
-  --step-font-size: clamp(13px, 3.8vw, 16px);
+  --step-font-size: var(--wt-text-step-value);
 }
 
 .time-stepper-btn,
@@ -88,8 +88,8 @@
   background: var(--bg);
   color: var(--text);
   font-size: 23px;
-  font-weight: 600;
-  line-height: 1;
+  font-weight: var(--wt-weight-semibold);
+  line-height: var(--wt-leading-single);
   cursor: pointer;
 }
 
@@ -104,7 +104,7 @@
 }
 
 .entry-details .date-stepper-btn {
-  font-weight: 550;
+  font-weight: var(--wt-weight-medium);
 }
 
 :is(.time-stepper-btn, .counter-btn, .date-stepper-btn):active {
@@ -132,14 +132,14 @@
   height: var(--wt-field-h);
   padding: 0 var(--step-padding);
   border-radius: var(--step-radius);
-  font-size: var(--step-font-size, 16px);
-  font-weight: 650;
+  font-size: var(--step-font-size, var(--wt-text-field));
+  font-weight: var(--wt-weight-strong);
   text-align: center;
 }
 
 .time-stepper input[type=time] {
   --wt-focus-border: var(--border);
-  letter-spacing: -.35px;
+  letter-spacing: var(--wt-tracking-number);
   line-height: var(--wt-field-h);
 }
 

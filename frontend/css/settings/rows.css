@@ -26,10 +26,10 @@
   min-width: 0;
   margin: 0;
   padding-inline-start: calc((var(--field-height) - var(--caption-line)) / 2);
-  font-size: 14px;
-  font-weight: 600;
+  font-size: var(--wt-text-body);
+  font-weight: var(--wt-weight-semibold);
   line-height: var(--caption-line);
-  letter-spacing: -.2px;
+  letter-spacing: var(--wt-tracking-compact);
   word-break: normal;
   hyphens: none;
   overflow-wrap: normal;
@@ -37,8 +37,8 @@
 
 #viewSettings input,
 #viewSettings select {
-  font-size: 16px;
-  letter-spacing: -.3px;
+  font-size: var(--wt-text-field);
+  letter-spacing: var(--wt-tracking-field);
 }
 
 .hourly-rate-row {
@@ -59,7 +59,7 @@
   --wt-focus-transition: border-color .2s ease, box-shadow .2s ease;
   --wt-focus-outline: none;
   background: var(--card);
-  font-weight: 600;
+  font-weight: var(--wt-weight-semibold);
   line-height: normal;
   text-align: center;
   transition: var(--wt-focus-transition);
@@ -136,7 +136,7 @@
 
 .hourly-rate-row select option {
   font-family: var(--wt-ui-font);
-  font-weight: 800;
+  font-weight: var(--wt-weight-extra-bold);
   font-variant-numeric: tabular-nums;
 }
 
@@ -166,7 +166,7 @@
 
 .settings-inline-row .wt-salary-period-fields select {
   display: block;
-  font-weight: 650;
+  font-weight: var(--wt-weight-strong);
   padding: 0 23px;
 }
 
@@ -190,8 +190,8 @@
   }
 
   .settings-inline-row > .field-label {
-    font-size: 13px;
-    letter-spacing: -.25px;
+    font-size: var(--wt-text-secondary);
+    letter-spacing: var(--wt-tracking-tab);
   }
 
   /* Keep the time picker tappable without crowding narrow value fields. */

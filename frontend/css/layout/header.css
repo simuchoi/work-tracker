@@ -28,16 +28,16 @@
 .app-title {
   gap: 6px;
   font-family: var(--wt-ui-font);
-  font-size: clamp(18px, 5.3vw, 24px);
-  font-weight: 750;
-  line-height: 1;
+  font-size: var(--wt-text-brand);
+  font-weight: var(--wt-weight-heavy);
+  line-height: var(--wt-leading-single);
   letter-spacing: -.9px;
   white-space: nowrap;
 }
 
 @media (max-width:365px) {
   .app-title {
-    font-size: clamp(17px, 5vw, 20px);
+    font-size: var(--wt-text-brand-compact);
   }
 }
 
@@ -51,8 +51,8 @@
   background: var(--primary-light);
   border-radius: var(--wt-version-radius);
   font-size: 9.5px;
-  font-weight: 800;
-  line-height: 1.2;
+  font-weight: var(--wt-weight-extra-bold);
+  line-height: var(--wt-leading-tight);
   letter-spacing: 0;
 }
 
@@ -67,10 +67,10 @@
   padding: 3px 8px;
   border-radius: var(--wt-banner-radius);
   text-align: center;
-  font-size: 10.5px;
-  font-weight: 650;
-  letter-spacing: -.1px;
-  line-height: 1;
+  font-size: var(--wt-text-badge);
+  font-weight: var(--wt-weight-strong);
+  letter-spacing: var(--wt-tracking-subtle);
+  line-height: var(--wt-leading-single);
   white-space: nowrap;
 }
 
@@ -106,7 +106,7 @@
   gap: 10px;
   padding: 10px 12px;
   border-radius: var(--wt-banner-radius);
-  font-size: 13px;
+  font-size: var(--wt-text-secondary);
   margin-bottom: 10px;
 }
 
@@ -132,8 +132,8 @@
   min-height: 34px;
   padding: 6px 10px;
   border-radius: var(--wt-banner-button-radius);
-  font-weight: 700;
-  font-size: 12px;
+  font-weight: var(--wt-weight-bold);
+  font-size: var(--wt-text-caption);
   flex-shrink: 0;
   overflow-wrap: break-word;
 }
@@ -143,7 +143,7 @@
 }
 
 #localFileBanner {
-  line-height: 1.4;
+  line-height: var(--wt-leading-label);
 }
 
 @media (max-width: 355px) {
@@ -152,7 +152,7 @@
   }
 
   .save-pill {
-    font-size: 10px;
+    font-size: var(--wt-text-micro);
   }
 }
 

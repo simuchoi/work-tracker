@@ -15,8 +15,8 @@
   background: var(--wt-undo-bg);
   color: var(--wt-message-text);
   box-shadow: var(--wt-undo-shadow);
-  font-size: 13px;
-  font-weight: 650;
+  font-size: var(--wt-text-secondary);
+  font-weight: var(--wt-weight-strong);
 }
 
 .undo-bar button {
@@ -27,7 +27,7 @@
   background: transparent;
   border: 0;
   font: inherit;
-  font-weight: 800;
+  font-weight: var(--wt-weight-extra-bold);
   cursor: pointer;
 }
 
@@ -44,9 +44,9 @@
   background: var(--wt-notice-bg);
   color: var(--wt-message-text);
   box-shadow: var(--wt-notice-shadow);
-  font-size: 13px;
-  font-weight: 650;
-  line-height: 1.4;
+  font-size: var(--wt-text-secondary);
+  font-weight: var(--wt-weight-strong);
+  line-height: var(--wt-leading-label);
   text-align: center;
   pointer-events: none;
 }

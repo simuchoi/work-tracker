@@ -8,15 +8,15 @@
 }
 
 .journal-section-head span {
-  font-size: 11px;
+  font-size: var(--wt-text-label);
   color: var(--text-sec);
   text-align: right;
 }
 
 .journal-section-head strong {
-  letter-spacing: -.35px;
-  font-size: 14px;
-  font-weight: 650;
+  letter-spacing: var(--wt-tracking-number);
+  font-size: var(--wt-text-body);
+  font-weight: var(--wt-weight-strong);
 }
 
 #daysListContainer {
@@ -63,7 +63,7 @@
   text-align: left;
   font-family: var(--wt-ui-font);
   font-variant-numeric: tabular-nums;
-  letter-spacing: -.5px;
+  letter-spacing: var(--wt-tracking-tight);
 }
 
 @media (hover:hover) {
@@ -107,9 +107,9 @@
   text-overflow: ellipsis;
   font-family: var(--wt-ui-font);
   font-variant-numeric: tabular-nums;
-  font-weight: 650;
-  font-size: 14px;
-  letter-spacing: -.45px;
+  font-weight: var(--wt-weight-strong);
+  font-size: var(--wt-text-body);
+  letter-spacing: var(--wt-tracking-date);
   white-space: nowrap;
   flex-shrink: 0;
 }
@@ -120,7 +120,7 @@
 
 .wt-day-subentry .wt-subentry-heading {
   color: var(--primary);
-  letter-spacing: -.25px;
+  letter-spacing: var(--wt-tracking-tab);
 }
 
 .entry-summary-note {
@@ -128,8 +128,8 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 12px;
-  line-height: 1.45;
+  font-size: var(--wt-text-caption);
+  line-height: var(--wt-leading-body);
   margin-top: var(--wt-field-spacing);
 }
 
@@ -171,7 +171,7 @@
   border: 1px solid var(--wt-error-border);
   background: var(--danger-light);
   color: var(--danger);
-  font-size: 12px;
-  font-weight: 750;
-  line-height: 1.35;
+  font-size: var(--wt-text-caption);
+  font-weight: var(--wt-weight-heavy);
+  line-height: var(--wt-leading-caption);
 }

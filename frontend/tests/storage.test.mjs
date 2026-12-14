@@ -1098,6 +1098,26 @@ test('Journal toggles remove empty rows and restore the order draft after a day 
   assert.equal(await row.locator('.entry-edit-step-row:visible').count(), 4);
 });
 
+test('Action typography can be shared or scoped without resizing note fields', async t => {
+  const page = await openApp(t, { standalone: true, seed: example });
+  const sizes = () => page.evaluate(() =>
+    ['#addEntryBtn', '#dockActions', '#newNotes'].map(selector =>
+      getComputedStyle(document.querySelector(selector)).fontSize
+    )
+  );
+  for (const width of [320, 430]) {
+    await page.setViewportSize({ width, height: 844 });
+    await page.evaluate(() => {
+      document.documentElement.style.setProperty('--wt-text-action', '14px');
+    });
+    assert.deepEqual(await sizes(), ['14px', '14px', '16px']);
+    const form = page.locator('.new-entry-card');
+    await form.evaluate(el => el.style.setProperty('--wt-text-action', '13px'));
+    assert.deepEqual(await sizes(), ['13px', '14px', '16px']);
+    await form.evaluate(el => el.style.removeProperty('--wt-text-action'));
+  }
+});
+
 test('Editing notes keeps the focus ring and field size in journal and period cards', async t => {
   const page = await openApp(t, { standalone: true, seed: example });
   await page.setViewportSize({ width: 355, height: 844 });

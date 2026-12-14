@@ -68,14 +68,14 @@
 .sheet-title {
   margin-bottom: 10px;
   text-align: center;
-  font-weight: 650;
-  font-size: 16px;
+  font-weight: var(--wt-weight-strong);
+  font-size: var(--wt-text-title);
   letter-spacing: -.4px;
 }
 
 .sheet-text {
   color: var(--text-sec);
-  font-size: 13px;
+  font-size: var(--wt-text-secondary);
   line-height: 1.6;
   margin-bottom: 16px;
   overflow-wrap: break-word;
@@ -94,9 +94,9 @@
   border-radius: var(--wt-control-radius);
   background: var(--bg);
   color: var(--text);
-  font-size: 14px;
-  font-weight: 600;
-  line-height: 1.4;
+  font-size: var(--wt-text-body);
+  font-weight: var(--wt-weight-semibold);
+  line-height: var(--wt-leading-label);
   text-align: center;
   overflow-wrap: break-word;
 }

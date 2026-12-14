@@ -54,8 +54,8 @@
   justify-content: flex-end;
   background: var(--wt-delete-bg);
   color: var(--wt-on-action);
-  font-size: 13px;
-  font-weight: 750;
+  font-size: var(--wt-text-secondary);
+  font-weight: var(--wt-weight-heavy);
   letter-spacing: 0;
   text-align: right;
   white-space: nowrap;
