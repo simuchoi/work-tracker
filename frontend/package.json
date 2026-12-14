@@ -5,9 +5,11 @@
     "build": "node scripts/build-iphone.mjs",
     "release": "node scripts/build-iphone.mjs --bump",
     "test": "npm run typecheck && node scripts/build-iphone.mjs --check && node --test tests/*.test.mjs",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "audit:css": "node --test tests/css.test.mjs"
   },
   "devDependencies": {
+    "css-tree": "3.2.1",
     "playwright": "1.66.0",
     "typescript": "5.9.3"
   }

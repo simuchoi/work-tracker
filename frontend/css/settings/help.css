@@ -1,3 +1,11 @@
+.wt-help-text {
+  font-family: var(--wt-ui-font);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-sec);
+  margin-bottom: 16px;
+  overflow-wrap: break-word;
+}
+
 .wt-native-details-content {
   display: flow-root;
   min-height: 0;
@@ -8,7 +16,7 @@
   contain: layout;
 }
 
-#viewSettings > details.card-box {
+.wt-settings > details.card-box {
   --help-title-height: 52px;
   overflow-anchor: none;
   padding: 0;
@@ -16,11 +24,11 @@
   border-radius: var(--wt-help-radius);
 }
 
-#viewSettings .settings-extra-block {
+.settings-extra-block {
   --help-title-line-height: var(--wt-leading-heading);
 }
 
-#viewSettings > details.card-box > summary.box-title {
+.wt-settings > details > .box-title {
   display: flex;
   align-items: center;
   justify-content: flex-start;
@@ -39,15 +47,15 @@
   user-select: none;
 }
 
-#viewSettings > details.card-box > summary.box-title::-webkit-details-marker {
+.wt-settings > details > .box-title::-webkit-details-marker {
   display: none;
 }
 
-#viewSettings > details.card-box > summary.box-title::marker {
+.wt-settings > details > .box-title::marker {
   content: "";
 }
 
-#viewSettings > details.card-box > summary.box-title::before {
+.wt-settings > details > .box-title::before {
   content: "";
   display: block;
   width: 8px;
@@ -61,17 +69,17 @@
   transition: transform .32s cubic-bezier(.2,.82,.25,1),border-color .2s ease;
 }
 
-#viewSettings > details.card-box > summary.box-title[aria-expanded="true"]::before {
+.wt-settings > details > .box-title[aria-expanded="true"]::before {
   transform: rotate(45deg);
   border-color: var(--primary);
 }
 
-#viewSettings > details.card-box > .wt-native-details-content {
+.wt-settings > details.card-box > .wt-native-details-content {
   margin: 0 15px 14px;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  #viewSettings > details.card-box > summary.box-title::before {
+  .wt-settings > details > .box-title::before {
     transition: none;
   }
 }

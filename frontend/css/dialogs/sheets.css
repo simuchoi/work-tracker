@@ -90,39 +90,13 @@ body.wt-sheet-open {
 }
 
 .modal-item-btn {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  width: 100%;
   min-height: 48px;
   padding: 12px;
   margin-bottom: 8px;
-  border: var(--wt-card-border);
-  border-radius: var(--wt-control-radius);
-  background: var(--bg);
-  color: var(--text);
-  font-size: var(--wt-text-body);
-  font-weight: var(--wt-weight-semibold);
-  line-height: var(--wt-leading-label);
-  text-align: center;
-  overflow-wrap: break-word;
 }
 
 .modal-item-btn:last-child {
   margin-bottom: 0;
-}
-
-.modal-item-btn.danger {
-  color: var(--danger);
-  background: var(--danger-light);
-  border-color: transparent;
-}
-
-@media (hover:hover) {
-  .modal-item-btn:hover {
-    filter: var(--wt-hover-filter);
-  }
 }
 
 .wt-compact-confirm .sheet-title {

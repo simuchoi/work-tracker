@@ -1199,6 +1199,37 @@ button:not(.segment-btn):is(.wt-pressed, :active) > :is(.wt-press-label, .wt-sav
     transform: none;
   }
 }
+
+/* Data actions share a surface in settings and modal sheets. */
+.modal-item-btn,
+.wt-settings-action {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  border: var(--wt-card-border);
+  border-radius: var(--wt-control-radius);
+  background: var(--bg);
+  color: var(--text);
+  font-size: var(--wt-text-body);
+  font-weight: var(--wt-weight-semibold);
+  line-height: var(--wt-leading-label);
+  text-align: center;
+  overflow-wrap: break-word;
+}
+
+:is(.modal-item-btn, .wt-settings-action).danger {
+  color: var(--danger);
+  background: var(--danger-light);
+  border-color: transparent;
+}
+
+@media (hover:hover) {
+  :is(.modal-item-btn, .wt-settings-action):hover {
+    filter: var(--wt-hover-filter);
+  }
+}
 </style>
 <style>/* The stationary swipe row owns the border. Its moving card inherits the surface. */
 .stat-tile-salary[data-dominant-tier="gray"],
@@ -3238,16 +3269,16 @@ html[data-theme="light"] .wt-work-fields .date-stepper-weekday.is-today {
 }
 </style>
 
-<style>#viewSettings {
+<style>.wt-settings {
   overflow-anchor: none;
 }
 
-#viewSettings > .card-box {
+.wt-settings > .card-box {
   padding: 16px 16px 12px;
   margin-bottom: var(--wt-section-gap);
 }
 
-#viewSettings .box-title {
+.wt-settings .box-title {
   font-size: 15px;
   letter-spacing: 0;
   text-transform: none;
@@ -3255,7 +3286,9 @@ html[data-theme="light"] .wt-work-fields .date-stepper-weekday.is-today {
   margin: 0 0 13px;
 }
 
-#viewSettings :is(.stat-sub, .settings-help, .sheet-text) {
+.wt-settings .stat-sub,
+.settings-help,
+.wt-help-text {
   font-size: var(--wt-text-secondary);
   line-height: var(--wt-leading-help);
 }
@@ -3266,14 +3299,14 @@ html[data-theme="light"] .wt-work-fields .date-stepper-weekday.is-today {
   margin: 5px 0 10px;
 }
 
-#viewSettings .stat-sub {
+.wt-settings .stat-sub {
   color: var(--text-sec);
   margin-top: 7px;
   overflow-wrap: normal;
   word-break: normal;
 }
 
-#viewSettings .wt-order-shifts-hint {
+.wt-order-shifts-hint {
   font-size: var(--wt-text-hint);
   line-height: var(--wt-leading-label);
   color: var(--text-sec);
@@ -3289,55 +3322,45 @@ html[data-theme="light"] .wt-work-fields .date-stepper-weekday.is-today {
 }
 
 /* Avoid native smooth-scroll overrides while typing. */
-html:has(#hourlyRateInput:focus) {
+html:has(.hourly-rate-row input:focus) {
   scroll-behavior: auto;
 }
 
-.modal-item-btn.wt-install-action {
-  display: block;
-}
-
-#viewSettings .modal-item-btn {
-  align-items: center;
-  justify-content: center;
-  height: var(--wt-control-height);
+.wt-settings-action {
   min-height: var(--wt-control-height);
-  margin: 0 0 9px;
-  padding: 6px 12px;
-  border-radius: var(--wt-settings-action-radius);
-  font-size: var(--wt-text-body);
-  font-weight: var(--wt-weight-strong);
-  line-height: var(--wt-leading-compact);
   white-space: normal;
-  text-align: center;
 }
 
-@media (max-width: 355px) {
-  #viewSettings .modal-item-btn {
-    font-size: 12.5px;
-  }
-}
-
-#viewSettings .wt-settings-action-grid {
+.wt-settings-action-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
   margin: 12px 0 0;
 }
 
-#viewSettings .wt-settings-action-grid > .modal-item-btn {
-  width: 100%;
+.wt-settings-action-grid > .wt-settings-action {
   min-width: 0;
-  margin: 0;
-  border-radius: var(--wt-control-radius);
   font-size: var(--wt-text-caption);
-  line-height: var(--wt-leading-label);
-  font-weight: var(--wt-weight-semibold);
-  height: auto;
   padding: 9px 7px;
 }
 
-#viewSettings .wt-storage-information > :last-child {
+.wt-install-action {
+  display: block;
+  height: var(--wt-control-height);
+  margin-bottom: 9px;
+  padding: 6px 12px;
+  border-radius: var(--wt-settings-action-radius);
+  font-weight: var(--wt-weight-strong);
+  line-height: var(--wt-leading-compact);
+}
+
+@media (max-width: 355px) {
+  .wt-install-action {
+    font-size: 12.5px;
+  }
+}
+
+.wt-settings .wt-storage-information > :last-child {
   margin-bottom: 0;
 }
 
@@ -3481,8 +3504,8 @@ html:has(#hourlyRateInput:focus) {
   overflow-wrap: normal;
 }
 
-#viewSettings input,
-#viewSettings select {
+.wt-settings input,
+.wt-settings select {
   font-size: var(--wt-text-field);
   letter-spacing: var(--wt-tracking-field);
 }
@@ -3526,7 +3549,7 @@ html:has(#hourlyRateInput:focus) {
   text-overflow: ellipsis;
 }
 
-#viewSettings .settings-inline-row select {
+.settings-inline-row select {
   text-align-last: center;
   letter-spacing: 0;
 }
@@ -3673,10 +3696,11 @@ html:has(#hourlyRateInput:focus) {
   height: 13px;
   border-radius: 5px;
   flex: none;
-  border: 1px solid var(--wt-tier-dot-border);
+  background: var(--wt-dot-color);
+  border: 1px solid var(--wt-dot-color, var(--wt-tier-dot-border));
 }
 
-#viewSettings .wt-earnings-colors-settings > .box-title {
+.wt-earnings-colors-settings > .box-title {
   margin-bottom: 8px;
 }
 
@@ -3718,7 +3742,7 @@ html:has(#hourlyRateInput:focus) {
   hyphens: none;
 }
 
-#viewSettings .wt-work-schedule-row {
+.wt-work-schedule-row {
   margin-bottom: 6px;
 }
 
@@ -3738,7 +3762,7 @@ html:has(#hourlyRateInput:focus) {
   margin: 12px 2px 14px;
 }
 
-#viewSettings .wt-rarity-reset {
+.wt-rarity-reset {
   display: block;
   width: 100%;
   min-height: 38px;
@@ -3773,11 +3797,6 @@ html:has(#hourlyRateInput:focus) {
   border-radius: var(--wt-control-radius);
 }
 
-#viewSettings .wt-earnings-dot {
-  background: var(--wt-dot-color);
-  border-color: var(--wt-dot-color);
-}
-
 .wt-earnings-dot.wt-earnings-gray {
   --wt-dot-color: var(--wt-tier-gray-edge);
 }
@@ -3802,7 +3821,15 @@ html:has(#hourlyRateInput:focus) {
   --wt-dot-color: var(--wt-tier-mythic-edge);
 }
 </style>
-<style>.wt-native-details-content {
+<style>.wt-help-text {
+  font-family: var(--wt-ui-font);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-sec);
+  margin-bottom: 16px;
+  overflow-wrap: break-word;
+}
+
+.wt-native-details-content {
   display: flow-root;
   min-height: 0;
   padding: 0;
@@ -3812,7 +3839,7 @@ html:has(#hourlyRateInput:focus) {
   contain: layout;
 }
 
-#viewSettings > details.card-box {
+.wt-settings > details.card-box {
   --help-title-height: 52px;
   overflow-anchor: none;
   padding: 0;
@@ -3820,11 +3847,11 @@ html:has(#hourlyRateInput:focus) {
   border-radius: var(--wt-help-radius);
 }
 
-#viewSettings .settings-extra-block {
+.settings-extra-block {
   --help-title-line-height: var(--wt-leading-heading);
 }
 
-#viewSettings > details.card-box > summary.box-title {
+.wt-settings > details > .box-title {
   display: flex;
   align-items: center;
   justify-content: flex-start;
@@ -3843,15 +3870,15 @@ html:has(#hourlyRateInput:focus) {
   user-select: none;
 }
 
-#viewSettings > details.card-box > summary.box-title::-webkit-details-marker {
+.wt-settings > details > .box-title::-webkit-details-marker {
   display: none;
 }
 
-#viewSettings > details.card-box > summary.box-title::marker {
+.wt-settings > details > .box-title::marker {
   content: "";
 }
 
-#viewSettings > details.card-box > summary.box-title::before {
+.wt-settings > details > .box-title::before {
   content: "";
   display: block;
   width: 8px;
@@ -3865,17 +3892,17 @@ html:has(#hourlyRateInput:focus) {
   transition: transform .32s cubic-bezier(.2,.82,.25,1),border-color .2s ease;
 }
 
-#viewSettings > details.card-box > summary.box-title[aria-expanded="true"]::before {
+.wt-settings > details > .box-title[aria-expanded="true"]::before {
   transform: rotate(45deg);
   border-color: var(--primary);
 }
 
-#viewSettings > details.card-box > .wt-native-details-content {
+.wt-settings > details.card-box > .wt-native-details-content {
   margin: 0 15px 14px;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  #viewSettings > details.card-box > summary.box-title::before {
+  .wt-settings > details > .box-title::before {
     transition: none;
   }
 }
@@ -3973,39 +4000,13 @@ html:has(#hourlyRateInput:focus) {
 }
 
 .modal-item-btn {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  width: 100%;
   min-height: 48px;
   padding: 12px;
   margin-bottom: 8px;
-  border: var(--wt-card-border);
-  border-radius: var(--wt-control-radius);
-  background: var(--bg);
-  color: var(--text);
-  font-size: var(--wt-text-body);
-  font-weight: var(--wt-weight-semibold);
-  line-height: var(--wt-leading-label);
-  text-align: center;
-  overflow-wrap: break-word;
 }
 
 .modal-item-btn:last-child {
   margin-bottom: 0;
-}
-
-.modal-item-btn.danger {
-  color: var(--danger);
-  background: var(--danger-light);
-  border-color: transparent;
-}
-
-@media (hover:hover) {
-  .modal-item-btn:hover {
-    filter: var(--wt-hover-filter);
-  }
 }
 
 .wt-compact-confirm .sheet-title {
@@ -4393,7 +4394,7 @@ html:has(#hourlyRateInput:focus) {
 
   <div class="wt-app-chrome">
     <div class="top-header">
-      <div class="app-brand"><div class="app-title">Work Tracker <span class="version-mark">6.68</span></div></div>
+      <div class="app-brand"><div class="app-title">Work Tracker <span class="version-mark">6.69</span></div></div>
       <div class="save-pill save-pill-ok" id="saveIndicator" role="status" aria-live="polite">Загрузка…</div>
     </div>
 
@@ -4548,7 +4549,7 @@ html:has(#hourlyRateInput:focus) {
   </div>
 
   <!-- ВКЛАДКА: Настройки -->
-  <div id="viewSettings" role="tabpanel" hidden>
+  <div id="viewSettings" class="wt-settings" role="tabpanel" hidden>
 
     <div class="card-box">
       <div class="box-title">Тема оформления</div>
@@ -4708,20 +4709,20 @@ html:has(#hourlyRateInput:focus) {
       </div>
 
       <div class="wt-settings-action-grid" role="group" aria-label="Данные и резервные копии">
-        <button type="button" class="modal-item-btn" id="openTrashBtn">Корзина (<span id="trashCountLabel">0</span>)</button>
-        <button type="button" class="modal-item-btn" id="saveToFilesBtn">Копия в «Файлы»</button>
-        <button type="button" class="modal-item-btn" id="exportJsonBtn">Экспорт JSON</button>
-        <button type="button" class="modal-item-btn" id="exportCsvBtn">Экспорт CSV</button>
-        <button type="button" class="modal-item-btn" id="importBtn">Импорт JSON</button>
-        <button type="button" class="modal-item-btn" id="fillMonthBtn">Заполнить месяц</button>
-        <button type="button" class="modal-item-btn" id="addSamplesBtn">Добавить примеры</button>
-        <button type="button" class="modal-item-btn danger" id="clearAllBtn">Журнал в корзину</button>
+        <button type="button" class="wt-settings-action" id="openTrashBtn">Корзина (<span id="trashCountLabel">0</span>)</button>
+        <button type="button" class="wt-settings-action" id="saveToFilesBtn">Копия в «Файлы»</button>
+        <button type="button" class="wt-settings-action" id="exportJsonBtn">Экспорт JSON</button>
+        <button type="button" class="wt-settings-action" id="exportCsvBtn">Экспорт CSV</button>
+        <button type="button" class="wt-settings-action" id="importBtn">Импорт JSON</button>
+        <button type="button" class="wt-settings-action" id="fillMonthBtn">Заполнить месяц</button>
+        <button type="button" class="wt-settings-action" id="addSamplesBtn">Добавить примеры</button>
+        <button type="button" class="wt-settings-action danger" id="clearAllBtn">Журнал в корзину</button>
       </div>
       <input type="file" id="importFile" accept=".json,application/json" hidden>
     </div>
 
     <details class="card-box settings-extra-block"><summary class="box-title">Как сохранить резервную копию?</summary>
-      <p class="sheet-text">Чтобы сохранить резервную копию в «Файлы», нажми «Копия в „Файлы“» или «Экспорт JSON». Основной JSON обновляется кнопкой «Сохранить».</p>
+      <p class="wt-help-text">Чтобы сохранить резервную копию в «Файлы», нажми «Копия в „Файлы“» или «Экспорт JSON». Основной JSON обновляется кнопкой «Сохранить».</p>
     </details>
 
     <div class="card-box wt-storage-information">
@@ -4733,23 +4734,23 @@ html:has(#hourlyRateInput:focus) {
 
     <details class="card-box settings-extra-block"><summary class="box-title">Как открыть на iPhone</summary>
       <div id="installHint">
-        <p class="sheet-text"><b>iPhone:</b> этот HTML можно хранить в «Файлах» и открывать без интернета. Для ярлыка веб-приложения Safari нужен доступный по HTTPS адрес; установленная таким образом одностраничная версия без service worker не гарантирует запуск без интернета.</p>
-        <p class="sheet-text"><b>Локальный ярлык:</b> в приложении «Команды» можно создать команду «Открыть файл» и добавить её на экран «Домой». Возможность запуска JavaScript и хранения данных зависит от просмотрщика.</p>
-        <button type="button" class="modal-item-btn wt-install-action" id="androidInstallBtn" hidden>📲 Установить приложение</button>
+        <p class="wt-help-text"><b>iPhone:</b> этот HTML можно хранить в «Файлах» и открывать без интернета. Для ярлыка веб-приложения Safari нужен доступный по HTTPS адрес; установленная таким образом одностраничная версия без service worker не гарантирует запуск без интернета.</p>
+        <p class="wt-help-text"><b>Локальный ярлык:</b> в приложении «Команды» можно создать команду «Открыть файл» и добавить её на экран «Домой». Возможность запуска JavaScript и хранения данных зависит от просмотрщика.</p>
+        <button type="button" class="wt-settings-action wt-install-action" id="androidInstallBtn" hidden>📲 Установить приложение</button>
       </div>
       <div id="installedNote" class="stat-sub" hidden>✓ Приложение уже запущено в установленном режиме.</div>
     </details>
 
     <details class="card-box">
       <summary class="box-title">О хранении данных</summary>
-      <p class="sheet-text">Рабочие записи хранятся во внутренней базе браузера IndexedDB или, если она недоступна, в localStorage. Это не папка «Файлы». При открытии локального HTML на iPhone постоянство хранилища не гарантируется.</p>
-      <p class="sheet-text">В файловой версии команда WT Open передаёт сохранённый JSON в страницу. После правок нажми «Сохранить». Автоматическая незаметная запись в папку из браузера недоступна.</p>
-      <p class="sheet-text">Мы <b>не можем</b> технически запретить удаление данных при сбросе телефона, удалении иконки приложения с экрана «Домой» или ручной очистке данных сайта в настройках устройства — так устроены все браузеры.</p>
-      <p class="sheet-text">Если приложение установлено на экран «Домой» на iPhone, его хранилище обычно отделено от хранилища Safari: очистка истории и данных сайтов в Safari, как правило, не затрагивает установленное приложение — но при удалении самой иконки приложения данные будут удалены вместе с ней.</p>
-      <p class="sheet-text"><b>Поэтому регулярно делайте экспорт JSON-бэкапа</b> — это единственный способ гарантированно не потерять данные при переустановке, смене телефона или сбросе.</p>
+      <p class="wt-help-text">Рабочие записи хранятся во внутренней базе браузера IndexedDB или, если она недоступна, в localStorage. Это не папка «Файлы». При открытии локального HTML на iPhone постоянство хранилища не гарантируется.</p>
+      <p class="wt-help-text">В файловой версии команда WT Open передаёт сохранённый JSON в страницу. После правок нажми «Сохранить». Автоматическая незаметная запись в папку из браузера недоступна.</p>
+      <p class="wt-help-text">Мы <b>не можем</b> технически запретить удаление данных при сбросе телефона, удалении иконки приложения с экрана «Домой» или ручной очистке данных сайта в настройках устройства — так устроены все браузеры.</p>
+      <p class="wt-help-text">Если приложение установлено на экран «Домой» на iPhone, его хранилище обычно отделено от хранилища Safari: очистка истории и данных сайтов в Safari, как правило, не затрагивает установленное приложение — но при удалении самой иконки приложения данные будут удалены вместе с ней.</p>
+      <p class="wt-help-text"><b>Поэтому регулярно делайте экспорт JSON-бэкапа</b> — это единственный способ гарантированно не потерять данные при переустановке, смене телефона или сбросе.</p>
     </details>
 
-    <div class="footer-note">Версия 6.68 · Shortcuts · Локальный JSON</div>
+    <div class="footer-note">Версия 6.69 · Shortcuts · Локальный JSON</div>
   </div>
 
 </div>

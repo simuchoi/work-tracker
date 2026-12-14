@@ -73,3 +73,34 @@ button:not(.segment-btn):is(.wt-pressed, :active) > :is(.wt-press-label, .wt-sav
     transform: none;
   }
 }
+
+/* Data actions share a surface in settings and modal sheets. */
+.modal-item-btn,
+.wt-settings-action {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  border: var(--wt-card-border);
+  border-radius: var(--wt-control-radius);
+  background: var(--bg);
+  color: var(--text);
+  font-size: var(--wt-text-body);
+  font-weight: var(--wt-weight-semibold);
+  line-height: var(--wt-leading-label);
+  text-align: center;
+  overflow-wrap: break-word;
+}
+
+:is(.modal-item-btn, .wt-settings-action).danger {
+  color: var(--danger);
+  background: var(--danger-light);
+  border-color: transparent;
+}
+
+@media (hover:hover) {
+  :is(.modal-item-btn, .wt-settings-action):hover {
+    filter: var(--wt-hover-filter);
+  }
+}

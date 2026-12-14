@@ -1,13 +1,13 @@
-#viewSettings {
+.wt-settings {
   overflow-anchor: none;
 }
 
-#viewSettings > .card-box {
+.wt-settings > .card-box {
   padding: 16px 16px 12px;
   margin-bottom: var(--wt-section-gap);
 }
 
-#viewSettings .box-title {
+.wt-settings .box-title {
   font-size: 15px;
   letter-spacing: 0;
   text-transform: none;
@@ -15,7 +15,9 @@
   margin: 0 0 13px;
 }
 
-#viewSettings :is(.stat-sub, .settings-help, .sheet-text) {
+.wt-settings .stat-sub,
+.settings-help,
+.wt-help-text {
   font-size: var(--wt-text-secondary);
   line-height: var(--wt-leading-help);
 }
@@ -26,14 +28,14 @@
   margin: 5px 0 10px;
 }
 
-#viewSettings .stat-sub {
+.wt-settings .stat-sub {
   color: var(--text-sec);
   margin-top: 7px;
   overflow-wrap: normal;
   word-break: normal;
 }
 
-#viewSettings .wt-order-shifts-hint {
+.wt-order-shifts-hint {
   font-size: var(--wt-text-hint);
   line-height: var(--wt-leading-label);
   color: var(--text-sec);
@@ -49,55 +51,45 @@
 }
 
 /* Avoid native smooth-scroll overrides while typing. */
-html:has(#hourlyRateInput:focus) {
+html:has(.hourly-rate-row input:focus) {
   scroll-behavior: auto;
 }
 
-.modal-item-btn.wt-install-action {
-  display: block;
-}
-
-#viewSettings .modal-item-btn {
-  align-items: center;
-  justify-content: center;
-  height: var(--wt-control-height);
+.wt-settings-action {
   min-height: var(--wt-control-height);
-  margin: 0 0 9px;
-  padding: 6px 12px;
-  border-radius: var(--wt-settings-action-radius);
-  font-size: var(--wt-text-body);
-  font-weight: var(--wt-weight-strong);
-  line-height: var(--wt-leading-compact);
   white-space: normal;
-  text-align: center;
 }
 
-@media (max-width: 355px) {
-  #viewSettings .modal-item-btn {
-    font-size: 12.5px;
-  }
-}
-
-#viewSettings .wt-settings-action-grid {
+.wt-settings-action-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
   margin: 12px 0 0;
 }
 
-#viewSettings .wt-settings-action-grid > .modal-item-btn {
-  width: 100%;
+.wt-settings-action-grid > .wt-settings-action {
   min-width: 0;
-  margin: 0;
-  border-radius: var(--wt-control-radius);
   font-size: var(--wt-text-caption);
-  line-height: var(--wt-leading-label);
-  font-weight: var(--wt-weight-semibold);
-  height: auto;
   padding: 9px 7px;
 }
 
-#viewSettings .wt-storage-information > :last-child {
+.wt-install-action {
+  display: block;
+  height: var(--wt-control-height);
+  margin-bottom: 9px;
+  padding: 6px 12px;
+  border-radius: var(--wt-settings-action-radius);
+  font-weight: var(--wt-weight-strong);
+  line-height: var(--wt-leading-compact);
+}
+
+@media (max-width: 355px) {
+  .wt-install-action {
+    font-size: 12.5px;
+  }
+}
+
+.wt-settings .wt-storage-information > :last-child {
   margin-bottom: 0;
 }
 

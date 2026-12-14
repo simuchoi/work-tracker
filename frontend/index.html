@@ -74,7 +74,7 @@
 
   <div class="wt-app-chrome">
     <div class="top-header">
-      <div class="app-brand"><div class="app-title">Work Tracker <span class="version-mark">6.68</span></div></div>
+      <div class="app-brand"><div class="app-title">Work Tracker <span class="version-mark">6.69</span></div></div>
       <div class="save-pill save-pill-ok" id="saveIndicator" role="status" aria-live="polite">Загрузка…</div>
     </div>
 
@@ -229,7 +229,7 @@
   </div>
 
   <!-- ВКЛАДКА: Настройки -->
-  <div id="viewSettings" role="tabpanel" hidden>
+  <div id="viewSettings" class="wt-settings" role="tabpanel" hidden>
 
     <div class="card-box">
       <div class="box-title">Тема оформления</div>
@@ -389,20 +389,20 @@
       </div>
 
       <div class="wt-settings-action-grid" role="group" aria-label="Данные и резервные копии">
-        <button type="button" class="modal-item-btn" id="openTrashBtn">Корзина (<span id="trashCountLabel">0</span>)</button>
-        <button type="button" class="modal-item-btn" id="saveToFilesBtn">Копия в «Файлы»</button>
-        <button type="button" class="modal-item-btn" id="exportJsonBtn">Экспорт JSON</button>
-        <button type="button" class="modal-item-btn" id="exportCsvBtn">Экспорт CSV</button>
-        <button type="button" class="modal-item-btn" id="importBtn">Импорт JSON</button>
-        <button type="button" class="modal-item-btn" id="fillMonthBtn">Заполнить месяц</button>
-        <button type="button" class="modal-item-btn" id="addSamplesBtn">Добавить примеры</button>
-        <button type="button" class="modal-item-btn danger" id="clearAllBtn">Журнал в корзину</button>
+        <button type="button" class="wt-settings-action" id="openTrashBtn">Корзина (<span id="trashCountLabel">0</span>)</button>
+        <button type="button" class="wt-settings-action" id="saveToFilesBtn">Копия в «Файлы»</button>
+        <button type="button" class="wt-settings-action" id="exportJsonBtn">Экспорт JSON</button>
+        <button type="button" class="wt-settings-action" id="exportCsvBtn">Экспорт CSV</button>
+        <button type="button" class="wt-settings-action" id="importBtn">Импорт JSON</button>
+        <button type="button" class="wt-settings-action" id="fillMonthBtn">Заполнить месяц</button>
+        <button type="button" class="wt-settings-action" id="addSamplesBtn">Добавить примеры</button>
+        <button type="button" class="wt-settings-action danger" id="clearAllBtn">Журнал в корзину</button>
       </div>
       <input type="file" id="importFile" accept=".json,application/json" hidden>
     </div>
 
     <details class="card-box settings-extra-block"><summary class="box-title">Как сохранить резервную копию?</summary>
-      <p class="sheet-text">Чтобы сохранить резервную копию в «Файлы», нажми «Копия в „Файлы“» или «Экспорт JSON». Основной JSON обновляется кнопкой «Сохранить».</p>
+      <p class="wt-help-text">Чтобы сохранить резервную копию в «Файлы», нажми «Копия в „Файлы“» или «Экспорт JSON». Основной JSON обновляется кнопкой «Сохранить».</p>
     </details>
 
     <div class="card-box wt-storage-information">
@@ -414,23 +414,23 @@
 
     <details class="card-box settings-extra-block"><summary class="box-title">Как открыть на iPhone</summary>
       <div id="installHint">
-        <p class="sheet-text"><b>iPhone:</b> этот HTML можно хранить в «Файлах» и открывать без интернета. Для ярлыка веб-приложения Safari нужен доступный по HTTPS адрес; установленная таким образом одностраничная версия без service worker не гарантирует запуск без интернета.</p>
-        <p class="sheet-text"><b>Локальный ярлык:</b> в приложении «Команды» можно создать команду «Открыть файл» и добавить её на экран «Домой». Возможность запуска JavaScript и хранения данных зависит от просмотрщика.</p>
-        <button type="button" class="modal-item-btn wt-install-action" id="androidInstallBtn" hidden>📲 Установить приложение</button>
+        <p class="wt-help-text"><b>iPhone:</b> этот HTML можно хранить в «Файлах» и открывать без интернета. Для ярлыка веб-приложения Safari нужен доступный по HTTPS адрес; установленная таким образом одностраничная версия без service worker не гарантирует запуск без интернета.</p>
+        <p class="wt-help-text"><b>Локальный ярлык:</b> в приложении «Команды» можно создать команду «Открыть файл» и добавить её на экран «Домой». Возможность запуска JavaScript и хранения данных зависит от просмотрщика.</p>
+        <button type="button" class="wt-settings-action wt-install-action" id="androidInstallBtn" hidden>📲 Установить приложение</button>
       </div>
       <div id="installedNote" class="stat-sub" hidden>✓ Приложение уже запущено в установленном режиме.</div>
     </details>
 
     <details class="card-box">
       <summary class="box-title">О хранении данных</summary>
-      <p class="sheet-text">Рабочие записи хранятся во внутренней базе браузера IndexedDB или, если она недоступна, в localStorage. Это не папка «Файлы». При открытии локального HTML на iPhone постоянство хранилища не гарантируется.</p>
-      <p class="sheet-text">В файловой версии команда WT Open передаёт сохранённый JSON в страницу. После правок нажми «Сохранить». Автоматическая незаметная запись в папку из браузера недоступна.</p>
-      <p class="sheet-text">Мы <b>не можем</b> технически запретить удаление данных при сбросе телефона, удалении иконки приложения с экрана «Домой» или ручной очистке данных сайта в настройках устройства — так устроены все браузеры.</p>
-      <p class="sheet-text">Если приложение установлено на экран «Домой» на iPhone, его хранилище обычно отделено от хранилища Safari: очистка истории и данных сайтов в Safari, как правило, не затрагивает установленное приложение — но при удалении самой иконки приложения данные будут удалены вместе с ней.</p>
-      <p class="sheet-text"><b>Поэтому регулярно делайте экспорт JSON-бэкапа</b> — это единственный способ гарантированно не потерять данные при переустановке, смене телефона или сбросе.</p>
+      <p class="wt-help-text">Рабочие записи хранятся во внутренней базе браузера IndexedDB или, если она недоступна, в localStorage. Это не папка «Файлы». При открытии локального HTML на iPhone постоянство хранилища не гарантируется.</p>
+      <p class="wt-help-text">В файловой версии команда WT Open передаёт сохранённый JSON в страницу. После правок нажми «Сохранить». Автоматическая незаметная запись в папку из браузера недоступна.</p>
+      <p class="wt-help-text">Мы <b>не можем</b> технически запретить удаление данных при сбросе телефона, удалении иконки приложения с экрана «Домой» или ручной очистке данных сайта в настройках устройства — так устроены все браузеры.</p>
+      <p class="wt-help-text">Если приложение установлено на экран «Домой» на iPhone, его хранилище обычно отделено от хранилища Safari: очистка истории и данных сайтов в Safari, как правило, не затрагивает установленное приложение — но при удалении самой иконки приложения данные будут удалены вместе с ней.</p>
+      <p class="wt-help-text"><b>Поэтому регулярно делайте экспорт JSON-бэкапа</b> — это единственный способ гарантированно не потерять данные при переустановке, смене телефона или сбросе.</p>
     </details>
 
-    <div class="footer-note">Версия 6.68 · Shortcuts · Локальный JSON</div>
+    <div class="footer-note">Версия 6.69 · Shortcuts · Локальный JSON</div>
   </div>
 
 </div>

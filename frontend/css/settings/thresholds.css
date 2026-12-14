@@ -21,10 +21,11 @@
   height: 13px;
   border-radius: 5px;
   flex: none;
-  border: 1px solid var(--wt-tier-dot-border);
+  background: var(--wt-dot-color);
+  border: 1px solid var(--wt-dot-color, var(--wt-tier-dot-border));
 }
 
-#viewSettings .wt-earnings-colors-settings > .box-title {
+.wt-earnings-colors-settings > .box-title {
   margin-bottom: 8px;
 }
 
@@ -66,7 +67,7 @@
   hyphens: none;
 }
 
-#viewSettings .wt-work-schedule-row {
+.wt-work-schedule-row {
   margin-bottom: 6px;
 }
 
@@ -86,7 +87,7 @@
   margin: 12px 2px 14px;
 }
 
-#viewSettings .wt-rarity-reset {
+.wt-rarity-reset {
   display: block;
   width: 100%;
   min-height: 38px;
@@ -119,11 +120,6 @@
 
 .wt-earnings-colors-list .wt-value-shell {
   border-radius: var(--wt-control-radius);
-}
-
-#viewSettings .wt-earnings-dot {
-  background: var(--wt-dot-color);
-  border-color: var(--wt-dot-color);
 }
 
 .wt-earnings-dot.wt-earnings-gray {

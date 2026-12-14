@@ -329,6 +329,40 @@ test('Web and offline builds load every stylesheet once in the same order', asyn
   }
 });
 
+test('Settings actions and help keep their layout without dialog styles', async t => {
+  const page = await openApp(t);
+  await page.locator('#tabBtnSettings').click();
+  await page.evaluate(() => {
+    window.dispatchEvent(new Event('beforeinstallprompt'));
+    document.querySelectorAll('#viewSettings details > summary').forEach(summary => summary.click());
+  });
+  const install = page.locator('#androidInstallBtn');
+  await install.waitFor();
+  const snapshot = () => page.evaluate(() => {
+    const selectors = ['#exportJsonBtn', '#clearAllBtn', '#androidInstallBtn', '#viewSettings details p'];
+    return selectors.map(selector => {
+      const element = document.querySelector(selector);
+      const style = getComputedStyle(element);
+      return [element.offsetWidth, element.offsetHeight, style.display, style.marginBottom,
+        style.padding, style.border, style.borderRadius, style.backgroundColor, style.color,
+        style.fontFamily, style.fontSize, style.fontWeight, style.lineHeight, style.overflowWrap];
+    });
+  });
+  const toggleSheets = disabled => page.evaluate(disabled => {
+    const sheets = Array.from(document.styleSheets).filter(sheet => sheet.href?.includes('/css/dialogs/'));
+    for (const sheet of sheets) sheet.disabled = disabled;
+    return sheets.length;
+  }, disabled);
+  for (const width of [320, 355, 356, 365, 366, 430]) {
+    await page.setViewportSize({ width, height: 844 });
+    const before = await snapshot();
+    assert.equal(await install.evaluate(el => getComputedStyle(el).marginBottom), '9px');
+    assert.ok(await toggleSheets(true));
+    assert.deepEqual(await snapshot(), before, 'Settings depend on dialog styles at ' + width);
+    await toggleSheets(false);
+  }
+});
+
 test('Banners and panels restore the layout of their visible state', async t => {
   const page = await openApp(t);
   const display = selector => page.locator(selector).evaluate(el => getComputedStyle(el).display);

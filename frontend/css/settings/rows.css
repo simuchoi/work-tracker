@@ -35,8 +35,8 @@
   overflow-wrap: normal;
 }
 
-#viewSettings input,
-#viewSettings select {
+.wt-settings input,
+.wt-settings select {
   font-size: var(--wt-text-field);
   letter-spacing: var(--wt-tracking-field);
 }
@@ -80,7 +80,7 @@
   text-overflow: ellipsis;
 }
 
-#viewSettings .settings-inline-row select {
+.settings-inline-row select {
   text-align-last: center;
   letter-spacing: 0;
 }
