@@ -61,8 +61,8 @@
   display: block;
   min-width: 0;
   padding: 0 1px;
-  white-space: nowrap;
-  overflow-wrap: normal;
+  white-space: normal;
+  overflow-wrap: anywhere;
   word-break: normal;
   hyphens: none;
 }

@@ -20,13 +20,13 @@
 :is(.compact-step-row, .entry-edit-step-row) > .field-label {
   min-width: 0;
   margin: 0;
-  font-size: var(--wt-text-step-label);
+  font-size: min(var(--wt-text-step-label), var(--wt-label-w) / 4.2);
   font-weight: var(--wt-weight-semibold);
   line-height: var(--wt-leading-compact);
 }
 
 .compact-step-row > .field-label {
-  padding-inline-start: calc(1px + var(--wt-note-text-padding));
+  padding-inline-start: clamp(0px, var(--wt-label-w) - 3.6em, 1px + var(--wt-note-text-padding));
   letter-spacing: 0;
 }
 
@@ -164,12 +164,13 @@
   padding: 0 1px;
 }
 
-.new-entry-card .counter-input {
+/* The editor already has step buttons. Native spin controls cover long values. */
+.counter-wrap .counter-input {
   appearance: textfield;
 }
 
-.new-entry-card .counter-input::-webkit-inner-spin-button,
-.new-entry-card .counter-input::-webkit-outer-spin-button {
+.counter-wrap .counter-input::-webkit-inner-spin-button,
+.counter-wrap .counter-input::-webkit-outer-spin-button {
   -webkit-appearance: none;
   margin: 0;
 }

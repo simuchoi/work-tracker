@@ -25,7 +25,9 @@ const valueGhosts = new WeakMap();
 /** @param {HTMLInputElement} input */
 function syncValue(input) {
   const ghost = valueGhosts.get(input);
-  if (ghost) ghost.textContent = input.value;
+  if (!ghost) return;
+  ghost.textContent = input.value;
+  ghost.style.setProperty('--wt-characters', String(Math.max(5, input.value.length)));
 }
 
 /** @param {Element} input */

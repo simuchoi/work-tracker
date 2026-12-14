@@ -3,35 +3,36 @@
   --wt-body-font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", Roboto, Helvetica, Arial, sans-serif;
   --wt-metric-font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", Roboto, Helvetica, Arial, sans-serif;
 
-  /* Text sizes */
-  --wt-text-micro: 10px;
-  --wt-text-badge: 10.5px;
-  --wt-text-label: 11px;
-  --wt-text-hint: 11.5px;
-  --wt-text-caption: 12px;
-  --wt-text-secondary: 13px;
-  --wt-text-body: 14px;
-  --wt-text-action: 15px;
-  --wt-text-field: 16px;
-  --wt-text-title: 16px;
+  /* Follow the browser text size. Layout dimensions stay independent. */
+  --wt-text-micro: 0.625rem;
+  --wt-text-badge: 0.65625rem;
+  --wt-text-label: 0.6875rem;
+  --wt-text-hint: 0.71875rem;
+  --wt-text-caption: 0.75rem;
+  --wt-text-secondary: 0.8125rem;
+  --wt-text-body: 0.875rem;
+  --wt-text-action: 0.9375rem;
+  --wt-text-field: 1rem;
+  --wt-text-title: 1rem;
+  --wt-text-metric-split-compact: 1.25rem;
 
   /* Fluid text sizes. Keep container units relative to the editor. */
-  --wt-text-brand: clamp(18px, 5.3vw, 24px);
-  --wt-text-brand-compact: clamp(17px, 5vw, 20px);
-  --wt-text-tab: clamp(10px, 2.75vw, 12px);
-  --wt-text-primary-tab: clamp(10.5px, 3vw, 12px);
-  --wt-text-step-label: clamp(11px, 3.2vw, 13px);
-  --wt-text-step-value: clamp(13px, 3.8vw, 16px);
-  --wt-text-switch-label: clamp(11px, 3.15vw, 13px);
-  --wt-text-editor-switch: clamp(11px, 3.3vw, 13px);
-  --wt-text-editor-date: clamp(12px, 9cqi, 18px);
-  --wt-text-journal-date: clamp(17px, 5.15vw, 21px);
-  --wt-text-action-error: clamp(12px, 3.5vw, 15px);
-  --wt-text-tier-caption: clamp(9px, 2.5vw, 11px);
-  --wt-text-metric-label: clamp(10px, 2.85vw, 12px);
-  --wt-text-metric: clamp(20px, 6vw, 26px);
-  --wt-text-metric-split: clamp(19px, 5.5vw, 26px);
-  --wt-text-metric-compact: clamp(19px, 5.5vw, 24px);
+  --wt-text-brand: clamp(1.125rem, 5.3vw, 1.5rem);
+  --wt-text-brand-compact: clamp(1.0625rem, 5vw, 1.25rem);
+  --wt-text-tab: clamp(0.625rem, 2.75vw, 0.75rem);
+  --wt-text-primary-tab: clamp(0.65625rem, 3vw, 0.75rem);
+  --wt-text-step-label: clamp(0.6875rem, 3.2vw, 0.8125rem);
+  --wt-text-step-value: clamp(0.8125rem, 3.8vw, 1rem);
+  --wt-text-switch-label: clamp(0.6875rem, 3.15vw, 0.8125rem);
+  --wt-text-editor-switch: clamp(0.6875rem, 3.3vw, 0.8125rem);
+  --wt-text-editor-date: clamp(0.75rem, 9cqi, 1.125rem);
+  --wt-text-journal-date: clamp(1.0625rem, 5.15vw, 1.3125rem);
+  --wt-text-action-error: clamp(0.75rem, 3.5vw, 0.9375rem);
+  --wt-text-tier-caption: clamp(0.5625rem, 2.5vw, 0.6875rem);
+  --wt-text-metric-label: clamp(0.625rem, 2.85vw, 0.75rem);
+  --wt-text-metric: clamp(1.25rem, 6vw, 1.625rem);
+  --wt-text-metric-split: clamp(1.1875rem, 5.5vw, 1.625rem);
+  --wt-text-metric-compact: clamp(1.1875rem, 5.5vw, 1.5rem);
 
   /* Weight */
   --wt-weight-medium: 550;

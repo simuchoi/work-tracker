@@ -57,6 +57,7 @@
 .trash-heading span {
   font-size: var(--wt-text-caption);
   font-weight: var(--wt-weight-bold);
+  display: inline-block;
   vertical-align: middle;
   margin-left: 3px;
   border-radius: var(--wt-badge-radius);
@@ -108,7 +109,7 @@
 .trash-entry-main strong {
   letter-spacing: var(--wt-tracking-compact);
   display: block;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
   font-size: var(--wt-text-secondary);
   font-weight: var(--wt-weight-heavy);
 }

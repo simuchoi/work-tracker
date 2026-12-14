@@ -85,6 +85,12 @@
   gap: 8px;
 }
 
+/* Keep the month and week readable beside the tier, wrapping at word boundaries. */
+.wt-period-summary .day-date-text {
+  font-size: min(var(--wt-text-body), max(12px, (100cqi - 36px) / 10));
+  text-wrap: balance;
+}
+
 .wt-period-entry-head :is(.entry-summary-main, .entry-summary-date) {
   gap: 7px;
 }

@@ -25,6 +25,7 @@
 }
 
 .stat-tile-metric {
+  container-type: inline-size;
   height: 78px;
   padding: 10px 12px;
   align-items: flex-start;
@@ -42,12 +43,16 @@
 }
 
 .stat-num {
+  /* Tabular digits take about 0.6em each. Keep extreme totals scrollable. */
+  max-width: 100%;
+  overflow-x: auto;
   font-variant-numeric: tabular-nums;
   height: 27px;
   line-height: 27px;
   margin-top: 5px;
   font-family: var(--wt-metric-font);
-  font-size: var(--wt-text-metric);
+  --metric-size: var(--wt-text-metric);
+  font-size: min(var(--metric-size), max(11px, 162cqi / var(--wt-characters, 1)));
   font-weight: var(--wt-weight-heavy);
   letter-spacing: -.55px;
   white-space: nowrap;
@@ -66,6 +71,7 @@
 }
 
 .wt-orders-shifts-column {
+  container-type: inline-size;
   position: relative;
   min-width: 0;
 }
@@ -92,7 +98,7 @@
 }
 
 .wt-orders-shifts-column .stat-num {
-  font-size: var(--wt-text-metric-split);
+  --metric-size: var(--wt-text-metric-split);
   color: var(--danger);
 }
 
@@ -110,11 +116,11 @@
   }
 
   .stat-num {
-    font-size: var(--wt-text-metric-compact);
+    --metric-size: var(--wt-text-metric-compact);
   }
 
   .wt-orders-shifts-column .stat-num {
-    font-size: 20px;
+    --metric-size: var(--wt-text-metric-split-compact);
   }
 }
 

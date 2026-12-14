@@ -22,13 +22,14 @@
 }
 
 .app-brand {
+  container-type: inline-size;
   gap: 2px;
 }
 
 .app-title {
   gap: 6px;
   font-family: var(--wt-ui-font);
-  font-size: var(--wt-text-brand);
+  font-size: min(var(--wt-text-brand), 25px, (100cqi - 35px) / 6.7);
   font-weight: var(--wt-weight-heavy);
   line-height: var(--wt-leading-single);
   letter-spacing: -.9px;
@@ -37,7 +38,7 @@
 
 @media (max-width:365px) {
   .app-title {
-    font-size: var(--wt-text-brand-compact);
+    font-size: min(var(--wt-text-brand-compact), (100cqi - 35px) / 6.7);
   }
 }
 

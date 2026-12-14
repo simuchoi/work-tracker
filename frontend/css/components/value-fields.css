@@ -17,6 +17,7 @@
 }
 
 .wt-value-shell.wt-persistent {
+  container-type: inline-size;
   height: var(--wt-field-h);
   overflow: hidden;
   border-radius: var(--wt-step-radius);
@@ -52,7 +53,7 @@
   letter-spacing: var(--wt-tracking-field);
   color: var(--text);
   font-family: var(--wt-ui-font);
-  font-size: var(--wt-text-field);
+  font-size: min(var(--wt-text-field), max(11px, 160cqi / var(--wt-characters, 5)));
   font-weight: var(--wt-weight-strong);
 }
 

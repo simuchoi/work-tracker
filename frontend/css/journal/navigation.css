@@ -2,7 +2,7 @@
 .journal-nav {
   display: grid;
   grid-template-columns: var(--wt-nav-width) minmax(0, 1fr) var(--wt-nav-width);
-  grid-template-rows: 68px;
+  grid-template-rows: minmax(68px, auto);
   align-items: stretch;
   column-gap: var(--wt-item-gap);
   padding-inline: var(--wt-card-inset);
@@ -28,15 +28,14 @@
   text-align: center;
 }
 
-.wt-salary-amount,
 .date-field-new .date-stepper-date {
   font-family: var(--wt-ui-font);
-  font-size: var(--wt-text-journal-date);
+  font-size: min(var(--wt-text-journal-date), 11.9cqi);
   font-weight: var(--wt-weight-heavy);
   font-variant-numeric: tabular-nums;
   line-height: var(--wt-leading-dense);
   letter-spacing: var(--wt-tracking-field);
-  white-space: nowrap;
+  text-wrap: balance;
 }
 
 .journal-nav .wt-elastic-text {
@@ -46,7 +45,7 @@
 .wt-salary-period-hint,
 .date-field-new .date-stepper-weekday {
   font-family: var(--wt-ui-font);
-  font-size: var(--wt-text-label);
+  font-size: min(var(--wt-text-label), max(11px, 9cqi));
   font-weight: var(--wt-weight-strong);
   font-variant-numeric: tabular-nums;
   line-height: var(--wt-leading-compact);

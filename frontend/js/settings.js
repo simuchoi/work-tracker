@@ -155,12 +155,18 @@ function exportCsv() {
 
 // ---------- Настройки ----------
 
+/** @param {HTMLInputElement} input @param {string | number} value */
+function displayRate(input, value) {
+  input.value = String(value);
+  input.toggleAttribute('data-long-rate', input.value.length > 7);
+}
+
 function renderSettings() {
   const salaryEnabled=tracker.settings.hourlyRateEnabled!==false;
   $('hourlyRateEnabledCheckbox').checked=salaryEnabled;
   $('hourlyRateReveal').hidden=!salaryEnabled;
-  $('hourlyRateInput').value = limitRate(tracker.settings.hourlyRate) || '';
-  $('orderPriceInput').value = limitRate(tracker.settings.orderPrice) || '';
+  displayRate($('hourlyRateInput'), limitRate(tracker.settings.hourlyRate) || '');
+  displayRate($('orderPriceInput'), limitRate(tracker.settings.orderPrice) || '');
   $('orderCurrencySelect').value = WT_CURRENCY_SYMBOLS[tracker.settings.currency] ? tracker.settings.currency : 'RUB';
   $('rateCurrencySelect').value = WT_CURRENCY_SYMBOLS[tracker.settings.currency] ? tracker.settings.currency : 'RUB';
   $('salaryPeriodUnitSelect').value=SALARY_UNITS.includes(tracker.settings.salaryPeriodUnit)?tracker.settings.salaryPeriodUnit:'all';

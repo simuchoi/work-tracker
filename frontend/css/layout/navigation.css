@@ -71,6 +71,10 @@
   outline-offset: -2px;
 }
 
+.wt-period-tabs .segment-btn {
+  white-space: normal;
+}
+
 .segment-btn.active {
   color: var(--text);
 }

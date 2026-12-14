@@ -7,6 +7,12 @@ function requiredElement(id) {
   return node;
 }
 
+/** @param {string} id @param {string} text */
+function setMetric(id, text) {
+  requiredElement(id).style.setProperty('--wt-characters', String(text.length));
+  setText(id, text);
+}
+
 function wtUpdateSalarySummary() {
   const { settings, salaryOffset } = tracker;
   const period = salaryPeriod(settings, salaryOffset, new Date());
@@ -14,10 +20,10 @@ function wtUpdateSalarySummary() {
   const selected = period.unit === 'all' ? active :
     active.filter(item => item.date >= period.from && item.date <= period.to);
   const totals = entryTotals(selected, settings);
-  setText('totalHoursDisplay',formatHM(totals.minutes));
-  setText('totalOrdersDisplay',String(totals.orders));
+  setMetric('totalHoursDisplay',formatHM(totals.minutes));
+  setMetric('totalOrdersDisplay',String(totals.orders));
   requiredElement('orderShiftsSummaryColumn').hidden=settings.orderShiftsEnabled===false;
-  setText('totalOrderShiftsDisplay',String(totals.orderShifts));
+  setMetric('totalOrderShiftsDisplay',String(totals.orderShifts));
 
   const salaryEnabled = settings.hourlyRateEnabled !== false;
   const hasRate = (salaryEnabled && (limitRate(settings.hourlyRate) || limitRate(settings.orderPrice))) ||
@@ -76,6 +82,8 @@ function wtUpdateSalarySummary() {
     :'Редкость зависит от общей зарплаты за выбранный период';
   const moneyText = salaryEnabled && hasRate ? formatTotals(totals.money) : '0 ' + wtCurrencySymbol();
   const oldAmount=amountNode.textContent;
+  const longest = Math.max(...moneyText.split(' + ').map(part => part.length));
+  amountNode.style.setProperty('--wt-characters', String(longest));
   amountNode.textContent=moneyText;
   if(oldAmount!==moneyText || periodChanged)wtAnimateValue(amountNode);
   const periodLabel=caption.textContent.replace(/\s+/g,' ').trim();

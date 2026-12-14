@@ -74,6 +74,7 @@ body.wt-sheet-open {
 }
 
 .sheet-title {
+  overflow-wrap: anywhere;
   margin-bottom: 10px;
   text-align: center;
   font-weight: var(--wt-weight-strong);

@@ -1,6 +1,8 @@
 .entry-summary-main {
+  /* Allow up to eleven monospace letters beside the fixed disclosure. */
+  --tier-size: min(var(--wt-text-micro), 3.6vw);
   width: 100%;
-  padding-right: clamp(112px, 30vw, 130px);
+  padding-right: max(clamp(112px, 30vw, 130px), calc(46px + 6.6 * var(--tier-size)));
 }
 
 .wt-history-disclosure {
@@ -22,7 +24,7 @@
 .wt-history-tier-name,
 .wt-period-tier-name {
   flex: none;
-  font: var(--wt-weight-bold) var(--wt-text-micro)/var(--wt-leading-tight) var(--wt-ui-font);
+  font: var(--wt-weight-bold) var(--tier-size)/var(--wt-leading-tight) var(--wt-ui-font);
   color: var(--wt-tier-caption, var(--text-sec));
   white-space: nowrap;
 }

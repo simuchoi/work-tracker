@@ -154,17 +154,17 @@
 .date-stepper-entry .date-stepper-weekday {
   font-family: var(--wt-ui-font);
   font-variant-numeric: tabular-nums;
-  white-space: nowrap;
+  text-wrap: balance;
   line-height: var(--wt-leading-tight);
 }
 
 .date-stepper-entry .date-stepper-date {
-  font-size: var(--wt-text-editor-date);
+  font-size: min(var(--wt-text-editor-date), 12.25cqi);
   font-weight: var(--wt-weight-strong);
 }
 
 .date-stepper-entry .date-stepper-weekday {
-  font-size: var(--wt-text-caption);
+  font-size: min(var(--wt-text-caption), max(12px, 9cqi));
   font-weight: var(--wt-weight-semibold);
   color: var(--text-sec);
 }
@@ -176,12 +176,6 @@
 
 .wt-work-fields .date-stepper-weekday {
   line-height: var(--wt-leading-heading);
-}
-
-.wt-journal-list .wt-work-fields .date-stepper-weekday {
-  max-width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 
 .wt-work-fields .date-stepper-weekday.is-today {

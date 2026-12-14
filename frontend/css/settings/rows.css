@@ -25,14 +25,14 @@
 .settings-inline-row > .field-label {
   min-width: 0;
   margin: 0;
-  padding-inline-start: calc((var(--field-height) - var(--caption-line)) / 2);
-  font-size: var(--wt-text-body);
+  padding-inline-start: clamp(4px, 100% - 6.5em, 15px);
+  font-size: min(var(--wt-text-body), 4.9vw);
   font-weight: var(--wt-weight-semibold);
   line-height: var(--caption-line);
   letter-spacing: var(--wt-tracking-compact);
   word-break: normal;
   hyphens: none;
-  overflow-wrap: normal;
+  overflow-wrap: anywhere;
 }
 
 .wt-settings input,
@@ -75,14 +75,19 @@
   box-shadow: var(--settings-focus-shadow, var(--wt-settings-focus-shadow));
 }
 
-.settings-inline-row :is(select, input[type="time"]) {
+.settings-inline-row :where(select, input[type="time"]) {
   padding: 0 9px;
   text-overflow: ellipsis;
 }
 
 .settings-inline-row select {
+  font-size: min(var(--wt-text-field), max(16px, 4.5vw));
   text-align-last: center;
   letter-spacing: 0;
+}
+
+.settings-inline-row > select {
+  padding-inline: 5px;
 }
 
 .settings-inline-row > input[type="time"] {
@@ -112,6 +117,7 @@
 }
 
 .rate-entry-fields {
+  container-type: inline-size;
   display: grid;
   grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
   align-items: stretch;
@@ -124,6 +130,16 @@
 .rate-entry-fields input[type="number"] {
   padding: 0 6px;
   -webkit-text-size-adjust: 100%;
+}
+
+.rate-entry-fields input[type="number"]:not(:focus) {
+  font-size: min(var(--wt-text-field), max(16px, 12cqi));
+}
+
+.rate-entry-fields input[data-long-rate]:not(:focus) {
+  font-family: var(--wt-metric-font);
+  font-size: min(var(--wt-text-field), 9.75cqi);
+  padding-inline: 3px;
 }
 
 .rate-entry-fields select {
@@ -143,7 +159,7 @@
 .rate-entry-fields::after {
   content: "";
   position: absolute;
-  right: 10px;
+  right: 7px;
   top: 50%;
   pointer-events: none;
   width: 5px;
@@ -167,13 +183,14 @@
 .settings-inline-row .wt-salary-period-fields select {
   display: block;
   font-weight: var(--wt-weight-strong);
-  padding: 0 23px;
+  padding: 0 18px;
+  letter-spacing: var(--wt-tracking-field);
 }
 
 .wt-salary-period-fields::after {
   content: "";
   position: absolute;
-  right: 12px;
+  right: 10px;
   top: 18px;
   width: 6px;
   height: 6px;
@@ -190,7 +207,7 @@
   }
 
   .settings-inline-row > .field-label {
-    font-size: var(--wt-text-secondary);
+    font-size: min(var(--wt-text-secondary), 4.9vw);
     letter-spacing: var(--wt-tracking-tab);
   }
 

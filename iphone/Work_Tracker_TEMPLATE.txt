@@ -266,35 +266,36 @@
   --wt-body-font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", Roboto, Helvetica, Arial, sans-serif;
   --wt-metric-font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", Roboto, Helvetica, Arial, sans-serif;
 
-  /* Text sizes */
-  --wt-text-micro: 10px;
-  --wt-text-badge: 10.5px;
-  --wt-text-label: 11px;
-  --wt-text-hint: 11.5px;
-  --wt-text-caption: 12px;
-  --wt-text-secondary: 13px;
-  --wt-text-body: 14px;
-  --wt-text-action: 15px;
-  --wt-text-field: 16px;
-  --wt-text-title: 16px;
+  /* Follow the browser text size. Layout dimensions stay independent. */
+  --wt-text-micro: 0.625rem;
+  --wt-text-badge: 0.65625rem;
+  --wt-text-label: 0.6875rem;
+  --wt-text-hint: 0.71875rem;
+  --wt-text-caption: 0.75rem;
+  --wt-text-secondary: 0.8125rem;
+  --wt-text-body: 0.875rem;
+  --wt-text-action: 0.9375rem;
+  --wt-text-field: 1rem;
+  --wt-text-title: 1rem;
+  --wt-text-metric-split-compact: 1.25rem;
 
   /* Fluid text sizes. Keep container units relative to the editor. */
-  --wt-text-brand: clamp(18px, 5.3vw, 24px);
-  --wt-text-brand-compact: clamp(17px, 5vw, 20px);
-  --wt-text-tab: clamp(10px, 2.75vw, 12px);
-  --wt-text-primary-tab: clamp(10.5px, 3vw, 12px);
-  --wt-text-step-label: clamp(11px, 3.2vw, 13px);
-  --wt-text-step-value: clamp(13px, 3.8vw, 16px);
-  --wt-text-switch-label: clamp(11px, 3.15vw, 13px);
-  --wt-text-editor-switch: clamp(11px, 3.3vw, 13px);
-  --wt-text-editor-date: clamp(12px, 9cqi, 18px);
-  --wt-text-journal-date: clamp(17px, 5.15vw, 21px);
-  --wt-text-action-error: clamp(12px, 3.5vw, 15px);
-  --wt-text-tier-caption: clamp(9px, 2.5vw, 11px);
-  --wt-text-metric-label: clamp(10px, 2.85vw, 12px);
-  --wt-text-metric: clamp(20px, 6vw, 26px);
-  --wt-text-metric-split: clamp(19px, 5.5vw, 26px);
-  --wt-text-metric-compact: clamp(19px, 5.5vw, 24px);
+  --wt-text-brand: clamp(1.125rem, 5.3vw, 1.5rem);
+  --wt-text-brand-compact: clamp(1.0625rem, 5vw, 1.25rem);
+  --wt-text-tab: clamp(0.625rem, 2.75vw, 0.75rem);
+  --wt-text-primary-tab: clamp(0.65625rem, 3vw, 0.75rem);
+  --wt-text-step-label: clamp(0.6875rem, 3.2vw, 0.8125rem);
+  --wt-text-step-value: clamp(0.8125rem, 3.8vw, 1rem);
+  --wt-text-switch-label: clamp(0.6875rem, 3.15vw, 0.8125rem);
+  --wt-text-editor-switch: clamp(0.6875rem, 3.3vw, 0.8125rem);
+  --wt-text-editor-date: clamp(0.75rem, 9cqi, 1.125rem);
+  --wt-text-journal-date: clamp(1.0625rem, 5.15vw, 1.3125rem);
+  --wt-text-action-error: clamp(0.75rem, 3.5vw, 0.9375rem);
+  --wt-text-tier-caption: clamp(0.5625rem, 2.5vw, 0.6875rem);
+  --wt-text-metric-label: clamp(0.625rem, 2.85vw, 0.75rem);
+  --wt-text-metric: clamp(1.25rem, 6vw, 1.625rem);
+  --wt-text-metric-split: clamp(1.1875rem, 5.5vw, 1.625rem);
+  --wt-text-metric-compact: clamp(1.1875rem, 5.5vw, 1.5rem);
 
   /* Weight */
   --wt-weight-medium: 550;
@@ -688,13 +689,14 @@ summary {
 }
 
 .app-brand {
+  container-type: inline-size;
   gap: 2px;
 }
 
 .app-title {
   gap: 6px;
   font-family: var(--wt-ui-font);
-  font-size: var(--wt-text-brand);
+  font-size: min(var(--wt-text-brand), 25px, (100cqi - 35px) / 6.7);
   font-weight: var(--wt-weight-heavy);
   line-height: var(--wt-leading-single);
   letter-spacing: -.9px;
@@ -703,7 +705,7 @@ summary {
 
 @media (max-width:365px) {
   .app-title {
-    font-size: var(--wt-text-brand-compact);
+    font-size: min(var(--wt-text-brand-compact), (100cqi - 35px) / 6.7);
   }
 }
 
@@ -899,6 +901,10 @@ summary {
 
 .segmented-control > .segment-btn {
   outline-offset: -2px;
+}
+
+.wt-period-tabs .segment-btn {
+  white-space: normal;
 }
 
 .segment-btn.active {
@@ -1351,6 +1357,7 @@ html[data-theme="light"] :is(.modal-item-btn, .dock-btn):disabled {
 }
 
 .wt-value-shell.wt-persistent {
+  container-type: inline-size;
   height: var(--wt-field-h);
   overflow: hidden;
   border-radius: var(--wt-step-radius);
@@ -1386,7 +1393,7 @@ html[data-theme="light"] :is(.modal-item-btn, .dock-btn):disabled {
   letter-spacing: var(--wt-tracking-field);
   color: var(--text);
   font-family: var(--wt-ui-font);
-  font-size: var(--wt-text-field);
+  font-size: min(var(--wt-text-field), max(11px, 160cqi / var(--wt-characters, 5)));
   font-weight: var(--wt-weight-strong);
 }
 
@@ -1577,7 +1584,7 @@ html[data-theme="light"] :is(.modal-item-btn, .dock-btn):disabled {
   height: var(--wt-field-h);
   padding: 0 7px;
   background-clip: border-box;
-  font-size: var(--wt-text-editor-switch);
+  font-size: min(var(--wt-text-editor-switch), 3.45vw);
   text-align: start;
 }
 
@@ -1591,7 +1598,7 @@ html[data-theme="light"] :is(.modal-item-btn, .dock-btn):disabled {
 @media (max-width: 365px) {
   .wt-period-entry-editor .entry-edit-switches > label {
     padding: 0 4px;
-    font-size: var(--wt-text-label);
+    font-size: min(var(--wt-text-label), 3.45vw);
   }
 }
 
@@ -1656,13 +1663,13 @@ html[data-theme="light"] :is(.modal-item-btn, .dock-btn):disabled {
 :is(.compact-step-row, .entry-edit-step-row) > .field-label {
   min-width: 0;
   margin: 0;
-  font-size: var(--wt-text-step-label);
+  font-size: min(var(--wt-text-step-label), var(--wt-label-w) / 4.2);
   font-weight: var(--wt-weight-semibold);
   line-height: var(--wt-leading-compact);
 }
 
 .compact-step-row > .field-label {
-  padding-inline-start: calc(1px + var(--wt-note-text-padding));
+  padding-inline-start: clamp(0px, var(--wt-label-w) - 3.6em, 1px + var(--wt-note-text-padding));
   letter-spacing: 0;
 }
 
@@ -1800,12 +1807,13 @@ html[data-theme="light"] :is(.modal-item-btn, .dock-btn):disabled {
   padding: 0 1px;
 }
 
-.new-entry-card .counter-input {
+/* The editor already has step buttons. Native spin controls cover long values. */
+.counter-wrap .counter-input {
   appearance: textfield;
 }
 
-.new-entry-card .counter-input::-webkit-inner-spin-button,
-.new-entry-card .counter-input::-webkit-outer-spin-button {
+.counter-wrap .counter-input::-webkit-inner-spin-button,
+.counter-wrap .counter-input::-webkit-outer-spin-button {
   -webkit-appearance: none;
   margin: 0;
 }
@@ -1846,6 +1854,7 @@ html[data-theme="light"] :is(.modal-item-btn, .dock-btn):disabled {
 }
 
 .stat-tile-metric {
+  container-type: inline-size;
   height: 78px;
   padding: 10px 12px;
   align-items: flex-start;
@@ -1863,12 +1872,16 @@ html[data-theme="light"] :is(.modal-item-btn, .dock-btn):disabled {
 }
 
 .stat-num {
+  /* Tabular digits take about 0.6em each. Keep extreme totals scrollable. */
+  max-width: 100%;
+  overflow-x: auto;
   font-variant-numeric: tabular-nums;
   height: 27px;
   line-height: 27px;
   margin-top: 5px;
   font-family: var(--wt-metric-font);
-  font-size: var(--wt-text-metric);
+  --metric-size: var(--wt-text-metric);
+  font-size: min(var(--metric-size), max(11px, 162cqi / var(--wt-characters, 1)));
   font-weight: var(--wt-weight-heavy);
   letter-spacing: -.55px;
   white-space: nowrap;
@@ -1887,6 +1900,7 @@ html[data-theme="light"] :is(.modal-item-btn, .dock-btn):disabled {
 }
 
 .wt-orders-shifts-column {
+  container-type: inline-size;
   position: relative;
   min-width: 0;
 }
@@ -1913,7 +1927,7 @@ html[data-theme="light"] :is(.modal-item-btn, .dock-btn):disabled {
 }
 
 .wt-orders-shifts-column .stat-num {
-  font-size: var(--wt-text-metric-split);
+  --metric-size: var(--wt-text-metric-split);
   color: var(--danger);
 }
 
@@ -1931,11 +1945,11 @@ html[data-theme="light"] :is(.modal-item-btn, .dock-btn):disabled {
   }
 
   .stat-num {
-    font-size: var(--wt-text-metric-compact);
+    --metric-size: var(--wt-text-metric-compact);
   }
 
   .wt-orders-shifts-column .stat-num {
-    font-size: 20px;
+    --metric-size: var(--wt-text-metric-split-compact);
   }
 }
 
@@ -1947,7 +1961,7 @@ html[data-theme="light"] :is(.modal-item-btn, .dock-btn):disabled {
 .journal-nav {
   display: grid;
   grid-template-columns: var(--wt-nav-width) minmax(0, 1fr) var(--wt-nav-width);
-  grid-template-rows: 68px;
+  grid-template-rows: minmax(68px, auto);
   align-items: stretch;
   column-gap: var(--wt-item-gap);
   padding-inline: var(--wt-card-inset);
@@ -1973,15 +1987,14 @@ html[data-theme="light"] :is(.modal-item-btn, .dock-btn):disabled {
   text-align: center;
 }
 
-.wt-salary-amount,
 .date-field-new .date-stepper-date {
   font-family: var(--wt-ui-font);
-  font-size: var(--wt-text-journal-date);
+  font-size: min(var(--wt-text-journal-date), 11.9cqi);
   font-weight: var(--wt-weight-heavy);
   font-variant-numeric: tabular-nums;
   line-height: var(--wt-leading-dense);
   letter-spacing: var(--wt-tracking-field);
-  white-space: nowrap;
+  text-wrap: balance;
 }
 
 .journal-nav .wt-elastic-text {
@@ -1991,7 +2004,7 @@ html[data-theme="light"] :is(.modal-item-btn, .dock-btn):disabled {
 .wt-salary-period-hint,
 .date-field-new .date-stepper-weekday {
   font-family: var(--wt-ui-font);
-  font-size: var(--wt-text-label);
+  font-size: min(var(--wt-text-label), max(11px, 9cqi));
   font-weight: var(--wt-weight-strong);
   font-variant-numeric: tabular-nums;
   line-height: var(--wt-leading-compact);
@@ -2036,6 +2049,7 @@ html[data-theme="light"] :is(.modal-item-btn, .dock-btn):disabled {
 .journal-salary-value {
   background: var(--wt-solid-tier, var(--wt-rarity-field));
   border-color: var(--wt-tier-edge, var(--border));
+  container-type: inline-size;
   isolation: isolate;
   overflow: auto;
 }
@@ -2045,6 +2059,17 @@ html[data-theme="light"] :is(.modal-item-btn, .dock-btn):disabled {
   flex: none;
   min-width: 0;
   max-width: 100%;
+}
+
+/* Fit one currency at a time. Mixed totals retain native horizontal scrolling. */
+.wt-salary-amount {
+  font-family: var(--wt-ui-font);
+  font-weight: var(--wt-weight-heavy);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--wt-leading-dense);
+  letter-spacing: var(--wt-tracking-field);
+  white-space: nowrap;
+  font-size: min(var(--wt-text-journal-date), max(12px, 160cqi / var(--wt-characters, 1)));
 }
 
 .wt-salary-amount > .wt-elastic-text {
@@ -2060,6 +2085,7 @@ html[data-theme="light"] :is(.modal-item-btn, .dock-btn):disabled {
 }
 
 .wt-salary-date-range {
+  font-size: min(var(--wt-text-label), 7.6cqi);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -2191,6 +2217,7 @@ html[data-theme="light"] :is(.modal-item-btn, .dock-btn):disabled {
 
 .date-field-new .date-stepper-weekday {
   color: var(--text-sec);
+  text-wrap: balance;
   max-width: 100%;
 }
 
@@ -2444,6 +2471,7 @@ html:has(.description-field:focus-within) {
 }
 
 .entry-summary-date {
+  container-type: inline-size;
   display: flex;
   align-items: center;
   min-width: 0;
@@ -2455,14 +2483,13 @@ html:has(.description-field:focus-within) {
 .day-date-text {
   min-width: 0;
   overflow: hidden;
-  text-overflow: ellipsis;
+  overflow-wrap: anywhere;
   font-family: var(--wt-ui-font);
   font-variant-numeric: tabular-nums;
   font-weight: var(--wt-weight-strong);
-  font-size: var(--wt-text-body);
+  font-size: min(var(--wt-text-body), max(12px, (100cqi - 48px) / 6));
   letter-spacing: var(--wt-tracking-date);
-  white-space: nowrap;
-  flex-shrink: 0;
+  white-space: normal;
 }
 
 .wt-day-subentry .entry-summary-date {
@@ -2773,6 +2800,12 @@ html:has(.description-field:focus-within) {
   gap: 8px;
 }
 
+/* Keep the month and week readable beside the tier, wrapping at word boundaries. */
+.wt-period-summary .day-date-text {
+  font-size: min(var(--wt-text-body), max(12px, (100cqi - 36px) / 10));
+  text-wrap: balance;
+}
+
 .wt-period-entry-head :is(.entry-summary-main, .entry-summary-date) {
   gap: 7px;
 }
@@ -2789,8 +2822,10 @@ html:has(.description-field:focus-within) {
 }
 </style>
 <style>.entry-summary-main {
+  /* Allow up to eleven monospace letters beside the fixed disclosure. */
+  --tier-size: min(var(--wt-text-micro), 3.6vw);
   width: 100%;
-  padding-right: clamp(112px, 30vw, 130px);
+  padding-right: max(clamp(112px, 30vw, 130px), calc(46px + 6.6 * var(--tier-size)));
 }
 
 .wt-history-disclosure {
@@ -2812,7 +2847,7 @@ html:has(.description-field:focus-within) {
 .wt-history-tier-name,
 .wt-period-tier-name {
   flex: none;
-  font: var(--wt-weight-bold) var(--wt-text-micro)/var(--wt-leading-tight) var(--wt-ui-font);
+  font: var(--wt-weight-bold) var(--tier-size)/var(--wt-leading-tight) var(--wt-ui-font);
   color: var(--wt-tier-caption, var(--text-sec));
   white-space: nowrap;
 }
@@ -3026,17 +3061,17 @@ html:has(.description-field:focus-within) {
 .date-stepper-entry .date-stepper-weekday {
   font-family: var(--wt-ui-font);
   font-variant-numeric: tabular-nums;
-  white-space: nowrap;
+  text-wrap: balance;
   line-height: var(--wt-leading-tight);
 }
 
 .date-stepper-entry .date-stepper-date {
-  font-size: var(--wt-text-editor-date);
+  font-size: min(var(--wt-text-editor-date), 12.25cqi);
   font-weight: var(--wt-weight-strong);
 }
 
 .date-stepper-entry .date-stepper-weekday {
-  font-size: var(--wt-text-caption);
+  font-size: min(var(--wt-text-caption), max(12px, 9cqi));
   font-weight: var(--wt-weight-semibold);
   color: var(--text-sec);
 }
@@ -3048,12 +3083,6 @@ html:has(.description-field:focus-within) {
 
 .wt-work-fields .date-stepper-weekday {
   line-height: var(--wt-leading-heading);
-}
-
-.wt-journal-list .wt-work-fields .date-stepper-weekday {
-  max-width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 
 .wt-work-fields .date-stepper-weekday.is-today {
@@ -3540,14 +3569,14 @@ html:has(.hourly-rate-row input:focus) {
 .settings-inline-row > .field-label {
   min-width: 0;
   margin: 0;
-  padding-inline-start: calc((var(--field-height) - var(--caption-line)) / 2);
-  font-size: var(--wt-text-body);
+  padding-inline-start: clamp(4px, 100% - 6.5em, 15px);
+  font-size: min(var(--wt-text-body), 4.9vw);
   font-weight: var(--wt-weight-semibold);
   line-height: var(--caption-line);
   letter-spacing: var(--wt-tracking-compact);
   word-break: normal;
   hyphens: none;
-  overflow-wrap: normal;
+  overflow-wrap: anywhere;
 }
 
 .wt-settings input,
@@ -3590,14 +3619,19 @@ html:has(.hourly-rate-row input:focus) {
   box-shadow: var(--settings-focus-shadow, var(--wt-settings-focus-shadow));
 }
 
-.settings-inline-row :is(select, input[type="time"]) {
+.settings-inline-row :where(select, input[type="time"]) {
   padding: 0 9px;
   text-overflow: ellipsis;
 }
 
 .settings-inline-row select {
+  font-size: min(var(--wt-text-field), max(16px, 4.5vw));
   text-align-last: center;
   letter-spacing: 0;
+}
+
+.settings-inline-row > select {
+  padding-inline: 5px;
 }
 
 .settings-inline-row > input[type="time"] {
@@ -3627,6 +3661,7 @@ html:has(.hourly-rate-row input:focus) {
 }
 
 .rate-entry-fields {
+  container-type: inline-size;
   display: grid;
   grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
   align-items: stretch;
@@ -3639,6 +3674,16 @@ html:has(.hourly-rate-row input:focus) {
 .rate-entry-fields input[type="number"] {
   padding: 0 6px;
   -webkit-text-size-adjust: 100%;
+}
+
+.rate-entry-fields input[type="number"]:not(:focus) {
+  font-size: min(var(--wt-text-field), max(16px, 12cqi));
+}
+
+.rate-entry-fields input[data-long-rate]:not(:focus) {
+  font-family: var(--wt-metric-font);
+  font-size: min(var(--wt-text-field), 9.75cqi);
+  padding-inline: 3px;
 }
 
 .rate-entry-fields select {
@@ -3658,7 +3703,7 @@ html:has(.hourly-rate-row input:focus) {
 .rate-entry-fields::after {
   content: "";
   position: absolute;
-  right: 10px;
+  right: 7px;
   top: 50%;
   pointer-events: none;
   width: 5px;
@@ -3682,13 +3727,14 @@ html:has(.hourly-rate-row input:focus) {
 .settings-inline-row .wt-salary-period-fields select {
   display: block;
   font-weight: var(--wt-weight-strong);
-  padding: 0 23px;
+  padding: 0 18px;
+  letter-spacing: var(--wt-tracking-field);
 }
 
 .wt-salary-period-fields::after {
   content: "";
   position: absolute;
-  right: 12px;
+  right: 10px;
   top: 18px;
   width: 6px;
   height: 6px;
@@ -3705,7 +3751,7 @@ html:has(.hourly-rate-row input:focus) {
   }
 
   .settings-inline-row > .field-label {
-    font-size: var(--wt-text-secondary);
+    font-size: min(var(--wt-text-secondary), 4.9vw);
     letter-spacing: var(--wt-tracking-tab);
   }
 
@@ -3782,8 +3828,8 @@ html:has(.hourly-rate-row input:focus) {
   display: block;
   min-width: 0;
   padding: 0 1px;
-  white-space: nowrap;
-  overflow-wrap: normal;
+  white-space: normal;
+  overflow-wrap: anywhere;
   word-break: normal;
   hyphens: none;
 }
@@ -4030,6 +4076,7 @@ html:has(.hourly-rate-row input:focus) {
 }
 
 .sheet-title {
+  overflow-wrap: anywhere;
   margin-bottom: 10px;
   text-align: center;
   font-weight: var(--wt-weight-strong);
@@ -4245,6 +4292,7 @@ html:has(.hourly-rate-row input:focus) {
 .trash-heading span {
   font-size: var(--wt-text-caption);
   font-weight: var(--wt-weight-bold);
+  display: inline-block;
   vertical-align: middle;
   margin-left: 3px;
   border-radius: var(--wt-badge-radius);
@@ -4296,7 +4344,7 @@ html:has(.hourly-rate-row input:focus) {
 .trash-entry-main strong {
   letter-spacing: var(--wt-tracking-compact);
   display: block;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
   font-size: var(--wt-text-secondary);
   font-weight: var(--wt-weight-heavy);
 }
@@ -4440,7 +4488,7 @@ html:has(.hourly-rate-row input:focus) {
 
   <div class="wt-app-chrome">
     <div class="top-header">
-      <div class="app-brand"><div class="app-title">Work Tracker <span class="version-mark">6.74</span></div></div>
+      <div class="app-brand"><div class="app-title">Work Tracker <span class="version-mark">6.75</span></div></div>
       <div class="save-pill save-pill-ok" id="saveIndicator" role="status" aria-live="polite">Загрузка…</div>
     </div>
 
@@ -4796,7 +4844,7 @@ html:has(.hourly-rate-row input:focus) {
       <p class="wt-help-text"><b>Поэтому регулярно делайте экспорт JSON-бэкапа</b> — это единственный способ гарантированно не потерять данные при переустановке, смене телефона или сбросе.</p>
     </details>
 
-    <div class="footer-note">Версия 6.74 · Shortcuts · Локальный JSON</div>
+    <div class="footer-note">Версия 6.75 · Shortcuts · Локальный JSON</div>
   </div>
 
 </div>
@@ -6228,7 +6276,9 @@ const valueGhosts = new WeakMap();
 /** @param {HTMLInputElement} input */
 function syncValue(input) {
   const ghost = valueGhosts.get(input);
-  if (ghost) ghost.textContent = input.value;
+  if (!ghost) return;
+  ghost.textContent = input.value;
+  ghost.style.setProperty('--wt-characters', String(Math.max(5, input.value.length)));
 }
 
 /** @param {Element} input */
@@ -7235,6 +7285,12 @@ function requiredElement(id) {
   return node;
 }
 
+/** @param {string} id @param {string} text */
+function setMetric(id, text) {
+  requiredElement(id).style.setProperty('--wt-characters', String(text.length));
+  setText(id, text);
+}
+
 function wtUpdateSalarySummary() {
   const { settings, salaryOffset } = tracker;
   const period = salaryPeriod(settings, salaryOffset, new Date());
@@ -7242,10 +7298,10 @@ function wtUpdateSalarySummary() {
   const selected = period.unit === 'all' ? active :
     active.filter(item => item.date >= period.from && item.date <= period.to);
   const totals = entryTotals(selected, settings);
-  setText('totalHoursDisplay',formatHM(totals.minutes));
-  setText('totalOrdersDisplay',String(totals.orders));
+  setMetric('totalHoursDisplay',formatHM(totals.minutes));
+  setMetric('totalOrdersDisplay',String(totals.orders));
   requiredElement('orderShiftsSummaryColumn').hidden=settings.orderShiftsEnabled===false;
-  setText('totalOrderShiftsDisplay',String(totals.orderShifts));
+  setMetric('totalOrderShiftsDisplay',String(totals.orderShifts));
 
   const salaryEnabled = settings.hourlyRateEnabled !== false;
   const hasRate = (salaryEnabled && (limitRate(settings.hourlyRate) || limitRate(settings.orderPrice))) ||
@@ -7304,6 +7360,8 @@ function wtUpdateSalarySummary() {
     :'Редкость зависит от общей зарплаты за выбранный период';
   const moneyText = salaryEnabled && hasRate ? formatTotals(totals.money) : '0 ' + wtCurrencySymbol();
   const oldAmount=amountNode.textContent;
+  const longest = Math.max(...moneyText.split(' + ').map(part => part.length));
+  amountNode.style.setProperty('--wt-characters', String(longest));
   amountNode.textContent=moneyText;
   if(oldAmount!==moneyText || periodChanged)wtAnimateValue(amountNode);
   const periodLabel=caption.textContent.replace(/\s+/g,' ').trim();
@@ -8925,12 +8983,18 @@ function exportCsv() {
 
 // ---------- Настройки ----------
 
+/** @param {HTMLInputElement} input @param {string | number} value */
+function displayRate(input, value) {
+  input.value = String(value);
+  input.toggleAttribute('data-long-rate', input.value.length > 7);
+}
+
 function renderSettings() {
   const salaryEnabled=tracker.settings.hourlyRateEnabled!==false;
   $('hourlyRateEnabledCheckbox').checked=salaryEnabled;
   $('hourlyRateReveal').hidden=!salaryEnabled;
-  $('hourlyRateInput').value = limitRate(tracker.settings.hourlyRate) || '';
-  $('orderPriceInput').value = limitRate(tracker.settings.orderPrice) || '';
+  displayRate($('hourlyRateInput'), limitRate(tracker.settings.hourlyRate) || '');
+  displayRate($('orderPriceInput'), limitRate(tracker.settings.orderPrice) || '');
   $('orderCurrencySelect').value = WT_CURRENCY_SYMBOLS[tracker.settings.currency] ? tracker.settings.currency : 'RUB';
   $('rateCurrencySelect').value = WT_CURRENCY_SYMBOLS[tracker.settings.currency] ? tracker.settings.currency : 'RUB';
   $('salaryPeriodUnitSelect').value=SALARY_UNITS.includes(tracker.settings.salaryPeriodUnit)?tracker.settings.salaryPeriodUnit:'all';
@@ -9378,7 +9442,7 @@ function bindEvents() {
     input.addEventListener('change', async () => {
       const rate = parseRateInput(input.value);
       tracker.settings[key] = rate;
-      if (rate) input.value = String(rate);
+      displayRate(input, rate ? String(rate) : input.value);
       await persistSettings();
       renderMain();
     });

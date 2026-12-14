@@ -36,6 +36,7 @@
 .journal-salary-value {
   background: var(--wt-solid-tier, var(--wt-rarity-field));
   border-color: var(--wt-tier-edge, var(--border));
+  container-type: inline-size;
   isolation: isolate;
   overflow: auto;
 }
@@ -45,6 +46,17 @@
   flex: none;
   min-width: 0;
   max-width: 100%;
+}
+
+/* Fit one currency at a time. Mixed totals retain native horizontal scrolling. */
+.wt-salary-amount {
+  font-family: var(--wt-ui-font);
+  font-weight: var(--wt-weight-heavy);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--wt-leading-dense);
+  letter-spacing: var(--wt-tracking-field);
+  white-space: nowrap;
+  font-size: min(var(--wt-text-journal-date), max(12px, 160cqi / var(--wt-characters, 1)));
 }
 
 .wt-salary-amount > .wt-elastic-text {
@@ -60,6 +72,7 @@
 }
 
 .wt-salary-date-range {
+  font-size: min(var(--wt-text-label), 7.6cqi);
   display: flex;
   align-items: center;
   justify-content: center;

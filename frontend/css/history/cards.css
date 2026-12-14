@@ -89,6 +89,7 @@
 }
 
 .entry-summary-date {
+  container-type: inline-size;
   display: flex;
   align-items: center;
   min-width: 0;
@@ -100,14 +101,13 @@
 .day-date-text {
   min-width: 0;
   overflow: hidden;
-  text-overflow: ellipsis;
+  overflow-wrap: anywhere;
   font-family: var(--wt-ui-font);
   font-variant-numeric: tabular-nums;
   font-weight: var(--wt-weight-strong);
-  font-size: var(--wt-text-body);
+  font-size: min(var(--wt-text-body), max(12px, (100cqi - 48px) / 6));
   letter-spacing: var(--wt-tracking-date);
-  white-space: nowrap;
-  flex-shrink: 0;
+  white-space: normal;
 }
 
 .wt-day-subentry .entry-summary-date {

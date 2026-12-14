@@ -1008,6 +1008,79 @@ test('Salary and calendar navigation stay aligned across widths and period chang
   assert.deepEqual(result, [true, true, true, true, 0]);
 });
 
+test('Large totals and rates remain readable at narrow widths and enlarged text sizes', async t => {
+  const page = await openApp(t, { standalone: true, seed: {
+    settings: { hourlyRateEnabled: true, salaryPeriodUnit: 'all', orderShiftsEnabled: true,
+      hourlyRate: 9999999.99, orderPrice: 9999999.99 },
+    entries: [13, 14, 15].map(day => ({
+      id: String(day), date: '2026-09-' + day, start: '08:15', end: '16:30',
+      hasOrder: true, orderCount: 54321, orderShiftCount: 12
+    }))
+  } });
+  for (const [width, scale] of [[320, 100], [320, 150], [356, 130], [390, 150], [430, 100]]) {
+    await page.setViewportSize({ width, height: 900 });
+    const failures = await page.evaluate(scale => {
+      document.documentElement.style.fontSize = scale + '%';
+      switchView('main');
+      const failures = [];
+      const fits = el => {
+        if (!el.clientWidth || el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 1) {
+          failures.push(el.id || el.className);
+        }
+      };
+      for (const id of ['totalHoursDisplay', 'totalOrdersDisplay', 'totalOrderShiftsDisplay', 'totalEarningsDisplay']) {
+        fits($(id));
+      }
+      switchView('settings');
+      const context = document.createElement('canvas').getContext('2d');
+      const fields = document.querySelectorAll('#viewSettings select, .rate-entry-fields input');
+      for (const el of fields) {
+        if (!el.clientWidth) continue;
+        const style = getComputedStyle(el);
+        context.font = [style.fontWeight, style.fontSize, style.fontFamily].join(' ');
+        const values = el.options ? [...el.options].map(option => option.textContent) : [el.value];
+        const space = el.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+        for (const text of values) {
+          if (!text || context.measureText(text).width > space + 1) failures.push([el.id, text]);
+        }
+      }
+      return failures;
+    }, scale);
+    assert.deepEqual(failures, [], [width, scale].join(' / '));
+  }
+});
+
+test('Enlarged period headings leave space for disclosure and editor controls', async t => {
+  const page = await openApp(t, { standalone: true, seed: {
+    entries: [{ id: 'one', date: '2026-09-15', start: '08:15', end: '16:30', hasOrder: true, orderCount: 54321 }]
+  } });
+  await page.setViewportSize({ width: 320, height: 900 });
+  await page.evaluate(() => { document.documentElement.style.fontSize = '150%'; });
+  await page.locator('#tabBtnPeriods').click();
+  for (const period of ['weekly', 'monthly', 'yearly', 'alltime']) {
+    await page.evaluate(period => switchPeriod(period), period);
+    await page.locator('.wt-period-summary:visible').first().click();
+    const entry = page.locator('.wt-period-entry-head:visible').first();
+    if (await entry.getAttribute('aria-expanded') === 'false') await entry.click();
+    const pane = page.locator('.wt-period-pane:visible');
+    await pane.locator('.entry-details:visible').first().waitFor();
+    const failures = await pane.evaluate(root => {
+      const failures = [];
+      for (const heading of root.querySelectorAll('.entry-summary-main')) {
+        const title = heading.querySelector('.day-date-text');
+        const edge = heading.querySelector('.wt-history-disclosure');
+        if (title.getBoundingClientRect().right > edge.getBoundingClientRect().left ||
+            title.scrollWidth > title.clientWidth + 1) failures.push(title.textContent);
+      }
+      for (const el of root.querySelectorAll('.date-stepper-center, .wt-value-ghost, .ios-switch + span')) {
+        if (el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 1) failures.push(el.textContent);
+      }
+      return failures;
+    });
+    assert.deepEqual(failures, [], period);
+  }
+});
+
 test('Mixed-currency salary remains scrollable between fixed arrows on a narrow screen', async t => {
   const entries = ['RUB', 'EUR', 'USD'].map((currency, index) => ({
     id: String(index), date: '2026-03-0' + (index + 1), start: '08:00', end: '16:00',

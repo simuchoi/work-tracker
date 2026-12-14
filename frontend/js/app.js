@@ -278,7 +278,7 @@ function bindEvents() {
     input.addEventListener('change', async () => {
       const rate = parseRateInput(input.value);
       tracker.settings[key] = rate;
-      if (rate) input.value = String(rate);
+      displayRate(input, rate ? String(rate) : input.value);
       await persistSettings();
       renderMain();
     });

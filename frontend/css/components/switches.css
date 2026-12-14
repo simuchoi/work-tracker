@@ -157,7 +157,7 @@
   height: var(--wt-field-h);
   padding: 0 7px;
   background-clip: border-box;
-  font-size: var(--wt-text-editor-switch);
+  font-size: min(var(--wt-text-editor-switch), 3.45vw);
   text-align: start;
 }
 
@@ -171,7 +171,7 @@
 @media (max-width: 365px) {
   .wt-period-entry-editor .entry-edit-switches > label {
     padding: 0 4px;
-    font-size: var(--wt-text-label);
+    font-size: min(var(--wt-text-label), 3.45vw);
   }
 }
 

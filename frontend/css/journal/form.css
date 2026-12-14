@@ -82,6 +82,7 @@
 
 .date-field-new .date-stepper-weekday {
   color: var(--text-sec);
+  text-wrap: balance;
   max-width: 100%;
 }
 
