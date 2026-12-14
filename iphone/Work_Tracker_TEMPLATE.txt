@@ -487,11 +487,19 @@ html[data-theme="dark"] {
   --wt-action-height: 50px;
   --wt-overlay-max-width: 520px;
 
-  /* Reserve the full dock including its border and the device safe area. */
+  /* Keep the centered panels clear of a cutout on either side. */
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-side: max(env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
+  --wt-pane-inset: max(14px, var(--safe-side));
+  --wt-viewport-top: 0px;
+  --wt-viewport-bottom: 0px;
   --safe-bottom: env(safe-area-inset-bottom, 16px);
   --wt-dock-padding: 10px;
   --wt-dock-border-width: 1px;
   --wt-dock-height: calc(var(--wt-action-height) + 2 * var(--wt-dock-padding) + var(--wt-dock-border-width) + var(--safe-bottom));
+
+  /* The keyboard and dock cover the same edge, so reserve the larger one. */
+  --wt-covered-bottom: max(var(--wt-dock-height), var(--wt-viewport-bottom));
 
   /* Steppers and date navigation */
   --wt-field-h: 48px;
@@ -546,7 +554,11 @@ body {
 html {
   min-height: 100%;
   background: var(--bg);
-  scroll-padding-top: 74px;
+  scroll-padding-top: max(74px, var(--safe-top));
+}
+
+.container :where(input, select) {
+  scroll-margin-bottom: calc(var(--wt-covered-bottom) + 12px);
 }
 
 body {
@@ -555,16 +567,14 @@ body {
   background: var(--bg);
   font-size: var(--wt-text-body);
   line-height: var(--wt-leading-body);
-  padding: max(12px, env(safe-area-inset-top, 0px)) max(14px, env(safe-area-inset-right))
-    calc(var(--wt-dock-height) + 19px) max(14px, env(safe-area-inset-left));
+  padding: max(12px, var(--safe-top)) var(--wt-pane-inset) calc(var(--wt-covered-bottom) + 19px);
   -webkit-font-smoothing: antialiased;
   -webkit-text-size-adjust: 100%;
 }
 
 @media (max-width:355px) {
   body {
-    padding-left: 10px;
-    padding-right: 10px;
+    padding-inline: max(10px, var(--safe-side));
   }
 }
 
@@ -946,7 +956,7 @@ summary {
   width: 100vw;
   max-width: none;
   margin-left: calc(50% - 50vw);
-  padding: 0 14px;
+  padding: 0 var(--wt-pane-inset);
   overflow-x: clip;
   overflow-y: visible;
   background: var(--bg);
@@ -973,7 +983,7 @@ summary {
   top: 0;
   left: 0;
   right: 0;
-  width: calc(100% - 28px);
+  width: calc(100% - 2 * var(--wt-pane-inset));
   will-change: transform;
   backface-visibility: hidden;
   transform-style: flat;
@@ -994,7 +1004,7 @@ html.wt-screen-swiping #wt-section-track {
   z-index: 999;
   display: flex;
   justify-content: center;
-  padding: var(--wt-dock-padding) 15px calc(var(--wt-dock-padding) + var(--safe-bottom));
+  padding: var(--wt-dock-padding) max(15px, var(--safe-side)) calc(var(--wt-dock-padding) + var(--safe-bottom));
   border-top: var(--wt-dock-border-width) solid var(--wt-dock-border);
   background: var(--wt-dock-bg);
   box-shadow: var(--wt-dock-shadow);
@@ -2282,10 +2292,6 @@ html[data-theme="light"] :is(.modal-item-btn, .dock-btn):disabled {
   }
 }
 
-html:has(.description-field:focus-within) {
-  scroll-behavior: auto;
-}
-
 .description-field input {
   --wt-focus-border: var(--wt-field-focus);
   --wt-focus-offset: 1px;
@@ -2295,9 +2301,6 @@ html:has(.description-field:focus-within) {
   background: var(--wt-input-bg);
   text-align: left;
   transition: var(--wt-focus-transition);
-  /* Leave room for the keyboard and the dock in Mobile Safari. */
-  scroll-margin-top: 22px;
-  scroll-margin-bottom: calc(100px + env(safe-area-inset-bottom, 0px));
 }
 
 .description-field input:focus {
@@ -4014,6 +4017,7 @@ html:has(.hourly-rate-row input:focus) {
   z-index: 2000;
   display: flex;
   align-items: flex-end;
+  padding: max(var(--safe-top), var(--wt-viewport-top)) var(--safe-side) var(--wt-viewport-bottom);
   justify-content: center;
   background: var(--wt-scrim);
   overscroll-behavior: contain;
@@ -4023,7 +4027,7 @@ html:has(.hourly-rate-row input:focus) {
   width: 100%;
   min-width: 0;
   max-width: var(--wt-overlay-max-width);
-  max-height: 88dvh;
+  max-height: min(88dvh, 100%);
   overflow-y: auto;
   overscroll-behavior-y: contain;
   padding: 6px 16px calc(16px + var(--safe-bottom));
@@ -4036,7 +4040,7 @@ html:has(.hourly-rate-row input:focus) {
   .modal-content {
     margin: 0 16px 20px;
     border-radius: var(--wt-sheet-radius);
-    max-height: calc(100dvh - 40px);
+    max-height: min(100dvh - 40px, 100% - 20px);
   }
 }
 
@@ -4169,7 +4173,7 @@ html:has(.hourly-rate-row input:focus) {
   bottom: calc(var(--wt-dock-height) + 8px);
   left: 50%;
   transform: translateX(-50%);
-  width: calc(100% - 30px);
+  width: calc(100% - 2 * max(15px, var(--safe-side)));
   max-width: 510px;
   display: flex;
   align-items: center;
@@ -4203,7 +4207,7 @@ html:has(.hourly-rate-row input:focus) {
   bottom: calc(var(--wt-dock-height) + 54px);
   transform: translateX(-50%);
   width: max-content;
-  max-width: calc(100% - 28px);
+  max-width: calc(100% - 2 * var(--wt-pane-inset));
   border-radius: var(--wt-notice-radius);
   padding: 11px 16px;
   background: var(--wt-notice-bg);
@@ -4488,7 +4492,7 @@ html:has(.hourly-rate-row input:focus) {
 
   <div class="wt-app-chrome">
     <div class="top-header">
-      <div class="app-brand"><div class="app-title">Work Tracker <span class="version-mark">6.75</span></div></div>
+      <div class="app-brand"><div class="app-title">Work Tracker <span class="version-mark">6.76</span></div></div>
       <div class="save-pill save-pill-ok" id="saveIndicator" role="status" aria-live="polite">Загрузка…</div>
     </div>
 
@@ -4844,7 +4848,7 @@ html:has(.hourly-rate-row input:focus) {
       <p class="wt-help-text"><b>Поэтому регулярно делайте экспорт JSON-бэкапа</b> — это единственный способ гарантированно не потерять данные при переустановке, смене телефона или сбросе.</p>
     </details>
 
-    <div class="footer-note">Версия 6.75 · Shortcuts · Локальный JSON</div>
+    <div class="footer-note">Версия 6.76 · Shortcuts · Локальный JSON</div>
   </div>
 
 </div>
@@ -6362,91 +6366,63 @@ function setText(id, text) {
 </script>
 <script>"use strict";
 
-// Prevent unnecessary focus jumps for description / rate on mobile.
-// WebKit may still scroll when the software keyboard would cover the field;
-// that necessary keyboard-avoidance scroll is intentionally retained.
-(function wtStabilizeEditableFocus(){
-  const ids=new Set(['hourlyRateInput','wtEarningsGreen','wtEarningsBlue','wtEarningsPurple','wtEarningsOrange']);
-  let pending=null;
-  document.addEventListener('pointerdown',event=>{
-    const el=event.target.closest?.('input');
-    if(!el||!ids.has(el.id)||event.pointerType!=='touch')return;
-    pending={el,top:window.scrollY,at:Date.now()};
-    if(document.activeElement!==el){
-      try{el.focus({preventScroll:true});}catch(_){/* native focus fallback */}
-    }
-  },{capture:true,passive:true});
-  document.addEventListener('focusin',event=>{
-    const el=event.target;
-    if(!ids.has(el?.id)||!pending||pending.el!==el)return;
-    const snapshot=pending;
-    const tryPreservePosition=()=>{
-      if(document.activeElement!==el||Date.now()-snapshot.at>650)return;
-      const view=window.visualViewport;
-      if(!view)return;
-      const delta=window.scrollY-snapshot.top;
-      if(Math.abs(delta)<10)return;
-      const rect=el.getBoundingClientRect();
-      const topIfRestored=rect.top+delta;
-      const bottomIfRestored=rect.bottom+delta;
-      const visibleTop=view.offsetTop+10;
-      const visibleBottom=view.offsetTop+view.height-14;
-      if(topIfRestored>=visibleTop&&bottomIfRestored<=visibleBottom){
-        window.scrollTo({top:snapshot.top,behavior:'instant'});
-      }
-    };
-    requestAnimationFrame(tryPreservePosition);
-    window.setTimeout(tryPreservePosition,180);
-    window.setTimeout(tryPreservePosition,350);
-  },true);
-})();
+// Mobile Safari can resize the visual viewport without resizing the layout.
+// Keep the dock in place and scroll only the surface that owns the input.
+(function trackViewport() {
+  const root = document.documentElement;
+  const dock = document.querySelector('.bottom-dock');
+  const viewport = window.visualViewport;
+  const fields = 'input:is([type="text"], [type="number"], [type="time"], [type="date"]), select';
+  const toggles = 'input:is([type=checkbox], [type=radio]):focus-visible';
+  let frame = 0;
+  let lastTop = 0;
 
+  function update() {
+    frame = 0;
+    // Leave pinch zoom and manual panning under the user's control.
+    const zoomed = viewport && Math.abs(viewport.scale - 1) > 0.01;
+    const top = !zoomed && viewport ? Math.max(0, viewport.offsetTop) : 0;
+    const bottom = !zoomed && viewport ? top + viewport.height : root.clientHeight;
+    const inset = Math.max(0, root.clientHeight - bottom);
+    lastTop = top;
+    root.style.setProperty('--wt-viewport-top', top + 'px');
+    root.style.setProperty('--wt-viewport-bottom', inset + 'px');
 
-// Work Tracker 4.68 — bring the description into the visible viewport after
-// a deliberate tap, including after Safari shrinks the viewport for keyboard.
-// The existing touch guard still filters scrolling gestures before focusing.
-(function wtKeepDescriptionReadable(){
-  const input=document.getElementById('newNotes');
-  if(!input)return;
-  let frame=0;
-  let followUp=0;
-  const adjust=()=>{
-    if(document.activeElement!==input||document.getElementById('viewMain')?.hidden)return;
-    const r=input.getBoundingClientRect();
-    if(!r.height)return;
-    const viewport=window.visualViewport;
-    const visibleTop=(viewport?.offsetTop||0)+20;
-    let visibleBottom=(viewport?.offsetTop||0)+(viewport?.height||window.innerHeight)-18;
-    const dock=document.querySelector('.bottom-dock');
-    if(dock && getComputedStyle(dock).display!=='none'){
-      visibleBottom=Math.min(visibleBottom,dock.getBoundingClientRect().top-14);
-    }
-    // If the keyboard is open, ensure the text input is above it, not merely
-    // above the permanent navigation bar in the layout viewport.
-    const adjustment=r.bottom>visibleBottom ? r.bottom-visibleBottom
-      : r.top<visibleTop ? r.top-visibleTop : 0;
-    if(Math.abs(adjustment)>2){
-      window.scrollBy({top:Math.round(adjustment),behavior:'smooth'});
-    }
-  };
-  const schedule=()=>{
-    cancelAnimationFrame(frame);
-    frame=requestAnimationFrame(adjust);
-  };
-  input.addEventListener('focus',()=>{
-    schedule();
-    clearTimeout(followUp);
-    // iOS keyboard has a short opening animation after focus.
-    followUp=setTimeout(schedule,420);
+    const field = document.activeElement;
+    if (zoomed || !field || field.closest('[hidden], [inert]')) return;
+    const target = field.matches(toggles) ? field.closest('label') : field.matches(fields) ? field : null;
+    if (!target) return;
+    const rect = target.getBoundingClientRect();
+    if (!rect.height) return;
+
+    const sheet = field.closest('.modal-content');
+    const bounds = sheet?.getBoundingClientRect();
+    const safeTop = parseFloat(getComputedStyle(root).getPropertyValue('--safe-top')) || 0;
+    const upper = Math.max(top, safeTop, bounds?.top ?? 0);
+    const lower = Math.min(bottom, bounds?.bottom ?? dock?.getBoundingClientRect().top ?? bottom);
+    // In short landscape viewports shrink the margin before clipping the field.
+    const gap = Math.min(12, Math.max(0, (lower - upper - rect.height) / 2));
+    const delta = rect.top < upper + gap
+      ? rect.top - upper - gap
+      : Math.max(0, rect.bottom - lower + gap);
+    if (Math.abs(delta) < 1) return;
+    (sheet ?? window).scrollBy({ top: Math.round(delta), behavior: 'instant' });
+  }
+
+  function schedule() {
+    if (!frame) frame = requestAnimationFrame(update);
+  }
+
+  document.addEventListener('focusin', schedule);
+  window.addEventListener('resize', schedule);
+  viewport?.addEventListener('resize', schedule);
+  // Page scrolling is intentional. Follow only a shift of the visual viewport.
+  viewport?.addEventListener('scroll', () => {
+    if (viewport.offsetTop !== lastTop) schedule();
   });
-  window.visualViewport?.addEventListener('resize',()=>{
-    if(document.activeElement===input)schedule();
-  },{passive:true});
-  window.addEventListener('resize',()=>{
-    if(document.activeElement===input)schedule();
-  },{passive:true});
-  input.addEventListener('blur',()=>clearTimeout(followUp));
 })();
+</script>
+<script>"use strict";
 
 // Work Tracker 4.65 — do not open the description keyboard on the first
 // touch of a scrolling gesture. A true tap still focuses the native input.
@@ -7131,6 +7107,10 @@ function wtInstallScreenTabSwipes(){
     setTimeout(finish,duration+90);
   }
   function cancelGesture(){if(gesture)end(false,gesture.x,gesture.y);}
+  // A rotation invalidates the pane width captured at the start of a swipe.
+  window.addEventListener('resize', () => {
+    if (gesture?.active && gesture.width !== window.innerWidth) cancelGesture();
+  });
   document.addEventListener('touchstart',event=>{
     if(event.touches.length!==1){cancelGesture();return;}
     const touch=event.changedTouches[0];

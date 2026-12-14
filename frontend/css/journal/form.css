@@ -147,10 +147,6 @@
   }
 }
 
-html:has(.description-field:focus-within) {
-  scroll-behavior: auto;
-}
-
 .description-field input {
   --wt-focus-border: var(--wt-field-focus);
   --wt-focus-offset: 1px;
@@ -160,9 +156,6 @@ html:has(.description-field:focus-within) {
   background: var(--wt-input-bg);
   text-align: left;
   transition: var(--wt-focus-transition);
-  /* Leave room for the keyboard and the dock in Mobile Safari. */
-  scroll-margin-top: 22px;
-  scroll-margin-bottom: calc(100px + env(safe-area-inset-bottom, 0px));
 }
 
 .description-field input:focus {

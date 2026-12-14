@@ -17,7 +17,11 @@ body {
 html {
   min-height: 100%;
   background: var(--bg);
-  scroll-padding-top: 74px;
+  scroll-padding-top: max(74px, var(--safe-top));
+}
+
+.container :where(input, select) {
+  scroll-margin-bottom: calc(var(--wt-covered-bottom) + 12px);
 }
 
 body {
@@ -26,16 +30,14 @@ body {
   background: var(--bg);
   font-size: var(--wt-text-body);
   line-height: var(--wt-leading-body);
-  padding: max(12px, env(safe-area-inset-top, 0px)) max(14px, env(safe-area-inset-right))
-    calc(var(--wt-dock-height) + 19px) max(14px, env(safe-area-inset-left));
+  padding: max(12px, var(--safe-top)) var(--wt-pane-inset) calc(var(--wt-covered-bottom) + 19px);
   -webkit-font-smoothing: antialiased;
   -webkit-text-size-adjust: 100%;
 }
 
 @media (max-width:355px) {
   body {
-    padding-left: 10px;
-    padding-right: 10px;
+    padding-inline: max(10px, var(--safe-side));
   }
 }
 

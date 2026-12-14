@@ -12,6 +12,7 @@ body.wt-sheet-open {
   z-index: 2000;
   display: flex;
   align-items: flex-end;
+  padding: max(var(--safe-top), var(--wt-viewport-top)) var(--safe-side) var(--wt-viewport-bottom);
   justify-content: center;
   background: var(--wt-scrim);
   overscroll-behavior: contain;
@@ -21,7 +22,7 @@ body.wt-sheet-open {
   width: 100%;
   min-width: 0;
   max-width: var(--wt-overlay-max-width);
-  max-height: 88dvh;
+  max-height: min(88dvh, 100%);
   overflow-y: auto;
   overscroll-behavior-y: contain;
   padding: 6px 16px calc(16px + var(--safe-bottom));
@@ -34,7 +35,7 @@ body.wt-sheet-open {
   .modal-content {
     margin: 0 16px 20px;
     border-radius: var(--wt-sheet-radius);
-    max-height: calc(100dvh - 40px);
+    max-height: min(100dvh - 40px, 100% - 20px);
   }
 }
 

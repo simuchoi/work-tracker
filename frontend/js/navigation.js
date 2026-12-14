@@ -228,6 +228,10 @@ function wtInstallScreenTabSwipes(){
     setTimeout(finish,duration+90);
   }
   function cancelGesture(){if(gesture)end(false,gesture.x,gesture.y);}
+  // A rotation invalidates the pane width captured at the start of a swipe.
+  window.addEventListener('resize', () => {
+    if (gesture?.active && gesture.width !== window.innerWidth) cancelGesture();
+  });
   document.addEventListener('touchstart',event=>{
     if(event.touches.length!==1){cancelGesture();return;}
     const touch=event.changedTouches[0];

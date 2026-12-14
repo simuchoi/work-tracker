@@ -114,7 +114,7 @@
   width: 100vw;
   max-width: none;
   margin-left: calc(50% - 50vw);
-  padding: 0 14px;
+  padding: 0 var(--wt-pane-inset);
   overflow-x: clip;
   overflow-y: visible;
   background: var(--bg);
@@ -141,7 +141,7 @@
   top: 0;
   left: 0;
   right: 0;
-  width: calc(100% - 28px);
+  width: calc(100% - 2 * var(--wt-pane-inset));
   will-change: transform;
   backface-visibility: hidden;
   transform-style: flat;

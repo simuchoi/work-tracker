@@ -9,11 +9,19 @@
   --wt-action-height: 50px;
   --wt-overlay-max-width: 520px;
 
-  /* Reserve the full dock including its border and the device safe area. */
+  /* Keep the centered panels clear of a cutout on either side. */
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-side: max(env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
+  --wt-pane-inset: max(14px, var(--safe-side));
+  --wt-viewport-top: 0px;
+  --wt-viewport-bottom: 0px;
   --safe-bottom: env(safe-area-inset-bottom, 16px);
   --wt-dock-padding: 10px;
   --wt-dock-border-width: 1px;
   --wt-dock-height: calc(var(--wt-action-height) + 2 * var(--wt-dock-padding) + var(--wt-dock-border-width) + var(--safe-bottom));
+
+  /* The keyboard and dock cover the same edge, so reserve the larger one. */
+  --wt-covered-bottom: max(var(--wt-dock-height), var(--wt-viewport-bottom));
 
   /* Steppers and date navigation */
   --wt-field-h: 48px;

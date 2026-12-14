@@ -4,7 +4,7 @@
   bottom: calc(var(--wt-dock-height) + 8px);
   left: 50%;
   transform: translateX(-50%);
-  width: calc(100% - 30px);
+  width: calc(100% - 2 * max(15px, var(--safe-side)));
   max-width: 510px;
   display: flex;
   align-items: center;
@@ -38,7 +38,7 @@
   bottom: calc(var(--wt-dock-height) + 54px);
   transform: translateX(-50%);
   width: max-content;
-  max-width: calc(100% - 28px);
+  max-width: calc(100% - 2 * var(--wt-pane-inset));
   border-radius: var(--wt-notice-radius);
   padding: 11px 16px;
   background: var(--wt-notice-bg);

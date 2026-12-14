@@ -4,7 +4,7 @@
   z-index: 999;
   display: flex;
   justify-content: center;
-  padding: var(--wt-dock-padding) 15px calc(var(--wt-dock-padding) + var(--safe-bottom));
+  padding: var(--wt-dock-padding) max(15px, var(--safe-side)) calc(var(--wt-dock-padding) + var(--safe-bottom));
   border-top: var(--wt-dock-border-width) solid var(--wt-dock-border);
   background: var(--wt-dock-bg);
   box-shadow: var(--wt-dock-shadow);
