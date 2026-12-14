@@ -1,9 +1,25 @@
-.undo-bar {
+.wt-messages {
   position: fixed;
-  z-index: 1500;
-  bottom: calc(var(--wt-dock-height) + 8px);
-  left: 50%;
-  transform: translateX(-50%);
+  inset-inline: 0;
+  bottom: calc(var(--wt-covered-bottom) + 8px);
+  z-index: var(--wt-layer-messages);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.wt-messages[inert] {
+  display: none;
+}
+
+.wt-messages:has(.undo-bar[hidden]) {
+  bottom: calc(var(--wt-covered-bottom) + 54px);
+}
+
+.undo-bar {
+  pointer-events: auto;
   width: calc(100% - 2 * max(15px, var(--safe-side)));
   max-width: 510px;
   display: flex;
@@ -32,11 +48,6 @@
 }
 
 .wt-notice {
-  position: fixed;
-  z-index: 1650;
-  left: 50%;
-  bottom: calc(var(--wt-dock-height) + 54px);
-  transform: translateX(-50%);
   width: max-content;
   max-width: calc(100% - 2 * var(--wt-pane-inset));
   border-radius: var(--wt-notice-radius);
@@ -48,7 +59,7 @@
   font-weight: var(--wt-weight-strong);
   line-height: var(--wt-leading-label);
   text-align: center;
-  pointer-events: none;
+  overflow-wrap: anywhere;
 }
 
 .wt-notice.warning {
@@ -59,8 +70,10 @@
   background: var(--wt-notice-success);
 }
 
-:is(.wt-notice, .undo-bar):not([hidden]) {
-  animation: wt-ui-entry 240ms var(--wt-decel) both;
+@media (prefers-reduced-motion: no-preference) {
+  :is(.wt-notice, .undo-bar):not([hidden]) {
+    animation: wt-ui-entry 240ms var(--wt-decel) both;
+  }
 }
 
 :is(.wt-notice, .undo-bar).wt-ui-leaving {

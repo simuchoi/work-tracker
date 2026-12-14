@@ -476,8 +476,15 @@ html[data-theme="dark"] {
 }
 </style>
 
-<style>/* Shared dimensions and spacing */
-:root {
+<style>:root {
+  /* Page content is isolated at level zero. */
+  --wt-layer-dock: 1;
+  --wt-layer-messages: 2;
+  --wt-layer-sheet: 3;
+
+  /* Local to controls, above their content and icons (0–3). */
+  --wt-layer-press: 4;
+
   /* Page, cards and controls */
   --wt-section-gap: 10px;
   --wt-card-inset: 10px;
@@ -1001,7 +1008,7 @@ html.wt-screen-swiping #wt-section-track {
 <style>.bottom-dock {
   position: fixed;
   inset: auto 0 0;
-  z-index: 999;
+  z-index: var(--wt-layer-dock);
   display: flex;
   justify-content: center;
   padding: var(--wt-dock-padding) max(15px, var(--safe-side)) calc(var(--wt-dock-padding) + var(--safe-bottom));
@@ -1064,6 +1071,7 @@ html.wt-screen-swiping #wt-section-track {
 </style>
 
 <style>.container {
+  isolation: isolate;
   min-width: 0;
   max-width: 540px;
   margin: 0 auto;
@@ -1212,7 +1220,7 @@ button:not(:disabled, .segment-btn)::after {
   background-color: var(--wt-pressed-tint);
   opacity: 0;
   pointer-events: none;
-  z-index: 6;
+  z-index: var(--wt-layer-press);
   border-radius: inherit;
   transition: opacity var(--wt-press-out) ease;
 }
@@ -1576,7 +1584,7 @@ html[data-theme="light"] :is(.modal-item-btn, .dock-btn):disabled {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  z-index: 6;
+  z-index: var(--wt-layer-press);
   background-color: var(--wt-pressed-tint);
   opacity: 0;
 }
@@ -2191,7 +2199,7 @@ html[data-theme="light"] :is(.modal-item-btn, .dock-btn):disabled {
   background-color: var(--wt-pressed-tint);
   opacity: 0;
   pointer-events: none;
-  z-index: 6;
+  z-index: var(--wt-layer-press);
   border-radius: inherit;
 }
 
@@ -3802,7 +3810,6 @@ html:has(.hourly-rate-row input:focus) {
 .wt-rarity-tabs {
   --tab-inset: 4px;
   --tab-height: 50px;
-  z-index: 30;
   min-width: 0;
   width: 100%;
   margin: 12px 0 0;
@@ -4014,7 +4021,7 @@ html:has(.hourly-rate-row input:focus) {
 .modal-overlay {
   position: fixed;
   inset: 0;
-  z-index: 2000;
+  z-index: var(--wt-layer-sheet);
   display: flex;
   align-items: flex-end;
   padding: max(var(--safe-top), var(--wt-viewport-top)) var(--safe-side) var(--wt-viewport-bottom);
@@ -4167,12 +4174,28 @@ html:has(.hourly-rate-row input:focus) {
   }
 }
 </style>
-<style>.undo-bar {
+<style>.wt-messages {
   position: fixed;
-  z-index: 1500;
-  bottom: calc(var(--wt-dock-height) + 8px);
-  left: 50%;
-  transform: translateX(-50%);
+  inset-inline: 0;
+  bottom: calc(var(--wt-covered-bottom) + 8px);
+  z-index: var(--wt-layer-messages);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.wt-messages[inert] {
+  display: none;
+}
+
+.wt-messages:has(.undo-bar[hidden]) {
+  bottom: calc(var(--wt-covered-bottom) + 54px);
+}
+
+.undo-bar {
+  pointer-events: auto;
   width: calc(100% - 2 * max(15px, var(--safe-side)));
   max-width: 510px;
   display: flex;
@@ -4201,11 +4224,6 @@ html:has(.hourly-rate-row input:focus) {
 }
 
 .wt-notice {
-  position: fixed;
-  z-index: 1650;
-  left: 50%;
-  bottom: calc(var(--wt-dock-height) + 54px);
-  transform: translateX(-50%);
   width: max-content;
   max-width: calc(100% - 2 * var(--wt-pane-inset));
   border-radius: var(--wt-notice-radius);
@@ -4217,7 +4235,7 @@ html:has(.hourly-rate-row input:focus) {
   font-weight: var(--wt-weight-strong);
   line-height: var(--wt-leading-label);
   text-align: center;
-  pointer-events: none;
+  overflow-wrap: anywhere;
 }
 
 .wt-notice.warning {
@@ -4228,8 +4246,10 @@ html:has(.hourly-rate-row input:focus) {
   background: var(--wt-notice-success);
 }
 
-:is(.wt-notice, .undo-bar):not([hidden]) {
-  animation: wt-ui-entry 240ms var(--wt-decel) both;
+@media (prefers-reduced-motion: no-preference) {
+  :is(.wt-notice, .undo-bar):not([hidden]) {
+    animation: wt-ui-entry 240ms var(--wt-decel) both;
+  }
 }
 
 :is(.wt-notice, .undo-bar).wt-ui-leaving {
@@ -4492,7 +4512,7 @@ html:has(.hourly-rate-row input:focus) {
 
   <div class="wt-app-chrome">
     <div class="top-header">
-      <div class="app-brand"><div class="app-title">Work Tracker <span class="version-mark">6.76</span></div></div>
+      <div class="app-brand"><div class="app-title">Work Tracker <span class="version-mark">6.77</span></div></div>
       <div class="save-pill save-pill-ok" id="saveIndicator" role="status" aria-live="polite">Загрузка…</div>
     </div>
 
@@ -4848,7 +4868,7 @@ html:has(.hourly-rate-row input:focus) {
       <p class="wt-help-text"><b>Поэтому регулярно делайте экспорт JSON-бэкапа</b> — это единственный способ гарантированно не потерять данные при переустановке, смене телефона или сбросе.</p>
     </details>
 
-    <div class="footer-note">Версия 6.76 · Shortcuts · Локальный JSON</div>
+    <div class="footer-note">Версия 6.77 · Shortcuts · Локальный JSON</div>
   </div>
 
 </div>
@@ -4863,8 +4883,10 @@ html:has(.hourly-rate-row input:focus) {
 </div>
 
 <div id="sheetRoot"></div>
-  <div id="wtNotice" class="wt-notice" hidden role="status" aria-live="polite"></div>
-  <div id="undoBar" class="undo-bar" hidden role="status" aria-live="polite"><span id="undoText">Запись перемещена в корзину</span><button type="button" id="undoDeleteBtn">Отменить</button></div>
+  <div class="wt-messages">
+    <div id="wtNotice" class="wt-notice" hidden role="status" aria-live="polite"></div>
+    <div id="undoBar" class="undo-bar" hidden role="status" aria-live="polite"><span id="undoText">Запись перемещена в корзину</span><button type="button" id="undoDeleteBtn">Отменить</button></div>
+  </div>
 
 <script>"use strict";
 
@@ -6477,8 +6499,9 @@ let wtSheetSerial=0;
 function wtLockSheetBackground(){
   if(wtSheetSession)return;
   const body=document.body;
-  const surfaces=[document.querySelector('.container'),document.querySelector('.bottom-dock')].filter(Boolean);
+  const surfaces=[document.querySelector('.container'),document.querySelector('.bottom-dock'),document.querySelector('.wt-messages')].filter(Boolean);
   wtSheetSession={focus:document.activeElement,y:window.scrollY,previousTop:body.style.top,surfaces:surfaces.map(el=>[el,el.inert])};
+  wtPauseMessages();
   surfaces.forEach(el=>el.inert=true);
   body.classList.add('wt-sheet-open');
   body.style.top=`-${wtSheetSession.y}px`;
@@ -6490,6 +6513,7 @@ function wtUnlockSheetBackground(restoreFocus=true){
   document.body.classList.remove('wt-sheet-open');
   document.body.style.top=session.previousTop;
   session.surfaces.forEach(([el,inert])=>el.inert=inert);
+  wtResumeMessages();
   window.scrollTo({top:session.y,behavior:'instant'});
   if(restoreFocus && session.focus?.isConnected && !session.focus.closest('[hidden]')){
     session.focus.focus({preventScroll:true});
@@ -6600,15 +6624,12 @@ function wtPresentSheet(overlay){
 
 /** Показ простого уведомления. */
 // Компактное автоматическое уведомление, не закрывает экран и не мешает работе.
-let wtNoticeTimer=null;
 function showNotice(message,kind='success',duration=3200){
   const el=document.getElementById('wtNotice');
   if(!el)return;
-  clearTimeout(wtNoticeTimer);
   el.textContent=message;
   el.className='wt-notice '+kind;
-  wtShowMessage(el);
-  wtNoticeTimer=setTimeout(()=>wtHideMessage(el),duration);
+  wtShowMessage(el,duration);
 }
 
 function showToast(message, kind = 'info') {
@@ -6863,14 +6884,44 @@ function wtRevealStack(first, second, open, secondEnabled=open, duration=WT_SEQU
   })();
 }
 
-function wtShowMessage(element){
+// Count only the time a message is available outside a modal session.
+const wtActiveMessages=new Map();
+
+function wtPauseMessages(){
+  const now=performance.now();
+  for(const state of wtActiveMessages.values()){
+    if(state.timer===null)continue;
+    clearTimeout(state.timer);
+    state.remaining=Math.max(0,state.remaining-(now-state.started));
+    state.timer=null;
+  }
+}
+
+function wtResumeMessages(){
+  if(wtSheetSession)return;
+  for(const [element,state] of wtActiveMessages){
+    if(state.timer!==null)continue;
+    state.started=performance.now();
+    state.timer=setTimeout(()=>{
+      wtHideMessage(element);
+      state.onExpire?.();
+    },state.remaining);
+  }
+}
+
+function wtShowMessage(element,duration,onExpire){
+  clearTimeout(wtActiveMessages.get(element)?.timer);
+  wtActiveMessages.set(element,{remaining:duration,timer:null,onExpire});
+  wtResumeMessages();
   clearTimeout(element._wtMessageTimer);
   element.classList.remove('wt-ui-leaving');element.hidden=false;
 }
 function wtHideMessage(element){
+  clearTimeout(wtActiveMessages.get(element)?.timer);
+  wtActiveMessages.delete(element);
   clearTimeout(element._wtMessageTimer);
   if(element.hidden)return;
-  if(wtShouldReduceMotion()){element.hidden=true;return;}
+  if(wtSheetSession || wtShouldReduceMotion()){element.hidden=true;return;}
   element.classList.add('wt-ui-leaving');
   element._wtMessageTimer=setTimeout(()=>{
     element.hidden=true;element.classList.remove('wt-ui-leaving');
@@ -8185,23 +8236,29 @@ function updateMonthFilterOptions() {
 // ---------- Рендер журнала ----------
 
 
-let lastUndoneId = null;
-let undoHideTimer = null;
+let pendingUndoIds = [];
+
+function updateUndoText() {
+  const count = pendingUndoIds.length;
+  $('undoText').textContent = count === 1 ? 'Запись в корзине' : `${count} ${wtEntryWord(count)} в корзине`;
+}
 
 function showUndoDelete(id) {
-  lastUndoneId = id;
-  const bar = $('undoBar');
-  const count=Array.isArray(id)?id.length:1;
-  $('undoText').textContent = count===1?'Запись в корзине':`${count} ${wtEntryWord(count)} в корзине`;
-  wtShowMessage(bar);
-  clearTimeout(undoHideTimer);
-  undoHideTimer = setTimeout(() => { wtHideMessage(bar); lastUndoneId = null; }, 8500);
+  pendingUndoIds = Array.isArray(id) ? [...id] : [id];
+  updateUndoText();
+  wtShowMessage($('undoBar'), 8500, () => { pendingUndoIds = []; });
 }
 
 function hideUndoDelete() {
   wtHideMessage($('undoBar'));
-  lastUndoneId = null;
-  clearTimeout(undoHideTimer);
+  pendingUndoIds = [];
+}
+
+function removePendingUndo(id) {
+  if (!pendingUndoIds.includes(id)) return;
+  pendingUndoIds = pendingUndoIds.filter(item => item !== id);
+  if (pendingUndoIds.length) updateUndoText();
+  else hideUndoDelete();
 }
 
 // Smoothly update re-rendered journal values without delaying persistence.
@@ -8527,7 +8584,8 @@ function restoreFromTrash(id) {
   if (!entry) return;
   entry.deletedAt = null;
   entry.updatedAt = Date.now();
-  persistEntry(entry).then(() => {
+  persistEntry(entry).then(saved => {
+    if (saved) removePendingUndo(id);
     updateMonthFilterOptions();
     renderMain(entry.date);
     showTrashSheet();
@@ -8543,6 +8601,7 @@ function hardDeleteFromTrash(id) {
     onConfirm: async () => {
       try {
         await removeStoredEntries([id]);
+        removePendingUndo(id);
       } catch (e) {
         showToast('Не удалось удалить запись из хранилища.', 'error');
         return;
@@ -9288,7 +9347,7 @@ function bindEvents() {
   const useShortcuts = wtFileWasPassed || location.protocol === 'file:';
   $('wtSaveShortcutBtn').addEventListener('click', useShortcuts ? wtSaveThroughShortcuts : exportJson);
   $('undoDeleteBtn').addEventListener('click', async()=>{
-    const ids=Array.isArray(lastUndoneId)?[...lastUndoneId]:[lastUndoneId];
+    const ids=pendingUndoIds;
     hideUndoDelete();
     const selected=ids.map(id=>tracker.entries.find(e=>e.id===id)).filter(Boolean);
     if(!selected.length)return;

@@ -9,7 +9,7 @@ body.wt-sheet-open {
 .modal-overlay {
   position: fixed;
   inset: 0;
-  z-index: 2000;
+  z-index: var(--wt-layer-sheet);
   display: flex;
   align-items: flex-end;
   padding: max(var(--safe-top), var(--wt-viewport-top)) var(--safe-side) var(--wt-viewport-bottom);

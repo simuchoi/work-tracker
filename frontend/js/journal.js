@@ -383,23 +383,29 @@ function updateMonthFilterOptions() {
 // ---------- Рендер журнала ----------
 
 
-let lastUndoneId = null;
-let undoHideTimer = null;
+let pendingUndoIds = [];
+
+function updateUndoText() {
+  const count = pendingUndoIds.length;
+  $('undoText').textContent = count === 1 ? 'Запись в корзине' : `${count} ${wtEntryWord(count)} в корзине`;
+}
 
 function showUndoDelete(id) {
-  lastUndoneId = id;
-  const bar = $('undoBar');
-  const count=Array.isArray(id)?id.length:1;
-  $('undoText').textContent = count===1?'Запись в корзине':`${count} ${wtEntryWord(count)} в корзине`;
-  wtShowMessage(bar);
-  clearTimeout(undoHideTimer);
-  undoHideTimer = setTimeout(() => { wtHideMessage(bar); lastUndoneId = null; }, 8500);
+  pendingUndoIds = Array.isArray(id) ? [...id] : [id];
+  updateUndoText();
+  wtShowMessage($('undoBar'), 8500, () => { pendingUndoIds = []; });
 }
 
 function hideUndoDelete() {
   wtHideMessage($('undoBar'));
-  lastUndoneId = null;
-  clearTimeout(undoHideTimer);
+  pendingUndoIds = [];
+}
+
+function removePendingUndo(id) {
+  if (!pendingUndoIds.includes(id)) return;
+  pendingUndoIds = pendingUndoIds.filter(item => item !== id);
+  if (pendingUndoIds.length) updateUndoText();
+  else hideUndoDelete();
 }
 
 // Smoothly update re-rendered journal values without delaying persistence.
@@ -725,7 +731,8 @@ function restoreFromTrash(id) {
   if (!entry) return;
   entry.deletedAt = null;
   entry.updatedAt = Date.now();
-  persistEntry(entry).then(() => {
+  persistEntry(entry).then(saved => {
+    if (saved) removePendingUndo(id);
     updateMonthFilterOptions();
     renderMain(entry.date);
     showTrashSheet();
@@ -741,6 +748,7 @@ function hardDeleteFromTrash(id) {
     onConfirm: async () => {
       try {
         await removeStoredEntries([id]);
+        removePendingUndo(id);
       } catch (e) {
         showToast('Не удалось удалить запись из хранилища.', 'error');
         return;

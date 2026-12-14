@@ -53,8 +53,9 @@ let wtSheetSerial=0;
 function wtLockSheetBackground(){
   if(wtSheetSession)return;
   const body=document.body;
-  const surfaces=[document.querySelector('.container'),document.querySelector('.bottom-dock')].filter(Boolean);
+  const surfaces=[document.querySelector('.container'),document.querySelector('.bottom-dock'),document.querySelector('.wt-messages')].filter(Boolean);
   wtSheetSession={focus:document.activeElement,y:window.scrollY,previousTop:body.style.top,surfaces:surfaces.map(el=>[el,el.inert])};
+  wtPauseMessages();
   surfaces.forEach(el=>el.inert=true);
   body.classList.add('wt-sheet-open');
   body.style.top=`-${wtSheetSession.y}px`;
@@ -66,6 +67,7 @@ function wtUnlockSheetBackground(restoreFocus=true){
   document.body.classList.remove('wt-sheet-open');
   document.body.style.top=session.previousTop;
   session.surfaces.forEach(([el,inert])=>el.inert=inert);
+  wtResumeMessages();
   window.scrollTo({top:session.y,behavior:'instant'});
   if(restoreFocus && session.focus?.isConnected && !session.focus.closest('[hidden]')){
     session.focus.focus({preventScroll:true});
@@ -176,15 +178,12 @@ function wtPresentSheet(overlay){
 
 /** Показ простого уведомления. */
 // Компактное автоматическое уведомление, не закрывает экран и не мешает работе.
-let wtNoticeTimer=null;
 function showNotice(message,kind='success',duration=3200){
   const el=document.getElementById('wtNotice');
   if(!el)return;
-  clearTimeout(wtNoticeTimer);
   el.textContent=message;
   el.className='wt-notice '+kind;
-  wtShowMessage(el);
-  wtNoticeTimer=setTimeout(()=>wtHideMessage(el),duration);
+  wtShowMessage(el,duration);
 }
 
 function showToast(message, kind = 'info') {
@@ -439,14 +438,44 @@ function wtRevealStack(first, second, open, secondEnabled=open, duration=WT_SEQU
   })();
 }
 
-function wtShowMessage(element){
+// Count only the time a message is available outside a modal session.
+const wtActiveMessages=new Map();
+
+function wtPauseMessages(){
+  const now=performance.now();
+  for(const state of wtActiveMessages.values()){
+    if(state.timer===null)continue;
+    clearTimeout(state.timer);
+    state.remaining=Math.max(0,state.remaining-(now-state.started));
+    state.timer=null;
+  }
+}
+
+function wtResumeMessages(){
+  if(wtSheetSession)return;
+  for(const [element,state] of wtActiveMessages){
+    if(state.timer!==null)continue;
+    state.started=performance.now();
+    state.timer=setTimeout(()=>{
+      wtHideMessage(element);
+      state.onExpire?.();
+    },state.remaining);
+  }
+}
+
+function wtShowMessage(element,duration,onExpire){
+  clearTimeout(wtActiveMessages.get(element)?.timer);
+  wtActiveMessages.set(element,{remaining:duration,timer:null,onExpire});
+  wtResumeMessages();
   clearTimeout(element._wtMessageTimer);
   element.classList.remove('wt-ui-leaving');element.hidden=false;
 }
 function wtHideMessage(element){
+  clearTimeout(wtActiveMessages.get(element)?.timer);
+  wtActiveMessages.delete(element);
   clearTimeout(element._wtMessageTimer);
   if(element.hidden)return;
-  if(wtShouldReduceMotion()){element.hidden=true;return;}
+  if(wtSheetSession || wtShouldReduceMotion()){element.hidden=true;return;}
   element.classList.add('wt-ui-leaving');
   element._wtMessageTimer=setTimeout(()=>{
     element.hidden=true;element.classList.remove('wt-ui-leaving');

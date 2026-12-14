@@ -36,7 +36,7 @@ button:not(:disabled, .segment-btn)::after {
   background-color: var(--wt-pressed-tint);
   opacity: 0;
   pointer-events: none;
-  z-index: 6;
+  z-index: var(--wt-layer-press);
   border-radius: inherit;
   transition: opacity var(--wt-press-out) ease;
 }

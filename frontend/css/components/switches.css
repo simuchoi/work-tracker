@@ -139,7 +139,7 @@
   position: absolute;
   inset: 0;
   pointer-events: none;
-  z-index: 6;
+  z-index: var(--wt-layer-press);
   background-color: var(--wt-pressed-tint);
   opacity: 0;
 }

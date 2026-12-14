@@ -1,5 +1,12 @@
-/* Shared dimensions and spacing */
 :root {
+  /* Page content is isolated at level zero. */
+  --wt-layer-dock: 1;
+  --wt-layer-messages: 2;
+  --wt-layer-sheet: 3;
+
+  /* Local to controls, above their content and icons (0–3). */
+  --wt-layer-press: 4;
+
   /* Page, cards and controls */
   --wt-section-gap: 10px;
   --wt-card-inset: 10px;

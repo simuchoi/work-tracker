@@ -144,7 +144,7 @@ function bindEvents() {
   const useShortcuts = wtFileWasPassed || location.protocol === 'file:';
   $('wtSaveShortcutBtn').addEventListener('click', useShortcuts ? wtSaveThroughShortcuts : exportJson);
   $('undoDeleteBtn').addEventListener('click', async()=>{
-    const ids=Array.isArray(lastUndoneId)?[...lastUndoneId]:[lastUndoneId];
+    const ids=pendingUndoIds;
     hideUndoDelete();
     const selected=ids.map(id=>tracker.entries.find(e=>e.id===id)).filter(Boolean);
     if(!selected.length)return;

@@ -1335,16 +1335,24 @@ test('Page and message offsets follow dock size and the bottom safe area', async
   const page = await openApp(t, { standalone: true, seed: example });
   const measure = () => page.evaluate(() => {
     const dock = document.querySelector('.bottom-dock').getBoundingClientRect().height;
-    const bottom = id => parseFloat(getComputedStyle(document.getElementById(id)).bottom);
+    const gap = id => {
+      const el = document.getElementById(id);
+      el.hidden = false;
+      const distance = innerHeight - dock - el.getBoundingClientRect().bottom;
+      el.hidden = true;
+      return distance;
+    };
     return {
       dock,
       pageGap: parseFloat(getComputedStyle(document.body).paddingBottom) - dock,
-      undoGap: bottom('undoBar') - dock,
-      noticeGap: bottom('wtNotice') - dock
+      undoGap: gap('undoBar'),
+      noticeGap: gap('wtNotice')
     };
   });
   const initial = await measure();
-  assert.ok(initial.pageGap > 0 && initial.undoGap > 0 && initial.noticeGap > initial.undoGap);
+  assert.ok(initial.pageGap > 0);
+  assert.equal(initial.undoGap, 8);
+  assert.equal(initial.noticeGap, 54);
   await page.evaluate(() => {
     const root = document.documentElement.style;
     root.setProperty('--safe-bottom', '34px');
@@ -1352,6 +1360,93 @@ test('Page and message offsets follow dock size and the bottom safe area', async
     root.setProperty('--wt-dock-padding', '12px');
   });
   assert.deepEqual(await measure(), { ...initial, dock: 115 });
+});
+
+test('Stacked messages clear the dock and keep undo and navigation tappable', async t => {
+  const page = await openApp(t, { standalone: true, seed: example });
+  await page.evaluate(() => {
+    showUndoDelete('one');
+    showNotice('Long status message '.repeat(5), 'error', 30000);
+  });
+  for (const [width, height] of [[320, 568], [568, 320]]) {
+    await page.setViewportSize({ width, height });
+    const notice = await page.locator('#wtNotice').boundingBox();
+    const undo = await page.locator('#undoBar').boundingBox();
+    const dock = await page.locator('.bottom-dock').boundingBox();
+    assert.ok(notice.y >= 0 && notice.y + notice.height <= undo.y - 8);
+    assert.equal(dock.y - undo.y - undo.height, 8);
+    for (const selector of ['#undoDeleteBtn', '#dockActions', '#wtSaveShortcutBtn']) {
+      assert.ok(await page.locator(selector).evaluate(el => {
+        const { x, y, width, height } = el.getBoundingClientRect();
+        return el.contains(document.elementFromPoint(x + width / 2, y + height / 2));
+      }), selector);
+    }
+  }
+});
+
+test('Dialogs pause undo and defer new notices until the final dismissal', async t => {
+  const page = await openApp(t, { standalone: true, seed: example });
+  await page.clock.install();
+  await page.evaluate(() => showUndoDelete('one'));
+  await page.clock.fastForward(3000);
+  await page.evaluate(() => {
+    showActionsSheet();
+    showNotice('Queued');
+    showActionsSheet();
+  });
+  await page.clock.fastForward(10000);
+  assert.ok(await page.locator('.wt-messages').evaluate(el => el.inert));
+  assert.ok(await page.locator('#undoBar').isHidden());
+  assert.ok(await page.locator('#wtNotice').isHidden());
+  await page.evaluate(() => closeSheet());
+  assert.ok(await page.locator('#wtNotice').isVisible());
+  assert.ok(await page.locator('#undoBar').isVisible());
+  await page.clock.fastForward(3800);
+  assert.ok(await page.locator('#wtNotice').isHidden());
+  assert.ok(await page.locator('#undoBar').isVisible());
+  await page.clock.fastForward(2000);
+  assert.ok(await page.locator('#undoBar').isHidden());
+});
+
+test('Trash actions remove restored and permanently deleted entries from pending undo', async t => {
+  const page = await openApp(t, { standalone: true, seed: example });
+  await page.evaluate(async () => {
+    const night = tracker.entries.find(entry => entry.id === 'night');
+    night.deletedAt = Date.now();
+    await persistEntry(night);
+    showUndoDelete(['night', 'trash']);
+    showTrashSheet();
+  });
+  await page.locator('[data-restore="night"]').click();
+  await page.locator('[data-restore="night"]').waitFor({ state: 'detached' });
+  assert.deepEqual(await page.evaluate(() => pendingUndoIds), ['trash']);
+  assert.equal(await page.locator('#undoText').textContent(), 'Запись в корзине');
+  await page.evaluate(() => hardDeleteFromTrash('trash'));
+  await page.locator('#confirmYesBtn').click();
+  await page.waitForFunction(() => !pendingUndoIds.length);
+  await page.evaluate(() => closeSheet());
+  assert.ok(await page.locator('#undoBar').isHidden());
+});
+
+test('Closing sheets block taps through to undo and the dock until the animation ends', async t => {
+  const page = await openApp(t, { standalone: true, seed: example });
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  assert.ok(await page.evaluate(() => {
+    showUndoDelete('one');
+    const buttons = ['undoDeleteBtn', 'dockActions'].map(id => document.getElementById(id));
+    const points = buttons.map(el => {
+      const { x, y, width, height } = el.getBoundingClientRect();
+      return [x + width / 2, y + height / 2];
+    });
+    const blocked = () => buttons.every((el, i) => !el.contains(document.elementFromPoint(...points[i])));
+    showActionsSheet();
+    const covered = blocked();
+    closeSheet();
+    return covered && blocked();
+  }));
+  await page.locator('.modal-overlay').waitFor({ state: 'detached' });
+  await page.locator('#undoDeleteBtn').click({ trial: true });
+  await page.locator('#dockActions').click({ trial: true });
 });
 
 test('Landscape cutouts keep the active pane, actions and dock inside the safe area', async t => {
