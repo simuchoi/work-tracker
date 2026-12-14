@@ -598,6 +598,46 @@ test('Switch hit areas cover the track and captions fit narrow journal and repor
   await checkSwitches('.settings-toggle-row', 4, 50);
 });
 
+test('Settings keep the amount and currency aligned and highlight only the focused field', async t => {
+  const page = await openApp(t, { standalone: true, seed: example });
+  await page.setViewportSize({ width: 320, height: 844 });
+  await page.locator('#tabBtnSettings').click();
+  const enabled = page.locator('#hourlyRateEnabledCheckbox');
+  if (!await enabled.isChecked()) await enabled.evaluate(el => el.click());
+  await page.locator('#hourlyRateInput').waitFor();
+
+  for (const selector of ['.hourly-rate-row', '.wt-order-price-row']) {
+    const row = page.locator(selector);
+    const fields = row.locator('.rate-entry-fields > :is(input, select)');
+    for (const active of [0, 1]) {
+      await fields.nth(active).focus();
+      const state = await fields.evaluateAll(elements => elements.map(el => {
+        for (const animation of el.getAnimations()) animation.finish();
+        const style = getComputedStyle(el);
+        const box = el.getBoundingClientRect();
+        const row = el.closest('.settings-inline-row').getBoundingClientRect();
+        return {
+          height: box.height,
+          inset: box.top - row.top,
+          fits: box.right <= row.right - 5,
+          size: style.fontSize,
+          glow: style.boxShadow !== 'none'
+        };
+      }));
+      assert.deepEqual(state, [0, 1].map(index => ({
+        height: 50, inset: 5, fits: true, size: '16px', glow: active === index
+      })), selector);
+    }
+  }
+
+  await enabled.evaluate(el => el.click());
+  await page.locator('#hourlyRateReveal').waitFor({ state: 'hidden' });
+  await page.locator('#salaryPeriodReveal').waitFor({ state: 'hidden' });
+  await enabled.evaluate(el => el.click());
+  await page.locator('#orderPriceInput').waitFor();
+  await page.locator('#salaryPeriodUnitSelect').waitFor();
+});
+
 test('Switches respect reduced motion and keyboard focus takes precedence over checked state', async t => {
   const page = await openApp(t);
   const input = page.locator('#newHasOrder');

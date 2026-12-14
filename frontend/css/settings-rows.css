@@ -1,70 +1,179 @@
-#viewSettings .settings-inline-row {
+.settings-inline-row {
+  --field-inset: 5px;
+  --field-height: 50px;
+  --caption-line: 20px;
   display: grid;
   grid-template-columns: minmax(0, 1fr) var(--settings-field-column, minmax(132px, 48%));
-  row-gap: 12px !important;
-  margin: 0 0 8px !important;
-  border-radius: 14px !important;
+  align-items: center;
+  gap: 12px var(--wt-field-spacing);
+  min-height: calc(var(--field-height) + 2 * var(--field-inset));
+  padding: var(--field-inset);
+  margin-bottom: 8px;
+  border-radius: 14px;
   background: var(--bg);
-  overflow: visible !important;
 }
 
-@media (max-width: 355px) {
-  #viewSettings .settings-inline-row {
-    --settings-field-column: 132px;
-    row-gap: 8px !important;
-  }
+.card-box > .settings-inline-row:last-child {
+  margin-bottom: 0;
 }
 
-#viewSettings .wt-earnings-colors-list .settings-inline-row {
-  --settings-field-column: minmax(112px, 46%);
+.settings-toggle-row {
+  min-width: 0;
+  cursor: pointer;
 }
 
-@layer journal-navigation {
-  #viewSettings .settings-inline-row {
-    column-gap: var(--wt-field-spacing) !important;
-    --field-inset: 5px;
-    --field-height: 50px;
-    --caption-line: 20px;
-    padding: var(--field-inset) !important;
-    border: 0 !important;
-    align-items: center !important;
-    min-height: calc(var(--field-height) + 2 * var(--field-inset)) !important;
-  }
-
-  #viewSettings .settings-inline-row > .field-label {
-    margin: 0 !important;
-    padding: 0 !important;
-    padding-inline-start: calc((var(--field-height) - var(--caption-line)) / 2) !important;
-    line-height: var(--caption-line) !important;
-    min-width: 0 !important;
-  }
-
-  #viewSettings .settings-inline-row > :is(input,select,.rate-entry-fields,.wt-salary-period-fields,.wt-value-shell),
-  #viewSettings .settings-inline-row :is(.rate-entry-fields,.wt-salary-period-fields,.wt-value-shell) > :is(input,select,.wt-value-shell) {
-    width: 100% !important;
-    min-width: 0 !important;
-    max-width: 100% !important;
-    min-height: var(--field-height) !important;
-    height: var(--field-height) !important;
-    max-height: var(--field-height) !important;
-    margin: 0 !important;
-  }
+.settings-inline-row > .field-label {
+  min-width: 0;
+  margin: 0;
+  padding-inline-start: calc((var(--field-height) - var(--caption-line)) / 2);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: var(--caption-line);
+  letter-spacing: -.2px;
+  word-break: normal;
+  hyphens: none;
+  overflow-wrap: normal;
 }
 
-#viewSettings .wt-salary-period-fields {
+#viewSettings input,
+#viewSettings select {
+  font-size: 16px;
+  letter-spacing: -.3px;
+}
+
+.hourly-rate-row {
+  width: 100%;
+}
+
+.settings-inline-row :is(input[type="time"], input[type="number"], select, .rate-entry-fields, .wt-salary-period-fields, .wt-value-shell) {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  height: var(--field-height);
+  min-height: var(--field-height);
+  max-height: var(--field-height);
+}
+
+.settings-inline-row :is(input[type="time"], input[type="number"], select) {
+  --wt-focus-border: var(--wt-field-focus);
+  --wt-focus-transition: border-color .2s ease, box-shadow .2s ease;
+  /* Keep the focus color fade without animating the row geometry. */
+  --wt-reduced-transition: var(--wt-focus-transition);
+  --wt-focus-outline: none;
+  background: var(--card);
+  font-weight: 600;
+  line-height: normal;
+  text-align: center;
+  transition: var(--wt-focus-transition);
+}
+
+.wt-order-price-row input[type="number"] {
+  --wt-reduced-transition: none;
+}
+
+.settings-inline-row :is(input[type="time"], input[type="number"], select):focus {
+  box-shadow: var(--settings-focus-shadow, 0 0 0 2px var(--wt-field-focus-glow));
+}
+
+.settings-inline-row :is(select, input[type="time"]) {
+  padding: 0 9px;
+  text-overflow: ellipsis;
+}
+
+#viewSettings .settings-inline-row select {
+  text-align-last: center;
+  letter-spacing: 0;
+}
+
+.settings-inline-row > input[type="time"] {
+  padding-inline: 10px;
+  position: relative;
+  font-variant-numeric: tabular-nums;
+}
+
+.settings-inline-row > input[type="time"]::-webkit-calendar-picker-indicator {
+  position: absolute;
+  right: 9px;
+  top: 50%;
+  transform: translateY(-50%);
+  margin: 0;
+  padding: 0;
+}
+
+.settings-inline-row > input[type="time"]::-webkit-date-and-time-value,
+.settings-inline-row > input[type="time"]::-webkit-datetime-edit,
+.settings-inline-row > input[type="time"]::-webkit-datetime-edit-fields-wrapper {
+  display: flex;
+  width: 100%;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  padding: 0;
+}
+
+.rate-entry-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+  align-items: stretch;
+  gap: 6px;
+  border-radius: var(--wt-control-radius);
   position: relative;
 }
 
-#viewSettings #salaryPeriodUnitSelect {
-  display: block;
+html[data-theme="light"] .rate-entry-fields {
   background: var(--card);
-  border: var(--wt-card-border);
-  color: var(--text);
-  font-weight: 650 !important;
-  padding: 0 23px !important;
 }
 
-#viewSettings .wt-salary-period-fields::after {
+.rate-entry-fields input[type="number"] {
+  padding: 0 6px;
+  -webkit-text-size-adjust: 100%;
+}
+
+.rate-entry-fields select {
+  cursor: pointer;
+}
+
+.settings-inline-row.hourly-rate-row select {
+  text-overflow: clip;
+}
+
+.hourly-rate-row select option {
+  font-family: var(--wt-ui-font);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.rate-entry-fields::after {
+  content: "";
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  pointer-events: none;
+  width: 5px;
+  height: 5px;
+  border: solid var(--text-sec);
+  border-width: 0 1.5px 1.5px 0;
+  transform: translateY(-70%) rotate(45deg);
+  opacity: .65;
+}
+
+.settings-inline-row input::-webkit-inner-spin-button,
+.settings-inline-row input::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.wt-salary-period-fields {
+  position: relative;
+}
+
+.settings-inline-row .wt-salary-period-fields select {
+  display: block;
+  font-weight: 650;
+  padding: 0 23px;
+}
+
+.wt-salary-period-fields::after {
   content: "";
   position: absolute;
   right: 12px;
@@ -75,4 +184,25 @@
   border-bottom: 1.5px solid var(--text-sec);
   transform: rotate(45deg);
   pointer-events: none;
+}
+
+@media (max-width: 355px) {
+  .settings-inline-row {
+    --settings-field-column: 132px;
+    row-gap: 8px;
+  }
+
+  .settings-inline-row > .field-label {
+    font-size: 13px;
+    letter-spacing: -.25px;
+  }
+
+  /* Keep the time picker tappable without crowding narrow value fields. */
+  .settings-inline-row > input[type="time"]::-webkit-calendar-picker-indicator {
+    opacity: 0;
+  }
+
+  .rate-entry-fields {
+    gap: 5px;
+  }
 }

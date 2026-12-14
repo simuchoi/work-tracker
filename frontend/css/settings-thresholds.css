@@ -1,5 +1,5 @@
 #viewSettings .wt-earnings-colors-settings > .box-title {
-  margin-bottom: 8px !important;
+  margin-bottom: 8px;
 }
 
 .wt-rarity-tabs {
@@ -41,13 +41,15 @@
 }
 
 #viewSettings .wt-work-schedule-row {
-  width: 100%;
-  margin: 0 0 6px !important;
+  margin-bottom: 6px;
 }
 
-#viewSettings .wt-work-schedule-row > select {
-  text-align: center;
-  text-align-last: center;
+.wt-earnings-colors-settings {
+  --settings-focus-shadow: none;
+}
+
+.wt-earnings-colors-list .settings-inline-row {
+  --settings-field-column: minmax(112px, 46%);
 }
 
 .wt-rarity-unit-hint {
@@ -72,42 +74,25 @@
   margin-top: 10px;
 }
 
-#viewSettings .wt-rarity-reset[hidden] {
-  display: none;
-}
-
-#viewSettings #wtEarningsThresholdFields .settings-inline-row > :is(input, .wt-value-shell) {
+.wt-earnings-colors-list .settings-inline-row > :is(input, .wt-value-shell) {
   justify-self: stretch;
 }
 
-#viewSettings #wtEarningsThresholdFields input[type="number"] {
+.wt-earnings-colors-list .settings-inline-row input[type="number"] {
+  --wt-focus-border: var(--border);
   display: block;
   flex: none;
-  text-align: center;
   font-variant-numeric: tabular-nums;
   appearance: textfield;
-  background: var(--card);
-  color: var(--text);
-  border: var(--wt-card-border) !important;
+  border-color: var(--wt-focus-border);
+}
+
+.wt-earnings-colors-list .settings-inline-row input[data-rarity-manual="true"] {
+  --wt-focus-border: var(--primary);
+}
+
+.wt-earnings-colors-list .wt-value-shell {
   border-radius: var(--wt-control-radius);
-}
-
-#wtEarningsThresholdFields .wt-value-shell {
-  border-radius: var(--wt-control-radius);
-}
-
-#viewSettings #wtEarningsThresholdFields input[data-rarity-manual="true"] {
-  border-color: var(--primary) !important;
-}
-
-#viewSettings .wt-earnings-colors-list .settings-inline-row > .field-label {
-  white-space: normal;
-}
-
-#viewSettings .wt-earnings-colors-list input[type="number"]::-webkit-inner-spin-button,
-#viewSettings .wt-earnings-colors-list input[type="number"]::-webkit-outer-spin-button {
-  -webkit-appearance: none;
-  margin: 0;
 }
 
 #viewSettings .wt-earnings-dot {

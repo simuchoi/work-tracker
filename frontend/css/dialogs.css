@@ -199,7 +199,7 @@
 }
 
 .modal-item-btn {
-  border-radius: var(--wt-control-radius) !important;
+  border-radius: var(--wt-control-radius);
   min-height: 48px;
   height: auto;
   font-size: 14px;

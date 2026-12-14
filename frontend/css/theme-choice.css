@@ -63,7 +63,7 @@
 
 /* The visible focus ring belongs to the label around the transparent radio. */
 .wt-theme-choice input:focus-visible {
-  outline: none !important;
+  --wt-focus-outline: none;
 }
 
 .wt-theme-choice:has(input:focus-visible) {

@@ -1,7 +1,7 @@
 #viewSettings > details.card-box {
   --help-title-height: 52px;
   overflow-anchor: none;
-  padding: 0 !important;
+  padding: 0;
   overflow: hidden;
   border-radius: 18px;
 }
@@ -19,10 +19,10 @@
   height: var(--help-title-height);
   min-height: var(--help-title-height);
   max-height: var(--help-title-height);
-  margin: 0 !important;
+  margin: 0;
   padding: 0 15px;
   cursor: pointer;
-  font-size: 12px !important;
+  font-size: 12px;
   line-height: var(--help-title-line-height, 1.25);
   font-weight: 700;
   list-style: none;

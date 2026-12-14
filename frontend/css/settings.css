@@ -1,38 +1,30 @@
-.settings-help {
-  word-wrap: break-word;
-  font-size: 12px;
+#viewSettings {
+  --wt-settings-field-height: 46px;
+  overflow-anchor: none;
+}
+
+#viewSettings > .card-box {
+  padding: 16px 16px 12px;
+  margin-bottom: var(--wt-field-spacing);
+}
+
+#viewSettings .box-title {
+  font-size: 15px;
+  letter-spacing: 0;
+  text-transform: none;
+  font-weight: 800;
+  margin: 0 0 13px;
+}
+
+#viewSettings :is(.stat-sub, .settings-help, .sheet-text) {
+  font-size: 13px;
   line-height: 1.5;
+}
+
+.settings-help {
+  overflow-wrap: anywhere;
   color: var(--text-sec);
   margin: 5px 0 10px;
-}
-
-#viewSettings .field-unit,
-#viewSettings .form-row > * {
-  min-width: 0;
-}
-
-#viewSettings :is(.field-label, .settings-help) {
-  overflow-wrap: anywhere;
-}
-
-#viewSettings .settings-inline-row>.field-label {
-  word-break: normal;
-  hyphens: none;
-  overflow-wrap: normal;
-}
-
-#viewSettings .settings-inline-row select,
-#viewSettings .settings-inline-row input[type=time] {
-  text-overflow: ellipsis;
-  width: 100% !important;
-  min-width: 0 !important;
-  height: 46px !important;
-  min-height: 46px !important;
-  font-size: 14px !important;
-  padding: 0 9px !important;
-  border-radius: 11px !important;
-  background: var(--card);
-  text-align: center;
 }
 
 #viewSettings .stat-sub {
@@ -41,233 +33,24 @@
   word-break: normal;
 }
 
-#viewSettings .settings-inline-row select {
-  line-height: normal;
-  appearance: none;
-  padding-left: 6px !important;
-  padding-right: 20px !important;
-  letter-spacing: -.65px;
+#viewSettings .wt-order-shifts-hint {
+  font-size: 11.5px;
+  line-height: 1.4;
+  color: var(--text-sec);
+  margin: 4px 12px 10px;
 }
 
-#viewSettings .settings-inline-row .field-label {
-  letter-spacing: -.1px;
-}
-
-.settings-toggle-row {
+.wt-settings-reveal {
+  display: flow-root;
   min-width: 0;
-  cursor: pointer;
-}
-
-/* Settings: every row uses a full-size, inset control rather than separator lines. */
-#viewSettings .card-box {
-  padding: 16px !important;
-  border-radius: var(--radius);
-  margin-bottom: 14px;
-}
-
-#viewSettings .box-title {
-  font-size: 15px !important;
-  letter-spacing: 0 !important;
-  text-transform: none;
-  font-weight: 800;
-  margin: 0 0 13px !important;
-}
-
-#viewSettings .settings-inline-row select,
-#viewSettings .settings-inline-row input[type=time] {
-  font-weight: 650;
-}
-
-#viewSettings :is(.stat-sub, .settings-help, .sheet-text) {
-  font-size: 13px !important;
-  line-height: 1.5;
-}
-
-@media (max-width:355px) {
-  #viewSettings .settings-inline-row select {
-    font-size: 13px !important;
-  }
-}
-
-/* Ensure inputs stay the same size when wrapped (a child of the CSS grid). */
-#viewSettings .settings-inline-row>.wt-value-shell {
-  min-width: 0;
-  width: 100%;
-}
-
-#viewSettings .settings-inline-row>.wt-value-shell input[type=time] {
-  width: 100% !important;
-  height: 46px !important;
-}
-
-#viewSettings .settings-inline-row:focus-within :is(select,input[type="time"]) {
-  border-color: var(--primary) !important;
-  box-shadow: 0 0 0 3px color-mix(in srgb,var(--primary) 16%,transparent) !important;
-}
-
-#viewSettings .settings-inline-row select:focus,
-#viewSettings .settings-inline-row input[type=time]:focus {
-  outline: none !important;
-}
-
-#viewSettings .settings-inline-row :is(select,input[type=time]),
-#viewSettings .settings-inline-row .rate-entry-fields {
-  border-radius: var(--wt-control-radius) !important;
-}
-
-#viewSettings .settings-inline-row > :is(select,input[type=time],.rate-entry-fields,.wt-value-shell) {
-  width: 100% !important;
-  min-width: 0 !important;
-}
-
-#viewSettings .rate-entry-fields {
-  display: grid;
-  grid-template-columns: minmax(0,1.7fr) minmax(0,1fr);
-  align-items: stretch;
-  gap: 6px;
-  min-width: 0;
-  background: transparent;
-  position: relative;
-}
-
-#viewSettings .hourly-rate-row #hourlyRateInput {
-  padding: 0 5px !important;
-  font-variant-numeric: tabular-nums;
-  appearance: none;
-}
-
-#viewSettings .hourly-rate-row #rateCurrencySelect {
-  padding: 0 9px !important;
-  background-size: 0 0;
-  background-repeat: no-repeat;
-  font-family: var(--wt-ui-font);
-  font-variant-numeric: tabular-nums;
-  font-size: 16px;
-  font-weight: 600;
-  text-align: center;
-  text-align-last: center;
-  text-overflow: clip;
-  letter-spacing: 0 !important;
-  appearance: none;
-  cursor: pointer;
-}
-
-#viewSettings .rate-entry-fields::after {
-  content: "";
-  position: absolute;
-  right: 10px;
-  top: 50%;
-  pointer-events: none;
-  width: 5px;
-  height: 5px;
-  border: solid var(--text-sec);
-  border-width: 0 1.5px 1.5px 0;
-  transform: translateY(-70%) rotate(45deg);
-  opacity: .65;
-}
-
-#viewSettings .hourly-rate-row :is(#hourlyRateInput, #rateCurrencySelect):focus,
-#viewSettings .settings-inline-row:focus-within :is(#hourlyRateInput,#rateCurrencySelect) {
-  outline: none !important;
-  border-color: var(--primary) !important;
-  box-shadow: 0 0 0 3px color-mix(in srgb,var(--primary) 14%,transparent) !important;
-}
-
-@media (max-width:355px) {
-  #viewSettings .rate-entry-fields {
-    gap: 5px;
-  }
-}
-
-#viewSettings .settings-inline-row>.field-label {
-  letter-spacing: -.2px !important;
-}
-
-#hourlyRateRow[hidden],
-#viewSettings .wt-settings-reveal[hidden] {
-  display: none !important;
-}
-
-/* Each edit stays usable, with 16px or larger computed font-size to avoid iOS zoom. */
-#viewSettings #hourlyRateInput {
-  font-size: 16px !important;
-  line-height: normal !important;
-  scroll-margin: 0;
-  -webkit-text-size-adjust: 100%;
+  min-height: 0;
+  overflow-anchor: none;
+  contain: layout;
 }
 
 /* Avoid native smooth-scroll overrides while typing. */
 html:has(#hourlyRateInput:focus) {
   scroll-behavior: auto;
-}
-
-#viewSettings .hourly-rate-row #rateCurrencySelect option {
-  font-family: var(--wt-ui-font) !important;
-  font-weight: 800;
-  font-variant-numeric: tabular-nums;
-}
-
-#viewSettings #hourlyRateReveal {
-  overflow-anchor: none;
-  box-sizing: border-box;
-  transform: none !important;
-  animation: none !important;
-}
-
-/* All vertical spacing belongs to the panel and is animated together with its height. */
-#viewSettings #hourlyRateReveal[hidden] {
-  display: none !important;
-  margin-bottom: 0 !important;
-}
-
-@media (prefers-reduced-motion:reduce) {
-  #viewSettings #hourlyRateReveal {
-    animation: none !important;
-    transition: none !important;
-  }
-}
-
-#viewSettings .wt-settings-reveal {
-  display: flow-root;
-  box-sizing: border-box;
-  min-width: 0;
-  min-height: 0;
-  padding: 0 !important;
-  margin: 0 !important;
-  border: 0 !important;
-  animation: none !important;
-  transition: none !important;
-  transform: none !important;
-  overflow-anchor: none;
-  contain: layout;
-}
-
-#viewSettings .wt-settings-reveal > .hourly-rate-row {
-  box-sizing: border-box;
-  width: 100%;
-  margin-top: 0 !important;
-  transform: none !important;
-  animation: none !important;
-}
-
-#viewSettings {
-  overflow-anchor: none;
-  --wt-settings-field-height: 46px;
-  transform: none !important;
-}
-
-@media (prefers-reduced-motion:reduce) {
-  .wt-settings-reveal {
-    transition: none !important;
-    animation: none !important;
-  }
-}
-
-#viewSettings .settings-inline-row :is(select,input[type="time"]),
-#viewSettings .hourly-rate-row :is(#hourlyRateInput, #rateCurrencySelect) {
-  height: var(--wt-settings-field-height) !important;
-  min-height: var(--wt-settings-field-height) !important;
-  max-height: var(--wt-settings-field-height);
 }
 
 #viewSettings .modal-item-btn {
@@ -278,7 +61,7 @@ html:has(#hourlyRateInput:focus) {
   min-height: var(--wt-settings-field-height);
   margin: 0 0 9px;
   padding: 6px 12px;
-  border-radius: var(--settings-action-radius, 13px) !important;
+  border-radius: 13px;
   font-size: 14px;
   font-weight: 650;
   line-height: 1.25;
@@ -289,137 +72,6 @@ html:has(#hourlyRateInput:focus) {
 @media (max-width: 355px) {
   #viewSettings .modal-item-btn {
     font-size: 12.5px;
-  }
-}
-
-#viewSettings .settings-inline-row :is(.wt-value-shell, .rate-entry-fields) {
-  height: 46px !important;
-  min-height: 46px !important;
-  max-height: 46px;
-}
-
-#viewSettings .settings-inline-row :is(select,input[type="time"],input[type="number"]) {
-  line-height: normal !important;
-  font-family: -apple-system,BlinkMacSystemFont,"SF Pro Text",Roboto,Helvetica,Arial,sans-serif;
-  height: 46px !important;
-  min-height: 46px !important;
-  max-height: 46px;
-}
-
-#viewSettings input,
-#viewSettings select {
-  font-size: 16px !important;
-  letter-spacing: -.3px;
-}
-
-#viewSettings .settings-inline-row :is(select,input[type=time],input[type=number]) {
-  border-radius: var(--wt-control-radius) !important;
-  font-size: 16px !important;
-  font-weight: 600;
-}
-
-/* Larger left-side descriptors and truly centered text regardless of Safari arrows. */
-#viewSettings .settings-inline-row>.field-label {
-  font-size: 14px !important;
-  font-weight: 600;
-}
-
-#viewSettings :is(.settings-inline-row, .wt-salary-period-fields)>select {
-  text-align: center;
-  text-align-last: center;
-  padding-left: 9px !important;
-  padding-right: 9px !important;
-  letter-spacing: 0 !important;
-  font-size: 16px !important;
-  font-weight: 600;
-}
-
-#viewSettings .hourly-rate-row #hourlyRateInput {
-  text-align: center;
-  padding-left: 6px !important;
-  padding-right: 6px !important;
-}
-
-#viewSettings .settings-inline-row>input[type="time"] {
-  text-align: center;
-  padding-left: 10px !important;
-  padding-right: 10px !important;
-  font-variant-numeric: tabular-nums;
-  position: relative;
-}
-
-#viewSettings .settings-inline-row>input[type="time"]::-webkit-calendar-picker-indicator {
-  position: absolute;
-  right: 9px;
-  top: 50%;
-  transform: translateY(-50%);
-  margin: 0;
-  padding: 0;
-}
-
-#viewSettings .settings-inline-row>input[type="time"]::-webkit-date-and-time-value,
-#viewSettings .settings-inline-row>input[type="time"]::-webkit-datetime-edit,
-#viewSettings .settings-inline-row>input[type="time"]::-webkit-datetime-edit-fields-wrapper {
-  display: flex;
-  width: 100%;
-  justify-content: center;
-  align-items: center;
-  text-align: center;
-  padding: 0;
-}
-
-#viewSettings .settings-inline-row>.wt-value-shell>input[type="time"] {
-  text-align: center;
-}
-
-@media (max-width:355px) {
-  #viewSettings .settings-inline-row>.field-label {
-    font-size: 13px !important;
-    letter-spacing: -.25px !important;
-  }
-
-  /* Keep the time picker tappable without crowding narrow value fields. */
-  #viewSettings .settings-inline-row>input[type="time"]::-webkit-calendar-picker-indicator {
-    opacity: 0;
-  }
-}
-
-#viewSettings .rate-entry-fields > :is(input, select) {
-  border: var(--wt-card-border);
-  border-radius: var(--wt-control-radius);
-  background: var(--card);
-  color: var(--text);
-  appearance: none;
-  font-size: 16px;
-  font-weight: 600;
-  line-height: normal;
-  text-align: center;
-}
-
-#viewSettings .wt-order-price-row #orderPriceInput {
-  display: block;
-  padding: 0 6px !important;
-  font-variant-numeric: tabular-nums;
-  letter-spacing: -.3px !important;
-  -webkit-text-size-adjust: 100%;
-}
-
-#viewSettings .wt-order-price-row #orderCurrencySelect {
-  padding: 0 9px !important;
-  letter-spacing: 0 !important;
-  text-align-last: center;
-  cursor: pointer;
-}
-
-#viewSettings .rate-entry-fields input::-webkit-inner-spin-button,
-#viewSettings .rate-entry-fields input::-webkit-outer-spin-button {
-  -webkit-appearance: none;
-  margin: 0;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  #viewSettings .wt-order-price-row #orderPriceInput {
-    transition: none !important;
   }
 }
 
@@ -434,7 +86,7 @@ html:has(#hourlyRateInput:focus) {
   width: 100%;
   min-width: 0;
   margin: 0;
-  --settings-action-radius: var(--wt-control-radius);
+  border-radius: var(--wt-control-radius);
   font-size: 12px;
   line-height: 1.4;
   font-weight: 600;
@@ -442,113 +94,6 @@ html:has(#hourlyRateInput:focus) {
   padding: 9px 7px;
 }
 
-/* Remove empty padding below the final rows in Settings sections. */
-#viewSettings > .card-box {
-  padding-bottom: 12px !important;
-}
-
-#viewSettings > .card-box > .settings-inline-row:last-child {
-  margin-bottom: 0 !important;
-}
-
 #viewSettings .wt-storage-information > :last-child {
-  margin-bottom: 0 !important;
-}
-
-#viewSettings.wt-tab-enter {
-  animation: none !important;
-}
-
-#viewSettings .settings-inline-row :is(input:not([type="checkbox"]),select) {
-  outline: none !important;
-  border-color: var(--border) !important;
-  box-shadow: none !important;
-  transition: border-color .2s ease,box-shadow .2s ease !important;
-}
-
-/* Previous focus-within styles affected the unfocused sibling in two-part fields.
-   Keep them visually neutral even while the other part is being edited. */
-#viewSettings .settings-inline-row:focus-within
-  :is(#hourlyRateInput,#rateCurrencySelect,#orderPriceInput,#orderCurrencySelect):not(:focus),
-#viewSettings .settings-inline-row:focus-within
-  :is(select,input[type="time"],input[type="number"]):not(:focus) {
-  outline: none !important;
-  border-color: var(--border) !important;
-  box-shadow: none !important;
-}
-
-#viewSettings .settings-inline-row
-  :is(#weekStartSelect,#defaultStartInput,#defaultEndInput,
-      #hourlyRateInput,#rateCurrencySelect,#orderPriceInput,#orderCurrencySelect,
-      #salaryPeriodUnitSelect,#backupReminderSelect,#autoCleanTrashSelect):focus {
-  outline: none !important;
-  border-color: var(--wt-field-focus) !important;
-  box-shadow: 0 0 0 2px var(--wt-field-focus-glow) !important;
-}
-
-#viewSettings .settings-inline-row :is(input:not([type="checkbox"]),select):focus {
-  outline: none !important;
-  box-shadow: none !important;
-  border-style: solid !important;
-  border-color: var(--wt-field-focus) !important;
-}
-
-/* Preserve existing focus colors, with a single one-pixel border */
-#viewSettings .settings-inline-row :is(input:not([type="checkbox"]),select):focus {
-  border-width: 1px !important;
-}
-
-/* Подсказка относится к переключателю «Смены в заказах». */
-#viewSettings .wt-order-shifts-hint {
-  font-size: 11.5px;
-  line-height: 1.4;
-  color: var(--text-sec);
-  margin: 4px 12px 10px;
-}
-
-#viewSettings .wt-order-shifts-hint[hidden],
-#viewSettings #wtEarningsColorsHint[hidden] {
-  display: none !important;
-}
-
-html[data-theme="light"] #viewSettings .settings-inline-row :is(input[type="number"],input[type="time"],select) {
-  background-color: var(--wt-field-face) !important;
-}
-
-/* Light theme: white value fields everywhere except the two Journal overview
-   panels (salary and main date selector), whose rarity-colored cores remain. */
-html[data-theme="light"] #viewSettings .card-box :is(input:not([type="checkbox"]):not([type="radio"]),select,.rate-entry-fields),
-html[data-theme="light"] #viewSettings #wtEarningsThresholdFields input {
-  background: #fff !important;
-}
-
-/* All settings value controls must be white in the light theme, including
-   salary rate and currency selectors that previously retained gray fill. */
-html[data-theme="light"] body #viewSettings .card-box .rate-entry-fields :is(input,select),
-html[data-theme="light"] body #viewSettings .card-box :is(input[type="number"],input[type="time"],input[type="text"],select),
-html[data-theme="light"] body #viewSettings #wtEarningsThresholdFields input {
-  background: #fff !important;
-}
-
-html[data-theme="light"] #viewSettings .settings-inline-row :is(#hourlyRateInput,#orderPriceInput,#rateCurrencySelect,#orderCurrencySelect,#salaryPeriodUnitSelect) {
-  background: #fff !important;
-}
-
-/* Match control heights across rows. */
-html[data-theme] #viewSettings .settings-inline-row > :is(
-  select,input:not([type="checkbox"]):not([type="radio"]),
-  .rate-entry-fields,.wt-value-shell
-),
-html[data-theme] #viewSettings .settings-inline-row :is(.rate-entry-fields, .wt-value-shell) > :is(input,select),
-html[data-theme] #viewSettings #wtEarningsThresholdFields .settings-inline-row input {
-  height: 50px !important;
-  min-height: 50px !important;
-  max-height: 50px;
-  box-sizing: border-box;
-}
-
-@layer journal-navigation {
-  #viewSettings > .card-box {
-    margin-bottom: var(--wt-field-spacing) !important;
-  }
+  margin-bottom: 0;
 }

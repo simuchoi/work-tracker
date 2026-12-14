@@ -241,7 +241,8 @@ html[data-theme="dark"] .bottom-dock {
   *::before,
   *::after {
     animation: none !important;
-    transition: none !important;
+    --wt-reduced-transition: none;
+    transition: var(--wt-reduced-transition) !important;
     scroll-behavior: auto;
   }
 }
@@ -499,7 +500,7 @@ button:not(.segment-btn):is(.wt-pressed, :active) > :is(.wt-press-label, .wt-sav
 }
 
 :is(button,input,select,summary):focus-visible {
-  outline: 2px solid var(--primary) !important;
+  outline: var(--wt-focus-outline, 2px solid var(--primary)) !important;
   outline-offset: 3px;
 }
 
