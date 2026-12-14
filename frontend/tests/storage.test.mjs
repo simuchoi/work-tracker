@@ -905,3 +905,79 @@ test('Editing notes keeps the focus ring and field size in journal and period ca
     await page.waitForFunction(text => activeEntries()[0].notes === text, text);
   }
 });
+
+test('Tab indicators stay inside each bar and keyboard focus follows selection', async t => {
+  const page = await openApp(t, { standalone: true, seed: example });
+  async function checkBar(selector, height) {
+    const bar = page.locator(selector);
+    await bar.locator('[aria-selected="true"]').focus();
+    for (const key of ['End', 'Home']) {
+      await page.keyboard.press(key);
+      const result = await bar.evaluate((el, key) => {
+        const tabs = [...el.querySelectorAll('[role="tab"]')];
+        const target = key === 'Home' ? tabs[0] : tabs.at(-1);
+        const style = getComputedStyle(target);
+        const marker = getComputedStyle(el, '::before');
+        const offset = new DOMMatrixReadOnly(marker.transform).e;
+        const inset = parseFloat(marker.left);
+        const x = inset + offset;
+        const width = parseFloat(marker.width);
+        return {
+          focused: document.activeElement === target,
+          selected: tabs.filter(tab => tab.ariaSelected === 'true' && tab.tabIndex === 0).length,
+          active: target.matches('.active[aria-selected="true"]'),
+          ring: style.outlineOffset,
+          height: target.offsetHeight,
+          aligned: Math.abs((key === 'Home' ? x : el.clientWidth - x - width) - inset) < .1,
+          fits: tabs.every(tab => tab.scrollWidth <= tab.clientWidth),
+          motion: marker.transitionDuration
+        };
+      }, key);
+      assert.deepEqual(result, {
+        focused: true, selected: 1, active: true, ring: '-2px', height,
+        aligned: true, fits: true, motion: '0s'
+      }, selector + ' ' + key);
+    }
+  }
+
+  for (const width of [320, 355, 365, 390, 430]) {
+    await page.setViewportSize({ width, height: 844 });
+    const height = width <= 355 ? 38 : 40;
+    await checkBar('.wt-primary-tabs', height);
+    await page.locator('#tabBtnPeriods').click();
+    await checkBar('.wt-period-tabs', height);
+    await page.locator('#tabBtnSettings').click();
+    await checkBar('.wt-rarity-tabs', 50);
+  }
+});
+
+test('Section swipes track the drag and clean up both panes on cancel or commit', async t => {
+  const page = await openApp(t, { standalone: true, seed: example });
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  const tabs = page.locator('.wt-primary-tabs');
+  const header = await page.locator('.top-header').boundingBox();
+  const y = header.y + 10;
+  for (const cancel of [true, false]) {
+    await page.mouse.move(320, y);
+    await page.mouse.down();
+    await page.mouse.move(100, y, { steps: 5 });
+    const drag = await tabs.evaluate(el => {
+      const marker = getComputedStyle(el, '::before');
+      const step = parseFloat(marker.width) + parseFloat(getComputedStyle(el).columnGap);
+      return {
+        progress: new DOMMatrixReadOnly(marker.transform).e / step,
+        duration: marker.transitionDuration,
+        panes: document.querySelectorAll('.wt-section-dragging > .wt-track-visible').length
+      };
+    });
+    assert.ok(Math.abs(drag.progress - 220 / 390) < .001);
+    assert.equal(drag.duration, '0s');
+    assert.equal(drag.panes, 2);
+    if (cancel) await tabs.dispatchEvent('pointercancel', { isPrimary: true, pointerType: 'mouse' });
+    await page.mouse.up();
+    await page.waitForFunction(() => !document.documentElement.classList.contains('wt-screen-swiping'));
+    assert.equal(await tabs.locator('[aria-selected="true"]').getAttribute('id'), cancel ? 'tabBtnMain' : 'tabBtnPeriods');
+    assert.equal(await page.locator('.wt-section-pane:visible').count(), 1);
+    assert.equal(await page.locator('.wt-track-visible, .wt-screen-tab-settling').count(), 0);
+  }
+});

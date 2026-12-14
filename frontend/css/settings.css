@@ -517,7 +517,7 @@ html[data-theme="light"] #viewSettings .settings-inline-row :is(input[type="numb
 
 /* Light theme: white value fields everywhere except the two Journal overview
    panels (salary and main date selector), whose rarity-colored cores remain. */
-html[data-theme="light"] #viewSettings .card-box :is(input:not([type="checkbox"]):not([type="radio"]),select,.rate-entry-fields,.wt-rarity-tabs),
+html[data-theme="light"] #viewSettings .card-box :is(input:not([type="checkbox"]):not([type="radio"]),select,.rate-entry-fields),
 html[data-theme="light"] #viewSettings #wtEarningsThresholdFields input {
   background: #fff !important;
 }

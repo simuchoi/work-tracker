@@ -60,61 +60,14 @@
   --wt-rarity-outline: var(--wt-tier-mythic-edge);
 }
 
-#viewPeriods {
-  min-width: 0;
-  margin: 0;
-  padding: 0 !important;
-}
-
-#viewPeriods .wt-period-tabs {
-  position: relative !important;
-  top: auto;
-  z-index: 1 !important;
-  grid-template-columns: repeat(4,minmax(0,1fr));
-  margin: 0 0 var(--wt-field-spacing);
-  box-shadow: none !important;
-  --tab-index: 0;
-}
-
-#viewPeriods .wt-period-tabs::before {
-  width: calc((100% - 12px)/4);
-}
-
-#viewPeriods .wt-period-tabs > .segment-btn {
-  font-size: clamp(10px,2.75vw,12px) !important;
-  letter-spacing: -.25px !important;
-}
-
-#viewPeriods .wt-period-pane {
-  margin: 0;
-  padding: 0 !important;
+#viewPeriods,
+.wt-period-pane {
   min-width: 0;
 }
 
-@media (max-width:355px) {
-  #viewPeriods .wt-period-tabs > .segment-btn {
-    font-size: 10px !important;
-  }
-}
-
-/* Primary navigation and period navigation */
-#viewPeriods .wt-period-tabs {
-  border: var(--wt-card-border) !important;
-}
-
-#viewPeriods .wt-period-expand {
-  width: 36px;
-  height: 36px;
-  border-radius: 11px;
-  border: 1px solid var(--wt-rarity-outline,var(--border));
-  background: var(--wt-rarity-control);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--text);
-  flex-shrink: 0;
-  cursor: pointer;
-  padding: 0;
+#viewWeekly,
+#viewMonthly {
+  overflow-anchor: none;
 }
 
 #viewPeriods .wt-period-days {

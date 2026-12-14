@@ -142,12 +142,6 @@ body {
   max-width: 540px;
 }
 
-.app-brand {
-  flex-direction: column;
-  gap: 2px;
-  flex: 1 1 auto;
-}
-
 .card-box {
   border: var(--wt-card-border);
   border-radius: var(--radius);
@@ -252,13 +246,6 @@ html[data-theme="dark"] .bottom-dock {
   }
 }
 
-.app-brand {
-  min-width: 0;
-  justify-content: center;
-  min-height: 40px !important;
-  align-items: center;
-}
-
 #monthFilterSelect {
   background: color-mix(in srgb, var(--bg) 88%, var(--card));
   border: 1px solid color-mix(in srgb, var(--border) 95%, transparent);
@@ -319,7 +306,7 @@ button:not(:disabled) {
   backface-visibility: visible;
 }
 
-button:active:not(:disabled) {
+button:active:not(:disabled, .segment-btn) {
   transition-duration: var(--wt-motion-fast),.24s,.24s,.24s,.24s,.24s !important;
   transition-timing-function: cubic-bezier(.2,.75,.3,1) !important;
 }
@@ -344,8 +331,8 @@ select,
   -webkit-touch-callout: default;
 }
 
-/* A uniform background wash; inset is clipped to the same curved shape. */
-button:not(:disabled)::after {
+/* Tab lists provide their own sliding indicator instead of a button overlay. */
+button:not(:disabled, .segment-btn)::after {
   content: "";
   position: absolute;
   inset: 0;
@@ -359,8 +346,7 @@ button:not(:disabled)::after {
   transition: opacity var(--wt-press-out) ease !important;
 }
 
-button:not(:disabled).wt-pressed::after,
-button:not(:disabled):active::after {
+button:not(:disabled, .segment-btn):is(.wt-pressed, :active)::after {
   opacity: 1;
   transition-duration: var(--wt-press-in) !important;
 }
@@ -397,7 +383,6 @@ textarea:focus {
   transform-origin: 50% 50%;
   backface-visibility: hidden;
   pointer-events: none;
-  transform: scale(1) !important;
 }
 
 /* Keep the background continuous in short and long list tabs (mobile Safari). */
@@ -414,37 +399,6 @@ body {
   padding-right: max(14px,env(safe-area-inset-right));
   -webkit-font-smoothing: antialiased;
   padding-top: max(12px,env(safe-area-inset-top,0px)) !important;
-}
-
-#viewWeekly,
-#viewMonthly {
-  min-width: 0;
-  overflow-anchor: none;
-  transform: none !important;
-  padding-top: 0 !important;
-}
-
-/* Keep the dock state meaningful with no marker, pulse, or misleading blue. */
-#wtSaveShortcutBtn {
-  color: #fff !important;
-  border: 0 !important;
-}
-
-#wtSaveShortcutBtn.wt-save-needs {
-  background: var(--wt-save-red) !important;
-  box-shadow: 0 3px 10px rgba(170,45,68,.1) !important;
-}
-
-#wtSaveShortcutBtn.wt-save-saved {
-  background: var(--wt-action-green) !important;
-  box-shadow: 0 3px 10px rgba(28,127,87,.1) !important;
-}
-
-#wtSaveShortcutBtn .wt-save-label {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 0;
 }
 
 .wt-currency-glyph {
@@ -528,14 +482,10 @@ button:disabled {
 }
 
 button:not(:disabled) {
-  transition: background-color 160ms ease,border-color 160ms ease,color 160ms ease !important;
+  transition: var(--wt-button-transition, background-color 160ms ease, border-color 160ms ease, color 160ms ease) !important;
 }
 
-button:not(:disabled):is(.wt-pressed,:active)::after {
-  transition-duration: var(--wt-press-in) !important;
-}
-
-button:is(.wt-pressed,:active)>.wt-press-label {
+button:not(.segment-btn):is(.wt-pressed, :active) > :is(.wt-press-label, .wt-save-label) {
   transform: scale(.96) !important;
   transition-duration: 70ms !important;
 }
@@ -558,28 +508,17 @@ button:is(.wt-pressed,:active)>.wt-press-label {
     padding-left: 10px;
     padding-right: 10px;
   }
-
-  .app-brand {
-    min-height: 36px !important;
-  }
 }
 
 @media (prefers-reduced-motion:reduce) {
-  button:is(.wt-pressed,:active)>.wt-press-label {
+  button:not(.segment-btn):is(.wt-pressed, :active) > :is(.wt-press-label, .wt-save-label) {
     transform: none !important;
   }
 }
 
-.wt-press-label {
+:where(button:not(.segment-btn)) > :is(.wt-press-label, .wt-save-label) {
+  transform: scale(1) !important;
   transition: transform 560ms cubic-bezier(.18,1.35,.3,1) !important;
-}
-
-:is(#viewWeekly, #viewMonthly).wt-tab-enter {
-  animation: none !important;
-}
-
-.app-brand {
-  display: flex !important;
 }
 
 #ordersShiftsSummaryTile {
@@ -587,11 +526,6 @@ button:is(.wt-pressed,:active)>.wt-press-label {
   flex-direction: column;
   align-items: stretch;
   justify-content: center;
-}
-
-#viewWeekly,
-#viewMonthly {
-  margin-top: 0 !important;
 }
 
 .wt-description-touch-guard {
