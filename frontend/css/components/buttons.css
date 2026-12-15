@@ -103,7 +103,8 @@ button:not(.segment-btn):is(.wt-pressed, :active) > :is(.wt-press-label, .wt-sav
 }
 
 /* Retain readable labels without the active action color or elevation. */
-html[data-theme="light"] :is(.modal-item-btn, .dock-btn):disabled {
+.modal-item-btn:disabled,
+html[data-theme="light"] .dock-btn:disabled {
   color: var(--text-sec);
   background: var(--bg);
   border-color: var(--border);

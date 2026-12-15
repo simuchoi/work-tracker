@@ -1135,7 +1135,7 @@ select {
   padding: 0 11px;
 }
 
-input:is([type="text"], [type="number"])[placeholder]::placeholder {
+:where(input[type="text"], input[type="number"])[placeholder]::placeholder {
   color: var(--text-sec);
   opacity: .85;
 }
@@ -1287,7 +1287,8 @@ button:not(.segment-btn):is(.wt-pressed, :active) > :is(.wt-press-label, .wt-sav
 }
 
 /* Retain readable labels without the active action color or elevation. */
-html[data-theme="light"] :is(.modal-item-btn, .dock-btn):disabled {
+.modal-item-btn:disabled,
+html[data-theme="light"] .dock-btn:disabled {
   color: var(--text-sec);
   background: var(--bg);
   border-color: var(--border);
@@ -4139,8 +4140,8 @@ input.wt-confirm-input {
   background: var(--wt-field-face);
 }
 
-.modal-item-btn:disabled {
-  opacity: .5;
+.wt-confirm-input::placeholder {
+  opacity: 1;
 }
 
 .wt-action-cancel {
@@ -4512,7 +4513,7 @@ input.wt-confirm-input {
 
   <div class="wt-app-chrome">
     <header class="top-header">
-      <div class="app-brand"><div class="app-title" role="heading" aria-level="1">Work Tracker <span class="version-mark">6.79</span></div></div>
+      <div class="app-brand"><div class="app-title" role="heading" aria-level="1">Work Tracker <span class="version-mark">6.80</span></div></div>
       <div class="save-pill save-pill-ok" id="saveIndicator" role="status" aria-live="polite">Загрузка…</div>
     </header>
 
@@ -4868,7 +4869,7 @@ input.wt-confirm-input {
       <p class="wt-help-text"><b>Поэтому регулярно делайте экспорт JSON-бэкапа</b> — это единственный способ гарантированно не потерять данные при переустановке, смене телефона или сбросе.</p>
     </details>
 
-    <div class="footer-note">Версия 6.79 · Shortcuts · Локальный JSON</div>
+    <div class="footer-note">Версия 6.80 · Shortcuts · Локальный JSON</div>
   </div>
 
 </div>

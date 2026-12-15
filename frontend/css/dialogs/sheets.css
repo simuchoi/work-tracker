@@ -127,8 +127,8 @@ input.wt-confirm-input {
   background: var(--wt-field-face);
 }
 
-.modal-item-btn:disabled {
-  opacity: .5;
+.wt-confirm-input::placeholder {
+  opacity: 1;
 }
 
 .wt-action-cancel {

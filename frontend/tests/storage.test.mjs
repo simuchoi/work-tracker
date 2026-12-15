@@ -443,10 +443,12 @@ test('Compact and typed confirmations keep their layout and disabled feedback', 
     title: 'Удалить запись?', text: 'Подтвердите действие', requireTypedWord: 'ДА', onConfirm() {}
   }));
   const input = page.locator('#confirmTypedInput');
+  const labelColor = () => yes.evaluate(el => getComputedStyle(el).color);
+  const inactiveColor = await labelColor();
   for (const [value, disabled] of [['Д', true], ['да', false], ['', true]]) {
     await input.fill(value);
     assert.equal(await yes.isDisabled(), disabled);
-    assert.equal(await yes.evaluate(el => getComputedStyle(el).opacity), disabled ? '0.5' : '1');
+    assert.equal(await labelColor() === inactiveColor, disabled);
   }
   await no.click();
 });
@@ -1598,6 +1600,53 @@ function contrast(ink, background, opacity = 1) {
 }
 
 for (const theme of ['light', 'dark']) {
+  test('Help, trash and dialog text remain readable in ' + theme, async t => {
+    const page = await openApp(t, { standalone: true, seed: { ...example, settings: { ...example.settings, theme } } });
+    async function check(selector) {
+      const samples = await page.locator(selector).evaluateAll(nodes => nodes.map(el => {
+        const text = getComputedStyle(el, el.matches('input') ? '::placeholder' : null);
+        let surface = el;
+        while (getComputedStyle(surface).backgroundColor === 'rgba(0, 0, 0, 0)') surface = surface.parentElement;
+        return {
+          name: el.id || el.className, visible: !!el.getClientRects().length,
+          ink: text.color, opacity: Number(text.opacity), background: getComputedStyle(surface).backgroundColor
+        };
+      }));
+      assert.ok(samples.length, selector);
+      for (const { name, visible, ink, background, opacity } of samples) {
+        assert.ok(visible, name);
+        const ratio = contrast(ink, background, opacity);
+        assert.ok(ratio >= 4.5, name + ' ' + ratio.toFixed(2));
+      }
+    }
+
+    await page.locator('#tabBtnSettings').click();
+    for (const summary of await page.locator('#viewSettings details summary').all()) {
+      await summary.click();
+      await check('details[open] .wt-help-text');
+      await summary.click();
+    }
+    await check('.wt-storage-information .stat-sub, .settings-help:visible, .footer-note');
+    await page.locator('#openTrashBtn').click();
+    await check('.trash-overline, .trash-entry-meta, .trash-entry-extra, .trash-footer, .trash-action-restore, .trash-clear-all');
+    await page.evaluate(() => showImportPreviewSheet({ entries: [] }));
+    await check('.sheet-text, .modal-item-btn');
+    await page.evaluate(() => showConfirm({
+      title: 'Удалить записи?', text: 'Подтвердите действие', requireTypedWord: 'ДА', danger: true, onConfirm() {}
+    }));
+    await check('.sheet-text, #confirmTypedInput');
+    const yes = page.locator('#confirmYesBtn');
+    const paint = () => yes.evaluate(el => [getComputedStyle(el).color, getComputedStyle(el).backgroundColor]);
+    const inactive = await paint();
+    assert.ok(await yes.isDisabled());
+    assert.equal(await yes.evaluate(el => getComputedStyle(el).opacity), '1');
+    await check('#confirmYesBtn');
+    await page.locator('#confirmTypedInput').fill('ДА');
+    assert.ok(await yes.isEnabled());
+    assert.notDeepEqual(await paint(), inactive);
+    await check('#confirmYesBtn');
+  });
+
   test('Journal and period cards keep readable text across all tiers and days off in ' + theme, async t => {
     const page = await openApp(t, { standalone: true, seed: cardSeed(theme) });
     const journal = page.locator('#daysListContainer');
