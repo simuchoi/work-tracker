@@ -4,8 +4,16 @@
   --wt-decel: cubic-bezier(.2,.8,.2,1);
   --wt-text-spring: var(--wt-spring);
   --wt-ease-out: var(--wt-decel);
+  --wt-control-transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease;
   --wt-press-in: 70ms;
   --wt-press-out: 230ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --wt-press-in: 0s;
+    --wt-press-out: 0s;
+  }
 }
 
 @keyframes wt-ui-entry {

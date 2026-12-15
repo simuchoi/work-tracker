@@ -90,12 +90,14 @@
   color: var(--success);
 }
 
-.save-pill-error {
+.save-pill-error,
+.banner-error {
   background: var(--danger-light);
   color: var(--danger);
 }
 
-.save-pill-saving {
+.save-pill-saving,
+.banner-info {
   background: var(--primary-light);
   color: var(--primary);
 }
@@ -111,19 +113,9 @@
   margin-bottom: 10px;
 }
 
-.banner-error {
-  background: var(--danger-light);
-  color: var(--danger);
-}
-
 .banner-warning {
   background: var(--warning-light);
   color: var(--warning);
-}
-
-.banner-info {
-  background: var(--primary-light);
-  color: var(--primary);
 }
 
 .banner-btn {

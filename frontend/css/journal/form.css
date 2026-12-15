@@ -39,21 +39,6 @@
   cursor: pointer;
 }
 
-.date-stepper-center::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background-color: var(--wt-pressed-tint);
-  opacity: 0;
-  pointer-events: none;
-  z-index: var(--wt-layer-press);
-  border-radius: inherit;
-}
-
-.date-stepper-center:is(.wt-pressed, :active)::after {
-  opacity: 1;
-}
-
 .date-field-new {
   margin-bottom: var(--wt-field-spacing);
 }
@@ -225,14 +210,6 @@
 
 @media (prefers-reduced-motion: no-preference) {
   .date-stepper-center {
-    transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease;
-  }
-
-  .date-stepper-center::after {
-    transition: opacity var(--wt-press-out) ease;
-  }
-
-  .date-stepper-center:is(.wt-pressed, :active)::after {
-    transition-duration: var(--wt-press-in);
+    transition: var(--wt-control-transition);
   }
 }

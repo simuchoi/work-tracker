@@ -417,8 +417,16 @@ html[data-theme="dark"] {
   --wt-decel: cubic-bezier(.2,.8,.2,1);
   --wt-text-spring: var(--wt-spring);
   --wt-ease-out: var(--wt-decel);
+  --wt-control-transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease;
   --wt-press-in: 70ms;
   --wt-press-out: 230ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --wt-press-in: 0s;
+    --wt-press-out: 0s;
+  }
 }
 
 @keyframes wt-ui-entry {
@@ -492,6 +500,7 @@ html[data-theme="dark"] {
   --wt-field-spacing: 10px;
   --wt-control-height: 46px;
   --wt-action-height: 50px;
+  --wt-page-max-width: 540px;
   --wt-overlay-max-width: 520px;
 
   /* Keep the centered panels clear of a cutout on either side. */
@@ -598,14 +607,6 @@ option,
   letter-spacing: var(--wt-tracking-tight);
 }
 
-.wt-currency-glyph {
-  font-family: var(--wt-ui-font);
-  font-weight: var(--wt-weight-extra-bold);
-  font-variant-numeric: tabular-nums;
-  font-size: 1em;
-  line-height: inherit;
-}
-
 html[data-theme="light"] ::selection {
   color: var(--text);
   background: var(--wt-selection-bg);
@@ -627,15 +628,6 @@ html[data-theme="light"] ::selection {
 .wt-revealing {
   min-height: 0;
   overflow: hidden;
-}
-
-.visually-hidden {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip: rect(0 0 0 0);
-  white-space: nowrap;
 }
 
 /* The hidden attribute must win over component display rules during disclosure. */
@@ -774,12 +766,14 @@ summary {
   color: var(--success);
 }
 
-.save-pill-error {
+.save-pill-error,
+.banner-error {
   background: var(--danger-light);
   color: var(--danger);
 }
 
-.save-pill-saving {
+.save-pill-saving,
+.banner-info {
   background: var(--primary-light);
   color: var(--primary);
 }
@@ -795,19 +789,9 @@ summary {
   margin-bottom: 10px;
 }
 
-.banner-error {
-  background: var(--danger-light);
-  color: var(--danger);
-}
-
 .banner-warning {
   background: var(--warning-light);
   color: var(--warning);
-}
-
-.banner-info {
-  background: var(--primary-light);
-  color: var(--primary);
 }
 
 .banner-btn {
@@ -974,7 +958,7 @@ summary {
   box-sizing: border-box;
   display: none;
   width: 100%;
-  max-width: 540px;
+  max-width: var(--wt-page-max-width);
   margin: 0 auto;
   min-width: 0;
   background: var(--bg);
@@ -1073,7 +1057,7 @@ summary {
 <style>.container {
   isolation: isolate;
   min-width: 0;
-  max-width: 540px;
+  max-width: var(--wt-page-max-width);
   margin: 0 auto;
 }
 
@@ -1140,6 +1124,13 @@ select {
   opacity: .85;
 }
 
+/* Custom counters and settings fields reserve the full width for the value. */
+:is(.counter-input, .settings-inline-row input)::-webkit-inner-spin-button,
+:is(.counter-input, .settings-inline-row input)::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
 select {
   max-width: 100%;
   text-overflow: ellipsis;
@@ -1190,7 +1181,7 @@ textarea:focus {
   }
 
   button:not(:disabled) {
-    transition: var(--wt-button-transition, background-color 160ms ease, border-color 160ms ease, color 160ms ease);
+    transition: var(--wt-button-transition, var(--wt-control-transition));
   }
 }
 
@@ -1212,53 +1203,9 @@ button:active:not(:disabled, .segment-btn, .btn-submit) {
   transition-timing-function: cubic-bezier(.2,.75,.3,1);
 }
 
-/* Tab lists provide their own sliding indicator instead of a button overlay. */
-button:not(:disabled, .segment-btn)::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background-color: var(--wt-pressed-tint);
-  opacity: 0;
-  pointer-events: none;
-  z-index: var(--wt-layer-press);
-  border-radius: inherit;
-  transition: opacity var(--wt-press-out) ease;
-}
-
-button:not(:disabled, .segment-btn):is(.wt-pressed, :active)::after {
-  opacity: 1;
-  transition-duration: var(--wt-press-in);
-}
-
 button:active:not(:disabled),
 button.wt-pressed:not(:disabled) {
   filter: none;
-}
-
-/* Button labels use the exact same easing and rebound as field values.
-   Unlike transform on a button, this cannot change touch target geometry. */
-.wt-press-label {
-  display: inline-block;
-  will-change: auto;
-  transform-origin: 50% 50%;
-  backface-visibility: hidden;
-  pointer-events: none;
-}
-
-:where(button:not(.segment-btn)) > :is(.wt-press-label, .wt-save-label) {
-  transform: scale(1);
-  transition: var(--wt-label-transition, transform 560ms cubic-bezier(.18,1.35,.3,1));
-}
-
-button:not(.segment-btn):is(.wt-pressed, :active) > :is(.wt-press-label, .wt-save-label) {
-  transform: scale(.96);
-  transition-duration: 70ms;
-}
-
-@media (prefers-reduced-motion:reduce) {
-  button:not(.segment-btn):is(.wt-pressed, :active) > :is(.wt-press-label, .wt-save-label) {
-    transform: none;
-  }
 }
 
 /* Data actions share a surface in settings and modal sheets. */
@@ -1299,6 +1246,58 @@ html[data-theme="light"] .dock-btn:disabled {
 @media (hover:hover) {
   :is(.modal-item-btn, .wt-settings-action):hover {
     filter: var(--wt-hover-filter);
+  }
+}
+</style>
+<style>/* Tabs use a sliding indicator. Switch labels clip the tint at their own edge. */
+button:not(:disabled, .segment-btn)::after,
+.date-stepper-center::after,
+:is(.inline-toggle-row, .entry-edit-switches) > label::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-color: var(--wt-pressed-tint);
+  opacity: 0;
+  pointer-events: none;
+  z-index: var(--wt-layer-press);
+  transition: opacity var(--wt-press-out) ease;
+}
+
+button:not(:disabled, .segment-btn)::after,
+.date-stepper-center::after {
+  border-radius: inherit;
+}
+
+button:not(:disabled, .segment-btn):is(.wt-pressed, :active)::after,
+.date-stepper-center:is(.wt-pressed, :active)::after,
+:is(.inline-toggle-row, .entry-edit-switches) > label:is(.wt-pressed, :active)::after {
+  opacity: 1;
+  transition-duration: var(--wt-press-in);
+}
+
+/* Button labels use the exact same easing and rebound as field values.
+   Unlike transform on a button, this cannot change touch target geometry. */
+.wt-press-label {
+  display: inline-block;
+  will-change: auto;
+  transform-origin: 50% 50%;
+  backface-visibility: hidden;
+  pointer-events: none;
+}
+
+:where(button:not(.segment-btn)) > :is(.wt-press-label, .wt-save-label) {
+  transform: scale(1);
+  transition: var(--wt-label-transition, transform 560ms cubic-bezier(.18,1.35,.3,1));
+}
+
+button:not(.segment-btn):is(.wt-pressed, :active) > :is(.wt-press-label, .wt-save-label) {
+  transform: scale(.96);
+  transition-duration: 70ms;
+}
+
+@media (prefers-reduced-motion:reduce) {
+  button:not(.segment-btn):is(.wt-pressed, :active) > :is(.wt-press-label, .wt-save-label) {
+    transform: none;
   }
 }
 </style>
@@ -1580,20 +1579,6 @@ html[data-theme="light"] .dock-btn:disabled {
   outline-offset: 3px;
 }
 
-:is(.inline-toggle-row, .entry-edit-switches) > label::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  z-index: var(--wt-layer-press);
-  background-color: var(--wt-pressed-tint);
-  opacity: 0;
-}
-
-:is(.inline-toggle-row, .entry-edit-switches) > label:is(.wt-pressed, :active)::after {
-  opacity: 1;
-}
-
 /* The narrower period editor uses its own label metrics and field height. */
 .wt-period-entry-editor .entry-edit-switches {
   margin-bottom: 15px;
@@ -1650,14 +1635,6 @@ html[data-theme="light"] .dock-btn:disabled {
   .settings-toggle-row {
     transition: background-color 160ms ease, color 160ms ease;
   }
-
-  :is(.inline-toggle-row, .entry-edit-switches) > label::after {
-    transition: opacity var(--wt-press-out) ease;
-  }
-
-  :is(.inline-toggle-row, .entry-edit-switches) > label:is(.wt-pressed, :active)::after {
-    transition-duration: var(--wt-press-in);
-  }
 }
 </style>
 <style>.compact-step-row,
@@ -1672,11 +1649,6 @@ html[data-theme="light"] .dock-btn:disabled {
 
 .compact-step-row {
   gap: var(--wt-field-spacing);
-}
-
-.compact-step-row[hidden],
-.entry-edit-step-row[hidden] {
-  display: none;
 }
 
 :is(.compact-step-row, .entry-edit-step-row) > .field-label {
@@ -1705,6 +1677,7 @@ html[data-theme="light"] .dock-btn:disabled {
 .time-stepper,
 .counter-wrap {
   display: grid;
+  background: var(--wt-paired-bg);
   grid-template-columns: var(--wt-nav-width) minmax(0, 1fr) var(--wt-nav-width);
   column-gap: var(--wt-field-spacing);
   align-items: center;
@@ -1829,16 +1802,6 @@ html[data-theme="light"] .dock-btn:disabled {
 /* The editor already has step buttons. Native spin controls cover long values. */
 .counter-wrap .counter-input {
   appearance: textfield;
-}
-
-.counter-wrap .counter-input::-webkit-inner-spin-button,
-.counter-wrap .counter-input::-webkit-outer-spin-button {
-  -webkit-appearance: none;
-  margin: 0;
-}
-
-:is(.time-stepper, .counter-wrap) {
-  background: var(--wt-paired-bg);
 }
 
 :is(.time-stepper, .counter-wrap) input {
@@ -2193,21 +2156,6 @@ html[data-theme="light"] .dock-btn:disabled {
   cursor: pointer;
 }
 
-.date-stepper-center::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background-color: var(--wt-pressed-tint);
-  opacity: 0;
-  pointer-events: none;
-  z-index: var(--wt-layer-press);
-  border-radius: inherit;
-}
-
-.date-stepper-center:is(.wt-pressed, :active)::after {
-  opacity: 1;
-}
-
 .date-field-new {
   margin-bottom: var(--wt-field-spacing);
 }
@@ -2379,15 +2327,7 @@ html[data-theme="light"] .dock-btn:disabled {
 
 @media (prefers-reduced-motion: no-preference) {
   .date-stepper-center {
-    transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease;
-  }
-
-  .date-stepper-center::after {
-    transition: opacity var(--wt-press-out) ease;
-  }
-
-  .date-stepper-center:is(.wt-pressed, :active)::after {
-    transition-duration: var(--wt-press-in);
+    transition: var(--wt-control-transition);
   }
 }
 </style>
@@ -2399,12 +2339,6 @@ html[data-theme="light"] .dock-btn:disabled {
   gap: 8px;
   color: var(--text);
   margin: 10px 3px;
-}
-
-.journal-section-head span {
-  font-size: var(--wt-text-label);
-  color: var(--text-sec);
-  text-align: right;
 }
 
 .journal-section-head strong {
@@ -3178,6 +3112,9 @@ html[data-theme="light"] .wt-work-fields .date-stepper-weekday.is-today {
 }
 
 .wt-journal-list .day-badge {
+  background: var(--wt-weekday-bg);
+  border-color: var(--wt-weekday-edge);
+  color: var(--wt-weekday-ink);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -3205,6 +3142,9 @@ html[data-theme="light"] .wt-work-fields .date-stepper-weekday.is-today {
 }
 
 .wt-journal-list .wt-card-time-value {
+  background: var(--wt-interval-bg);
+  border-color: var(--wt-interval-edge);
+  color: var(--wt-interval-ink);
   min-width: 0;
   padding: 4px 9px;
 }
@@ -3218,12 +3158,6 @@ html[data-theme="light"] .wt-work-fields .date-stepper-weekday.is-today {
 .wt-day-subentry .entry-chip:not(.wt-day-off-label) {
   padding: 5px 7px;
   max-width: 100%;
-}
-
-.wt-journal-list .wt-card-time-value {
-  background: var(--wt-interval-bg);
-  border-color: var(--wt-interval-edge);
-  color: var(--wt-interval-ink);
 }
 
 .wt-journal-list .entry-chip.hours {
@@ -3248,12 +3182,6 @@ html[data-theme="light"] .wt-work-fields .date-stepper-weekday.is-today {
   background: var(--wt-count-bg);
   border-color: var(--wt-count-edge);
   color: var(--wt-count-ink);
-}
-
-.wt-journal-list .day-badge {
-  background: var(--wt-weekday-bg);
-  border-color: var(--wt-weekday-edge);
-  color: var(--wt-weekday-ink);
 }
 
 .wt-journal-list .entry-chip.earnings,
@@ -3483,12 +3411,7 @@ html:has(.hourly-rate-row input:focus) {
   font-size: var(--wt-text-field);
   font-weight: var(--wt-weight-semibold);
   -webkit-tap-highlight-color: transparent;
-  transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease;
-}
-
-.wt-theme-choice::after {
-  border-radius: inherit;
-  transition: opacity var(--wt-press-out) ease;
+  transition: var(--wt-control-transition);
 }
 
 .wt-theme-choice input {
@@ -3544,7 +3467,6 @@ html:has(.hourly-rate-row input:focus) {
 
 @media (prefers-reduced-motion: reduce) {
   .wt-theme-choice,
-  .wt-theme-choice::after,
   .wt-theme-choice > span {
     transition: none;
   }
@@ -3726,12 +3648,6 @@ html:has(.hourly-rate-row input:focus) {
   opacity: .65;
 }
 
-.settings-inline-row input::-webkit-inner-spin-button,
-.settings-inline-row input::-webkit-outer-spin-button {
-  -webkit-appearance: none;
-  margin: 0;
-}
-
 .wt-salary-period-fields {
   position: relative;
 }
@@ -3898,10 +3814,6 @@ html:has(.hourly-rate-row input:focus) {
 
 .wt-earnings-colors-list .wt-value-shell {
   border-radius: var(--wt-control-radius);
-}
-
-.wt-earnings-dot.wt-earnings-gray {
-  --wt-dot-color: var(--wt-tier-gray-edge);
 }
 
 .wt-earnings-dot.wt-earnings-green {
@@ -4294,11 +4206,6 @@ input.wt-confirm-input {
   padding: 3px 16px 13px;
 }
 
-.trash-headline {
-  flex: 1;
-  min-width: 0;
-}
-
 .trash-overline {
   font-weight: var(--wt-weight-heavy);
   margin-bottom: 3px;
@@ -4361,6 +4268,7 @@ input.wt-confirm-input {
   background: var(--card);
 }
 
+.trash-headline,
 .trash-entry-main {
   flex: 1;
   min-width: 0;
@@ -4403,10 +4311,15 @@ input.wt-confirm-input {
   gap: 7px;
 }
 
+.trash-action-restore,
+.trash-action-delete {
+  border: 0;
+  border-radius: var(--wt-small-action-radius);
+}
+
 .trash-action-restore {
   background: var(--primary-light);
   color: var(--primary);
-  border: 0;
   padding: 0 10px;
   font-size: var(--wt-text-caption);
   font-weight: var(--wt-weight-heavy);
@@ -4416,7 +4329,6 @@ input.wt-confirm-input {
 .trash-action-delete {
   background: var(--danger-light);
   color: var(--danger);
-  border: 0;
   font-size: 22px;
   cursor: pointer;
   line-height: var(--wt-leading-single);
@@ -4460,11 +4372,6 @@ input.wt-confirm-input {
   margin-bottom: 7px;
 }
 
-.trash-action-restore,
-.trash-action-delete {
-  border-radius: var(--wt-small-action-radius);
-}
-
 .trash-sheet>.wt-sheet-grabber {
   background: var(--card);
 }
@@ -4487,12 +4394,6 @@ input.wt-confirm-input {
   overflow-wrap: anywhere;
 }
 
-.trash-clear-all,
-.trash-action-restore,
-.trash-action-delete {
-  border-width: 1px;
-}
-
 @media (max-width: 380px) {
   .trash-clear-all {
     font-size: var(--wt-text-label);
@@ -4513,7 +4414,7 @@ input.wt-confirm-input {
 
   <div class="wt-app-chrome">
     <header class="top-header">
-      <div class="app-brand"><div class="app-title" role="heading" aria-level="1">Work Tracker <span class="version-mark">6.80</span></div></div>
+      <div class="app-brand"><div class="app-title" role="heading" aria-level="1">Work Tracker <span class="version-mark">6.81</span></div></div>
       <div class="save-pill save-pill-ok" id="saveIndicator" role="status" aria-live="polite">Загрузка…</div>
     </header>
 
@@ -4869,7 +4770,7 @@ input.wt-confirm-input {
       <p class="wt-help-text"><b>Поэтому регулярно делайте экспорт JSON-бэкапа</b> — это единственный способ гарантированно не потерять данные при переустановке, смене телефона или сбросе.</p>
     </details>
 
-    <div class="footer-note">Версия 6.80 · Shortcuts · Локальный JSON</div>
+    <div class="footer-note">Версия 6.81 · Shortcuts · Локальный JSON</div>
   </div>
 
 </div>

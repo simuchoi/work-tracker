@@ -9,9 +9,11 @@ test('Project styles follow the cascade and theme conventions', async t => {
     .filter(path => path.endsWith('.css')).map(path => path.replaceAll('\\', '/')).sort();
   const sources = await Promise.all(files.map(async file =>
     [file, await readFile(new URL(file, root), 'utf8')]));
-  const { problems, ids, important, variables } = auditStyles(sources);
+  const { problems, ids, important, variables, rules, declarations, repeatedBlocks } = auditStyles(sources);
   const count = [...ids.values()].reduce((sum, n) => sum + n, 0);
   t.diagnostic(`${files.length} stylesheets, ${variables} custom properties, ${count} ID selectors, ${important} !important`);
+  t.diagnostic(`${rules} rules, ${declarations} declarations, ${repeatedBlocks.length} matching block groups`);
+  for (const group of repeatedBlocks) t.diagnostic('Review matching declarations in ' + group.join(', '));
   assert.deepEqual(problems, []);
 });
 
@@ -46,4 +48,15 @@ test('CSS audit reports violations inside nested rules with file and line', () =
     assert.ok(problems.some(problem => problem.includes(expected)), expected);
   }
   assert.ok(problems.every(problem => /^css\/history\/card\.css:[13] /.test(problem)));
+});
+
+test('CSS audit distinguishes redundant declarations from fallbacks and scoped matches', () => {
+  const { problems, repeatedBlocks } = auditStyles([
+    ['one.css', '.a { display: block; display: flex }'],
+    ['two.css', '.b { display:block; display:flex }'],
+    ['three.css', '@media (max-width: 355px) { .c { display: block; display: flex } }'],
+    ['four.css', '.d { margin: 0;\n margin: 0 }']
+  ]);
+  assert.deepEqual(problems, ['css/four.css:2 Repeated declaration of margin']);
+  assert.deepEqual(repeatedBlocks, [['one.css:1', 'two.css:1']]);
 });

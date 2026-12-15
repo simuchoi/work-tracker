@@ -30,6 +30,13 @@ select {
   opacity: .85;
 }
 
+/* Custom counters and settings fields reserve the full width for the value. */
+:is(.counter-input, .settings-inline-row input)::-webkit-inner-spin-button,
+:is(.counter-input, .settings-inline-row input)::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
 select {
   max-width: 100%;
   text-overflow: ellipsis;

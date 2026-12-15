@@ -170,12 +170,6 @@
   opacity: .65;
 }
 
-.settings-inline-row input::-webkit-inner-spin-button,
-.settings-inline-row input::-webkit-outer-spin-button {
-  -webkit-appearance: none;
-  margin: 0;
-}
-
 .wt-salary-period-fields {
   position: relative;
 }

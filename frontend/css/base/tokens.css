@@ -14,6 +14,7 @@
   --wt-field-spacing: 10px;
   --wt-control-height: 46px;
   --wt-action-height: 50px;
+  --wt-page-max-width: 540px;
   --wt-overlay-max-width: 520px;
 
   /* Keep the centered panels clear of a cutout on either side. */

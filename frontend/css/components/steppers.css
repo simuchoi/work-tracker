@@ -12,11 +12,6 @@
   gap: var(--wt-field-spacing);
 }
 
-.compact-step-row[hidden],
-.entry-edit-step-row[hidden] {
-  display: none;
-}
-
 :is(.compact-step-row, .entry-edit-step-row) > .field-label {
   min-width: 0;
   margin: 0;
@@ -43,6 +38,7 @@
 .time-stepper,
 .counter-wrap {
   display: grid;
+  background: var(--wt-paired-bg);
   grid-template-columns: var(--wt-nav-width) minmax(0, 1fr) var(--wt-nav-width);
   column-gap: var(--wt-field-spacing);
   align-items: center;
@@ -167,16 +163,6 @@
 /* The editor already has step buttons. Native spin controls cover long values. */
 .counter-wrap .counter-input {
   appearance: textfield;
-}
-
-.counter-wrap .counter-input::-webkit-inner-spin-button,
-.counter-wrap .counter-input::-webkit-outer-spin-button {
-  -webkit-appearance: none;
-  margin: 0;
-}
-
-:is(.time-stepper, .counter-wrap) {
-  background: var(--wt-paired-bg);
 }
 
 :is(.time-stepper, .counter-wrap) input {

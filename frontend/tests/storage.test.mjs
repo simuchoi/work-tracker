@@ -844,6 +844,28 @@ test('Journal panels reverse without shrinking rows or leaving a gap above the A
   assert.equal(initial.y - collapsed.y, 224);
 });
 
+test('Button, date and switch overlays share press timing and respect reduced motion', async t => {
+  const page = await openApp(t, { standalone: true, seed: example });
+  const targets = ['#qtyPlusBtn', '.new-entry-card .date-stepper-center', '.inline-toggle-row > label'];
+  for (const reducedMotion of ['no-preference', 'reduce']) {
+    await page.emulateMedia({ reducedMotion });
+    for (const selector of targets) {
+      const timing = await page.locator(selector).first().evaluate(el => {
+        const style = () => getComputedStyle(el, '::after');
+        const release = style().transitionDuration;
+        el.classList.add('wt-pressed');
+        const press = style().transitionDuration;
+        const visible = style().opacity;
+        el.classList.remove('wt-pressed');
+        return { press, release, visible };
+      });
+      assert.equal(timing.press, reducedMotion === 'reduce' ? '0s' : '0.07s', selector);
+      assert.equal(timing.release, reducedMotion === 'reduce' ? '0s' : '0.23s', selector);
+      if (reducedMotion === 'reduce') assert.equal(timing.visible, '1', selector);
+    }
+  }
+});
+
 test('Add feedback keeps the journal press overlay and a stable button size', async t => {
   const page = await openApp(t, { standalone: true, seed: example });
   await page.setViewportSize({ width: 320, height: 844 });

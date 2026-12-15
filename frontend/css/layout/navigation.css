@@ -125,7 +125,7 @@
   box-sizing: border-box;
   display: none;
   width: 100%;
-  max-width: 540px;
+  max-width: var(--wt-page-max-width);
   margin: 0 auto;
   min-width: 0;
   background: var(--bg);

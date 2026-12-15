@@ -7,12 +7,6 @@
   margin: 10px 3px;
 }
 
-.journal-section-head span {
-  font-size: var(--wt-text-label);
-  color: var(--text-sec);
-  text-align: right;
-}
-
 .journal-section-head strong {
   letter-spacing: var(--wt-tracking-number);
   font-size: var(--wt-text-body);

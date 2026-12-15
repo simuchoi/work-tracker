@@ -54,14 +54,6 @@ option,
   letter-spacing: var(--wt-tracking-tight);
 }
 
-.wt-currency-glyph {
-  font-family: var(--wt-ui-font);
-  font-weight: var(--wt-weight-extra-bold);
-  font-variant-numeric: tabular-nums;
-  font-size: 1em;
-  line-height: inherit;
-}
-
 html[data-theme="light"] ::selection {
   color: var(--text);
   background: var(--wt-selection-bg);
@@ -83,15 +75,6 @@ html[data-theme="light"] ::selection {
 .wt-revealing {
   min-height: 0;
   overflow: hidden;
-}
-
-.visually-hidden {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip: rect(0 0 0 0);
-  white-space: nowrap;
 }
 
 /* The hidden attribute must win over component display rules during disclosure. */

@@ -23,12 +23,7 @@
   font-size: var(--wt-text-field);
   font-weight: var(--wt-weight-semibold);
   -webkit-tap-highlight-color: transparent;
-  transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease;
-}
-
-.wt-theme-choice::after {
-  border-radius: inherit;
-  transition: opacity var(--wt-press-out) ease;
+  transition: var(--wt-control-transition);
 }
 
 .wt-theme-choice input {
@@ -84,7 +79,6 @@
 
 @media (prefers-reduced-motion: reduce) {
   .wt-theme-choice,
-  .wt-theme-choice::after,
   .wt-theme-choice > span {
     transition: none;
   }

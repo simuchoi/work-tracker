@@ -1,7 +1,7 @@
 .container {
   isolation: isolate;
   min-width: 0;
-  max-width: 540px;
+  max-width: var(--wt-page-max-width);
   margin: 0 auto;
 }
 

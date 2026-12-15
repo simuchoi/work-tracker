@@ -64,6 +64,9 @@
 }
 
 .wt-journal-list .day-badge {
+  background: var(--wt-weekday-bg);
+  border-color: var(--wt-weekday-edge);
+  color: var(--wt-weekday-ink);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -91,6 +94,9 @@
 }
 
 .wt-journal-list .wt-card-time-value {
+  background: var(--wt-interval-bg);
+  border-color: var(--wt-interval-edge);
+  color: var(--wt-interval-ink);
   min-width: 0;
   padding: 4px 9px;
 }
@@ -104,12 +110,6 @@
 .wt-day-subentry .entry-chip:not(.wt-day-off-label) {
   padding: 5px 7px;
   max-width: 100%;
-}
-
-.wt-journal-list .wt-card-time-value {
-  background: var(--wt-interval-bg);
-  border-color: var(--wt-interval-edge);
-  color: var(--wt-interval-ink);
 }
 
 .wt-journal-list .entry-chip.hours {
@@ -134,12 +134,6 @@
   background: var(--wt-count-bg);
   border-color: var(--wt-count-edge);
   color: var(--wt-count-ink);
-}
-
-.wt-journal-list .day-badge {
-  background: var(--wt-weekday-bg);
-  border-color: var(--wt-weekday-edge);
-  color: var(--wt-weekday-ink);
 }
 
 .wt-journal-list .entry-chip.earnings,

@@ -121,10 +121,6 @@
   border-radius: var(--wt-control-radius);
 }
 
-.wt-earnings-dot.wt-earnings-gray {
-  --wt-dot-color: var(--wt-tier-gray-edge);
-}
-
 .wt-earnings-dot.wt-earnings-green {
   --wt-dot-color: var(--wt-tier-green-edge);
 }

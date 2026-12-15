@@ -34,11 +34,6 @@
   padding: 3px 16px 13px;
 }
 
-.trash-headline {
-  flex: 1;
-  min-width: 0;
-}
-
 .trash-overline {
   font-weight: var(--wt-weight-heavy);
   margin-bottom: 3px;
@@ -101,6 +96,7 @@
   background: var(--card);
 }
 
+.trash-headline,
 .trash-entry-main {
   flex: 1;
   min-width: 0;
@@ -143,10 +139,15 @@
   gap: 7px;
 }
 
+.trash-action-restore,
+.trash-action-delete {
+  border: 0;
+  border-radius: var(--wt-small-action-radius);
+}
+
 .trash-action-restore {
   background: var(--primary-light);
   color: var(--primary);
-  border: 0;
   padding: 0 10px;
   font-size: var(--wt-text-caption);
   font-weight: var(--wt-weight-heavy);
@@ -156,7 +157,6 @@
 .trash-action-delete {
   background: var(--danger-light);
   color: var(--danger);
-  border: 0;
   font-size: 22px;
   cursor: pointer;
   line-height: var(--wt-leading-single);
@@ -200,11 +200,6 @@
   margin-bottom: 7px;
 }
 
-.trash-action-restore,
-.trash-action-delete {
-  border-radius: var(--wt-small-action-radius);
-}
-
 .trash-sheet>.wt-sheet-grabber {
   background: var(--card);
 }
@@ -225,12 +220,6 @@
 .trash-entry-meta,
 .trash-entry-extra {
   overflow-wrap: anywhere;
-}
-
-.trash-clear-all,
-.trash-action-restore,
-.trash-action-delete {
-  border-width: 1px;
 }
 
 @media (max-width: 380px) {
