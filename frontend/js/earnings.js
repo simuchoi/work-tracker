@@ -116,6 +116,7 @@ function wtRenderRarityEditor(){
   document.querySelectorAll('#wtRarityPeriodTabs [data-rarity-unit]').forEach(button=>{
     if (!(button instanceof HTMLElement)) return;
     const active=button.dataset.rarityUnit===unit;
+    if(active)requiredElement('wtEarningsThresholdFields').setAttribute('aria-labelledby',button.id);
     button.classList.toggle('active',active);
     button.setAttribute('aria-selected',String(active));
     button.tabIndex=active?0:-1;

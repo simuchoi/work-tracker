@@ -1879,6 +1879,76 @@ test('Editing notes keeps the focus ring and field size in journal and period ca
   }
 });
 
+test('Landmarks follow reading order and settings expose the selected threshold panel', async t => {
+  const page = await openApp(t, { standalone: true, seed: example });
+  const tree = await page.locator('body').ariaSnapshot();
+  assert.match(tree, /- banner:[\s\S]*heading "Work Tracker[\s\S]*tablist "Разделы приложения"[\s\S]*- main "Содержимое разделов"[\s\S]*heading "История"[\s\S]*contentinfo "Сохранение и действия"/);
+  await page.locator('#tabBtnSettings').click();
+  assert.equal(await page.getByRole('heading', { level: 2 }).count(), 4);
+  const tabs = page.locator('#wtRarityPeriodTabs');
+  await tabs.getByRole('tab', { selected: true }).focus();
+  for (const name of ['День', 'Неделя', 'Месяц', 'Год']) {
+    const selected = tabs.getByRole('tab', { selected: true, name });
+    const panel = page.getByRole('tabpanel', { name, exact: true });
+    assert.equal(await panel.getAttribute('id'), await selected.getAttribute('aria-controls'));
+    await page.keyboard.press('ArrowRight');
+  }
+});
+
+test('Journal and period disclosures keep the visible date and time in their names', async t => {
+  const page = await openApp(t, { standalone: true, seed: example });
+  for (const [tab, region, name] of [
+    ['Main', '#daysListContainer', /28[.]02[.]2026.*22:30.*02:30/],
+    ['Periods', '#viewWeekly', /23[.]02[.]2026.*01[.]03[.]2026/]
+  ]) {
+    await page.locator('#tabBtn' + tab).click();
+    const card = page.locator(region).getByRole('button', { name }).first();
+    for (const expanded of ['true', 'false']) {
+      await card.press('Enter');
+      assert.equal(await card.getAttribute('aria-expanded'), expanded);
+    }
+  }
+});
+
+test('Sheet focus stays inside the dialog and follows the original trigger or destination', async t => {
+  const page = await openApp(t, { standalone: true, seed: example });
+  const focused = selector => page.locator(selector).evaluate(el => el === document.activeElement);
+  await page.locator('#dockActions').tap();
+  assert.ok(await focused('.modal-content'));
+  const tree = await page.locator('body').ariaSnapshot();
+  assert.match(tree, /^- dialog "Действия"/);
+  assert.doesNotMatch(tree, /- (banner|main|contentinfo|tablist)\b/);
+  await page.keyboard.press('Shift+Tab');
+  assert.ok(await focused('#actCancel'));
+  await page.keyboard.press('Tab');
+  assert.ok(await focused('.wt-sheet-grabber'));
+  await page.keyboard.press('Escape');
+  assert.ok(await focused('#dockActions'));
+  assert.equal(await page.getByRole('main').count(), 1);
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.locator('#dockActions').click();
+  await page.locator('#actSettings').click();
+  await page.locator('.modal-overlay').waitFor({ state: 'detached' });
+  assert.ok(await focused('#tabBtnSettings'));
+  await page.locator('#openTrashBtn').click();
+  await page.getByRole('button', { name: /Удалить запись №1 за 27[.]02[.]2026 навсегда/ }).click();
+  await page.keyboard.press('Escape');
+  await page.locator('.modal-overlay').waitFor({ state: 'detached' });
+  assert.ok(await focused('#openTrashBtn'));
+});
+
+test('Hidden triggers fall back to the selected tab and confirmations have a named input', async t => {
+  const page = await openApp(t, { standalone: true, seed: example });
+  await page.locator('#tabBtnSettings').click();
+  await page.locator('#clearAllBtn').click();
+  const field = page.getByRole('textbox', { name: 'Введите слово: УДАЛИТЬ' });
+  assert.equal(await field.getAttribute('id'), 'confirmTypedInput');
+  assert.ok(await page.locator('#confirmYesBtn').isDisabled());
+  await page.evaluate(() => switchView('main'));
+  await page.keyboard.press('Escape');
+  assert.equal(await page.evaluate(() => document.activeElement.id), 'tabBtnMain');
+});
+
 test('Tab indicators stay inside each bar and keyboard focus follows selection', async t => {
   const page = await openApp(t, { standalone: true, seed: example });
   async function checkBar(selector, height) {

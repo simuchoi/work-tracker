@@ -4511,10 +4511,10 @@ html:has(.hourly-rate-row input:focus) {
 <div class="container">
 
   <div class="wt-app-chrome">
-    <div class="top-header">
-      <div class="app-brand"><div class="app-title">Work Tracker <span class="version-mark">6.77</span></div></div>
+    <header class="top-header">
+      <div class="app-brand"><div class="app-title" role="heading" aria-level="1">Work Tracker <span class="version-mark">6.78</span></div></div>
       <div class="save-pill save-pill-ok" id="saveIndicator" role="status" aria-live="polite">Загрузка…</div>
-    </div>
+    </header>
 
     <div class="segmented-control wt-primary-tabs" role="tablist" aria-label="Разделы приложения">
       <button class="segment-btn active" id="tabBtnMain" role="tab" aria-selected="true">Журнал</button>
@@ -4540,12 +4540,12 @@ html:has(.hourly-rate-row input:focus) {
     <button type="button" id="updateBannerBtn" class="banner-btn">Обновить</button>
   </div>
 
-  <div class="summary-grid" id="summaryGrid">
+  <div class="summary-grid" id="summaryGrid" role="group" aria-label="Итоги журнала">
     <div class="stat-tile stat-tile-metric">
       <div class="stat-label">Время</div>
       <div class="stat-num" id="totalHoursDisplay">0ч 00м</div>
     </div>
-    <div class="stat-tile stat-tile-metric" id="ordersShiftsSummaryTile" aria-label="Заказы и смены">
+    <div class="stat-tile stat-tile-metric" id="ordersShiftsSummaryTile" role="group" aria-label="Заказы и смены">
       <div class="wt-orders-shifts-columns" id="ordersShiftsColumns">
         <div class="wt-orders-shifts-column">
           <div class="stat-label">Заказы</div>
@@ -4557,7 +4557,7 @@ html:has(.hourly-rate-row input:focus) {
         </div>
       </div>
     </div>
-    <div class="stat-tile stat-tile-salary" id="salarySummaryTile" aria-label="Расчёт заработка по часам и заказам">
+    <div class="stat-tile stat-tile-salary" id="salarySummaryTile" role="group" aria-label="Расчёт заработка по часам и заказам">
       <div class="wt-salary-display-panel journal-nav">
         <button type="button" class="wt-salary-arrow" id="salaryPrevBtn" aria-label="Предыдущий период">‹</button>
         <div class="journal-salary-value">
@@ -4648,7 +4648,7 @@ html:has(.hourly-rate-row input:focus) {
       <option value="all">Все месяцы</option>
     </select>
 
-    <div class="journal-section-head"><strong>История</strong></div>
+    <div class="journal-section-head"><strong role="heading" aria-level="2">История</strong></div>
     <div id="daysListContainer" class="wt-journal-list"></div>
   </div>
 
@@ -4670,7 +4670,7 @@ html:has(.hourly-rate-row input:focus) {
   <div id="viewSettings" class="wt-settings" role="tabpanel" hidden>
 
     <div class="card-box">
-      <div class="box-title">Тема оформления</div>
+      <div class="box-title" role="heading" aria-level="2">Тема оформления</div>
       <div class="wt-theme-choices" role="radiogroup" aria-label="Тема оформления">
         <label class="wt-theme-choice"><input type="radio" name="theme" id="themeRadioSystem"><span>Система</span></label>
         <label class="wt-theme-choice"><input type="radio" name="theme" id="themeRadioLight"><span>Светлая</span></label>
@@ -4679,7 +4679,7 @@ html:has(.hourly-rate-row input:focus) {
     </div>
 
     <div class="card-box">
-      <div class="box-title">Параметры журнала</div>
+      <div class="box-title" role="heading" aria-level="2">Параметры журнала</div>
 
       <div class="settings-inline-row">
         <label class="field-label" for="weekStartSelect">Начало недели</label>
@@ -4762,13 +4762,13 @@ html:has(.hourly-rate-row input:focus) {
     </div>
 
     <div class="card-box wt-earnings-colors-settings">
-      <div class="box-title">Редкость добычи</div>
+      <div class="box-title" role="heading" aria-level="2">Редкость добычи</div>
       <p class="wt-earnings-colors-hint">Цвет определяется итоговой зарплатой за выбранный период.</p>
       <div class="segmented-control wt-rarity-tabs" id="wtRarityPeriodTabs" role="tablist" aria-label="Настройки редкости по периоду">
-        <button type="button" class="segment-btn wt-rarity-tab active" data-rarity-unit="day" role="tab" aria-selected="true" aria-controls="wtEarningsThresholdFields">День</button>
-        <button type="button" class="segment-btn wt-rarity-tab" data-rarity-unit="week" role="tab" aria-selected="false" aria-controls="wtEarningsThresholdFields">Неделя</button>
-        <button type="button" class="segment-btn wt-rarity-tab" data-rarity-unit="month" role="tab" aria-selected="false" aria-controls="wtEarningsThresholdFields">Месяц</button>
-        <button type="button" class="segment-btn wt-rarity-tab" data-rarity-unit="year" role="tab" aria-selected="false" aria-controls="wtEarningsThresholdFields">Год</button>
+        <button type="button" class="segment-btn wt-rarity-tab active" id="rarity-tab-day" data-rarity-unit="day" role="tab" aria-selected="true" aria-controls="wtEarningsThresholdFields">День</button>
+        <button type="button" class="segment-btn wt-rarity-tab" id="rarity-tab-week" data-rarity-unit="week" role="tab" aria-selected="false" aria-controls="wtEarningsThresholdFields">Неделя</button>
+        <button type="button" class="segment-btn wt-rarity-tab" id="rarity-tab-month" data-rarity-unit="month" role="tab" aria-selected="false" aria-controls="wtEarningsThresholdFields">Месяц</button>
+        <button type="button" class="segment-btn wt-rarity-tab" id="rarity-tab-year" data-rarity-unit="year" role="tab" aria-selected="false" aria-controls="wtEarningsThresholdFields">Год</button>
       </div>
       <div class="wt-rarity-tab-captions" aria-label="Расчёт порогов по периодам">
         <span>база</span>
@@ -4789,7 +4789,7 @@ html:has(.hourly-rate-row input:focus) {
         </select>
       </div>
       <p class="wt-rarity-unit-hint" id="wtRarityUnitHint">Пороги других периодов рассчитываются от базового.<br>Другие пороги, изменённые вручную, не пересчитываются автоматически.</p>
-      <div class="wt-earnings-colors-list" id="wtEarningsThresholdFields">
+      <div class="wt-earnings-colors-list" id="wtEarningsThresholdFields" role="tabpanel" aria-labelledby="rarity-tab-day">
         <div class="settings-inline-row"><label class="field-label" for="wtEarningsGreen"><span class="wt-earnings-dot wt-earnings-green"></span>Необычный</label><input type="number" id="wtEarningsGreen" min="0" step="100" inputmode="numeric" aria-label="Порог: Необычный"></div>
         <div class="settings-inline-row"><label class="field-label" for="wtEarningsBlue"><span class="wt-earnings-dot wt-earnings-blue"></span>Редкий</label><input type="number" id="wtEarningsBlue" min="0" step="100" inputmode="numeric" aria-label="Порог: Редкий"></div>
         <div class="settings-inline-row"><label class="field-label" for="wtEarningsPurple"><span class="wt-earnings-dot wt-earnings-purple"></span>Эпический</label><input type="number" id="wtEarningsPurple" min="0" step="100" inputmode="numeric" aria-label="Порог: Эпический"></div>
@@ -4802,7 +4802,7 @@ html:has(.hourly-rate-row input:focus) {
     </div>
 
     <div class="card-box">
-      <div class="box-title">Данные и резервные копии</div>
+      <div class="box-title" role="heading" aria-level="2">Данные и резервные копии</div>
 
       <div class="settings-inline-row">
         <label class="field-label" for="backupReminderSelect">Напоминать о копии</label>
@@ -4827,14 +4827,14 @@ html:has(.hourly-rate-row input:focus) {
       </div>
 
       <div class="wt-settings-action-grid" role="group" aria-label="Данные и резервные копии">
-        <button type="button" class="wt-settings-action" id="openTrashBtn">Корзина (<span id="trashCountLabel">0</span>)</button>
+        <button type="button" class="wt-settings-action" id="openTrashBtn" aria-haspopup="dialog">Корзина (<span id="trashCountLabel">0</span>)</button>
         <button type="button" class="wt-settings-action" id="saveToFilesBtn">Копия в «Файлы»</button>
         <button type="button" class="wt-settings-action" id="exportJsonBtn">Экспорт JSON</button>
         <button type="button" class="wt-settings-action" id="exportCsvBtn">Экспорт CSV</button>
         <button type="button" class="wt-settings-action" id="importBtn">Импорт JSON</button>
-        <button type="button" class="wt-settings-action" id="fillMonthBtn">Заполнить месяц</button>
-        <button type="button" class="wt-settings-action" id="addSamplesBtn">Добавить примеры</button>
-        <button type="button" class="wt-settings-action danger" id="clearAllBtn">Журнал в корзину</button>
+        <button type="button" class="wt-settings-action" id="fillMonthBtn" aria-haspopup="dialog">Заполнить месяц</button>
+        <button type="button" class="wt-settings-action" id="addSamplesBtn" aria-haspopup="dialog">Добавить примеры</button>
+        <button type="button" class="wt-settings-action danger" id="clearAllBtn" aria-haspopup="dialog">Журнал в корзину</button>
       </div>
       <input type="file" id="importFile" accept=".json,application/json" hidden>
     </div>
@@ -4868,19 +4868,19 @@ html:has(.hourly-rate-row input:focus) {
       <p class="wt-help-text"><b>Поэтому регулярно делайте экспорт JSON-бэкапа</b> — это единственный способ гарантированно не потерять данные при переустановке, смене телефона или сбросе.</p>
     </details>
 
-    <div class="footer-note">Версия 6.77 · Shortcuts · Локальный JSON</div>
+    <div class="footer-note">Версия 6.78 · Shortcuts · Локальный JSON</div>
   </div>
 
 </div>
 
-<div class="bottom-dock">
+<footer class="bottom-dock" aria-label="Сохранение и действия">
   <div class="dock-inner">
     <button type="button" class="dock-btn dock-btn-save wt-save-needs" id="wtSaveShortcutBtn"><span class="wt-save-label">Сохранить</span></button>
-    <button type="button" class="dock-btn dock-btn-more" id="dockActions">
+    <button type="button" class="dock-btn dock-btn-more" id="dockActions" aria-haspopup="dialog">
       Действия
     </button>
   </div>
-</div>
+</footer>
 
 <div id="sheetRoot"></div>
   <div class="wt-messages">
@@ -6496,13 +6496,16 @@ const sheetRoot = $('sheetRoot');
 // Sheet lifecycle is shared by confirmation, actions, import and trash.
 let wtSheetSession=null;
 let wtSheetSerial=0;
-function wtLockSheetBackground(){
+function wtLockSheetBackground(opener=document.activeElement){
   if(wtSheetSession)return;
   const body=document.body;
   const surfaces=[document.querySelector('.container'),document.querySelector('.bottom-dock'),document.querySelector('.wt-messages')].filter(Boolean);
-  wtSheetSession={focus:document.activeElement,y:window.scrollY,previousTop:body.style.top,surfaces:surfaces.map(el=>[el,el.inert])};
+  wtSheetSession={focus:opener,y:window.scrollY,previousTop:body.style.top,surfaces:surfaces.map(el=>[el,el.inert,el.getAttribute('aria-hidden')])};
   wtPauseMessages();
-  surfaces.forEach(el=>el.inert=true);
+  for(const el of surfaces){
+    el.inert=true;
+    el.setAttribute('aria-hidden','true');
+  }
   body.classList.add('wt-sheet-open');
   body.style.top=`-${wtSheetSession.y}px`;
 }
@@ -6512,11 +6515,20 @@ function wtUnlockSheetBackground(restoreFocus=true){
   wtSheetSession=null;
   document.body.classList.remove('wt-sheet-open');
   document.body.style.top=session.previousTop;
-  session.surfaces.forEach(([el,inert])=>el.inert=inert);
+  for(const [el,inert,hidden] of session.surfaces){
+    if(hidden===null)el.removeAttribute('aria-hidden');
+    else el.setAttribute('aria-hidden',hidden);
+    el.inert=inert;
+  }
   wtResumeMessages();
   window.scrollTo({top:session.y,behavior:'instant'});
-  if(restoreFocus && session.focus?.isConnected && !session.focus.closest('[hidden]')){
-    session.focus.focus({preventScroll:true});
+  if(!restoreFocus)return;
+  const target=session.focus;
+  if(target?.isConnected && target!==document.body && target.getClientRects().length &&
+      !target.closest('[hidden],[inert],:disabled')){
+    target.focus({preventScroll:true});
+  }else{
+    document.querySelector('.wt-primary-tabs [aria-selected="true"]')?.focus({preventScroll:true});
   }
 }
 function closeSheet(){
@@ -6538,10 +6550,10 @@ function closeSheet(){
   overlay.addEventListener('animationend',onEnd);
   setTimeout(finish,230);
 }
-function wtPresentSheet(overlay){
+function wtPresentSheet(overlay,opener){
   const replacing=Boolean(wtSheetSession);
   ++wtSheetSerial;
-  wtLockSheetBackground();
+  wtLockSheetBackground(opener);
   const content=overlay.querySelector('.modal-content');
   content.setAttribute('role','dialog');
   content.setAttribute('aria-modal','true');
@@ -6632,7 +6644,7 @@ function showNotice(message,kind='success',duration=3200){
   wtShowMessage(el,duration);
 }
 
-function showToast(message, kind = 'info') {
+function showToast(message, kind = 'info', opener) {
   const overlay = document.createElement('div');
   overlay.className = 'modal-overlay';
   overlay.innerHTML = `
@@ -6641,28 +6653,26 @@ function showToast(message, kind = 'info') {
       <p class="sheet-text" id="toastText"></p>
       <button type="button" class="modal-item-btn" id="toastOkBtn">Понятно</button>
     </div>`;
-  wtPresentSheet(overlay);
   overlay.querySelector('#toastText').textContent = message;
+  wtPresentSheet(overlay, opener);
   overlay.querySelector('#toastOkBtn').addEventListener('click', closeSheet);
   overlay.addEventListener('click', (e) => { if (e.target === overlay) closeSheet(); });
 }
 
 /** Диалог подтверждения. onConfirm вызывается только по явному нажатию кнопки подтверждения. */
-function showConfirm({ title, text, confirmLabel = 'Подтвердить', danger = false, requireTypedWord = null, compact = false, onConfirm }) {
+function showConfirm({ opener, title, text, confirmLabel = 'Подтвердить', danger = false, requireTypedWord = null, compact = false, onConfirm }) {
   const overlay = document.createElement('div');
   overlay.className = 'modal-overlay';
   overlay.innerHTML = `
     <div class="modal-content${compact ? ' wt-compact-confirm' : ''}">
       <div class="sheet-title">${escapeHtml(title)}</div>
       <p class="sheet-text">${escapeHtml(text)}</p>
-      ${requireTypedWord ? `<input type="text" id="confirmTypedInput" placeholder="Введите слово: ${escapeHtml(requireTypedWord)}">` : ''}
+      ${requireTypedWord ? `<input type="text" id="confirmTypedInput" aria-label="Введите слово: ${escapeHtml(requireTypedWord)}" placeholder="Введите слово: ${escapeHtml(requireTypedWord)}">` : ''}
       ${compact ? '<div class="wt-confirm-actions">' : ''}
       <button type="button" class="modal-item-btn ${danger ? 'danger' : ''}" id="confirmYesBtn">${escapeHtml(confirmLabel)}</button>
       <button type="button" class="modal-item-btn" id="confirmNoBtn">Отмена</button>
       ${compact ? '</div>' : ''}
     </div>`;
-  wtPresentSheet(overlay);
-
   const yesBtn = overlay.querySelector('#confirmYesBtn');
   const typedInput = overlay.querySelector('#confirmTypedInput');
 
@@ -6674,6 +6684,7 @@ function showConfirm({ title, text, confirmLabel = 'Подтвердить', dan
     });
   }
 
+  wtPresentSheet(overlay, opener);
   yesBtn.addEventListener('click', () => {
     if (requireTypedWord && typedInput.value.trim().toUpperCase() !== requireTypedWord.toUpperCase()) return;
     closeSheet();
@@ -6683,25 +6694,29 @@ function showConfirm({ title, text, confirmLabel = 'Подтвердить', dan
   overlay.addEventListener('click', (e) => { if (e.target === overlay) closeSheet(); });
 }
 
-function showActionsSheet() {
+function showActionsSheet(opener) {
   const overlay = document.createElement('div');
   overlay.className = 'modal-overlay';
   overlay.innerHTML = `
     <div class="modal-content">
       <div class="sheet-title">Действия</div>
-      <button type="button" class="modal-item-btn" id="actSaveFiles">📁 Сохранить в «Файлы»</button>
+      <button type="button" class="modal-item-btn" id="actSaveFiles" aria-label="Сохранить в «Файлы»">📁 Сохранить в «Файлы»</button>
       <button type="button" class="modal-item-btn" id="actExportJson">Экспорт JSON</button>
-      <button type="button" class="modal-item-btn" id="actExportCsv">📊 Экспорт CSV (Excel)</button>
+      <button type="button" class="modal-item-btn" id="actExportCsv" aria-label="Экспорт CSV (Excel)">📊 Экспорт CSV (Excel)</button>
       <button type="button" class="modal-item-btn" id="actImport">Импорт JSON</button>
-      <button type="button" class="modal-item-btn" id="actSettings">⚙️ Открыть настройки</button>
+      <button type="button" class="modal-item-btn" id="actSettings" aria-label="Открыть настройки">⚙️ Открыть настройки</button>
       <button type="button" class="modal-item-btn" id="actCancel">Отмена</button>
     </div>`;
-  wtPresentSheet(overlay);
+  wtPresentSheet(overlay, opener);
   overlay.querySelector('#actSaveFiles').addEventListener('click', () => { closeSheet(); exportJson(); });
   overlay.querySelector('#actExportJson').addEventListener('click', () => { closeSheet(); exportJson(); });
   overlay.querySelector('#actExportCsv').addEventListener('click', () => { closeSheet(); exportCsv(); });
   overlay.querySelector('#actImport').addEventListener('click', () => { closeSheet(); $('importFile').click(); });
-  overlay.querySelector('#actSettings').addEventListener('click', () => { closeSheet(); switchView('settings'); });
+  overlay.querySelector('#actSettings').addEventListener('click', () => {
+    wtSheetSession.focus=$('tabBtnSettings');
+    switchView('settings');
+    closeSheet();
+  });
   overlay.querySelector('#actCancel').addEventListener('click', closeSheet);
   overlay.addEventListener('click', (e) => { if (e.target === overlay) closeSheet(); });
 }
@@ -6964,7 +6979,7 @@ function wtInstallScreenTabSwipes(){
   const names=Object.keys(VIEWS);
   const container=document.querySelector('body > .container');
   const summary=$('summaryGrid');
-  const track=document.createElement('div');
+  const track=document.createElement('main');
   track.id='wt-section-track';
   track.setAttribute('aria-label','Содержимое разделов');
   container.insertBefore(track,summary);
@@ -7425,6 +7440,7 @@ function wtRenderRarityEditor(){
   document.querySelectorAll('#wtRarityPeriodTabs [data-rarity-unit]').forEach(button=>{
     if (!(button instanceof HTMLElement)) return;
     const active=button.dataset.rarityUnit===unit;
+    if(active)requiredElement('wtEarningsThresholdFields').setAttribute('aria-labelledby',button.id);
     button.classList.toggle('active',active);
     button.setAttribute('aria-selected',String(active));
     button.tabIndex=active?0:-1;
@@ -8354,7 +8370,7 @@ function groupDayRows(date, items, rows) {
       // The time is part of the headline here; it must never repeat below.
       if(isTimed)row.querySelector('.wt-card-time-top')?.remove();
       row.querySelector('.entry-summary')?.setAttribute('aria-label',
-        `Запись ${index+1} за ${formatDisplayDate(date)}. ${heading}. Раскрыть или свернуть. Для удаления смахните влево.`);
+        `Запись ${index+1} за ${formatDisplayDate(date)}. ${heading}.`);
     }
     inner.appendChild(row);
   }
@@ -8384,8 +8400,8 @@ function renderDay(date, items) {
     if(!dayOff)card.classList.add('wt-earnings-colored','wt-earnings-'+tier);
     const summary=document.createElement('button');
     summary.className='entry-summary';summary.type='button';
+    summary.setAttribute('aria-description','Для удаления смахни влево.');
     summary.setAttribute('aria-expanded',String(isExpanded));
-    summary.setAttribute('aria-label','Запись за '+formatDisplayDate(item.date)+'. '+(item.start&&item.end?item.start+'–'+item.end+'. ':'')+(isExpanded?'Свернуть':'Раскрыть')+'. Для удаления смахни влево.');
     const timeLabel = item.start&&item.end ? item.start+' – '+item.end : 'Без времени';
     summary.innerHTML=`
       ${summaryHeader(dayName, formatDisplayDate(date), tier, { weekend: weekend || dayOff, off: dayOff })}
@@ -8412,7 +8428,6 @@ function renderDay(date, items) {
       if(expanded)mountEntryEditor(details, item, { dayOff });
       wtSetEntryDetailsVisible(details,expanded);
       summary.setAttribute('aria-expanded',String(expanded));
-      summary.setAttribute('aria-label','Запись за '+formatDisplayDate(item.date)+'. '+(expanded?'Свернуть':'Раскрыть')+'. Для удаления смахни влево.');
     });
     swipeRow.appendChild(card);
     return swipeRow;
@@ -8634,16 +8649,17 @@ function emptyEntireTrash(){
   });
 }
 
-function showTrashSheet() {
+function showTrashSheet(opener) {
   const trash = trashEntries().sort((a, b) => (b.deletedAt || 0) - (a.deletedAt || 0));
   const overlay = document.createElement('div');
   overlay.className = 'modal-overlay';
   const itemsHtml = trash.length === 0
     ? '<div class="trash-empty"><span class="trash-empty-icon">✓</span><strong>Корзина пуста</strong><span>Удалённых записей нет</span></div>'
-    : trash.map(e => {
+    : trash.map((e, index) => {
       const minutes=getMinutesWorked(e.start,e.end);
       const orders=wtEntryOrderCount(e);
       const details=[minutes?formatHM(minutes):'',orders?orders+' зак.':''].filter(Boolean).join(' · ');
+      const label = `запись №${index + 1} за ${escapeHtml(formatDisplayDate(e.date))}`;
       return `<div class="trash-entry">
         <div class="trash-entry-main">
           <strong>${escapeHtml(formatDisplayDate(e.date))} <span>${escapeHtml(getDayName(e.date))}</span></strong>
@@ -8651,8 +8667,8 @@ function showTrashSheet() {
           ${e.notes&&details?`<div class="trash-entry-extra">${escapeHtml(details)}</div>`:''}
         </div>
         <div class="trash-entry-actions">
-          <button type="button" data-restore="${escapeHtml(e.id)}" class="trash-action-restore" aria-label="Восстановить запись">Вернуть</button>
-          <button type="button" data-hard-delete="${escapeHtml(e.id)}" class="trash-action-delete" aria-label="Удалить запись навсегда">×</button>
+          <button type="button" data-restore="${escapeHtml(e.id)}" class="trash-action-restore" aria-label="Вернуть ${label}">Вернуть</button>
+          <button type="button" data-hard-delete="${escapeHtml(e.id)}" class="trash-action-delete" aria-label="Удалить ${label} навсегда">×</button>
         </div>
       </div>`;
     }).join('');
@@ -8666,7 +8682,7 @@ function showTrashSheet() {
       <div class="trash-list">${itemsHtml}</div>
       ${trash.length?'<div class="trash-footer">Удалённые записи не учитываются в статистике</div>':''}
     </div>`;
-  wtPresentSheet(overlay);
+  wtPresentSheet(overlay, opener);
   overlay.querySelectorAll('[data-restore]').forEach(b=>b.addEventListener('click',()=>restoreFromTrash(b.dataset.restore)));
   overlay.querySelectorAll('[data-hard-delete]').forEach(b=>b.addEventListener('click',()=>hardDeleteFromTrash(b.dataset.hardDelete)));
   overlay.querySelector('#trashClearAllBtn')?.addEventListener('click',emptyEntireTrash);
@@ -8682,8 +8698,7 @@ function wtPeriodSummaryMarkup(kind,key,group,heading,dateRange,tier){
   const expanded=wtPeriodOpen(kind,key);
   const badge={week:'НЕД',month:'МЕС',year:'ГОД',all:'ВСЁ'}[kind]||'ДАТ';
   return `<button type="button" class="entry-summary wt-period-summary" data-wt-expand-kind="${escapeHtml(kind)}" data-wt-expand-key="${escapeHtml(key)}"
-    aria-expanded="${expanded}" aria-controls="wt-period-days-${(kind+':'+key).replace(/[^a-zA-Z0-9:_-]/g,'')}"
-    aria-label="${expanded?'Свернуть':'Раскрыть'} ${escapeHtml(heading)}">
+    aria-expanded="${expanded}" aria-controls="wt-period-days-${(kind+':'+key).replace(/[^a-zA-Z0-9:_-]/g,'')}">
       ${summaryHeader(badge, heading, tier, { period: true })}
       <div class="wt-card-time-top"><span class="wt-card-time-value">${escapeHtml(dateRange)}</span></div>
       <div class="entry-summary-metrics">
@@ -8765,7 +8780,6 @@ function wtSetupPeriodDisclosure(container){
       const id=wtPeriodKey(kind,key),open=!tracker.expandedPeriods.has(id);
       if(open){tracker.expandedPeriods.add(id);populate();}else tracker.expandedPeriods.delete(id);
       button.setAttribute('aria-expanded',String(open));
-      button.setAttribute('aria-label',(open?'Свернуть':'Раскрыть')+' записи периода');
       wtSetVisible(details,open,{duration:275});
     });
   });
@@ -8941,10 +8955,11 @@ async function addSampleData() {
 
 function handleClearAll() {
   if (activeEntries().length === 0) {
-    showToast('Журнал уже пуст.');
+    showToast('Журнал уже пуст.', 'info', $('clearAllBtn'));
     return;
   }
   showConfirm({
+    opener: $('clearAllBtn'),
     title: 'Очистить все записи',
     text: 'Это действие переместит ВСЕ записи в корзину. Рекомендуем сначала скачать бэкап. Для подтверждения введите слово УДАЛИТЬ.',
     confirmLabel: 'Очистить всё',
@@ -9362,9 +9377,9 @@ function bindEvents() {
   $('backupBannerBtn').addEventListener('click', exportJson);
 
   if ($('dockExportCsv')) $('dockExportCsv').addEventListener('click', exportCsv);
-  $('dockActions').addEventListener('click', showActionsSheet);
+  $('dockActions').addEventListener('click', event => showActionsSheet(event.currentTarget));
 
-  $('openTrashBtn').addEventListener('click', showTrashSheet);
+  $('openTrashBtn').addEventListener('click', event => showTrashSheet(event.currentTarget));
   $('saveToFilesBtn').addEventListener('click', exportJson);
   $('exportJsonBtn').addEventListener('click', exportJson);
   $('exportCsvBtn').addEventListener('click', exportCsv);
@@ -9374,16 +9389,18 @@ function bindEvents() {
     if (file) handleImportFile(file);
     e.target.value = '';
   });
-  $('fillMonthBtn').addEventListener('click', () => {
+  $('fillMonthBtn').addEventListener('click', event => {
     showConfirm({
+      opener: event.currentTarget,
       title: 'Заполнить текущий месяц',
       text: 'Будут добавлены записи на все дни текущего месяца, которых ещё нет в журнале: будни — с рабочим временем по умолчанию, выходные — пустые.',
       confirmLabel: 'Заполнить',
       onConfirm: fillCurrentMonth
     });
   });
-  $('addSamplesBtn').addEventListener('click', () => {
+  $('addSamplesBtn').addEventListener('click', event => {
     showConfirm({
+      opener: event.currentTarget,
       title: 'Добавить примеры',
       text: 'Будут добавлены 3 демонстрационные записи текущего месяца, чтобы посмотреть, как работает журнал.',
       confirmLabel: 'Добавить',

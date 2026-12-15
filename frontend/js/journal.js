@@ -501,7 +501,7 @@ function groupDayRows(date, items, rows) {
       // The time is part of the headline here; it must never repeat below.
       if(isTimed)row.querySelector('.wt-card-time-top')?.remove();
       row.querySelector('.entry-summary')?.setAttribute('aria-label',
-        `Запись ${index+1} за ${formatDisplayDate(date)}. ${heading}. Раскрыть или свернуть. Для удаления смахните влево.`);
+        `Запись ${index+1} за ${formatDisplayDate(date)}. ${heading}.`);
     }
     inner.appendChild(row);
   }
@@ -531,8 +531,8 @@ function renderDay(date, items) {
     if(!dayOff)card.classList.add('wt-earnings-colored','wt-earnings-'+tier);
     const summary=document.createElement('button');
     summary.className='entry-summary';summary.type='button';
+    summary.setAttribute('aria-description','Для удаления смахни влево.');
     summary.setAttribute('aria-expanded',String(isExpanded));
-    summary.setAttribute('aria-label','Запись за '+formatDisplayDate(item.date)+'. '+(item.start&&item.end?item.start+'–'+item.end+'. ':'')+(isExpanded?'Свернуть':'Раскрыть')+'. Для удаления смахни влево.');
     const timeLabel = item.start&&item.end ? item.start+' – '+item.end : 'Без времени';
     summary.innerHTML=`
       ${summaryHeader(dayName, formatDisplayDate(date), tier, { weekend: weekend || dayOff, off: dayOff })}
@@ -559,7 +559,6 @@ function renderDay(date, items) {
       if(expanded)mountEntryEditor(details, item, { dayOff });
       wtSetEntryDetailsVisible(details,expanded);
       summary.setAttribute('aria-expanded',String(expanded));
-      summary.setAttribute('aria-label','Запись за '+formatDisplayDate(item.date)+'. '+(expanded?'Свернуть':'Раскрыть')+'. Для удаления смахни влево.');
     });
     swipeRow.appendChild(card);
     return swipeRow;
@@ -781,16 +780,17 @@ function emptyEntireTrash(){
   });
 }
 
-function showTrashSheet() {
+function showTrashSheet(opener) {
   const trash = trashEntries().sort((a, b) => (b.deletedAt || 0) - (a.deletedAt || 0));
   const overlay = document.createElement('div');
   overlay.className = 'modal-overlay';
   const itemsHtml = trash.length === 0
     ? '<div class="trash-empty"><span class="trash-empty-icon">✓</span><strong>Корзина пуста</strong><span>Удалённых записей нет</span></div>'
-    : trash.map(e => {
+    : trash.map((e, index) => {
       const minutes=getMinutesWorked(e.start,e.end);
       const orders=wtEntryOrderCount(e);
       const details=[minutes?formatHM(minutes):'',orders?orders+' зак.':''].filter(Boolean).join(' · ');
+      const label = `запись №${index + 1} за ${escapeHtml(formatDisplayDate(e.date))}`;
       return `<div class="trash-entry">
         <div class="trash-entry-main">
           <strong>${escapeHtml(formatDisplayDate(e.date))} <span>${escapeHtml(getDayName(e.date))}</span></strong>
@@ -798,8 +798,8 @@ function showTrashSheet() {
           ${e.notes&&details?`<div class="trash-entry-extra">${escapeHtml(details)}</div>`:''}
         </div>
         <div class="trash-entry-actions">
-          <button type="button" data-restore="${escapeHtml(e.id)}" class="trash-action-restore" aria-label="Восстановить запись">Вернуть</button>
-          <button type="button" data-hard-delete="${escapeHtml(e.id)}" class="trash-action-delete" aria-label="Удалить запись навсегда">×</button>
+          <button type="button" data-restore="${escapeHtml(e.id)}" class="trash-action-restore" aria-label="Вернуть ${label}">Вернуть</button>
+          <button type="button" data-hard-delete="${escapeHtml(e.id)}" class="trash-action-delete" aria-label="Удалить ${label} навсегда">×</button>
         </div>
       </div>`;
     }).join('');
@@ -813,7 +813,7 @@ function showTrashSheet() {
       <div class="trash-list">${itemsHtml}</div>
       ${trash.length?'<div class="trash-footer">Удалённые записи не учитываются в статистике</div>':''}
     </div>`;
-  wtPresentSheet(overlay);
+  wtPresentSheet(overlay, opener);
   overlay.querySelectorAll('[data-restore]').forEach(b=>b.addEventListener('click',()=>restoreFromTrash(b.dataset.restore)));
   overlay.querySelectorAll('[data-hard-delete]').forEach(b=>b.addEventListener('click',()=>hardDeleteFromTrash(b.dataset.hardDelete)));
   overlay.querySelector('#trashClearAllBtn')?.addEventListener('click',emptyEntireTrash);

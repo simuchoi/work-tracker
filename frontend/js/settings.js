@@ -74,10 +74,11 @@ async function addSampleData() {
 
 function handleClearAll() {
   if (activeEntries().length === 0) {
-    showToast('Журнал уже пуст.');
+    showToast('Журнал уже пуст.', 'info', $('clearAllBtn'));
     return;
   }
   showConfirm({
+    opener: $('clearAllBtn'),
     title: 'Очистить все записи',
     text: 'Это действие переместит ВСЕ записи в корзину. Рекомендуем сначала скачать бэкап. Для подтверждения введите слово УДАЛИТЬ.',
     confirmLabel: 'Очистить всё',

@@ -73,10 +73,10 @@
 <div class="container">
 
   <div class="wt-app-chrome">
-    <div class="top-header">
-      <div class="app-brand"><div class="app-title">Work Tracker <span class="version-mark">6.77</span></div></div>
+    <header class="top-header">
+      <div class="app-brand"><div class="app-title" role="heading" aria-level="1">Work Tracker <span class="version-mark">6.78</span></div></div>
       <div class="save-pill save-pill-ok" id="saveIndicator" role="status" aria-live="polite">Загрузка…</div>
-    </div>
+    </header>
 
     <div class="segmented-control wt-primary-tabs" role="tablist" aria-label="Разделы приложения">
       <button class="segment-btn active" id="tabBtnMain" role="tab" aria-selected="true">Журнал</button>
@@ -102,12 +102,12 @@
     <button type="button" id="updateBannerBtn" class="banner-btn">Обновить</button>
   </div>
 
-  <div class="summary-grid" id="summaryGrid">
+  <div class="summary-grid" id="summaryGrid" role="group" aria-label="Итоги журнала">
     <div class="stat-tile stat-tile-metric">
       <div class="stat-label">Время</div>
       <div class="stat-num" id="totalHoursDisplay">0ч 00м</div>
     </div>
-    <div class="stat-tile stat-tile-metric" id="ordersShiftsSummaryTile" aria-label="Заказы и смены">
+    <div class="stat-tile stat-tile-metric" id="ordersShiftsSummaryTile" role="group" aria-label="Заказы и смены">
       <div class="wt-orders-shifts-columns" id="ordersShiftsColumns">
         <div class="wt-orders-shifts-column">
           <div class="stat-label">Заказы</div>
@@ -119,7 +119,7 @@
         </div>
       </div>
     </div>
-    <div class="stat-tile stat-tile-salary" id="salarySummaryTile" aria-label="Расчёт заработка по часам и заказам">
+    <div class="stat-tile stat-tile-salary" id="salarySummaryTile" role="group" aria-label="Расчёт заработка по часам и заказам">
       <div class="wt-salary-display-panel journal-nav">
         <button type="button" class="wt-salary-arrow" id="salaryPrevBtn" aria-label="Предыдущий период">‹</button>
         <div class="journal-salary-value">
@@ -210,7 +210,7 @@
       <option value="all">Все месяцы</option>
     </select>
 
-    <div class="journal-section-head"><strong>История</strong></div>
+    <div class="journal-section-head"><strong role="heading" aria-level="2">История</strong></div>
     <div id="daysListContainer" class="wt-journal-list"></div>
   </div>
 
@@ -232,7 +232,7 @@
   <div id="viewSettings" class="wt-settings" role="tabpanel" hidden>
 
     <div class="card-box">
-      <div class="box-title">Тема оформления</div>
+      <div class="box-title" role="heading" aria-level="2">Тема оформления</div>
       <div class="wt-theme-choices" role="radiogroup" aria-label="Тема оформления">
         <label class="wt-theme-choice"><input type="radio" name="theme" id="themeRadioSystem"><span>Система</span></label>
         <label class="wt-theme-choice"><input type="radio" name="theme" id="themeRadioLight"><span>Светлая</span></label>
@@ -241,7 +241,7 @@
     </div>
 
     <div class="card-box">
-      <div class="box-title">Параметры журнала</div>
+      <div class="box-title" role="heading" aria-level="2">Параметры журнала</div>
 
       <div class="settings-inline-row">
         <label class="field-label" for="weekStartSelect">Начало недели</label>
@@ -324,13 +324,13 @@
     </div>
 
     <div class="card-box wt-earnings-colors-settings">
-      <div class="box-title">Редкость добычи</div>
+      <div class="box-title" role="heading" aria-level="2">Редкость добычи</div>
       <p class="wt-earnings-colors-hint">Цвет определяется итоговой зарплатой за выбранный период.</p>
       <div class="segmented-control wt-rarity-tabs" id="wtRarityPeriodTabs" role="tablist" aria-label="Настройки редкости по периоду">
-        <button type="button" class="segment-btn wt-rarity-tab active" data-rarity-unit="day" role="tab" aria-selected="true" aria-controls="wtEarningsThresholdFields">День</button>
-        <button type="button" class="segment-btn wt-rarity-tab" data-rarity-unit="week" role="tab" aria-selected="false" aria-controls="wtEarningsThresholdFields">Неделя</button>
-        <button type="button" class="segment-btn wt-rarity-tab" data-rarity-unit="month" role="tab" aria-selected="false" aria-controls="wtEarningsThresholdFields">Месяц</button>
-        <button type="button" class="segment-btn wt-rarity-tab" data-rarity-unit="year" role="tab" aria-selected="false" aria-controls="wtEarningsThresholdFields">Год</button>
+        <button type="button" class="segment-btn wt-rarity-tab active" id="rarity-tab-day" data-rarity-unit="day" role="tab" aria-selected="true" aria-controls="wtEarningsThresholdFields">День</button>
+        <button type="button" class="segment-btn wt-rarity-tab" id="rarity-tab-week" data-rarity-unit="week" role="tab" aria-selected="false" aria-controls="wtEarningsThresholdFields">Неделя</button>
+        <button type="button" class="segment-btn wt-rarity-tab" id="rarity-tab-month" data-rarity-unit="month" role="tab" aria-selected="false" aria-controls="wtEarningsThresholdFields">Месяц</button>
+        <button type="button" class="segment-btn wt-rarity-tab" id="rarity-tab-year" data-rarity-unit="year" role="tab" aria-selected="false" aria-controls="wtEarningsThresholdFields">Год</button>
       </div>
       <div class="wt-rarity-tab-captions" aria-label="Расчёт порогов по периодам">
         <span>база</span>
@@ -351,7 +351,7 @@
         </select>
       </div>
       <p class="wt-rarity-unit-hint" id="wtRarityUnitHint">Пороги других периодов рассчитываются от базового.<br>Другие пороги, изменённые вручную, не пересчитываются автоматически.</p>
-      <div class="wt-earnings-colors-list" id="wtEarningsThresholdFields">
+      <div class="wt-earnings-colors-list" id="wtEarningsThresholdFields" role="tabpanel" aria-labelledby="rarity-tab-day">
         <div class="settings-inline-row"><label class="field-label" for="wtEarningsGreen"><span class="wt-earnings-dot wt-earnings-green"></span>Необычный</label><input type="number" id="wtEarningsGreen" min="0" step="100" inputmode="numeric" aria-label="Порог: Необычный"></div>
         <div class="settings-inline-row"><label class="field-label" for="wtEarningsBlue"><span class="wt-earnings-dot wt-earnings-blue"></span>Редкий</label><input type="number" id="wtEarningsBlue" min="0" step="100" inputmode="numeric" aria-label="Порог: Редкий"></div>
         <div class="settings-inline-row"><label class="field-label" for="wtEarningsPurple"><span class="wt-earnings-dot wt-earnings-purple"></span>Эпический</label><input type="number" id="wtEarningsPurple" min="0" step="100" inputmode="numeric" aria-label="Порог: Эпический"></div>
@@ -364,7 +364,7 @@
     </div>
 
     <div class="card-box">
-      <div class="box-title">Данные и резервные копии</div>
+      <div class="box-title" role="heading" aria-level="2">Данные и резервные копии</div>
 
       <div class="settings-inline-row">
         <label class="field-label" for="backupReminderSelect">Напоминать о копии</label>
@@ -389,14 +389,14 @@
       </div>
 
       <div class="wt-settings-action-grid" role="group" aria-label="Данные и резервные копии">
-        <button type="button" class="wt-settings-action" id="openTrashBtn">Корзина (<span id="trashCountLabel">0</span>)</button>
+        <button type="button" class="wt-settings-action" id="openTrashBtn" aria-haspopup="dialog">Корзина (<span id="trashCountLabel">0</span>)</button>
         <button type="button" class="wt-settings-action" id="saveToFilesBtn">Копия в «Файлы»</button>
         <button type="button" class="wt-settings-action" id="exportJsonBtn">Экспорт JSON</button>
         <button type="button" class="wt-settings-action" id="exportCsvBtn">Экспорт CSV</button>
         <button type="button" class="wt-settings-action" id="importBtn">Импорт JSON</button>
-        <button type="button" class="wt-settings-action" id="fillMonthBtn">Заполнить месяц</button>
-        <button type="button" class="wt-settings-action" id="addSamplesBtn">Добавить примеры</button>
-        <button type="button" class="wt-settings-action danger" id="clearAllBtn">Журнал в корзину</button>
+        <button type="button" class="wt-settings-action" id="fillMonthBtn" aria-haspopup="dialog">Заполнить месяц</button>
+        <button type="button" class="wt-settings-action" id="addSamplesBtn" aria-haspopup="dialog">Добавить примеры</button>
+        <button type="button" class="wt-settings-action danger" id="clearAllBtn" aria-haspopup="dialog">Журнал в корзину</button>
       </div>
       <input type="file" id="importFile" accept=".json,application/json" hidden>
     </div>
@@ -430,19 +430,19 @@
       <p class="wt-help-text"><b>Поэтому регулярно делайте экспорт JSON-бэкапа</b> — это единственный способ гарантированно не потерять данные при переустановке, смене телефона или сбросе.</p>
     </details>
 
-    <div class="footer-note">Версия 6.77 · Shortcuts · Локальный JSON</div>
+    <div class="footer-note">Версия 6.78 · Shortcuts · Локальный JSON</div>
   </div>
 
 </div>
 
-<div class="bottom-dock">
+<footer class="bottom-dock" aria-label="Сохранение и действия">
   <div class="dock-inner">
     <button type="button" class="dock-btn dock-btn-save wt-save-needs" id="wtSaveShortcutBtn"><span class="wt-save-label">Сохранить</span></button>
-    <button type="button" class="dock-btn dock-btn-more" id="dockActions">
+    <button type="button" class="dock-btn dock-btn-more" id="dockActions" aria-haspopup="dialog">
       Действия
     </button>
   </div>
-</div>
+</footer>
 
 <div id="sheetRoot"></div>
   <div class="wt-messages">

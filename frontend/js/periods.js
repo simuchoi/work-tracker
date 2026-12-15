@@ -6,8 +6,7 @@ function wtPeriodSummaryMarkup(kind,key,group,heading,dateRange,tier){
   const expanded=wtPeriodOpen(kind,key);
   const badge={week:'НЕД',month:'МЕС',year:'ГОД',all:'ВСЁ'}[kind]||'ДАТ';
   return `<button type="button" class="entry-summary wt-period-summary" data-wt-expand-kind="${escapeHtml(kind)}" data-wt-expand-key="${escapeHtml(key)}"
-    aria-expanded="${expanded}" aria-controls="wt-period-days-${(kind+':'+key).replace(/[^a-zA-Z0-9:_-]/g,'')}"
-    aria-label="${expanded?'Свернуть':'Раскрыть'} ${escapeHtml(heading)}">
+    aria-expanded="${expanded}" aria-controls="wt-period-days-${(kind+':'+key).replace(/[^a-zA-Z0-9:_-]/g,'')}">
       ${summaryHeader(badge, heading, tier, { period: true })}
       <div class="wt-card-time-top"><span class="wt-card-time-value">${escapeHtml(dateRange)}</span></div>
       <div class="entry-summary-metrics">
@@ -89,7 +88,6 @@ function wtSetupPeriodDisclosure(container){
       const id=wtPeriodKey(kind,key),open=!tracker.expandedPeriods.has(id);
       if(open){tracker.expandedPeriods.add(id);populate();}else tracker.expandedPeriods.delete(id);
       button.setAttribute('aria-expanded',String(open));
-      button.setAttribute('aria-label',(open?'Свернуть':'Раскрыть')+' записи периода');
       wtSetVisible(details,open,{duration:275});
     });
   });

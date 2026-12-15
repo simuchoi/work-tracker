@@ -159,9 +159,9 @@ function bindEvents() {
   $('backupBannerBtn').addEventListener('click', exportJson);
 
   if ($('dockExportCsv')) $('dockExportCsv').addEventListener('click', exportCsv);
-  $('dockActions').addEventListener('click', showActionsSheet);
+  $('dockActions').addEventListener('click', event => showActionsSheet(event.currentTarget));
 
-  $('openTrashBtn').addEventListener('click', showTrashSheet);
+  $('openTrashBtn').addEventListener('click', event => showTrashSheet(event.currentTarget));
   $('saveToFilesBtn').addEventListener('click', exportJson);
   $('exportJsonBtn').addEventListener('click', exportJson);
   $('exportCsvBtn').addEventListener('click', exportCsv);
@@ -171,16 +171,18 @@ function bindEvents() {
     if (file) handleImportFile(file);
     e.target.value = '';
   });
-  $('fillMonthBtn').addEventListener('click', () => {
+  $('fillMonthBtn').addEventListener('click', event => {
     showConfirm({
+      opener: event.currentTarget,
       title: 'Заполнить текущий месяц',
       text: 'Будут добавлены записи на все дни текущего месяца, которых ещё нет в журнале: будни — с рабочим временем по умолчанию, выходные — пустые.',
       confirmLabel: 'Заполнить',
       onConfirm: fillCurrentMonth
     });
   });
-  $('addSamplesBtn').addEventListener('click', () => {
+  $('addSamplesBtn').addEventListener('click', event => {
     showConfirm({
+      opener: event.currentTarget,
       title: 'Добавить примеры',
       text: 'Будут добавлены 3 демонстрационные записи текущего месяца, чтобы посмотреть, как работает журнал.',
       confirmLabel: 'Добавить',

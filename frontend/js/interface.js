@@ -50,13 +50,16 @@ const sheetRoot = $('sheetRoot');
 // Sheet lifecycle is shared by confirmation, actions, import and trash.
 let wtSheetSession=null;
 let wtSheetSerial=0;
-function wtLockSheetBackground(){
+function wtLockSheetBackground(opener=document.activeElement){
   if(wtSheetSession)return;
   const body=document.body;
   const surfaces=[document.querySelector('.container'),document.querySelector('.bottom-dock'),document.querySelector('.wt-messages')].filter(Boolean);
-  wtSheetSession={focus:document.activeElement,y:window.scrollY,previousTop:body.style.top,surfaces:surfaces.map(el=>[el,el.inert])};
+  wtSheetSession={focus:opener,y:window.scrollY,previousTop:body.style.top,surfaces:surfaces.map(el=>[el,el.inert,el.getAttribute('aria-hidden')])};
   wtPauseMessages();
-  surfaces.forEach(el=>el.inert=true);
+  for(const el of surfaces){
+    el.inert=true;
+    el.setAttribute('aria-hidden','true');
+  }
   body.classList.add('wt-sheet-open');
   body.style.top=`-${wtSheetSession.y}px`;
 }
@@ -66,11 +69,20 @@ function wtUnlockSheetBackground(restoreFocus=true){
   wtSheetSession=null;
   document.body.classList.remove('wt-sheet-open');
   document.body.style.top=session.previousTop;
-  session.surfaces.forEach(([el,inert])=>el.inert=inert);
+  for(const [el,inert,hidden] of session.surfaces){
+    if(hidden===null)el.removeAttribute('aria-hidden');
+    else el.setAttribute('aria-hidden',hidden);
+    el.inert=inert;
+  }
   wtResumeMessages();
   window.scrollTo({top:session.y,behavior:'instant'});
-  if(restoreFocus && session.focus?.isConnected && !session.focus.closest('[hidden]')){
-    session.focus.focus({preventScroll:true});
+  if(!restoreFocus)return;
+  const target=session.focus;
+  if(target?.isConnected && target!==document.body && target.getClientRects().length &&
+      !target.closest('[hidden],[inert],:disabled')){
+    target.focus({preventScroll:true});
+  }else{
+    document.querySelector('.wt-primary-tabs [aria-selected="true"]')?.focus({preventScroll:true});
   }
 }
 function closeSheet(){
@@ -92,10 +104,10 @@ function closeSheet(){
   overlay.addEventListener('animationend',onEnd);
   setTimeout(finish,230);
 }
-function wtPresentSheet(overlay){
+function wtPresentSheet(overlay,opener){
   const replacing=Boolean(wtSheetSession);
   ++wtSheetSerial;
-  wtLockSheetBackground();
+  wtLockSheetBackground(opener);
   const content=overlay.querySelector('.modal-content');
   content.setAttribute('role','dialog');
   content.setAttribute('aria-modal','true');
@@ -186,7 +198,7 @@ function showNotice(message,kind='success',duration=3200){
   wtShowMessage(el,duration);
 }
 
-function showToast(message, kind = 'info') {
+function showToast(message, kind = 'info', opener) {
   const overlay = document.createElement('div');
   overlay.className = 'modal-overlay';
   overlay.innerHTML = `
@@ -195,28 +207,26 @@ function showToast(message, kind = 'info') {
       <p class="sheet-text" id="toastText"></p>
       <button type="button" class="modal-item-btn" id="toastOkBtn">Понятно</button>
     </div>`;
-  wtPresentSheet(overlay);
   overlay.querySelector('#toastText').textContent = message;
+  wtPresentSheet(overlay, opener);
   overlay.querySelector('#toastOkBtn').addEventListener('click', closeSheet);
   overlay.addEventListener('click', (e) => { if (e.target === overlay) closeSheet(); });
 }
 
 /** Диалог подтверждения. onConfirm вызывается только по явному нажатию кнопки подтверждения. */
-function showConfirm({ title, text, confirmLabel = 'Подтвердить', danger = false, requireTypedWord = null, compact = false, onConfirm }) {
+function showConfirm({ opener, title, text, confirmLabel = 'Подтвердить', danger = false, requireTypedWord = null, compact = false, onConfirm }) {
   const overlay = document.createElement('div');
   overlay.className = 'modal-overlay';
   overlay.innerHTML = `
     <div class="modal-content${compact ? ' wt-compact-confirm' : ''}">
       <div class="sheet-title">${escapeHtml(title)}</div>
       <p class="sheet-text">${escapeHtml(text)}</p>
-      ${requireTypedWord ? `<input type="text" id="confirmTypedInput" placeholder="Введите слово: ${escapeHtml(requireTypedWord)}">` : ''}
+      ${requireTypedWord ? `<input type="text" id="confirmTypedInput" aria-label="Введите слово: ${escapeHtml(requireTypedWord)}" placeholder="Введите слово: ${escapeHtml(requireTypedWord)}">` : ''}
       ${compact ? '<div class="wt-confirm-actions">' : ''}
       <button type="button" class="modal-item-btn ${danger ? 'danger' : ''}" id="confirmYesBtn">${escapeHtml(confirmLabel)}</button>
       <button type="button" class="modal-item-btn" id="confirmNoBtn">Отмена</button>
       ${compact ? '</div>' : ''}
     </div>`;
-  wtPresentSheet(overlay);
-
   const yesBtn = overlay.querySelector('#confirmYesBtn');
   const typedInput = overlay.querySelector('#confirmTypedInput');
 
@@ -228,6 +238,7 @@ function showConfirm({ title, text, confirmLabel = 'Подтвердить', dan
     });
   }
 
+  wtPresentSheet(overlay, opener);
   yesBtn.addEventListener('click', () => {
     if (requireTypedWord && typedInput.value.trim().toUpperCase() !== requireTypedWord.toUpperCase()) return;
     closeSheet();
@@ -237,25 +248,29 @@ function showConfirm({ title, text, confirmLabel = 'Подтвердить', dan
   overlay.addEventListener('click', (e) => { if (e.target === overlay) closeSheet(); });
 }
 
-function showActionsSheet() {
+function showActionsSheet(opener) {
   const overlay = document.createElement('div');
   overlay.className = 'modal-overlay';
   overlay.innerHTML = `
     <div class="modal-content">
       <div class="sheet-title">Действия</div>
-      <button type="button" class="modal-item-btn" id="actSaveFiles">📁 Сохранить в «Файлы»</button>
+      <button type="button" class="modal-item-btn" id="actSaveFiles" aria-label="Сохранить в «Файлы»">📁 Сохранить в «Файлы»</button>
       <button type="button" class="modal-item-btn" id="actExportJson">Экспорт JSON</button>
-      <button type="button" class="modal-item-btn" id="actExportCsv">📊 Экспорт CSV (Excel)</button>
+      <button type="button" class="modal-item-btn" id="actExportCsv" aria-label="Экспорт CSV (Excel)">📊 Экспорт CSV (Excel)</button>
       <button type="button" class="modal-item-btn" id="actImport">Импорт JSON</button>
-      <button type="button" class="modal-item-btn" id="actSettings">⚙️ Открыть настройки</button>
+      <button type="button" class="modal-item-btn" id="actSettings" aria-label="Открыть настройки">⚙️ Открыть настройки</button>
       <button type="button" class="modal-item-btn" id="actCancel">Отмена</button>
     </div>`;
-  wtPresentSheet(overlay);
+  wtPresentSheet(overlay, opener);
   overlay.querySelector('#actSaveFiles').addEventListener('click', () => { closeSheet(); exportJson(); });
   overlay.querySelector('#actExportJson').addEventListener('click', () => { closeSheet(); exportJson(); });
   overlay.querySelector('#actExportCsv').addEventListener('click', () => { closeSheet(); exportCsv(); });
   overlay.querySelector('#actImport').addEventListener('click', () => { closeSheet(); $('importFile').click(); });
-  overlay.querySelector('#actSettings').addEventListener('click', () => { closeSheet(); switchView('settings'); });
+  overlay.querySelector('#actSettings').addEventListener('click', () => {
+    wtSheetSession.focus=$('tabBtnSettings');
+    switchView('settings');
+    closeSheet();
+  });
   overlay.querySelector('#actCancel').addEventListener('click', closeSheet);
   overlay.addEventListener('click', (e) => { if (e.target === overlay) closeSheet(); });
 }
