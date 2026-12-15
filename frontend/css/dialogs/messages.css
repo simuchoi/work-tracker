@@ -1,12 +1,12 @@
 .wt-messages {
   position: fixed;
   inset-inline: 0;
-  bottom: calc(var(--wt-covered-bottom) + 8px);
+  bottom: calc(var(--wt-covered-bottom) + var(--wt-message-gap));
   z-index: var(--wt-layer-messages);
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 8px;
+  gap: var(--wt-message-gap);
   pointer-events: none;
 }
 
@@ -37,7 +37,7 @@
 
 .undo-bar button {
   flex-shrink: 0;
-  min-height: 44px;
+  min-height: var(--wt-touch-size);
   padding: 6px 10px;
   color: var(--wt-undo-action);
   background: transparent;

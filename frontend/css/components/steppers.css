@@ -83,7 +83,7 @@
   border: var(--wt-control-stroke);
   background: var(--bg);
   color: var(--text);
-  font-size: 23px;
+  font-size: var(--wt-icon-step);
   font-weight: var(--wt-weight-semibold);
   line-height: var(--wt-leading-single);
   cursor: pointer;

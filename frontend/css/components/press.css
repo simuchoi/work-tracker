@@ -36,12 +36,12 @@ button:not(:disabled, .segment-btn):is(.wt-pressed, :active)::after,
 
 :where(button:not(.segment-btn)) > :is(.wt-press-label, .wt-save-label) {
   transform: scale(1);
-  transition: var(--wt-label-transition, transform 560ms cubic-bezier(.18,1.35,.3,1));
+  transition: var(--wt-label-transition, transform var(--wt-label-duration) cubic-bezier(.18,1.35,.3,1));
 }
 
 button:not(.segment-btn):is(.wt-pressed, :active) > :is(.wt-press-label, .wt-save-label) {
   transform: scale(.96);
-  transition-duration: 70ms;
+  transition-duration: var(--wt-press-in);
 }
 
 @media (prefers-reduced-motion:reduce) {

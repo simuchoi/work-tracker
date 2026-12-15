@@ -70,6 +70,11 @@ export function auditStyles(sources) {
       if (node.type === 'Declaration') {
         declarations++;
         if (node.property.startsWith('--')) definitions.add(node.property);
+        const value = node.value.children?.first;
+        if (!file.startsWith('theme/') && node.property === 'font-size' &&
+            value?.type === 'Dimension' && value.unit.toLowerCase() === 'px') {
+          report(line, 'Use a typography token for a fixed font size');
+        }
         if (node.important) {
           important++;
           const hidden = file === 'base/document.css' && this.rule &&

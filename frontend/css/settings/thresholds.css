@@ -19,7 +19,7 @@
 .wt-earnings-dot {
   width: 13px;
   height: 13px;
-  border-radius: 5px;
+  border-radius: var(--wt-tier-dot-radius);
   flex: none;
   background: var(--wt-dot-color);
   border: 1px solid var(--wt-dot-color, var(--wt-tier-dot-border));

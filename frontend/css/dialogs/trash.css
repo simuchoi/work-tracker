@@ -25,7 +25,7 @@
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 8px 10px;
+  gap: var(--wt-compact-gap) var(--wt-item-gap);
   flex: 0 0 auto;
   position: relative;
   z-index: 2;
@@ -42,10 +42,14 @@
   color: var(--text-sec);
 }
 
+.trash-headline {
+  container-type: inline-size;
+}
+
 .trash-heading {
-  font-weight: 770;
+  font-weight: var(--wt-weight-trash-title);
   line-height: var(--wt-leading-tight);
-  font-size: 19px;
+  font-size: min(var(--wt-text-trash-title), 22cqi);
   letter-spacing: var(--wt-tracking-tight);
 }
 
@@ -69,7 +73,7 @@
   cursor: pointer;
   border-radius: var(--wt-control-radius);
   color: var(--text);
-  font-size: 22px;
+  font-size: var(--wt-icon-close);
 }
 
 .trash-list {
@@ -86,7 +90,7 @@
 .trash-entry {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--wt-compact-gap);
   min-width: 0;
   border: var(--wt-card-border);
   box-shadow: var(--wt-trash-shadow);
@@ -157,7 +161,7 @@
 .trash-action-delete {
   background: var(--danger-light);
   color: var(--danger);
-  font-size: 22px;
+  font-size: var(--wt-icon-close);
   cursor: pointer;
   line-height: var(--wt-leading-single);
 }
@@ -183,12 +187,12 @@
 }
 
 .trash-empty strong {
-  font-size: 15px;
+  font-size: var(--wt-text-section-title);
   color: var(--text);
 }
 
 .trash-empty-icon {
-  font-size: 18px;
+  font-size: var(--wt-icon-empty);
   color: var(--success);
   background: var(--success-light);
   width: 40px;
@@ -208,13 +212,13 @@
 .trash-clear-all,
 .trash-action-restore,
 .trash-action-delete {
-  min-height: 44px;
-  height: 44px;
+  min-height: var(--wt-touch-size);
+  height: var(--wt-touch-size);
 }
 
 .trash-close,
 .trash-action-delete {
-  width: 44px;
+  width: var(--wt-touch-size);
 }
 
 .trash-entry-meta,

@@ -97,12 +97,12 @@ function closeSheet(){
     if(token===wtSheetSerial && !sheetRoot.firstElementChild)wtUnlockSheetBackground();
   };
   if(wtShouldReduceMotion()){finish();return;}
-  const onEnd=event=>{
-    if(event.target!==overlay || event.animationName!=='wt-ui-dim-out')return;
-    overlay.removeEventListener('animationend',onEnd);finish();
-  };
-  overlay.addEventListener('animationend',onEnd);
-  setTimeout(finish,230);
+  // A replacement sheet skips the dim animation. Wait for whichever exits exist.
+  const exits=overlay.getAnimations({subtree:true}).filter(animation=>
+    animation.animationName==='wt-ui-dim-out' || animation.animationName==='wt-ui-sheet-out'
+  );
+  if(!exits.length){finish();return;}
+  Promise.allSettled(exits.map(animation=>animation.finished)).then(finish);
 }
 function wtPresentSheet(overlay,opener){
   const replacing=Boolean(wtSheetSession);

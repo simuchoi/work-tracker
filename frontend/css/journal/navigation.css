@@ -2,7 +2,7 @@
 .journal-nav {
   display: grid;
   grid-template-columns: var(--wt-nav-width) minmax(0, 1fr) var(--wt-nav-width);
-  grid-template-rows: minmax(68px, auto);
+  grid-template-rows: minmax(var(--wt-nav-height), auto);
   align-items: stretch;
   column-gap: var(--wt-item-gap);
   padding-inline: var(--wt-card-inset);

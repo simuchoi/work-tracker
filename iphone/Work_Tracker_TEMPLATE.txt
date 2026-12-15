@@ -279,6 +279,19 @@
   --wt-text-title: 1rem;
   --wt-text-metric-split-compact: 1.25rem;
 
+  /* Labels and headings follow text zoom. Bound the version inside the brand row. */
+  --wt-text-version: min(.59375rem, 11px);
+  --wt-text-section-title: .9375rem;
+  --wt-text-trash-title: 1.1875rem;
+  --wt-text-install-compact: .78125rem;
+  --wt-text-action-error-compact: .7375rem;
+
+  /* These characters are icons inside fixed hit areas. */
+  --wt-icon-step: 23px;
+  --wt-icon-salary: 26px;
+  --wt-icon-close: 22px;
+  --wt-icon-empty: 18px;
+
   /* Fluid text sizes. Keep container units relative to the editor. */
   --wt-text-brand: clamp(1.125rem, 5.3vw, 1.5rem);
   --wt-text-brand-compact: clamp(1.0625rem, 5vw, 1.25rem);
@@ -303,6 +316,7 @@
   --wt-weight-strong: 650;
   --wt-weight-bold: 700;
   --wt-weight-heavy: 750;
+  --wt-weight-trash-title: 770;
   --wt-weight-extra-bold: 800;
 
   /* Unitless line heights */
@@ -324,6 +338,10 @@
   --wt-tracking-number: -.35px;
   --wt-tracking-date: -.45px;
   --wt-tracking-tight: -.5px;
+}
+
+@media (max-width: 355px) {
+  :root { --wt-icon-salary: 24px; }
 }
 </style>
 <style>:root {
@@ -360,6 +378,9 @@
   --wt-notice-radius: 13px;
 
   /* History and reports */
+  --wt-chevron-radius: 1px;
+  --wt-tier-dot-radius: 5px;
+  --wt-grabber-radius: 4px;
   --wt-badge-radius: 7px;
   --wt-editor-date-radius: 19px 19px 16px 16px;
   --wt-period-caret-radius: 10px;
@@ -391,10 +412,12 @@
   /* Actions */
   --wt-hover-filter: brightness(1.055);
   --wt-add-hover-filter: brightness(1.02);
-  --wt-pending-shadow: 0 3px 10px var(--wt-pending-shade);
-  --wt-saved-shadow: 0 3px 10px var(--wt-saved-shade);
-  --wt-add-shadow: 0 6px 17px var(--wt-add-shade);
-  --wt-confirmed-shadow: 0 6px 17px var(--wt-confirmed-shade);
+  --wt-save-elevation: 0 3px 10px;
+  --wt-add-elevation: 0 6px 17px;
+  --wt-pending-shadow: var(--wt-save-elevation) var(--wt-pending-shade);
+  --wt-saved-shadow: var(--wt-save-elevation) var(--wt-saved-shade);
+  --wt-add-shadow: var(--wt-add-elevation) var(--wt-add-shade);
+  --wt-confirmed-shadow: var(--wt-add-elevation) var(--wt-confirmed-shade);
   --wt-error-shadow: 0 7px 18px var(--wt-error-shade);
   --wt-caret-shadow: 0 2px 10px var(--wt-caret-shade);
 
@@ -417,7 +440,12 @@ html[data-theme="dark"] {
   --wt-decel: cubic-bezier(.2,.8,.2,1);
   --wt-text-spring: var(--wt-spring);
   --wt-ease-out: var(--wt-decel);
-  --wt-control-transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease;
+  --wt-control-duration: 160ms;
+  --wt-control-transition: background-color var(--wt-control-duration) ease, border-color var(--wt-control-duration) ease, color var(--wt-control-duration) ease;
+  --wt-field-focus-transition: border-color .2s ease, box-shadow .2s ease;
+  --wt-spring-duration: 280ms;
+  --wt-label-duration: 560ms;
+  --wt-sheet-exit-duration: 180ms;
   --wt-press-in: 70ms;
   --wt-press-out: 230ms;
 }
@@ -495,6 +523,12 @@ html[data-theme="dark"] {
 
   /* Page, cards and controls */
   --wt-section-gap: 10px;
+  --wt-compact-gap: 8px;
+  --wt-message-gap: 8px;
+  --wt-touch-size: 44px;
+  --wt-nav-height: 68px;
+  --wt-caret-size: 32px;
+  --wt-header-height: 28px;
   --wt-card-inset: 10px;
   --wt-item-gap: 10px;
   --wt-field-spacing: 10px;
@@ -521,7 +555,7 @@ html[data-theme="dark"] {
   --wt-field-h: 48px;
   --wt-label-w: 72px;
   --wt-button-w: 42px;
-  --wt-control-gap: 8px;
+  --wt-control-gap: var(--wt-compact-gap);
   --wt-nav-width: 53px;
 }
 
@@ -536,8 +570,8 @@ html[data-theme="dark"] {
 .new-entry-card,
 .entry-details {
   --wt-field-h: var(--wt-control-height);
-  --wt-button-w: 44px;
-  --wt-control-gap: 8px;
+  --wt-button-w: var(--wt-touch-size);
+  --wt-control-gap: var(--wt-compact-gap);
   --wt-note-text-padding: 13px;
 }
 
@@ -693,7 +727,7 @@ summary {
   align-items: center;
   justify-content: flex-start;
   min-width: 0;
-  height: 28px;
+  height: var(--wt-header-height);
   text-align: left;
 }
 
@@ -727,7 +761,7 @@ summary {
   color: var(--primary);
   background: var(--primary-light);
   border-radius: var(--wt-version-radius);
-  font-size: 9.5px;
+  font-size: var(--wt-text-version);
   font-weight: var(--wt-weight-extra-bold);
   line-height: var(--wt-leading-tight);
   letter-spacing: 0;
@@ -740,7 +774,7 @@ summary {
   justify-self: end;
   min-width: 0;
   max-width: 100%;
-  height: 28px;
+  height: var(--wt-header-height);
   padding: 3px 8px;
   border-radius: var(--wt-banner-radius);
   text-align: center;
@@ -782,11 +816,11 @@ summary {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 10px;
+  gap: var(--wt-item-gap);
   padding: 10px 12px;
   border-radius: var(--wt-banner-radius);
   font-size: var(--wt-text-secondary);
-  margin-bottom: 10px;
+  margin-bottom: var(--wt-section-gap);
 }
 
 .banner-warning {
@@ -1287,12 +1321,12 @@ button:not(:disabled, .segment-btn):is(.wt-pressed, :active)::after,
 
 :where(button:not(.segment-btn)) > :is(.wt-press-label, .wt-save-label) {
   transform: scale(1);
-  transition: var(--wt-label-transition, transform 560ms cubic-bezier(.18,1.35,.3,1));
+  transition: var(--wt-label-transition, transform var(--wt-label-duration) cubic-bezier(.18,1.35,.3,1));
 }
 
 button:not(.segment-btn):is(.wt-pressed, :active) > :is(.wt-press-label, .wt-save-label) {
   transform: scale(.96);
-  transition-duration: 70ms;
+  transition-duration: var(--wt-press-in);
 }
 
 @media (prefers-reduced-motion:reduce) {
@@ -1624,7 +1658,7 @@ button:not(.segment-btn):is(.wt-pressed, :active) > :is(.wt-press-label, .wt-sav
   }
 
   .ios-switch .slider::before {
-    transition: transform 280ms var(--wt-spring);
+    transition: transform var(--wt-spring-duration) var(--wt-spring);
   }
 
   .wt-settings-toggle-field {
@@ -1633,7 +1667,7 @@ button:not(.segment-btn):is(.wt-pressed, :active) > :is(.wt-press-label, .wt-sav
 
   :is(.inline-toggle-row, .entry-edit-switches) > label,
   .settings-toggle-row {
-    transition: background-color 160ms ease, color 160ms ease;
+    transition: background-color var(--wt-control-duration) ease, color var(--wt-control-duration) ease;
   }
 }
 </style>
@@ -1722,7 +1756,7 @@ button:not(.segment-btn):is(.wt-pressed, :active) > :is(.wt-press-label, .wt-sav
   border: var(--wt-control-stroke);
   background: var(--bg);
   color: var(--text);
-  font-size: 23px;
+  font-size: var(--wt-icon-step);
   font-weight: var(--wt-weight-semibold);
   line-height: var(--wt-leading-single);
   cursor: pointer;
@@ -1943,7 +1977,7 @@ button:not(.segment-btn):is(.wt-pressed, :active) > :is(.wt-press-label, .wt-sav
 .journal-nav {
   display: grid;
   grid-template-columns: var(--wt-nav-width) minmax(0, 1fr) var(--wt-nav-width);
-  grid-template-rows: minmax(68px, auto);
+  grid-template-rows: minmax(var(--wt-nav-height), auto);
   align-items: stretch;
   column-gap: var(--wt-item-gap);
   padding-inline: var(--wt-card-inset);
@@ -2012,7 +2046,7 @@ button:not(.segment-btn):is(.wt-pressed, :active) > :is(.wt-press-label, .wt-sav
   background: var(--bg);
   color: var(--text);
   font-family: inherit;
-  font-size: 26px;
+  font-size: var(--wt-icon-salary);
   line-height: var(--wt-leading-single);
   cursor: pointer;
   overflow: hidden;
@@ -2102,10 +2136,6 @@ button:not(.segment-btn):is(.wt-pressed, :active) > :is(.wt-press-label, .wt-sav
 }
 
 @media (max-width: 355px) {
-  .wt-salary-arrow {
-    font-size: 24px;
-  }
-
   .wt-salary-date-range {
     gap: 2px;
   }
@@ -2252,7 +2282,7 @@ button:not(.segment-btn):is(.wt-pressed, :active) > :is(.wt-press-label, .wt-sav
 .description-field input {
   --wt-focus-border: var(--wt-field-focus);
   --wt-focus-offset: 1px;
-  --wt-focus-transition: border-color .2s ease, box-shadow .2s ease;
+  --wt-focus-transition: var(--wt-field-focus-transition);
   height: var(--wt-field-h);
   padding: 0 var(--wt-note-text-padding);
   background: var(--wt-input-bg);
@@ -2309,12 +2339,14 @@ button:not(.segment-btn):is(.wt-pressed, :active) > :is(.wt-press-label, .wt-sav
   font-size: var(--wt-text-action-error);
   font-weight: var(--wt-weight-heavy);
   letter-spacing: var(--wt-tracking-number);
-  white-space: nowrap;
+  max-width: 100%;
+  white-space: normal;
+  text-wrap: balance;
 }
 
 @media (max-width: 355px) {
   .wt-add-error > .wt-press-label {
-    font-size: 11.8px;
+    font-size: var(--wt-text-action-error-compact);
     letter-spacing: var(--wt-tracking-date);
   }
 }
@@ -2771,7 +2803,7 @@ button:not(.segment-btn):is(.wt-pressed, :active) > :is(.wt-press-label, .wt-sav
   /* Allow up to eleven monospace letters beside the fixed disclosure. */
   --tier-size: min(var(--wt-text-micro), 3.6vw);
   width: 100%;
-  padding-right: max(clamp(112px, 30vw, 130px), calc(46px + 6.6 * var(--tier-size)));
+  padding-right: max(clamp(112px, 30vw, 130px), calc(var(--wt-caret-size) + 14px + 6.6 * var(--tier-size)));
 }
 
 .wt-history-disclosure {
@@ -2782,7 +2814,7 @@ button:not(.segment-btn):is(.wt-pressed, :active) > :is(.wt-press-label, .wt-sav
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  gap: 8px;
+  gap: var(--wt-compact-gap);
   min-width: 0;
 }
 
@@ -2803,14 +2835,13 @@ button:not(.segment-btn):is(.wt-pressed, :active) > :is(.wt-press-label, .wt-sav
   display: flex;
   align-items: center;
   justify-content: center;
-  flex: 0 0 32px;
-  width: 32px;
-  height: 32px;
+  flex: 0 0 var(--wt-caret-size);
+  width: var(--wt-caret-size);
+  height: var(--wt-caret-size);
   border: 1px solid var(--wt-caret-edge);
   border-radius: var(--wt-history-caret-r, var(--wt-period-caret-radius));
   background: var(--wt-rarity-control);
   color: var(--text);
-  font-size: 19px;
 }
 
 :where(html[data-theme="dark"]) .entry-summary-caret {
@@ -2834,7 +2865,7 @@ button:not(.segment-btn):is(.wt-pressed, :active) > :is(.wt-press-label, .wt-sav
   border-right: 1px solid currentColor;
   border-bottom: 1px solid currentColor;
   transform: rotate(45deg) translate(-1px,-1px);
-  border-radius: 1px;
+  border-radius: var(--wt-chevron-radius);
 }
 
 .entry-summary[aria-expanded="true"] .entry-summary-caret i {
@@ -2847,7 +2878,7 @@ button:not(.segment-btn):is(.wt-pressed, :active) > :is(.wt-press-label, .wt-sav
   }
 
   .entry-summary-caret i {
-    transition: transform 280ms var(--wt-spring);
+    transition: transform var(--wt-spring-duration) var(--wt-spring);
   }
 }
 </style>
@@ -2890,7 +2921,7 @@ button:not(.segment-btn):is(.wt-pressed, :active) > :is(.wt-press-label, .wt-sav
 
 .wt-journal-list .wt-work-fields {
   align-items: stretch;
-  --wt-control-gap: 8px;
+  --wt-control-gap: var(--wt-compact-gap);
   --editor-radius: calc(var(--radius) - var(--wt-stroke-width));
   padding: calc(var(--wt-stroke-width) + var(--wt-field-spacing)) var(--editor-inset) 12px;
   border-radius: 0 0 var(--editor-radius) var(--editor-radius);
@@ -2967,7 +2998,7 @@ button:not(.segment-btn):is(.wt-pressed, :active) > :is(.wt-press-label, .wt-sav
 }
 
 .wt-journal-list .wt-work-fields .entry-edit-description {
-  --wt-focus-transition: border-color .2s ease, box-shadow .2s ease;
+  --wt-focus-transition: var(--wt-field-focus-transition);
   box-shadow: none;
 }
 
@@ -3294,7 +3325,7 @@ html[data-theme="light"] .wt-work-fields .date-stepper-weekday.is-today {
 }
 
 .wt-settings .box-title {
-  font-size: 15px;
+  font-size: var(--wt-text-section-title);
   letter-spacing: 0;
   text-transform: none;
   font-weight: var(--wt-weight-extra-bold);
@@ -3349,7 +3380,7 @@ html:has(.hourly-rate-row input:focus) {
 .wt-settings-action-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
+  gap: var(--wt-compact-gap);
   margin: 12px 0 0;
 }
 
@@ -3361,7 +3392,6 @@ html:has(.hourly-rate-row input:focus) {
 
 .wt-install-action {
   display: block;
-  height: var(--wt-control-height);
   margin-bottom: 9px;
   padding: 6px 12px;
   border-radius: var(--wt-settings-action-radius);
@@ -3371,7 +3401,7 @@ html:has(.hourly-rate-row input:focus) {
 
 @media (max-width: 355px) {
   .wt-install-action {
-    font-size: 12.5px;
+    font-size: var(--wt-text-install-compact);
   }
 }
 
@@ -3430,7 +3460,7 @@ html:has(.hourly-rate-row input:focus) {
   min-width: 0;
   font-size: var(--wt-text-body);
   font-weight: var(--wt-weight-bold);
-  transition: transform 560ms var(--wt-text-spring), color .4s ease;
+  transition: transform var(--wt-label-duration) var(--wt-text-spring), color .4s ease;
 }
 
 .wt-theme-choice:has(input:checked) {
@@ -3534,7 +3564,7 @@ html:has(.hourly-rate-row input:focus) {
 
 .settings-inline-row :is(input[type="time"], input[type="number"], select) {
   --wt-focus-border: var(--wt-field-focus);
-  --wt-focus-transition: border-color .2s ease, box-shadow .2s ease;
+  --wt-focus-transition: var(--wt-field-focus-transition);
   --wt-focus-offset: 1px;
   background: var(--card);
   font-weight: var(--wt-weight-semibold);
@@ -3714,7 +3744,7 @@ html:has(.hourly-rate-row input:focus) {
 .wt-earnings-dot {
   width: 13px;
   height: 13px;
-  border-radius: 5px;
+  border-radius: var(--wt-tier-dot-radius);
   flex: none;
   background: var(--wt-dot-color);
   border: 1px solid var(--wt-dot-color, var(--wt-tier-dot-border));
@@ -3901,7 +3931,7 @@ html:has(.hourly-rate-row input:focus) {
   flex: 0 0 8px;
   border: solid var(--text-sec);
   border-width: 0 2px 2px 0;
-  border-radius: 1px;
+  border-radius: var(--wt-chevron-radius);
   transform: rotate(-45deg);
   transform-origin: 50% 50%;
   transition: transform .32s cubic-bezier(.2,.82,.25,1),border-color .2s ease;
@@ -3985,7 +4015,7 @@ html:has(.hourly-rate-row input:focus) {
   content: "";
   width: 34px;
   height: 5px;
-  border-radius: 4px;
+  border-radius: var(--wt-grabber-radius);
   background: var(--border);
 }
 
@@ -4079,23 +4109,23 @@ input.wt-confirm-input {
   }
 
   .modal-overlay.wt-sheet-closing:not(.wt-skip-intro) {
-    animation: wt-ui-dim-out 180ms ease both;
+    animation: wt-ui-dim-out var(--wt-sheet-exit-duration) ease both;
   }
 
   .wt-sheet-closing .modal-content {
-    animation: wt-ui-sheet-out 180ms cubic-bezier(.4,0,1,1) both;
+    animation: wt-ui-sheet-out var(--wt-sheet-exit-duration) cubic-bezier(.4,0,1,1) both;
   }
 }
 </style>
 <style>.wt-messages {
   position: fixed;
   inset-inline: 0;
-  bottom: calc(var(--wt-covered-bottom) + 8px);
+  bottom: calc(var(--wt-covered-bottom) + var(--wt-message-gap));
   z-index: var(--wt-layer-messages);
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 8px;
+  gap: var(--wt-message-gap);
   pointer-events: none;
 }
 
@@ -4126,7 +4156,7 @@ input.wt-confirm-input {
 
 .undo-bar button {
   flex-shrink: 0;
-  min-height: 44px;
+  min-height: var(--wt-touch-size);
   padding: 6px 10px;
   color: var(--wt-undo-action);
   background: transparent;
@@ -4197,7 +4227,7 @@ input.wt-confirm-input {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 8px 10px;
+  gap: var(--wt-compact-gap) var(--wt-item-gap);
   flex: 0 0 auto;
   position: relative;
   z-index: 2;
@@ -4214,10 +4244,14 @@ input.wt-confirm-input {
   color: var(--text-sec);
 }
 
+.trash-headline {
+  container-type: inline-size;
+}
+
 .trash-heading {
-  font-weight: 770;
+  font-weight: var(--wt-weight-trash-title);
   line-height: var(--wt-leading-tight);
-  font-size: 19px;
+  font-size: min(var(--wt-text-trash-title), 22cqi);
   letter-spacing: var(--wt-tracking-tight);
 }
 
@@ -4241,7 +4275,7 @@ input.wt-confirm-input {
   cursor: pointer;
   border-radius: var(--wt-control-radius);
   color: var(--text);
-  font-size: 22px;
+  font-size: var(--wt-icon-close);
 }
 
 .trash-list {
@@ -4258,7 +4292,7 @@ input.wt-confirm-input {
 .trash-entry {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--wt-compact-gap);
   min-width: 0;
   border: var(--wt-card-border);
   box-shadow: var(--wt-trash-shadow);
@@ -4329,7 +4363,7 @@ input.wt-confirm-input {
 .trash-action-delete {
   background: var(--danger-light);
   color: var(--danger);
-  font-size: 22px;
+  font-size: var(--wt-icon-close);
   cursor: pointer;
   line-height: var(--wt-leading-single);
 }
@@ -4355,12 +4389,12 @@ input.wt-confirm-input {
 }
 
 .trash-empty strong {
-  font-size: 15px;
+  font-size: var(--wt-text-section-title);
   color: var(--text);
 }
 
 .trash-empty-icon {
-  font-size: 18px;
+  font-size: var(--wt-icon-empty);
   color: var(--success);
   background: var(--success-light);
   width: 40px;
@@ -4380,13 +4414,13 @@ input.wt-confirm-input {
 .trash-clear-all,
 .trash-action-restore,
 .trash-action-delete {
-  min-height: 44px;
-  height: 44px;
+  min-height: var(--wt-touch-size);
+  height: var(--wt-touch-size);
 }
 
 .trash-close,
 .trash-action-delete {
-  width: 44px;
+  width: var(--wt-touch-size);
 }
 
 .trash-entry-meta,
@@ -4414,7 +4448,7 @@ input.wt-confirm-input {
 
   <div class="wt-app-chrome">
     <header class="top-header">
-      <div class="app-brand"><div class="app-title" role="heading" aria-level="1">Work Tracker <span class="version-mark">6.81</span></div></div>
+      <div class="app-brand"><div class="app-title" role="heading" aria-level="1">Work Tracker <span class="version-mark">6.82</span></div></div>
       <div class="save-pill save-pill-ok" id="saveIndicator" role="status" aria-live="polite">Загрузка…</div>
     </header>
 
@@ -4770,7 +4804,7 @@ input.wt-confirm-input {
       <p class="wt-help-text"><b>Поэтому регулярно делайте экспорт JSON-бэкапа</b> — это единственный способ гарантированно не потерять данные при переустановке, смене телефона или сбросе.</p>
     </details>
 
-    <div class="footer-note">Версия 6.81 · Shortcuts · Локальный JSON</div>
+    <div class="footer-note">Версия 6.82 · Shortcuts · Локальный JSON</div>
   </div>
 
 </div>
@@ -6445,12 +6479,12 @@ function closeSheet(){
     if(token===wtSheetSerial && !sheetRoot.firstElementChild)wtUnlockSheetBackground();
   };
   if(wtShouldReduceMotion()){finish();return;}
-  const onEnd=event=>{
-    if(event.target!==overlay || event.animationName!=='wt-ui-dim-out')return;
-    overlay.removeEventListener('animationend',onEnd);finish();
-  };
-  overlay.addEventListener('animationend',onEnd);
-  setTimeout(finish,230);
+  // A replacement sheet skips the dim animation. Wait for whichever exits exist.
+  const exits=overlay.getAnimations({subtree:true}).filter(animation=>
+    animation.animationName==='wt-ui-dim-out' || animation.animationName==='wt-ui-sheet-out'
+  );
+  if(!exits.length){finish();return;}
+  Promise.allSettled(exits.map(animation=>animation.finished)).then(finish);
 }
 function wtPresentSheet(overlay,opener){
   const replacing=Boolean(wtSheetSession);

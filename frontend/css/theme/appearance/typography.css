@@ -16,6 +16,19 @@
   --wt-text-title: 1rem;
   --wt-text-metric-split-compact: 1.25rem;
 
+  /* Labels and headings follow text zoom. Bound the version inside the brand row. */
+  --wt-text-version: min(.59375rem, 11px);
+  --wt-text-section-title: .9375rem;
+  --wt-text-trash-title: 1.1875rem;
+  --wt-text-install-compact: .78125rem;
+  --wt-text-action-error-compact: .7375rem;
+
+  /* These characters are icons inside fixed hit areas. */
+  --wt-icon-step: 23px;
+  --wt-icon-salary: 26px;
+  --wt-icon-close: 22px;
+  --wt-icon-empty: 18px;
+
   /* Fluid text sizes. Keep container units relative to the editor. */
   --wt-text-brand: clamp(1.125rem, 5.3vw, 1.5rem);
   --wt-text-brand-compact: clamp(1.0625rem, 5vw, 1.25rem);
@@ -40,6 +53,7 @@
   --wt-weight-strong: 650;
   --wt-weight-bold: 700;
   --wt-weight-heavy: 750;
+  --wt-weight-trash-title: 770;
   --wt-weight-extra-bold: 800;
 
   /* Unitless line heights */
@@ -61,4 +75,8 @@
   --wt-tracking-number: -.35px;
   --wt-tracking-date: -.45px;
   --wt-tracking-tight: -.5px;
+}
+
+@media (max-width: 355px) {
+  :root { --wt-icon-salary: 24px; }
 }

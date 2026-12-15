@@ -42,7 +42,7 @@
   min-width: 0;
   font-size: var(--wt-text-body);
   font-weight: var(--wt-weight-bold);
-  transition: transform 560ms var(--wt-text-spring), color .4s ease;
+  transition: transform var(--wt-label-duration) var(--wt-text-spring), color .4s ease;
 }
 
 .wt-theme-choice:has(input:checked) {

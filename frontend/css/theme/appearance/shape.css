@@ -32,6 +32,9 @@
   --wt-notice-radius: 13px;
 
   /* History and reports */
+  --wt-chevron-radius: 1px;
+  --wt-tier-dot-radius: 5px;
+  --wt-grabber-radius: 4px;
   --wt-badge-radius: 7px;
   --wt-editor-date-radius: 19px 19px 16px 16px;
   --wt-period-caret-radius: 10px;

@@ -8,7 +8,7 @@
 }
 
 .wt-settings .box-title {
-  font-size: 15px;
+  font-size: var(--wt-text-section-title);
   letter-spacing: 0;
   text-transform: none;
   font-weight: var(--wt-weight-extra-bold);
@@ -63,7 +63,7 @@ html:has(.hourly-rate-row input:focus) {
 .wt-settings-action-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
+  gap: var(--wt-compact-gap);
   margin: 12px 0 0;
 }
 
@@ -75,7 +75,6 @@ html:has(.hourly-rate-row input:focus) {
 
 .wt-install-action {
   display: block;
-  height: var(--wt-control-height);
   margin-bottom: 9px;
   padding: 6px 12px;
   border-radius: var(--wt-settings-action-radius);
@@ -85,7 +84,7 @@ html:has(.hourly-rate-row input:focus) {
 
 @media (max-width: 355px) {
   .wt-install-action {
-    font-size: 12.5px;
+    font-size: var(--wt-text-install-compact);
   }
 }
 

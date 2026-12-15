@@ -17,7 +17,7 @@
   background: var(--bg);
   color: var(--text);
   font-family: inherit;
-  font-size: 26px;
+  font-size: var(--wt-icon-salary);
   line-height: var(--wt-leading-single);
   cursor: pointer;
   overflow: hidden;
@@ -107,10 +107,6 @@
 }
 
 @media (max-width: 355px) {
-  .wt-salary-arrow {
-    font-size: 24px;
-  }
-
   .wt-salary-date-range {
     gap: 2px;
   }

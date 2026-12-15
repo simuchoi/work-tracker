@@ -1904,6 +1904,100 @@ test('Journal weekday text stays legible on every date background', async t => {
   assert.deepEqual(failures, []);
 });
 
+test('Long add errors fit without moving the journal at larger text sizes', async t => {
+  const page = await openApp(t, { standalone: true, seed: example });
+  for (const width of [320, 355, 356, 365, 390, 430]) {
+    await page.setViewportSize({ width, height: 844 });
+    for (const scale of [100, 130, 150]) {
+      const fits = await page.evaluate(percent => {
+        document.documentElement.style.fontSize = percent + '%';
+        const button = $('addEntryBtn');
+        const height = button.offsetHeight;
+        for (const message of ['Начало и конец не должны совпадать', 'На этот день уже добавлена работа']) {
+          wtShowAddError(message);
+          const label = button.querySelector('.wt-press-label');
+          if (label.scrollWidth > button.clientWidth || label.scrollHeight > button.clientHeight ||
+              button.offsetHeight !== height) return false;
+        }
+        wtClearAddConfirmation();
+        return true;
+      }, scale);
+      assert.ok(fits, width + 'px at ' + scale + '%');
+    }
+  }
+});
+
+test('Section and trash titles scale while icon targets and the version stay in bounds', async t => {
+  const page = await openApp(t, { standalone: true, seed: example });
+  await page.setViewportSize({ width: 320, height: 844 });
+  await page.locator('#tabBtnSettings').click();
+  const measure = scale => page.evaluate(percent => {
+    document.documentElement.style.fontSize = percent + '%';
+    const size = selector => parseFloat(getComputedStyle(document.querySelector(selector)).fontSize);
+    const section = size('.wt-settings .box-title');
+    const version = document.querySelector('.version-mark').getBoundingClientRect();
+    const status = $('saveIndicator').getBoundingClientRect();
+    showTrashSheet();
+    const title = document.querySelector('.trash-heading');
+    const result = {
+      section, title: size('.trash-heading'), close: $('trashCloseBtn').offsetWidth,
+      fits: title.scrollWidth <= title.clientWidth && version.right <= status.left
+    };
+    closeSheet();
+    return result;
+  }, scale);
+  const initial = await measure(100);
+  assert.deepEqual(initial, { section: 15, title: 19, close: 44, fits: true });
+  const large = await measure(150);
+  assert.ok(large.section > initial.section && large.title > initial.title);
+  assert.equal(large.close, initial.close);
+  assert.ok(large.fits);
+});
+
+test('Shared dimensions propagate without coupling message and form spacing', async t => {
+  const page = await openApp(t, { standalone: true, seed: example });
+  const result = await page.evaluate(() => {
+    const root = document.documentElement.style;
+    root.setProperty('--wt-message-gap', '13px');
+    root.setProperty('--wt-nav-width', '55px');
+    root.setProperty('--wt-caret-size', '35px');
+    root.setProperty('--wt-touch-size', '47px');
+    showNotice('Saved');
+    showUndoDelete('night');
+    const undo = $('undoBar').getBoundingClientRect();
+    return [
+      $('salaryPrevBtn').offsetWidth, $('datePrevBtn').offsetWidth, $('qtyPlusBtn').offsetWidth,
+      document.querySelector('.entry-summary-caret').offsetWidth,
+      undo.top - $('wtNotice').getBoundingClientRect().bottom,
+      document.querySelector('.bottom-dock').getBoundingClientRect().top - undo.bottom,
+      $('undoDeleteBtn').offsetHeight, getComputedStyle(document.querySelector('.time-stepper')).columnGap
+    ];
+  });
+  assert.deepEqual(result, [55, 55, 55, 35, 13, 13, 47, '10px']);
+});
+
+test('Replacing a sheet keeps the background locked for the configured exit duration', async t => {
+  const page = await openApp(t, { standalone: true, seed: example });
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.clock.install();
+  const duration = await page.evaluate(() => {
+    document.documentElement.style.setProperty('--wt-sheet-exit-duration', '900ms');
+    showActionsSheet();
+    showTrashSheet();
+    closeSheet();
+    const exit = document.querySelector('.modal-content').getAnimations()
+      .find(animation => animation.animationName === 'wt-ui-sheet-out');
+    exit.pause();
+    return exit.effect.getTiming().duration;
+  });
+  assert.equal(duration, 900);
+  await page.clock.fastForward(300);
+  assert.ok(await page.locator('.bottom-dock').evaluate(el => el.inert));
+  await page.locator('.modal-content').evaluate(el => el.getAnimations().forEach(animation => animation.finish()));
+  await page.locator('.modal-overlay').waitFor({ state: 'detached' });
+  assert.ok(await page.locator('.bottom-dock').evaluate(el => !el.inert));
+});
+
 test('Action typography can be shared or scoped without resizing note fields', async t => {
   const page = await openApp(t, { standalone: true, seed: example });
   const sizes = () => page.evaluate(() =>

@@ -13,10 +13,12 @@
   /* Actions */
   --wt-hover-filter: brightness(1.055);
   --wt-add-hover-filter: brightness(1.02);
-  --wt-pending-shadow: 0 3px 10px var(--wt-pending-shade);
-  --wt-saved-shadow: 0 3px 10px var(--wt-saved-shade);
-  --wt-add-shadow: 0 6px 17px var(--wt-add-shade);
-  --wt-confirmed-shadow: 0 6px 17px var(--wt-confirmed-shade);
+  --wt-save-elevation: 0 3px 10px;
+  --wt-add-elevation: 0 6px 17px;
+  --wt-pending-shadow: var(--wt-save-elevation) var(--wt-pending-shade);
+  --wt-saved-shadow: var(--wt-save-elevation) var(--wt-saved-shade);
+  --wt-add-shadow: var(--wt-add-elevation) var(--wt-add-shade);
+  --wt-confirmed-shadow: var(--wt-add-elevation) var(--wt-confirmed-shade);
   --wt-error-shadow: 0 7px 18px var(--wt-error-shade);
   --wt-caret-shadow: 0 2px 10px var(--wt-caret-shade);
 

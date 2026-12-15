@@ -179,7 +179,7 @@
   }
 
   .ios-switch .slider::before {
-    transition: transform 280ms var(--wt-spring);
+    transition: transform var(--wt-spring-duration) var(--wt-spring);
   }
 
   .wt-settings-toggle-field {
@@ -188,6 +188,6 @@
 
   :is(.inline-toggle-row, .entry-edit-switches) > label,
   .settings-toggle-row {
-    transition: background-color 160ms ease, color 160ms ease;
+    transition: background-color var(--wt-control-duration) ease, color var(--wt-control-duration) ease;
   }
 }

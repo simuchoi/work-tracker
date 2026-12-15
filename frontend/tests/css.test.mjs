@@ -60,3 +60,12 @@ test('CSS audit distinguishes redundant declarations from fallbacks and scoped m
   assert.deepEqual(problems, ['css/four.css:2 Repeated declaration of margin']);
   assert.deepEqual(repeatedBlocks, [['one.css:1', 'two.css:1']]);
 });
+
+test('CSS audit keeps fixed text sizes in the theme and permits responsive sizing', () => {
+  const { problems } = auditStyles([
+    ['theme/appearance/typography.css', ':root { --icon: 22px }'],
+    ['components/example.css', '.icon { font-size: var(--icon) } .title { font-size: min(1rem, 20px) }'],
+    ['settings/help.css', '@media (max-width: 355px) { .hint { font-size: 12px } }']
+  ]);
+  assert.deepEqual(problems, ['css/settings/help.css:1 Use a typography token for a fixed font size']);
+});

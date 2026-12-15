@@ -60,7 +60,7 @@ body.wt-sheet-open {
   content: "";
   width: 34px;
   height: 5px;
-  border-radius: 4px;
+  border-radius: var(--wt-grabber-radius);
   background: var(--border);
 }
 
@@ -154,10 +154,10 @@ input.wt-confirm-input {
   }
 
   .modal-overlay.wt-sheet-closing:not(.wt-skip-intro) {
-    animation: wt-ui-dim-out 180ms ease both;
+    animation: wt-ui-dim-out var(--wt-sheet-exit-duration) ease both;
   }
 
   .wt-sheet-closing .modal-content {
-    animation: wt-ui-sheet-out 180ms cubic-bezier(.4,0,1,1) both;
+    animation: wt-ui-sheet-out var(--wt-sheet-exit-duration) cubic-bezier(.4,0,1,1) both;
   }
 }

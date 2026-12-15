@@ -9,6 +9,12 @@
 
   /* Page, cards and controls */
   --wt-section-gap: 10px;
+  --wt-compact-gap: 8px;
+  --wt-message-gap: 8px;
+  --wt-touch-size: 44px;
+  --wt-nav-height: 68px;
+  --wt-caret-size: 32px;
+  --wt-header-height: 28px;
   --wt-card-inset: 10px;
   --wt-item-gap: 10px;
   --wt-field-spacing: 10px;
@@ -35,7 +41,7 @@
   --wt-field-h: 48px;
   --wt-label-w: 72px;
   --wt-button-w: 42px;
-  --wt-control-gap: 8px;
+  --wt-control-gap: var(--wt-compact-gap);
   --wt-nav-width: 53px;
 }
 
@@ -50,8 +56,8 @@
 .new-entry-card,
 .entry-details {
   --wt-field-h: var(--wt-control-height);
-  --wt-button-w: 44px;
-  --wt-control-gap: 8px;
+  --wt-button-w: var(--wt-touch-size);
+  --wt-control-gap: var(--wt-compact-gap);
   --wt-note-text-padding: 13px;
 }
 

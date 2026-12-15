@@ -37,7 +37,7 @@
 
 .wt-journal-list .wt-work-fields {
   align-items: stretch;
-  --wt-control-gap: 8px;
+  --wt-control-gap: var(--wt-compact-gap);
   --editor-radius: calc(var(--radius) - var(--wt-stroke-width));
   padding: calc(var(--wt-stroke-width) + var(--wt-field-spacing)) var(--editor-inset) 12px;
   border-radius: 0 0 var(--editor-radius) var(--editor-radius);
@@ -114,7 +114,7 @@
 }
 
 .wt-journal-list .wt-work-fields .entry-edit-description {
-  --wt-focus-transition: border-color .2s ease, box-shadow .2s ease;
+  --wt-focus-transition: var(--wt-field-focus-transition);
   box-shadow: none;
 }
 
