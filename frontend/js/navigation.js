@@ -36,6 +36,7 @@ function wtInstallScreenTabSwipes(){
   const summary=$('summaryGrid');
   const track=document.createElement('main');
   track.id='wt-section-track';
+  track.className='wt-section-track';
   track.setAttribute('aria-label','Содержимое разделов');
   container.insertBefore(track,summary);
   const panes={};

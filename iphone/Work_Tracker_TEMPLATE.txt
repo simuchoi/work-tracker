@@ -827,7 +827,7 @@ summary {
   min-width: 0;
 }
 
-#localFileBanner {
+.banner-local-file {
   line-height: var(--wt-leading-label);
 }
 
@@ -957,7 +957,7 @@ summary {
   }
 }
 
-#wt-section-track {
+.wt-section-track {
   position: relative;
   box-sizing: border-box;
   width: 100vw;
@@ -970,7 +970,7 @@ summary {
   isolation: isolate;
 }
 
-#wt-section-track > .wt-section-pane {
+.wt-section-pane {
   box-sizing: border-box;
   display: none;
   width: 100%;
@@ -980,11 +980,11 @@ summary {
   background: var(--bg);
 }
 
-#wt-section-track > .wt-section-pane.is-active {
+.wt-section-pane.is-active {
   display: block;
 }
 
-#wt-section-track.wt-section-dragging > .wt-section-pane.wt-track-visible {
+.wt-section-pane.wt-track-visible {
   display: block;
   position: absolute;
   top: 0;
@@ -997,11 +997,11 @@ summary {
   z-index: 1;
 }
 
-#wt-section-track.wt-section-dragging > .wt-section-pane.wt-track-visible.is-active {
+.wt-section-pane.wt-track-visible.is-active {
   z-index: 2;
 }
 
-html.wt-screen-swiping #wt-section-track {
+.wt-section-dragging {
   user-select: none;
 }
 </style>
@@ -1621,12 +1621,12 @@ html[data-theme="light"] :is(.modal-item-btn, .dock-btn):disabled {
 }
 
 @media (max-width: 355px) {
-  #viewMain :is(.inline-toggle-row, .entry-edit-switches) > label {
+  .wt-journal :is(.inline-toggle-row, .entry-edit-switches) > label {
     gap: 5px;
     padding-inline: 3px;
   }
 
-  #viewMain :is(.inline-toggle-row, .entry-edit-switches) .ios-switch + span {
+  .wt-journal :is(.inline-toggle-row, .entry-edit-switches) .ios-switch + span {
     font-size: var(--wt-text-label);
     letter-spacing: var(--wt-tracking-number);
   }
@@ -1715,7 +1715,7 @@ html[data-theme="light"] :is(.modal-item-btn, .dock-btn):disabled {
   grid-template-columns: var(--wt-button-w) minmax(0, 1fr) var(--wt-button-w);
 }
 
-#viewMain .time-stepper {
+.wt-journal .time-stepper {
   align-items: stretch;
 }
 
@@ -1724,7 +1724,7 @@ html[data-theme="light"] :is(.modal-item-btn, .dock-btn):disabled {
   --step-padding: 4px;
 }
 
-#orderShiftCountRow {
+.wt-shift-count {
   --step-radius: var(--wt-compact-step-radius);
   --step-padding: 5px;
 }
@@ -1808,11 +1808,11 @@ html[data-theme="light"] :is(.modal-item-btn, .dock-btn):disabled {
   border-radius: var(--wt-compact-step-radius);
 }
 
-#viewMain .time-stepper > .wt-value-shell {
+.wt-journal .time-stepper > .wt-value-shell {
   border-radius: var(--wt-control-radius);
 }
 
-#orderShiftCountRow .wt-value-shell {
+.wt-shift-count .wt-value-shell {
   border-radius: var(--step-radius);
 }
 
@@ -1876,6 +1876,10 @@ html[data-theme="light"] :is(.modal-item-btn, .dock-btn):disabled {
   height: 78px;
   padding: 10px 12px;
   align-items: flex-start;
+}
+
+.stat-tile-split {
+  align-items: stretch;
 }
 
 .stat-label {
@@ -1969,10 +1973,6 @@ html[data-theme="light"] :is(.modal-item-btn, .dock-btn):disabled {
   .wt-orders-shifts-column .stat-num {
     --metric-size: var(--wt-text-metric-split-compact);
   }
-}
-
-#ordersShiftsSummaryTile {
-  align-items: stretch;
 }
 </style>
 <style>/* Salary and calendar controls share the same three tracks and touch targets. */
@@ -2151,7 +2151,7 @@ html[data-theme="light"] :is(.modal-item-btn, .dock-btn):disabled {
   }
 }
 </style>
-<style>#viewMain,
+<style>.wt-journal,
 .new-entry-card {
   overflow-anchor: none;
 }
@@ -4134,7 +4134,7 @@ html:has(.hourly-rate-row input:focus) {
   min-height: var(--wt-control-height);
 }
 
-#confirmTypedInput {
+input.wt-confirm-input {
   margin-bottom: 10px;
   background: var(--wt-field-face);
 }
@@ -4143,7 +4143,7 @@ html:has(.hourly-rate-row input:focus) {
   opacity: .5;
 }
 
-#actCancel {
+.wt-action-cancel {
   margin-top: 4px;
 }
 
@@ -4512,7 +4512,7 @@ html:has(.hourly-rate-row input:focus) {
 
   <div class="wt-app-chrome">
     <header class="top-header">
-      <div class="app-brand"><div class="app-title" role="heading" aria-level="1">Work Tracker <span class="version-mark">6.78</span></div></div>
+      <div class="app-brand"><div class="app-title" role="heading" aria-level="1">Work Tracker <span class="version-mark">6.79</span></div></div>
       <div class="save-pill save-pill-ok" id="saveIndicator" role="status" aria-live="polite">Загрузка…</div>
     </header>
 
@@ -4528,7 +4528,7 @@ html:has(.hourly-rate-row input:focus) {
     <button type="button" id="saveErrorExportBtn" class="banner-btn">Экспортировать</button>
   </div>
 
-  <div id="localFileBanner" class="banner banner-warning" hidden><span id="localFileBannerText"></span></div>
+  <div id="localFileBanner" class="banner banner-warning banner-local-file" hidden><span id="localFileBannerText"></span></div>
 
   <div id="backupBanner" class="banner banner-warning" hidden>
     <span id="backupBannerText"></span>
@@ -4545,7 +4545,7 @@ html:has(.hourly-rate-row input:focus) {
       <div class="stat-label">Время</div>
       <div class="stat-num" id="totalHoursDisplay">0ч 00м</div>
     </div>
-    <div class="stat-tile stat-tile-metric" id="ordersShiftsSummaryTile" role="group" aria-label="Заказы и смены">
+    <div class="stat-tile stat-tile-metric stat-tile-split" id="ordersShiftsSummaryTile" role="group" aria-label="Заказы и смены">
       <div class="wt-orders-shifts-columns" id="ordersShiftsColumns">
         <div class="wt-orders-shifts-column">
           <div class="stat-label">Заказы</div>
@@ -4570,7 +4570,7 @@ html:has(.hourly-rate-row input:focus) {
   </div>
 
   <!-- ВКЛАДКА: Журнал -->
-  <div id="viewMain" role="tabpanel">
+  <div id="viewMain" class="wt-journal" role="tabpanel">
 
     <div class="card-box new-entry-card">
 
@@ -4625,7 +4625,7 @@ html:has(.hourly-rate-row input:focus) {
           </div>
         </div>
         <div id="newOrderShiftReveal" hidden>
-          <div class="order-count-row compact-step-row" id="orderShiftCountRow">
+          <div class="order-count-row compact-step-row wt-shift-count" id="orderShiftCountRow">
             <label class="field-label" for="newOrderShiftCount">Смены</label>
             <div class="counter-wrap">
               <button type="button" class="counter-btn" id="shiftMinusBtn" aria-label="Уменьшить количество смен на заказ">−</button>
@@ -4868,7 +4868,7 @@ html:has(.hourly-rate-row input:focus) {
       <p class="wt-help-text"><b>Поэтому регулярно делайте экспорт JSON-бэкапа</b> — это единственный способ гарантированно не потерять данные при переустановке, смене телефона или сбросе.</p>
     </details>
 
-    <div class="footer-note">Версия 6.78 · Shortcuts · Локальный JSON</div>
+    <div class="footer-note">Версия 6.79 · Shortcuts · Локальный JSON</div>
   </div>
 
 </div>
@@ -6667,7 +6667,7 @@ function showConfirm({ opener, title, text, confirmLabel = 'Подтвердит
     <div class="modal-content${compact ? ' wt-compact-confirm' : ''}">
       <div class="sheet-title">${escapeHtml(title)}</div>
       <p class="sheet-text">${escapeHtml(text)}</p>
-      ${requireTypedWord ? `<input type="text" id="confirmTypedInput" aria-label="Введите слово: ${escapeHtml(requireTypedWord)}" placeholder="Введите слово: ${escapeHtml(requireTypedWord)}">` : ''}
+      ${requireTypedWord ? `<input type="text" id="confirmTypedInput" class="wt-confirm-input" aria-label="Введите слово: ${escapeHtml(requireTypedWord)}" placeholder="Введите слово: ${escapeHtml(requireTypedWord)}">` : ''}
       ${compact ? '<div class="wt-confirm-actions">' : ''}
       <button type="button" class="modal-item-btn ${danger ? 'danger' : ''}" id="confirmYesBtn">${escapeHtml(confirmLabel)}</button>
       <button type="button" class="modal-item-btn" id="confirmNoBtn">Отмена</button>
@@ -6705,7 +6705,7 @@ function showActionsSheet(opener) {
       <button type="button" class="modal-item-btn" id="actExportCsv" aria-label="Экспорт CSV (Excel)">📊 Экспорт CSV (Excel)</button>
       <button type="button" class="modal-item-btn" id="actImport">Импорт JSON</button>
       <button type="button" class="modal-item-btn" id="actSettings" aria-label="Открыть настройки">⚙️ Открыть настройки</button>
-      <button type="button" class="modal-item-btn" id="actCancel">Отмена</button>
+      <button type="button" class="modal-item-btn wt-action-cancel" id="actCancel">Отмена</button>
     </div>`;
   wtPresentSheet(overlay, opener);
   overlay.querySelector('#actSaveFiles').addEventListener('click', () => { closeSheet(); exportJson(); });
@@ -6981,6 +6981,7 @@ function wtInstallScreenTabSwipes(){
   const summary=$('summaryGrid');
   const track=document.createElement('main');
   track.id='wt-section-track';
+  track.className='wt-section-track';
   track.setAttribute('aria-label','Содержимое разделов');
   container.insertBefore(track,summary);
   const panes={};

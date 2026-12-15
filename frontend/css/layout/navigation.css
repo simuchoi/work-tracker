@@ -108,7 +108,7 @@
   }
 }
 
-#wt-section-track {
+.wt-section-track {
   position: relative;
   box-sizing: border-box;
   width: 100vw;
@@ -121,7 +121,7 @@
   isolation: isolate;
 }
 
-#wt-section-track > .wt-section-pane {
+.wt-section-pane {
   box-sizing: border-box;
   display: none;
   width: 100%;
@@ -131,11 +131,11 @@
   background: var(--bg);
 }
 
-#wt-section-track > .wt-section-pane.is-active {
+.wt-section-pane.is-active {
   display: block;
 }
 
-#wt-section-track.wt-section-dragging > .wt-section-pane.wt-track-visible {
+.wt-section-pane.wt-track-visible {
   display: block;
   position: absolute;
   top: 0;
@@ -148,10 +148,10 @@
   z-index: 1;
 }
 
-#wt-section-track.wt-section-dragging > .wt-section-pane.wt-track-visible.is-active {
+.wt-section-pane.wt-track-visible.is-active {
   z-index: 2;
 }
 
-html.wt-screen-swiping #wt-section-track {
+.wt-section-dragging {
   user-select: none;
 }

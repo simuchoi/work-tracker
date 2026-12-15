@@ -28,9 +28,7 @@ export function auditStyles(sources) {
       }
       if (node.type === 'IdSelector') {
         ids.set(node.name, (ids.get(node.name) ?? 0) + 1);
-        if (file.startsWith('history/') || file.startsWith('settings/')) {
-          report(line, `Use a component class instead of #${node.name}`);
-        }
+        report(line, `Use a component class instead of #${node.name}`);
       }
       if (node.type === 'Declaration') {
         if (node.property.startsWith('--')) definitions.add(node.property);

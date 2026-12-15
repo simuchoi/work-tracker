@@ -31,6 +31,10 @@
   align-items: flex-start;
 }
 
+.stat-tile-split {
+  align-items: stretch;
+}
+
 .stat-label {
   height: 16px;
   line-height: 16px;
@@ -122,8 +126,4 @@
   .wt-orders-shifts-column .stat-num {
     --metric-size: var(--wt-text-metric-split-compact);
   }
-}
-
-#ordersShiftsSummaryTile {
-  align-items: stretch;
 }

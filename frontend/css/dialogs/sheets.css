@@ -122,7 +122,7 @@ body.wt-sheet-open {
   min-height: var(--wt-control-height);
 }
 
-#confirmTypedInput {
+input.wt-confirm-input {
   margin-bottom: 10px;
   background: var(--wt-field-face);
 }
@@ -131,7 +131,7 @@ body.wt-sheet-open {
   opacity: .5;
 }
 
-#actCancel {
+.wt-action-cancel {
   margin-top: 4px;
 }
 

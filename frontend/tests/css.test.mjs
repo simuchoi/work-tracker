@@ -26,6 +26,17 @@ test('CSS audit resolves cross-file variables, local fallbacks and the hidden sa
   assert.equal(result.ids.size, 0);
 });
 
+test('CSS audit rejects ID selectors in shared components and layout but accepts color values', () => {
+  const { problems } = auditStyles([
+    ['layout/navigation.css', '.pane:is(#active, .selected) { display: block }'],
+    ['components/fields.css', '#amount { color: var(--ink) }'],
+    ['theme/colors/common.css', ':root { --ink: #abc }']
+  ]);
+  assert.equal(problems.length, 2);
+  assert.ok(problems.some(message => message.includes('#active')));
+  assert.ok(problems.some(message => message.includes('#amount')));
+});
+
 test('CSS audit reports violations inside nested rules with file and line', () => {
   const { problems } = auditStyles([['history/card.css', `@import "extra.css";
 @media (max-width: 355px) {

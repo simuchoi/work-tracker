@@ -221,7 +221,7 @@ function showConfirm({ opener, title, text, confirmLabel = 'Подтвердит
     <div class="modal-content${compact ? ' wt-compact-confirm' : ''}">
       <div class="sheet-title">${escapeHtml(title)}</div>
       <p class="sheet-text">${escapeHtml(text)}</p>
-      ${requireTypedWord ? `<input type="text" id="confirmTypedInput" aria-label="Введите слово: ${escapeHtml(requireTypedWord)}" placeholder="Введите слово: ${escapeHtml(requireTypedWord)}">` : ''}
+      ${requireTypedWord ? `<input type="text" id="confirmTypedInput" class="wt-confirm-input" aria-label="Введите слово: ${escapeHtml(requireTypedWord)}" placeholder="Введите слово: ${escapeHtml(requireTypedWord)}">` : ''}
       ${compact ? '<div class="wt-confirm-actions">' : ''}
       <button type="button" class="modal-item-btn ${danger ? 'danger' : ''}" id="confirmYesBtn">${escapeHtml(confirmLabel)}</button>
       <button type="button" class="modal-item-btn" id="confirmNoBtn">Отмена</button>
@@ -259,7 +259,7 @@ function showActionsSheet(opener) {
       <button type="button" class="modal-item-btn" id="actExportCsv" aria-label="Экспорт CSV (Excel)">📊 Экспорт CSV (Excel)</button>
       <button type="button" class="modal-item-btn" id="actImport">Импорт JSON</button>
       <button type="button" class="modal-item-btn" id="actSettings" aria-label="Открыть настройки">⚙️ Открыть настройки</button>
-      <button type="button" class="modal-item-btn" id="actCancel">Отмена</button>
+      <button type="button" class="modal-item-btn wt-action-cancel" id="actCancel">Отмена</button>
     </div>`;
   wtPresentSheet(overlay, opener);
   overlay.querySelector('#actSaveFiles').addEventListener('click', () => { closeSheet(); exportJson(); });

@@ -54,7 +54,7 @@
   grid-template-columns: var(--wt-button-w) minmax(0, 1fr) var(--wt-button-w);
 }
 
-#viewMain .time-stepper {
+.wt-journal .time-stepper {
   align-items: stretch;
 }
 
@@ -63,7 +63,7 @@
   --step-padding: 4px;
 }
 
-#orderShiftCountRow {
+.wt-shift-count {
   --step-radius: var(--wt-compact-step-radius);
   --step-padding: 5px;
 }
@@ -147,11 +147,11 @@
   border-radius: var(--wt-compact-step-radius);
 }
 
-#viewMain .time-stepper > .wt-value-shell {
+.wt-journal .time-stepper > .wt-value-shell {
   border-radius: var(--wt-control-radius);
 }
 
-#orderShiftCountRow .wt-value-shell {
+.wt-shift-count .wt-value-shell {
   border-radius: var(--step-radius);
 }
 

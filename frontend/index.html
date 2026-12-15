@@ -74,7 +74,7 @@
 
   <div class="wt-app-chrome">
     <header class="top-header">
-      <div class="app-brand"><div class="app-title" role="heading" aria-level="1">Work Tracker <span class="version-mark">6.78</span></div></div>
+      <div class="app-brand"><div class="app-title" role="heading" aria-level="1">Work Tracker <span class="version-mark">6.79</span></div></div>
       <div class="save-pill save-pill-ok" id="saveIndicator" role="status" aria-live="polite">Загрузка…</div>
     </header>
 
@@ -90,7 +90,7 @@
     <button type="button" id="saveErrorExportBtn" class="banner-btn">Экспортировать</button>
   </div>
 
-  <div id="localFileBanner" class="banner banner-warning" hidden><span id="localFileBannerText"></span></div>
+  <div id="localFileBanner" class="banner banner-warning banner-local-file" hidden><span id="localFileBannerText"></span></div>
 
   <div id="backupBanner" class="banner banner-warning" hidden>
     <span id="backupBannerText"></span>
@@ -107,7 +107,7 @@
       <div class="stat-label">Время</div>
       <div class="stat-num" id="totalHoursDisplay">0ч 00м</div>
     </div>
-    <div class="stat-tile stat-tile-metric" id="ordersShiftsSummaryTile" role="group" aria-label="Заказы и смены">
+    <div class="stat-tile stat-tile-metric stat-tile-split" id="ordersShiftsSummaryTile" role="group" aria-label="Заказы и смены">
       <div class="wt-orders-shifts-columns" id="ordersShiftsColumns">
         <div class="wt-orders-shifts-column">
           <div class="stat-label">Заказы</div>
@@ -132,7 +132,7 @@
   </div>
 
   <!-- ВКЛАДКА: Журнал -->
-  <div id="viewMain" role="tabpanel">
+  <div id="viewMain" class="wt-journal" role="tabpanel">
 
     <div class="card-box new-entry-card">
 
@@ -187,7 +187,7 @@
           </div>
         </div>
         <div id="newOrderShiftReveal" hidden>
-          <div class="order-count-row compact-step-row" id="orderShiftCountRow">
+          <div class="order-count-row compact-step-row wt-shift-count" id="orderShiftCountRow">
             <label class="field-label" for="newOrderShiftCount">Смены</label>
             <div class="counter-wrap">
               <button type="button" class="counter-btn" id="shiftMinusBtn" aria-label="Уменьшить количество смен на заказ">−</button>
@@ -430,7 +430,7 @@
       <p class="wt-help-text"><b>Поэтому регулярно делайте экспорт JSON-бэкапа</b> — это единственный способ гарантированно не потерять данные при переустановке, смене телефона или сбросе.</p>
     </details>
 
-    <div class="footer-note">Версия 6.78 · Shortcuts · Локальный JSON</div>
+    <div class="footer-note">Версия 6.79 · Shortcuts · Локальный JSON</div>
   </div>
 
 </div>

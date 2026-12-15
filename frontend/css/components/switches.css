@@ -176,12 +176,12 @@
 }
 
 @media (max-width: 355px) {
-  #viewMain :is(.inline-toggle-row, .entry-edit-switches) > label {
+  .wt-journal :is(.inline-toggle-row, .entry-edit-switches) > label {
     gap: 5px;
     padding-inline: 3px;
   }
 
-  #viewMain :is(.inline-toggle-row, .entry-edit-switches) .ios-switch + span {
+  .wt-journal :is(.inline-toggle-row, .entry-edit-switches) .ios-switch + span {
     font-size: var(--wt-text-label);
     letter-spacing: var(--wt-tracking-number);
   }
