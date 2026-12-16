@@ -124,7 +124,6 @@
   gap: 6px;
   border-radius: var(--wt-control-radius);
   position: relative;
-  background: var(--wt-paired-bg);
 }
 
 .rate-entry-fields input[type="number"] {

@@ -1,5 +1,7 @@
 /* The row owns the stationary frame. Only its direct face follows the finger. */
 .swipe-row {
+  --wt-swipe-stroke: var(--wt-stroke-width);
+  --wt-swipe-inner-radius: calc(var(--radius) - var(--wt-swipe-stroke));
   position: relative;
   isolation: isolate;
   overflow: hidden;
@@ -18,8 +20,6 @@
 
 .wt-full-card-swipe {
   --wt-swipe-press-duration: 65ms;
-  --wt-swipe-stroke: var(--wt-stroke-width);
-  --wt-swipe-inner-radius: calc(var(--radius) - var(--wt-swipe-stroke));
   z-index: 0;
   width: 100%;
   border: var(--wt-swipe-stroke) solid transparent;
@@ -49,6 +49,7 @@
 .wt-period-delete {
   position: absolute;
   inset: 0;
+  border-radius: var(--wt-swipe-inner-radius);
   display: flex;
   align-items: center;
   justify-content: flex-end;
@@ -66,7 +67,6 @@
 .swipe-back {
   z-index: 0;
   padding: 0 19px;
-  border-radius: var(--wt-swipe-inner-radius);
 }
 
 .wt-period-delete {
@@ -76,6 +76,12 @@
 
 :is(.is-swiping, .swipe-ready, .swipe-completing, .wt-swipe-returning) > :is(.swipe-back, .wt-period-delete) {
   visibility: visible;
+}
+
+/* Drag travel is capped at one third. Keep red out of the opposite
+   rounded corners until a committed delete exposes the entire row. */
+:is(.is-swiping, .wt-swipe-returning):not(.swipe-completing) > :is(.swipe-back, .wt-period-delete) {
+  inset-inline-start: 50%;
 }
 
 .swipe-ready > :is(.swipe-back, .wt-period-delete) {

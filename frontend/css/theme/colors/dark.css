@@ -23,7 +23,6 @@ html[data-theme="dark"] {
   --wt-dock-shade: rgba(15,25,45,.025);
   --wt-input-bg: var(--bg);
   --wt-field-face: var(--bg);
-  --wt-paired-bg: transparent;
   --wt-tab-active: var(--card);
   --wt-dock-bg: rgba(25,28,34,.93);
   --wt-pressed-tint: rgba(118,160,255,.17);

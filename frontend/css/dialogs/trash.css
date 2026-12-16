@@ -12,6 +12,8 @@
 }
 
 .trash-sheet {
+  position: relative;
+  isolation: isolate;
   display: flex;
   flex-direction: column;
   padding: 0;
@@ -19,6 +21,23 @@
   min-height: 185px;
   background: var(--bg);
   border-radius: var(--wt-trash-radius) var(--wt-trash-radius) 0 0;
+}
+
+/* The fixed header and grabber paint over the sheet's own outline.
+   Place the keyboard ring above them without intercepting drag gestures. */
+.trash-sheet:focus-visible {
+  outline: none;
+}
+
+.trash-sheet:focus-visible::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  border-radius: inherit;
+  outline: var(--wt-focus-ring);
+  outline-offset: var(--wt-inset-focus-offset);
 }
 
 .trash-header {

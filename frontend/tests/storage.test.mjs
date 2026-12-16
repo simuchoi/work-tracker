@@ -1482,6 +1482,11 @@ test('Cancelling a ready swipe resets journal and period cards without deleting 
     const row = page.locator(selector + ' .swipe-row').first();
     await dragSummary(page, row, 160);
     await row.locator(':scope.swipe-ready').waitFor();
+    assert.ok(await row.evaluate(el => {
+      const action = el.querySelector('.swipe-back, .wt-period-delete').getBoundingClientRect();
+      const face = el.querySelector('.day-card').getBoundingClientRect();
+      return action.left > el.getBoundingClientRect().left && action.left < face.right;
+    }), selector);
     await row.dispatchEvent('pointercancel', { isPrimary: true, pointerType: 'mouse' });
     await page.mouse.up();
     await page.waitForFunction(selector => {
@@ -2381,6 +2386,57 @@ test('Journal and period disclosures keep the visible date and time in their nam
       assert.equal(await card.getAttribute('aria-expanded'), expanded);
     }
   }
+});
+
+test('Card and help focus rings stay inside their rounded frames', async t => {
+  const page = await openApp(t, { standalone: true, seed: example });
+  await page.keyboard.press('Tab');
+  const checkFrame = async selector => {
+    const button = page.locator(selector).first();
+    await button.focus();
+    const ring = await button.evaluate(el => {
+      const style = getComputedStyle(el);
+      const parent = getComputedStyle(el.parentElement);
+      const radius = parseFloat(parent.borderTopLeftRadius) - parseFloat(parent.borderTopWidth);
+      return [el.matches(':focus-visible'), style.outlineStyle, parseFloat(style.outlineWidth),
+        parseFloat(style.outlineOffset) + parseFloat(style.outlineWidth) <= 0,
+        parseFloat(style.borderTopLeftRadius) === radius];
+    });
+    assert.deepEqual(ring, [true, 'solid', 2, true, true], selector);
+  };
+  await checkFrame('#daysListContainer .entry-summary');
+  await page.evaluate(() => switchView('periods'));
+  await checkFrame('#viewWeekly .wt-period-summary');
+  await page.keyboard.press('Enter');
+  await checkFrame('#viewWeekly .wt-period-entry-head');
+  await page.evaluate(() => switchView('settings'));
+  await checkFrame('#viewSettings details summary');
+  await page.evaluate(() => showTrashSheet());
+  const trash = page.locator('.trash-sheet');
+  assert.equal(await trash.evaluate(el => getComputedStyle(el, '::after').pointerEvents), 'none');
+  await page.keyboard.press('Tab');
+  const handle = await trash.locator('.wt-sheet-grabber').evaluate(el => {
+    const ring = getComputedStyle(el, '::before');
+    return [el.matches(':focus-visible'), ring.outlineStyle, ring.outlineWidth];
+  });
+  assert.deepEqual(handle, [true, 'solid', '2px']);
+});
+
+test('Rate controls leave the gap clear and report shadows paint outside the row', async t => {
+  const page = await openApp(t, { standalone: true, seed: { ...example,
+    settings: { ...example.settings, theme: 'light', hourlyRateEnabled: true } } });
+  await page.evaluate(() => switchView('settings'));
+  const fields = page.locator('.rate-entry-fields');
+  assert.deepEqual(await fields.evaluateAll(rows => rows.map(row => getComputedStyle(row).backgroundColor)),
+    ['rgba(0, 0, 0, 0)', 'rgba(0, 0, 0, 0)']);
+  await page.evaluate(() => switchView('periods'));
+  const row = page.locator('#viewWeekly .wt-agg-swipe').first();
+  const box = await row.boundingBox();
+  const clip = { x: Math.floor(box.x + box.width / 2) - 10, y: Math.ceil(box.y + box.height) + 1,
+    width: 20, height: 5 };
+  const shadow = await page.screenshot({ clip });
+  await row.evaluate(el => { el.style.boxShadow = 'none'; });
+  assert.ok(!shadow.equals(await page.screenshot({ clip })));
 });
 
 test('Sheet focus stays inside the dialog and follows the original trigger or destination', async t => {

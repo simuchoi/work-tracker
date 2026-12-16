@@ -46,12 +46,14 @@
 
 /* Shared journal and period headers. The moving face clips the press overlay. */
 .entry-summary {
+  /* Card edges clip outside outlines, including those on nested entries. */
+  --wt-focus-offset: var(--wt-inset-focus-offset);
   display: block;
   width: 100%;
   min-width: 0;
   padding: var(--wt-card-inset);
   border: 0;
-  border-radius: 0;
+  border-radius: var(--wt-swipe-inner-radius, 0);
   background: transparent;
   color: var(--text);
   text-align: left;
@@ -145,7 +147,7 @@
   min-height: 0;
   min-width: 0;
   overflow: hidden;
-  border-radius: 0 0 var(--wt-history-card-inner-r) var(--wt-history-card-inner-r);
+  border-radius: 0 0 var(--wt-swipe-inner-radius) var(--wt-swipe-inner-radius);
 }
 
 .day-card > :is(.wt-day-group-body, .entry-details):not([hidden])::before {
@@ -159,8 +161,7 @@
 }
 
 .wt-day-group-inner {
-  --inner-radius: calc(var(--wt-history-card-inner-r) - var(--wt-stroke-width));
-  border-radius: 0 0 var(--inner-radius) var(--inner-radius);
+  border-radius: 0 0 var(--wt-swipe-inner-radius) var(--wt-swipe-inner-radius);
   align-items: stretch;
   gap: var(--wt-item-gap);
   padding: var(--wt-card-inset);

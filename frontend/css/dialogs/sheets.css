@@ -39,7 +39,13 @@ body.wt-sheet-open {
   }
 }
 
+.modal-content:focus-visible {
+  outline-offset: var(--wt-inset-focus-offset);
+}
+
 .wt-sheet-grabber {
+  /* Keep the full drag target, but outline only the visible handle. */
+  --wt-focus-outline: none;
   position: relative;
   display: flex;
   align-items: center;
@@ -62,6 +68,11 @@ body.wt-sheet-open {
   height: 5px;
   border-radius: var(--wt-grabber-radius);
   background: var(--border);
+}
+
+.wt-sheet-grabber:focus-visible::before {
+  outline: var(--wt-focus-ring);
+  outline-offset: 3px;
 }
 
 .wt-sheet-grabber:active {

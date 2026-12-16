@@ -93,7 +93,6 @@
   --wt-disabled-arrow-opacity: .6;
   --wt-input-bg: var(--card);
   --wt-field-face: #dfe5ec;
-  --wt-paired-bg: var(--card);
   --wt-tab-active: #dae6f7;
   --wt-dock-bg: var(--card);
   --wt-pressed-tint: rgba(44,48,54,.11);
@@ -193,7 +192,6 @@
   --wt-dock-shade: rgba(15,25,45,.025);
   --wt-input-bg: var(--bg);
   --wt-field-face: var(--bg);
-  --wt-paired-bg: transparent;
   --wt-tab-active: var(--card);
   --wt-dock-bg: rgba(25,28,34,.93);
   --wt-pressed-tint: rgba(118,160,255,.17);
@@ -349,6 +347,7 @@
   --wt-control-radius: 12px;
   --wt-stroke-width: 1px;
   --wt-focus-ring: 2px solid var(--primary);
+  --wt-inset-focus-offset: -4px;
   --wt-control-stroke: var(--wt-stroke-width) solid var(--wt-control-edge);
   --wt-card-border: var(--wt-stroke-width) solid var(--border);
   --wt-top-inner-radius: calc(var(--radius) - var(--wt-stroke-width));
@@ -386,13 +385,10 @@
   --wt-period-caret-radius: 10px;
   --wt-period-entry-radius: 15px;
   --wt-period-head-radius: calc(var(--wt-period-entry-radius) - var(--wt-stroke-width));
-  --wt-period-summary-radius: 18px;
   --wt-chip-radius: 9px;
 }
 
 .wt-journal-list {
-  --wt-history-card-inner-r: 21px;
-  --wt-history-subcard-inner-r: 17px;
   --wt-history-caret-r: var(--wt-control-radius);
   --wt-history-chip-r: var(--wt-control-radius);
 }
@@ -2407,12 +2403,14 @@ button:not(.segment-btn):is(.wt-pressed, :active) > :is(.wt-press-label, .wt-sav
 
 /* Shared journal and period headers. The moving face clips the press overlay. */
 .entry-summary {
+  /* Card edges clip outside outlines, including those on nested entries. */
+  --wt-focus-offset: var(--wt-inset-focus-offset);
   display: block;
   width: 100%;
   min-width: 0;
   padding: var(--wt-card-inset);
   border: 0;
-  border-radius: 0;
+  border-radius: var(--wt-swipe-inner-radius, 0);
   background: transparent;
   color: var(--text);
   text-align: left;
@@ -2506,7 +2504,7 @@ button:not(.segment-btn):is(.wt-pressed, :active) > :is(.wt-press-label, .wt-sav
   min-height: 0;
   min-width: 0;
   overflow: hidden;
-  border-radius: 0 0 var(--wt-history-card-inner-r) var(--wt-history-card-inner-r);
+  border-radius: 0 0 var(--wt-swipe-inner-radius) var(--wt-swipe-inner-radius);
 }
 
 .day-card > :is(.wt-day-group-body, .entry-details):not([hidden])::before {
@@ -2520,8 +2518,7 @@ button:not(.segment-btn):is(.wt-pressed, :active) > :is(.wt-press-label, .wt-sav
 }
 
 .wt-day-group-inner {
-  --inner-radius: calc(var(--wt-history-card-inner-r) - var(--wt-stroke-width));
-  border-radius: 0 0 var(--inner-radius) var(--inner-radius);
+  border-radius: 0 0 var(--wt-swipe-inner-radius) var(--wt-swipe-inner-radius);
   align-items: stretch;
   gap: var(--wt-item-gap);
   padding: var(--wt-card-inset);
@@ -2546,6 +2543,8 @@ button:not(.segment-btn):is(.wt-pressed, :active) > :is(.wt-press-label, .wt-sav
 </style>
 <style>/* The row owns the stationary frame. Only its direct face follows the finger. */
 .swipe-row {
+  --wt-swipe-stroke: var(--wt-stroke-width);
+  --wt-swipe-inner-radius: calc(var(--radius) - var(--wt-swipe-stroke));
   position: relative;
   isolation: isolate;
   overflow: hidden;
@@ -2564,8 +2563,6 @@ button:not(.segment-btn):is(.wt-pressed, :active) > :is(.wt-press-label, .wt-sav
 
 .wt-full-card-swipe {
   --wt-swipe-press-duration: 65ms;
-  --wt-swipe-stroke: var(--wt-stroke-width);
-  --wt-swipe-inner-radius: calc(var(--radius) - var(--wt-swipe-stroke));
   z-index: 0;
   width: 100%;
   border: var(--wt-swipe-stroke) solid transparent;
@@ -2595,6 +2592,7 @@ button:not(.segment-btn):is(.wt-pressed, :active) > :is(.wt-press-label, .wt-sav
 .wt-period-delete {
   position: absolute;
   inset: 0;
+  border-radius: var(--wt-swipe-inner-radius);
   display: flex;
   align-items: center;
   justify-content: flex-end;
@@ -2612,7 +2610,6 @@ button:not(.segment-btn):is(.wt-pressed, :active) > :is(.wt-press-label, .wt-sav
 .swipe-back {
   z-index: 0;
   padding: 0 19px;
-  border-radius: var(--wt-swipe-inner-radius);
 }
 
 .wt-period-delete {
@@ -2622,6 +2619,12 @@ button:not(.segment-btn):is(.wt-pressed, :active) > :is(.wt-press-label, .wt-sav
 
 :is(.is-swiping, .swipe-ready, .swipe-completing, .wt-swipe-returning) > :is(.swipe-back, .wt-period-delete) {
   visibility: visible;
+}
+
+/* Drag travel is capped at one third. Keep red out of the opposite
+   rounded corners until a committed delete exposes the entire row. */
+:is(.is-swiping, .wt-swipe-returning):not(.swipe-completing) > :is(.swipe-back, .wt-period-delete) {
+  inset-inline-start: 50%;
 }
 
 .swipe-ready > :is(.swipe-back, .wt-period-delete) {
@@ -2704,19 +2707,18 @@ button:not(.segment-btn):is(.wt-pressed, :active) > :is(.wt-press-label, .wt-sav
   --wt-period-outline: var(--wt-tier-edge, var(--border));
   width: 100%;
   min-width: 0;
-  border: 1px solid var(--wt-period-outline);
+  border: var(--wt-swipe-stroke) solid var(--wt-period-outline);
   border-radius: var(--radius);
   background: var(--wt-rarity-card);
   box-shadow: var(--wt-period-shadow);
   contain: paint;
-  -webkit-mask-image: -webkit-radial-gradient(white,black);
 }
 
 .wt-agg-swipe-card {
   display: flex;
   flex-direction: column;
   gap: 0;
-  border-radius: calc(var(--radius) - var(--wt-stroke-width));
+  border-radius: var(--wt-swipe-inner-radius);
   background: var(--wt-solid-tier);
   isolation: isolate;
 }
@@ -2749,7 +2751,7 @@ button:not(.segment-btn):is(.wt-pressed, :active) > :is(.wt-press-label, .wt-sav
   min-width: 0;
   overflow: hidden;
   background: var(--wt-solid-tier, var(--wt-rarity-field));
-  border: 1px solid var(--wt-tier-edge, var(--border));
+  border: var(--wt-stroke-width) solid var(--wt-tier-edge, var(--border));
   border-radius: var(--wt-period-entry-radius);
 }
 
@@ -2768,7 +2770,6 @@ button:not(.segment-btn):is(.wt-pressed, :active) > :is(.wt-press-label, .wt-sav
 
 .wt-period-summary {
   padding: 12px 11px;
-  border-radius: var(--wt-period-summary-radius);
   touch-action: pan-y pinch-zoom;
 }
 
@@ -2900,11 +2901,7 @@ button:not(.segment-btn):is(.wt-pressed, :active) > :is(.wt-press-label, .wt-sav
 .day-card > .entry-details {
   position: relative;
   width: 100%;
-  border-radius: 0 0 var(--wt-history-card-inner-r) var(--wt-history-card-inner-r);
-}
-
-.wt-day-subentry .entry-details {
-  border-radius: 0 0 var(--wt-history-subcard-inner-r) var(--wt-history-subcard-inner-r);
+  border-radius: 0 0 var(--wt-swipe-inner-radius) var(--wt-swipe-inner-radius);
 }
 
 .day-card > .entry-details > .entry-details-inner {
@@ -3480,7 +3477,7 @@ html:has(.hourly-rate-row input:focus) {
 .wt-theme-choice:has(input:focus-visible) {
   border-color: var(--wt-field-focus);
   outline: 2px solid var(--text);
-  outline-offset: -4px;
+  outline-offset: var(--wt-inset-focus-offset);
 }
 
 .wt-theme-choice:active > span {
@@ -3630,7 +3627,6 @@ html:has(.hourly-rate-row input:focus) {
   gap: 6px;
   border-radius: var(--wt-control-radius);
   position: relative;
-  background: var(--wt-paired-bg);
 }
 
 .rate-entry-fields input[type="number"] {
@@ -3895,6 +3891,8 @@ html:has(.hourly-rate-row input:focus) {
 }
 
 .wt-settings > details > .box-title {
+  --wt-focus-offset: var(--wt-inset-focus-offset);
+  border-radius: calc(var(--wt-help-radius) - var(--wt-stroke-width));
   display: flex;
   align-items: center;
   justify-content: flex-start;
@@ -3992,7 +3990,13 @@ html:has(.hourly-rate-row input:focus) {
   }
 }
 
+.modal-content:focus-visible {
+  outline-offset: var(--wt-inset-focus-offset);
+}
+
 .wt-sheet-grabber {
+  /* Keep the full drag target, but outline only the visible handle. */
+  --wt-focus-outline: none;
   position: relative;
   display: flex;
   align-items: center;
@@ -4015,6 +4019,11 @@ html:has(.hourly-rate-row input:focus) {
   height: 5px;
   border-radius: var(--wt-grabber-radius);
   background: var(--border);
+}
+
+.wt-sheet-grabber:focus-visible::before {
+  outline: var(--wt-focus-ring);
+  outline-offset: 3px;
 }
 
 .wt-sheet-grabber:active {
@@ -4212,6 +4221,8 @@ input.wt-confirm-input {
 }
 
 .trash-sheet {
+  position: relative;
+  isolation: isolate;
   display: flex;
   flex-direction: column;
   padding: 0;
@@ -4219,6 +4230,23 @@ input.wt-confirm-input {
   min-height: 185px;
   background: var(--bg);
   border-radius: var(--wt-trash-radius) var(--wt-trash-radius) 0 0;
+}
+
+/* The fixed header and grabber paint over the sheet's own outline.
+   Place the keyboard ring above them without intercepting drag gestures. */
+.trash-sheet:focus-visible {
+  outline: none;
+}
+
+.trash-sheet:focus-visible::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  border-radius: inherit;
+  outline: var(--wt-focus-ring);
+  outline-offset: var(--wt-inset-focus-offset);
 }
 
 .trash-header {
@@ -4446,7 +4474,7 @@ input.wt-confirm-input {
 
   <div class="wt-app-chrome">
     <header class="top-header">
-      <div class="app-brand"><div class="app-title" role="heading" aria-level="1">Work Tracker <span class="version-mark">6.86</span></div></div>
+      <div class="app-brand"><div class="app-title" role="heading" aria-level="1">Work Tracker <span class="version-mark">6.87</span></div></div>
       <div class="save-pill save-pill-ok" id="saveIndicator" role="status" aria-live="polite">Загрузка…</div>
     </header>
 
@@ -4802,7 +4830,7 @@ input.wt-confirm-input {
       <p class="wt-help-text"><b>Поэтому регулярно делайте экспорт JSON-бэкапа</b> — это единственный способ гарантированно не потерять данные при переустановке, смене телефона или сбросе.</p>
     </details>
 
-    <div class="footer-note">Версия 6.86 · Shortcuts · Локальный JSON</div>
+    <div class="footer-note">Версия 6.87 · Shortcuts · Локальный JSON</div>
   </div>
 
 </div>

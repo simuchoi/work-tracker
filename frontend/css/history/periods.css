@@ -14,19 +14,18 @@
   --wt-period-outline: var(--wt-tier-edge, var(--border));
   width: 100%;
   min-width: 0;
-  border: 1px solid var(--wt-period-outline);
+  border: var(--wt-swipe-stroke) solid var(--wt-period-outline);
   border-radius: var(--radius);
   background: var(--wt-rarity-card);
   box-shadow: var(--wt-period-shadow);
   contain: paint;
-  -webkit-mask-image: -webkit-radial-gradient(white,black);
 }
 
 .wt-agg-swipe-card {
   display: flex;
   flex-direction: column;
   gap: 0;
-  border-radius: calc(var(--radius) - var(--wt-stroke-width));
+  border-radius: var(--wt-swipe-inner-radius);
   background: var(--wt-solid-tier);
   isolation: isolate;
 }
@@ -59,7 +58,7 @@
   min-width: 0;
   overflow: hidden;
   background: var(--wt-solid-tier, var(--wt-rarity-field));
-  border: 1px solid var(--wt-tier-edge, var(--border));
+  border: var(--wt-stroke-width) solid var(--wt-tier-edge, var(--border));
   border-radius: var(--wt-period-entry-radius);
 }
 
@@ -78,7 +77,6 @@
 
 .wt-period-summary {
   padding: 12px 11px;
-  border-radius: var(--wt-period-summary-radius);
   touch-action: pan-y pinch-zoom;
 }
 

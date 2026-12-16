@@ -64,7 +64,7 @@
 .wt-theme-choice:has(input:focus-visible) {
   border-color: var(--wt-field-focus);
   outline: 2px solid var(--text);
-  outline-offset: -4px;
+  outline-offset: var(--wt-inset-focus-offset);
 }
 
 .wt-theme-choice:active > span {

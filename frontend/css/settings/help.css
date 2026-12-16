@@ -29,6 +29,8 @@
 }
 
 .wt-settings > details > .box-title {
+  --wt-focus-offset: var(--wt-inset-focus-offset);
+  border-radius: calc(var(--wt-help-radius) - var(--wt-stroke-width));
   display: flex;
   align-items: center;
   justify-content: flex-start;
