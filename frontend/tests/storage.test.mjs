@@ -881,7 +881,10 @@ test('Time and both counters keep equal tracks in the form, history and periods'
     const rows = page.locator(selector + ' :is(.time-stepper, .counter-wrap)');
     const metrics = await rows.evaluateAll(nodes => nodes.map(row => {
       const [left, shell, right] = [...row.children].map(node => node.getBoundingClientRect());
-      const input = row.querySelector('input').getBoundingClientRect();
+      const field = row.querySelector('input');
+      const input = field.getBoundingClientRect();
+      if (getComputedStyle(field).borderRadius !== getComputedStyle(field.parentElement).borderRadius ||
+          getComputedStyle(row).backgroundColor !== 'rgba(0, 0, 0, 0)') throw Error('Stepper frame mismatch');
       return [left.width, right.width, left.height, right.height, input.height,
         input.left - left.right, right.left - input.right,
         input.width === shell.width && input.width > 0, input.y === left.y && input.y === right.y];
@@ -1140,6 +1143,12 @@ test('Changing the date keeps both switch frames and their contents in place', a
     await page.setViewportSize({ width, height: 844 });
     const before = await measure();
     assert.deepEqual(before.map(frame => frame.width), ['1px', '1px']);
+    const edges = await row.evaluate(el => [...el.children].map(label => {
+      const style = getComputedStyle(label);
+      const tint = getComputedStyle(label, '::after');
+      return [style.overflow, parseFloat(style.borderRadius) - parseFloat(tint.borderRadius)];
+    }));
+    assert.deepEqual(edges, [['visible', 1], ['visible', 1]]);
     for (const button of ['#dateNextBtn', '#datePrevBtn']) {
       await page.locator(button).evaluate(el => el.click());
       await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => resolve())));
@@ -1413,6 +1422,57 @@ test('A nested swipe keeps the parent still and deletes only the selected entry'
   await page.locator('#undoDeleteBtn').click();
   await page.waitForFunction(() => activeEntries().length === 2);
   assert.deepEqual(await page.evaluate(() => activeEntries().map(entry => entry.id).sort()), ['early', 'late']);
+});
+
+test('Cancelled swipes return the frame and face together without overshooting', async t => {
+  const page = await openApp(t, { standalone: true, seed: example });
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  for (const selector of ['#daysListContainer', '#viewWeekly']) {
+    if (selector === '#viewWeekly') await page.evaluate(() => switchView('periods'));
+    const row = page.locator(selector + ' .swipe-row').first();
+    const resting = await row.evaluate(el => el.getBoundingClientRect().width);
+    await dragSummary(page, row, 160);
+    await page.waitForFunction(selector => document.querySelector(selector + ' .swipe-ready'), selector);
+    const samples = await row.evaluate(async el => {
+      const face = el.querySelector(':scope > .day-card');
+      await Promise.allSettled(el.getAnimations().map(a => a.finished));
+      el.dispatchEvent(new PointerEvent('pointercancel', { bubbles: true, pointerType: 'mouse', isPrimary: true }));
+      const transitions = [...el.getAnimations(), ...face.getAnimations()].filter(a => a.transitionProperty === 'transform');
+      const frames = [];
+      for (const progress of [0, .25, .5, .65, .9, 1]) {
+        for (const animation of transitions) {
+          animation.pause();
+          animation.currentTime = animation.effect.getTiming().duration * progress;
+        }
+        const rect = el.getBoundingClientRect();
+        frames.push([rect.width, face.getBoundingClientRect().left - rect.left - el.clientLeft]);
+      }
+      for (const animation of transitions) animation.finish();
+      return { frames, durations: transitions.map(a => a.effect.getTiming().duration) };
+    });
+    await page.mouse.up();
+    assert.equal(samples.durations.length, selector === '#daysListContainer' ? 2 : 1);
+    assert.equal(new Set(samples.durations).size, 1);
+    assert.ok(samples.frames[0][1] < -50);
+    for (const [i, [width, offset]] of samples.frames.entries()) {
+      assert.ok(width <= resting + .01 && offset <= .01, JSON.stringify(samples));
+      if (i) assert.ok(offset >= samples.frames[i - 1][1] - .01, JSON.stringify(samples));
+    }
+    await page.waitForFunction(selector => !document.querySelector(selector + ' .wt-swipe-returning'), selector);
+    assert.equal(await row.evaluate(el => el.getBoundingClientRect().width), resting);
+  }
+});
+
+test('A fresh tap opens a period immediately after a cancelled swipe', async t => {
+  const page = await openApp(t, { standalone: true, seed: example });
+  await page.evaluate(() => switchView('periods'));
+  const row = page.locator('#viewWeekly .swipe-row').first();
+  await dragSummary(page, row, 65);
+  await page.mouse.up();
+  const summary = row.locator('.wt-period-summary');
+  assert.equal(await summary.getAttribute('aria-expanded'), 'false');
+  await summary.click();
+  assert.equal(await summary.getAttribute('aria-expanded'), 'true');
 });
 
 test('Cancelling a ready swipe resets journal and period cards without deleting data', async t => {

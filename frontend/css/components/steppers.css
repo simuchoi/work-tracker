@@ -38,7 +38,6 @@
 .time-stepper,
 .counter-wrap {
   display: grid;
-  background: var(--wt-paired-bg);
   grid-template-columns: var(--wt-nav-width) minmax(0, 1fr) var(--wt-nav-width);
   column-gap: var(--wt-field-spacing);
   align-items: center;
@@ -139,16 +138,9 @@
   line-height: var(--wt-field-h);
 }
 
-.entry-details .time-stepper input[type=time] {
-  border-radius: var(--wt-compact-step-radius);
-}
-
-.wt-journal .time-stepper > .wt-value-shell {
-  border-radius: var(--wt-control-radius);
-}
-
-.wt-shift-count .wt-value-shell {
-  border-radius: var(--step-radius);
+/* Match the clipping shell to the input without changing the side buttons. */
+.entry-details .time-stepper > .wt-value-shell {
+  --step-radius: var(--wt-compact-step-radius);
 }
 
 .time-stepper input[type=time]::-webkit-calendar-picker-indicator {

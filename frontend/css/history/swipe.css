@@ -122,8 +122,10 @@
     transition-duration: var(--wt-swipe-press-duration);
   }
 
+  /* Return the frame and face together, without crossing their resting edges. */
+  .wt-full-card-swipe.wt-swipe-returning,
   .wt-swipe-returning > .day-card {
-    transition: transform 320ms cubic-bezier(.22,.78,.25,1);
+    transition: transform var(--wt-press-out) var(--wt-decel);
   }
 
   .swipe-completing > .day-card {

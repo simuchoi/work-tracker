@@ -4,6 +4,19 @@ function setSwipeOffset(card, offset) {
   card.style.transform = `translate3d(${offset.toFixed(2)}px,0,0)`;
 }
 
+function returnSwipeCard({ row, card }) {
+  row.classList.remove('is-swiping', 'swipe-ready');
+  row.classList.add('wt-swipe-returning');
+  card.style.removeProperty('transform');
+
+  // Follow the transitions that actually started, including short reversals.
+  const transitions = [...row.getAnimations(), ...card.getAnimations()]
+    .filter(animation => animation.transitionProperty === 'transform');
+  const finish = () => row.classList.remove('wt-swipe-returning');
+  if (!transitions.length) finish();
+  else Promise.allSettled(transitions.map(animation => animation.finished)).then(finish);
+}
+
 function initSwipeGestures(){
   let journalGesture=null, swipeFrame=0, clickBlockUntil=0, clickBlockId=null;
   const root=$('daysListContainer');
@@ -56,11 +69,11 @@ function initSwipeGestures(){
     journalGesture=null;
     if(swipeFrame){cancelAnimationFrame(swipeFrame);swipeFrame=0;}
     const didSwipe=g.axis==='x';
-    // An in-flight rAF may not yet have drawn the last touch sample.
-    if(didSwipe)setSwipeOffset(g.card, g.targetDx);
     const del=shouldCommit&&didSwipe&&g.ready;
     if(didSwipe){clickBlockUntil=Date.now()+800;clickBlockId=g.id;}
     if(del){
+      // Commit the last pending drag sample only for the outgoing animation.
+      setSwipeOffset(g.card, g.targetDx);
       g.row.dataset.deleting='1';
       g.row.classList.add('is-swiping','swipe-ready','swipe-completing');
       if(wtShouldReduceMotion()){void handleSoftDelete(g.id);return;}
@@ -92,28 +105,14 @@ function initSwipeGestures(){
       const flightFallback=setTimeout(collapse,flightMs+90);
       requestAnimationFrame(() => setSwipeOffset(g.card, destination));
     }else if(didSwipe){
-      g.row.classList.remove('is-swiping','swipe-ready');
-      g.row.classList.add('wt-swipe-returning');
-      // Spring easing gives a slight sense of inertia with no forced deletion.
-      setSwipeOffset(g.card, 0);
-      let cleaned=false;
-      const cleanup=()=>{
-        if(cleaned)return;cleaned=true;
-        g.card.removeEventListener('transitionend',onReturnEnd);
-        g.row.classList.remove('wt-swipe-returning');
-        g.card.style.removeProperty('transform');
-      };
-      const onReturnEnd=e=>{if(e.target===g.card&&e.propertyName==='transform')cleanup();};
-      g.card.addEventListener('transitionend',onReturnEnd);
-      setTimeout(cleanup,wtShouldReduceMotion()?0:360);
-    }else{
-      g.row.classList.remove('is-swiping','swipe-ready');
+      returnSwipeCard(g);
     }
   }
   root.addEventListener('touchstart',e=>{
     if(e.touches.length!==1){finish(false);return;}
     const t=e.changedTouches[0];begin(t.clientX,t.clientY,e.target,'touch',t.identifier);
   },{passive:true});
+  window.addEventListener('blur',()=>finish(false));
   root.addEventListener('contextmenu',e=>{
     if(journalGesture?.kind==='touch' && journalGesture.row===findRow(e.target))e.preventDefault();
   });
@@ -144,7 +143,7 @@ function initAggregateSwipeGestures(){
   const roots=Array.from(document.querySelectorAll('.wt-period-list'));
   let gesture=null;
   let frame=0;
-  let suppressClickUntil=0;
+  const suppressClickUntil = new WeakMap();
   const redraw=()=>{
     frame=0;
     if(!gesture||gesture.axis!=='x')return;
@@ -162,6 +161,7 @@ function initAggregateSwipeGestures(){
     const card=row.querySelector(':scope > .wt-agg-swipe-card');
     if(!card)return;
     if(gesture)finish(false);
+    suppressClickUntil.delete(row);
     const width=row.getBoundingClientRect().width;
     gesture={row,card,kind,touchId,x0:x,y0:y,axis:'pending',threshold:width/3,target:0,ready:false};
   };
@@ -189,25 +189,23 @@ function initAggregateSwipeGestures(){
     if(frame){cancelAnimationFrame(frame);frame=0;}
     if(g.axis==='pending')return;
     const ready=commit&&g.axis==='x'&&g.ready;
-    suppressClickUntil=Date.now()+600;
-    g.row.classList.add('wt-swipe-returning');
-    g.row.classList.remove('swipe-ready','is-swiping');
-    // Animate the whole card back before showing the confirmation sheet.
-    setSwipeOffset(g.card, 0);
-    const clean=()=>{
-      g.row.classList.remove('wt-swipe-returning');
-      g.card.style.removeProperty('transform');
-    };
-    setTimeout(clean,wtShouldReduceMotion()?0:350);
+    suppressClickUntil.set(g.row, Date.now()+600);
+    returnSwipeCard(g);
     if(ready)wtConfirmAggregateDelete(g.row.dataset.aggKind,g.row.dataset.aggKey);
   };
+  window.addEventListener('blur',()=>finish(false));
   for(const root of roots){
     // No separate swipe-delete button; drag the card itself to reveal "Удалить".
     root.addEventListener('click',event=>{
-      if(Date.now()<suppressClickUntil){event.preventDefault();event.stopImmediatePropagation();}
+      // Only suppress the click synthesized for this swipe, never a new tap.
+      const row = event.target.closest('.wt-period-summary')?.closest('.wt-agg-swipe');
+      if(event.detail && Date.now() < suppressClickUntil.get(row)){
+        event.preventDefault();
+        event.stopImmediatePropagation();
+      }
     },true);
     root.addEventListener('touchstart',e=>{
-      if(e.touches.length!==1)return;
+      if(e.touches.length!==1){finish(false);return;}
       const t=e.changedTouches[0];begin(t.clientX,t.clientY,e.target,'touch',t.identifier);
     },{passive:true});
     root.addEventListener('pointerdown',e=>{

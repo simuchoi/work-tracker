@@ -1283,7 +1283,7 @@ html[data-theme="light"] .dock-btn:disabled {
   }
 }
 </style>
-<style>/* Tabs use a sliding indicator. Switch labels clip the tint at their own edge. */
+<style>/* Tabs use a sliding indicator. Switch tints follow the inner edge of the border. */
 button:not(:disabled, .segment-btn)::after,
 .date-stepper-center::after,
 :is(.inline-toggle-row, .entry-edit-switches) > label::after {
@@ -1300,6 +1300,10 @@ button:not(:disabled, .segment-btn)::after,
 button:not(:disabled, .segment-btn)::after,
 .date-stepper-center::after {
   border-radius: inherit;
+}
+
+:is(.inline-toggle-row, .entry-edit-switches) > label::after {
+  border-radius: calc(var(--wt-control-radius) - var(--wt-stroke-width));
 }
 
 button:not(:disabled, .segment-btn):is(.wt-pressed, :active)::after,
@@ -1412,7 +1416,7 @@ button:not(.segment-btn):is(.wt-pressed, :active) > :is(.wt-press-label, .wt-sav
   container-type: inline-size;
   height: var(--wt-field-h);
   overflow: hidden;
-  border-radius: var(--wt-step-radius);
+  border-radius: var(--step-radius, var(--wt-step-radius));
 }
 
 .wt-value-shell.wt-persistent>input {
@@ -1533,7 +1537,7 @@ button:not(.segment-btn):is(.wt-pressed, :active) > :is(.wt-press-label, .wt-sav
   --thumb-shadow: var(--wt-thumb-active-shadow);
 }
 
-/* Keep the edge on the control itself, outside the clipped press tint. */
+/* The label owns the border. Only the caption needs overflow clipping. */
 :is(.inline-toggle-row, .entry-edit-switches) > label,
 .wt-settings-toggle-field {
   --switch-edge: var(--wt-control-edge);
@@ -1545,7 +1549,7 @@ button:not(.segment-btn):is(.wt-pressed, :active) > :is(.wt-press-label, .wt-sav
   min-width: 0;
   border-radius: var(--wt-control-radius);
   outline: 0;
-  border: 1px solid var(--switch-edge);
+  border: var(--wt-stroke-width) solid var(--switch-edge);
 }
 
 :is(.inline-toggle-row > label, .entry-edit-toggle, .wt-settings-toggle-field):has(input:checked) {
@@ -1585,7 +1589,6 @@ button:not(.segment-btn):is(.wt-pressed, :active) > :is(.wt-press-label, .wt-sav
   height: 48px;
   gap: 8px;
   padding: 0 6px;
-  overflow: hidden;
   background: var(--bg) padding-box;
   color: var(--text);
   font-size: var(--wt-text-secondary);
@@ -1711,7 +1714,6 @@ button:not(.segment-btn):is(.wt-pressed, :active) > :is(.wt-press-label, .wt-sav
 .time-stepper,
 .counter-wrap {
   display: grid;
-  background: var(--wt-paired-bg);
   grid-template-columns: var(--wt-nav-width) minmax(0, 1fr) var(--wt-nav-width);
   column-gap: var(--wt-field-spacing);
   align-items: center;
@@ -1812,16 +1814,9 @@ button:not(.segment-btn):is(.wt-pressed, :active) > :is(.wt-press-label, .wt-sav
   line-height: var(--wt-field-h);
 }
 
-.entry-details .time-stepper input[type=time] {
-  border-radius: var(--wt-compact-step-radius);
-}
-
-.wt-journal .time-stepper > .wt-value-shell {
-  border-radius: var(--wt-control-radius);
-}
-
-.wt-shift-count .wt-value-shell {
-  border-radius: var(--step-radius);
+/* Match the clipping shell to the input without changing the side buttons. */
+.entry-details .time-stepper > .wt-value-shell {
+  --step-radius: var(--wt-compact-step-radius);
 }
 
 .time-stepper input[type=time]::-webkit-calendar-picker-indicator {
@@ -2673,8 +2668,10 @@ button:not(.segment-btn):is(.wt-pressed, :active) > :is(.wt-press-label, .wt-sav
     transition-duration: var(--wt-swipe-press-duration);
   }
 
+  /* Return the frame and face together, without crossing their resting edges. */
+  .wt-full-card-swipe.wt-swipe-returning,
   .wt-swipe-returning > .day-card {
-    transition: transform 320ms cubic-bezier(.22,.78,.25,1);
+    transition: transform var(--wt-press-out) var(--wt-decel);
   }
 
   .swipe-completing > .day-card {
@@ -4448,7 +4445,7 @@ input.wt-confirm-input {
 
   <div class="wt-app-chrome">
     <header class="top-header">
-      <div class="app-brand"><div class="app-title" role="heading" aria-level="1">Work Tracker <span class="version-mark">6.84</span></div></div>
+      <div class="app-brand"><div class="app-title" role="heading" aria-level="1">Work Tracker <span class="version-mark">6.85</span></div></div>
       <div class="save-pill save-pill-ok" id="saveIndicator" role="status" aria-live="polite">Загрузка…</div>
     </header>
 
@@ -4804,7 +4801,7 @@ input.wt-confirm-input {
       <p class="wt-help-text"><b>Поэтому регулярно делайте экспорт JSON-бэкапа</b> — это единственный способ гарантированно не потерять данные при переустановке, смене телефона или сбросе.</p>
     </details>
 
-    <div class="footer-note">Версия 6.84 · Shortcuts · Локальный JSON</div>
+    <div class="footer-note">Версия 6.85 · Shortcuts · Локальный JSON</div>
   </div>
 
 </div>
@@ -7489,6 +7486,19 @@ function setSwipeOffset(card, offset) {
   card.style.transform = `translate3d(${offset.toFixed(2)}px,0,0)`;
 }
 
+function returnSwipeCard({ row, card }) {
+  row.classList.remove('is-swiping', 'swipe-ready');
+  row.classList.add('wt-swipe-returning');
+  card.style.removeProperty('transform');
+
+  // Follow the transitions that actually started, including short reversals.
+  const transitions = [...row.getAnimations(), ...card.getAnimations()]
+    .filter(animation => animation.transitionProperty === 'transform');
+  const finish = () => row.classList.remove('wt-swipe-returning');
+  if (!transitions.length) finish();
+  else Promise.allSettled(transitions.map(animation => animation.finished)).then(finish);
+}
+
 function initSwipeGestures(){
   let journalGesture=null, swipeFrame=0, clickBlockUntil=0, clickBlockId=null;
   const root=$('daysListContainer');
@@ -7541,11 +7551,11 @@ function initSwipeGestures(){
     journalGesture=null;
     if(swipeFrame){cancelAnimationFrame(swipeFrame);swipeFrame=0;}
     const didSwipe=g.axis==='x';
-    // An in-flight rAF may not yet have drawn the last touch sample.
-    if(didSwipe)setSwipeOffset(g.card, g.targetDx);
     const del=shouldCommit&&didSwipe&&g.ready;
     if(didSwipe){clickBlockUntil=Date.now()+800;clickBlockId=g.id;}
     if(del){
+      // Commit the last pending drag sample only for the outgoing animation.
+      setSwipeOffset(g.card, g.targetDx);
       g.row.dataset.deleting='1';
       g.row.classList.add('is-swiping','swipe-ready','swipe-completing');
       if(wtShouldReduceMotion()){void handleSoftDelete(g.id);return;}
@@ -7577,28 +7587,14 @@ function initSwipeGestures(){
       const flightFallback=setTimeout(collapse,flightMs+90);
       requestAnimationFrame(() => setSwipeOffset(g.card, destination));
     }else if(didSwipe){
-      g.row.classList.remove('is-swiping','swipe-ready');
-      g.row.classList.add('wt-swipe-returning');
-      // Spring easing gives a slight sense of inertia with no forced deletion.
-      setSwipeOffset(g.card, 0);
-      let cleaned=false;
-      const cleanup=()=>{
-        if(cleaned)return;cleaned=true;
-        g.card.removeEventListener('transitionend',onReturnEnd);
-        g.row.classList.remove('wt-swipe-returning');
-        g.card.style.removeProperty('transform');
-      };
-      const onReturnEnd=e=>{if(e.target===g.card&&e.propertyName==='transform')cleanup();};
-      g.card.addEventListener('transitionend',onReturnEnd);
-      setTimeout(cleanup,wtShouldReduceMotion()?0:360);
-    }else{
-      g.row.classList.remove('is-swiping','swipe-ready');
+      returnSwipeCard(g);
     }
   }
   root.addEventListener('touchstart',e=>{
     if(e.touches.length!==1){finish(false);return;}
     const t=e.changedTouches[0];begin(t.clientX,t.clientY,e.target,'touch',t.identifier);
   },{passive:true});
+  window.addEventListener('blur',()=>finish(false));
   root.addEventListener('contextmenu',e=>{
     if(journalGesture?.kind==='touch' && journalGesture.row===findRow(e.target))e.preventDefault();
   });
@@ -7629,7 +7625,7 @@ function initAggregateSwipeGestures(){
   const roots=Array.from(document.querySelectorAll('.wt-period-list'));
   let gesture=null;
   let frame=0;
-  let suppressClickUntil=0;
+  const suppressClickUntil = new WeakMap();
   const redraw=()=>{
     frame=0;
     if(!gesture||gesture.axis!=='x')return;
@@ -7647,6 +7643,7 @@ function initAggregateSwipeGestures(){
     const card=row.querySelector(':scope > .wt-agg-swipe-card');
     if(!card)return;
     if(gesture)finish(false);
+    suppressClickUntil.delete(row);
     const width=row.getBoundingClientRect().width;
     gesture={row,card,kind,touchId,x0:x,y0:y,axis:'pending',threshold:width/3,target:0,ready:false};
   };
@@ -7674,25 +7671,23 @@ function initAggregateSwipeGestures(){
     if(frame){cancelAnimationFrame(frame);frame=0;}
     if(g.axis==='pending')return;
     const ready=commit&&g.axis==='x'&&g.ready;
-    suppressClickUntil=Date.now()+600;
-    g.row.classList.add('wt-swipe-returning');
-    g.row.classList.remove('swipe-ready','is-swiping');
-    // Animate the whole card back before showing the confirmation sheet.
-    setSwipeOffset(g.card, 0);
-    const clean=()=>{
-      g.row.classList.remove('wt-swipe-returning');
-      g.card.style.removeProperty('transform');
-    };
-    setTimeout(clean,wtShouldReduceMotion()?0:350);
+    suppressClickUntil.set(g.row, Date.now()+600);
+    returnSwipeCard(g);
     if(ready)wtConfirmAggregateDelete(g.row.dataset.aggKind,g.row.dataset.aggKey);
   };
+  window.addEventListener('blur',()=>finish(false));
   for(const root of roots){
     // No separate swipe-delete button; drag the card itself to reveal "Удалить".
     root.addEventListener('click',event=>{
-      if(Date.now()<suppressClickUntil){event.preventDefault();event.stopImmediatePropagation();}
+      // Only suppress the click synthesized for this swipe, never a new tap.
+      const row = event.target.closest('.wt-period-summary')?.closest('.wt-agg-swipe');
+      if(event.detail && Date.now() < suppressClickUntil.get(row)){
+        event.preventDefault();
+        event.stopImmediatePropagation();
+      }
     },true);
     root.addEventListener('touchstart',e=>{
-      if(e.touches.length!==1)return;
+      if(e.touches.length!==1){finish(false);return;}
       const t=e.changedTouches[0];begin(t.clientX,t.clientY,e.target,'touch',t.identifier);
     },{passive:true});
     root.addEventListener('pointerdown',e=>{
