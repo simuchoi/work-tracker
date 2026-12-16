@@ -3,13 +3,18 @@ import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
 import { createContext, runInContext } from 'node:vm';
 
-// Same scripts and order as the page, without DOM, storage or global app state.
 const root = new URL('../', import.meta.url);
 const html = await readFile(new URL('index.html', root), 'utf8');
-const rules = createContext({});
-for (const [, file] of html.matchAll(/<script src="(js\/domain\/[^"]+\.js)">/g)) {
-  runInContext(await readFile(new URL(file, root), 'utf8'), rules, { filename: file });
+// Keep page order. Storage tests supply their own database adapter.
+async function loadRules(context, extra = []) {
+  for (const [, file] of html.matchAll(/<script src="(js\/[^"]+\.js)">/g)) {
+    if (!file.startsWith('js/domain/') && !extra.includes(file)) continue;
+    runInContext(await readFile(new URL(file, root), 'utf8'), context, { filename: file });
+  }
 }
+
+const rules = createContext({});
+await loadRules(rules);
 
 const night = { id: 'one', date: '2020-12-31', start: '22:30', end: '02:30' };
 const next = { id: 'two', date: '2021-01-01', start: '02:30', end: '04:00' };
@@ -97,9 +102,7 @@ async function openStore(mirrorSave = () => {}) {
     getStorageMode: async () => 'indexeddb',
     mirrorSave
   });
-  for (const [, file] of html.matchAll(/<script src="(js\/(?:domain\/[^"]+|state|backup|storage)\.js)">/g)) {
-    runInContext(await readFile(new URL(file, root), 'utf8'), context, { filename: file });
-  }
+  await loadRules(context, ['js/state.js', 'js/storage/backup.js', 'js/storage/store.js']);
   const store = runInContext('tracker', context);
   return { context, store };
 }

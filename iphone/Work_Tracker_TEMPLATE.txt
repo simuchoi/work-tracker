@@ -4474,7 +4474,7 @@ input.wt-confirm-input {
 
   <div class="wt-app-chrome">
     <header class="top-header">
-      <div class="app-brand"><div class="app-title" role="heading" aria-level="1">Work Tracker <span class="version-mark">6.91</span></div></div>
+      <div class="app-brand"><div class="app-title" role="heading" aria-level="1">Work Tracker <span class="version-mark">6.92</span></div></div>
       <div class="save-pill save-pill-ok" id="saveIndicator" role="status" aria-live="polite">Загрузка…</div>
     </header>
 
@@ -4830,7 +4830,7 @@ input.wt-confirm-input {
       <p class="wt-help-text"><b>Поэтому регулярно делайте экспорт JSON-бэкапа</b> — это единственный способ гарантированно не потерять данные при переустановке, смене телефона или сбросе.</p>
     </details>
 
-    <div class="footer-note">Версия 6.91 · Shortcuts · Локальный JSON</div>
+    <div class="footer-note">Версия 6.92 · Shortcuts · Локальный JSON</div>
   </div>
 
 </div>
@@ -5856,16 +5856,9 @@ function mergeBackup(current, incoming) {
 </script>
 <script>"use strict";
 
-// ===== Хранилище (storage.js) =====
-// storage.js
-// Слой хранения. Основное хранилище — IndexedDB (живёт отдельно от обычных cookies/кэша
-// и переживает очистку истории браузера на большинстве платформ).
-// localStorage используется только как "зеркало" последнего снимка — для мгновенного
-// определения темы при старте и как источник восстановления, если IndexedDB вдруг пуст.
-//
-// Важно: ни один слой хранения в браузере не может пережить удаление иконки приложения,
-// полную очистку данных сайта пользователем или сброс устройства. Поэтому бизнес-логика
-// (app.js) обязательно должна предлагать пользователю регулярный экспорт JSON-бэкапа.
+// IndexedDB is the primary store. localStorage holds a recovery mirror
+// and, when IndexedDB is unavailable, a separate fallback journal.
+// Neither survives clearing site data. WT Open uses its own draft.
 
 const DB_NAME = 'work_tracker_db';
 const DB_VERSION = 1;

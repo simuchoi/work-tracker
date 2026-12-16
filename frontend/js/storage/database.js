@@ -1,15 +1,8 @@
 "use strict";
 
-// ===== Хранилище (storage.js) =====
-// storage.js
-// Слой хранения. Основное хранилище — IndexedDB (живёт отдельно от обычных cookies/кэша
-// и переживает очистку истории браузера на большинстве платформ).
-// localStorage используется только как "зеркало" последнего снимка — для мгновенного
-// определения темы при старте и как источник восстановления, если IndexedDB вдруг пуст.
-//
-// Важно: ни один слой хранения в браузере не может пережить удаление иконки приложения,
-// полную очистку данных сайта пользователем или сброс устройства. Поэтому бизнес-логика
-// (app.js) обязательно должна предлагать пользователю регулярный экспорт JSON-бэкапа.
+// IndexedDB is the primary store. localStorage holds a recovery mirror
+// and, when IndexedDB is unavailable, a separate fallback journal.
+// Neither survives clearing site data. WT Open uses its own draft.
 
 const DB_NAME = 'work_tracker_db';
 const DB_VERSION = 1;

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { openApp, reload, snapshot } from './helpers/webkit.mjs';
+import { openApp, reload, snapshot, standaloneHtml } from './helpers/webkit.mjs';
 import { example } from './fixtures/backup.mjs';
 
 test('WT Open restores the offline draft and flags legacy rates until saved', async t => {
@@ -61,3 +61,33 @@ test('Clipboard fallback selects the whole text offscreen and removes its field'
   });
   assert.deepEqual(result, [true, 'work tracker', false]);
 });
+
+for (const mode of ['indexeddb', 'localstorage']) {
+  test('WT Open keeps the existing ' + mode + ' journal and mirror separate from its draft', async t => {
+    const page = await openApp(t, { fallback: mode === 'localstorage' });
+    assert.equal(await page.evaluate(() => getStorageMode()), mode);
+    await page.fill('#newNotes', 'web');
+    await page.click('#addEntryBtn');
+    await page.waitForFunction(() => tracker.entries.length === 1);
+    await page.evaluate(() => flushWrites());
+    const web = await snapshot(page);
+    const mirror = await page.evaluate(() => mirrorRead());
+
+    // Deliberately share the web origin, so isolation depends on WT Open itself.
+    const home = page.url();
+    const file = new URL('open.html', home).href;
+    await page.route(file, route => route.fulfill({
+      contentType: 'text/html; charset=utf-8', body: standaloneHtml(example)
+    }));
+    await page.goto(file);
+    await page.waitForFunction(() => wtFileInitialized && wtFileWasPassed);
+    await page.evaluate(() => handleFieldChange('night', 'notes', 'file'));
+    await reload(page);
+    assert.equal((await snapshot(page)).entries[0].notes, 'file');
+    assert.deepEqual(await page.evaluate(() => mirrorRead()), mirror);
+
+    await page.goto(home);
+    await page.waitForFunction(() => wtFileInitialized);
+    assert.deepEqual(await snapshot(page), web);
+  });
+}
