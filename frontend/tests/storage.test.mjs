@@ -2570,3 +2570,101 @@ test('Section swipes track the drag and clean up both panes on cancel or commit'
     assert.equal(await page.locator('.wt-track-visible, .wt-screen-tab-settling').count(), 0);
   }
 });
+
+test('Closing mid-entry preserves sheet position, opacity and dimming', async t => {
+  const page = await openApp(t, { standalone: true, seed: example });
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  const [before, after] = await page.evaluate(() => {
+    showActionsSheet();
+    const overlay = document.querySelector('.modal-overlay');
+    const sheet = overlay.querySelector('.modal-content');
+    function sample(time) {
+      for (const animation of overlay.getAnimations({ subtree: true })) {
+        animation.pause();
+        animation.currentTime = time;
+      }
+      return [sheet.getBoundingClientRect().top, getComputedStyle(sheet).opacity,
+        getComputedStyle(overlay).backgroundColor];
+    }
+    const start = sample(45);
+    closeSheet();
+    return [start, sample(0)];
+  });
+  assert.ok(+before[1] > 0 && +before[1] < 1);
+  assert.deepEqual(after, before);
+});
+
+test('A replacement notice reverses a pending exit and stays visible', async t => {
+  const page = await openApp(t, { standalone: true, seed: example });
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.evaluate(() => showNotice('First'));
+  const notice = page.locator('#wtNotice');
+  const values = await notice.evaluate(async el => {
+    await Promise.all(el.getAnimations().map(a => a.finished));
+    wtHideMessage(el);
+    const exit = el.getAnimations().find(a => a.transitionProperty === 'opacity');
+    exit.pause();
+    exit.currentTime = 80;
+    const before = getComputedStyle(el).opacity;
+    showNotice('Next');
+    const after = getComputedStyle(el).opacity;
+    await Promise.all(el.getAnimations().map(a => a.finished));
+    return [before, after, el.hidden, el.textContent, getComputedStyle(el).opacity];
+  });
+  assert.ok(+values[0] > 0 && +values[0] < 1);
+  assert.deepEqual(values.slice(1), [values[0], false, 'Next', '1']);
+});
+
+test('Late saves leave a newer dialog open', async t => {
+  const page = await openApp(t, { standalone: true, seed: example });
+  for (const action of ['addSampleData', 'fillCurrentMonth']) {
+    await page.evaluate(async name => {
+      const saving = window[name]();
+      showToast('New dialog');
+      await saving;
+    }, action);
+    assert.equal(await page.locator('#toastText').textContent(), 'New dialog');
+    await page.evaluate(() => closeSheet());
+  }
+});
+
+test('A second drag takes over the sheet at its current return position', async t => {
+  const page = await openApp(t, { standalone: true, seed: example });
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.evaluate(() => showActionsSheet());
+  const sheet = page.locator('.modal-content');
+  await sheet.evaluate(el => Promise.all(el.getAnimations().map(a => a.finished)));
+  const handle = page.locator('.wt-sheet-grabber');
+  const box = await handle.boundingBox();
+  const x = box.x + box.width / 2, y = box.y + box.height / 2;
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x, y + 30);
+  await page.mouse.up();
+  await sheet.evaluate(el => {
+    const animation = el.getAnimations().find(a => a.id === 'wt-sheet-return');
+    animation.pause();
+    animation.currentTime = 0;
+  });
+  await page.mouse.down();
+  await page.mouse.move(x, y + 50);
+  await page.waitForFunction(() => {
+    const sheet = document.querySelector('.modal-content');
+    return Math.abs(new DOMMatrixReadOnly(getComputedStyle(sheet).transform).m42 - 50) < 1;
+  });
+  await page.mouse.up();
+  await sheet.evaluate(el => Promise.all(el.getAnimations().map(a => a.finished)));
+  assert.equal(await sheet.evaluate(el => getComputedStyle(el).transform), 'none');
+});
+
+test('Restoring an entry cannot reopen a dismissed trash sheet', async t => {
+  const page = await openApp(t, { standalone: true, seed: example });
+  await page.evaluate(() => {
+    const entry = tracker.entries[0];
+    entry.deletedAt = Date.now();
+    showTrashSheet();
+    restoreFromTrash(entry.id);
+    closeSheet();
+  });
+  assert.equal(await page.locator('.modal-overlay').count(), 0);
+});

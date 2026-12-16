@@ -777,11 +777,12 @@ function restoreFromTrash(id) {
   if (!entry) return;
   entry.deletedAt = null;
   entry.updatedAt = Date.now();
+  const session = wtSheetSerial;
   persistEntry(entry).then(saved => {
     if (saved) removePendingUndo(id);
     updateMonthFilterOptions();
     renderMain(entry.date);
-    showTrashSheet();
+    if (session === wtSheetSerial) showTrashSheet();
   });
 }
 
@@ -792,14 +793,15 @@ function hardDeleteFromTrash(id) {
     confirmLabel: 'Удалить навсегда',
     danger: true,
     onConfirm: async () => {
+      const session = wtSheetSerial;
       try {
         await removeStoredEntries([id]);
         removePendingUndo(id);
       } catch (e) {
-        showToast('Не удалось удалить запись из хранилища.', 'error');
+        wtReportSheetResult(session, 'Не удалось удалить запись из хранилища.', 'error');
         return;
       }
-      showTrashSheet();
+      if (session === wtSheetSerial) showTrashSheet();
     }
   });
 }
@@ -814,14 +816,15 @@ function emptyEntireTrash(){
     danger:true,
     onConfirm:async()=>{
       hideUndoDelete();
+      const session = wtSheetSerial;
       try {
         await removeStoredEntries(ids);
       } catch {
-        showToast('Не удалось очистить корзину.', 'error');
+        wtReportSheetResult(session, 'Не удалось очистить корзину.', 'error');
         return;
       }
       renderAll();
-      showTrashSheet();
+      if (session === wtSheetSerial) showTrashSheet();
       showNotice('Корзина очищена — ' + ids.length);
     }
   });

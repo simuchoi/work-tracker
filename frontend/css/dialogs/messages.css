@@ -72,11 +72,21 @@
 
 @media (prefers-reduced-motion: no-preference) {
   :is(.wt-notice, .undo-bar):not([hidden]) {
-    animation: wt-ui-entry 240ms var(--wt-decel) both;
+    transition: opacity 240ms var(--wt-decel), translate 240ms var(--wt-decel);
   }
-}
 
-:is(.wt-notice, .undo-bar).wt-ui-leaving {
-  animation: wt-ui-message-out 160ms ease both;
-  pointer-events: none;
+  @starting-style {
+    :is(.wt-notice, .undo-bar):not([hidden]) {
+      opacity: 0;
+      translate: 0 6px;
+    }
+  }
+
+  :is(.wt-notice, .undo-bar).wt-ui-leaving {
+    opacity: 0;
+    translate: 0 4px;
+    transition-duration: 160ms;
+    transition-timing-function: ease;
+    pointer-events: none;
+  }
 }

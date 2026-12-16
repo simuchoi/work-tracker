@@ -41,11 +41,11 @@ async function fillCurrentMonth() {
   }
 
   tracker.entries.push(...toAdd);
+  const session = wtSheetSerial;
   const ok = await persistEntries(toAdd);
   updateMonthFilterOptions();
   renderMain();
-  closeSheet();
-  showToast(ok ? `Добавлено дней: ${toAdd.length}.` : 'Произошла ошибка при сохранении части дней — проверьте журнал и сделайте бэкап.', ok ? 'info' : 'error');
+  wtReportSheetResult(session, ok ? `Добавлено дней: ${toAdd.length}.` : 'Произошла ошибка при сохранении части дней — проверьте журнал и сделайте бэкап.', ok ? 'info' : 'error');
 }
 
 // ---------- Демо-данные (только по явному запросу, не автоматически) ----------
@@ -67,7 +67,6 @@ async function addSampleData() {
   await persistEntries(samples);
   updateMonthFilterOptions();
   renderMain();
-  closeSheet();
 }
 
 // ---------- Очистить все записи ----------
