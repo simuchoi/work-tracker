@@ -2731,13 +2731,14 @@ button:not(.segment-btn):is(.wt-pressed, :active) > :is(.wt-press-label, .wt-sav
 }
 
 .wt-period-days {
-  border-top: 1px solid var(--border);
-  padding-top: var(--wt-card-inset);
   margin: 0 11px var(--wt-card-inset);
   min-width: 0;
 }
 
+/* The animated wrapper must be able to collapse all the way to zero. */
 .wt-period-days-inner {
+  border-top: var(--wt-card-border);
+  padding-top: var(--wt-card-inset);
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -2925,13 +2926,18 @@ button:not(.segment-btn):is(.wt-pressed, :active) > :is(.wt-press-label, .wt-sav
 }
 
 .wt-period-entry-editor {
-  padding: var(--wt-card-inset);
-  border-top: var(--wt-card-border);
   contain: layout;
+}
+
+.wt-period-entry-editor::before {
+  content: "";
+  display: block;
+  border-top: var(--wt-card-border);
 }
 
 .wt-period-entry-editor .entry-details-inner {
   gap: 9px;
+  margin: var(--wt-card-inset);
   padding: 14px;
   border-top: var(--wt-card-border);
 }
@@ -2963,15 +2969,10 @@ button:not(.segment-btn):is(.wt-pressed, :active) > :is(.wt-press-label, .wt-sav
   min-height: 0;
 }
 
+/* Let each time row participate in the editor's spacing directly.
+   An empty wrapper must not leave a gap above the orders. */
 .wt-journal-list .wt-work-fields .entry-edit-time-fields {
-  display: flex;
-  flex-direction: column;
-  gap: var(--wt-field-spacing);
-}
-
-/* An empty time stack must not add another gap between switches and orders. */
-.wt-journal-list .wt-work-fields .entry-edit-time-fields:not(:has(> .wt-entry-time-part:not([hidden]))) {
-  display: none;
+  display: contents;
 }
 
 :is(.is-day-off, .wt-period-entry-editor) :is(
@@ -4445,7 +4446,7 @@ input.wt-confirm-input {
 
   <div class="wt-app-chrome">
     <header class="top-header">
-      <div class="app-brand"><div class="app-title" role="heading" aria-level="1">Work Tracker <span class="version-mark">6.85</span></div></div>
+      <div class="app-brand"><div class="app-title" role="heading" aria-level="1">Work Tracker <span class="version-mark">6.86</span></div></div>
       <div class="save-pill save-pill-ok" id="saveIndicator" role="status" aria-live="polite">Загрузка…</div>
     </header>
 
@@ -4801,7 +4802,7 @@ input.wt-confirm-input {
       <p class="wt-help-text"><b>Поэтому регулярно делайте экспорт JSON-бэкапа</b> — это единственный способ гарантированно не потерять данные при переустановке, смене телефона или сбросе.</p>
     </details>
 
-    <div class="footer-note">Версия 6.85 · Shortcuts · Локальный JSON</div>
+    <div class="footer-note">Версия 6.86 · Shortcuts · Локальный JSON</div>
   </div>
 
 </div>
@@ -6696,15 +6697,26 @@ function wtSetVisible(node, show, {duration=WT_REVEAL_MS, after}={}){
   }:null;
   if (previous) previous.cancel();
 
+  // A nested panel may shrink before the parent finishes opening. Cap its
+  // natural height instead of reserving empty space until the final frame.
+  const size = node.matches('.wt-period-days, .wt-day-group-body, .entry-details') ? 'max-height' : 'height';
   const clearFrame=()=>{
     node.classList.remove('wt-revealing');
-    for(const property of ['height','margin-bottom','opacity'])node.style.removeProperty(property);
+    for(const property of [size,'margin-bottom','opacity'])node.style.removeProperty(property);
   };
   node.hidden=false;
   const fullHeight=Math.max(0,node.getBoundingClientRect().height);
   const fullMargin=Math.max(0,parseFloat(getComputedStyle(node).marginBottom)||0);
-  const from=interrupted||{h:show?0:fullHeight,margin:show?0:fullMargin,opacity:show?0:1};
-  const to={h:show?fullHeight:0,margin:show?fullMargin:0,opacity:show?1:0};
+  // A flex gap appears as soon as a row leaves [hidden]. Include that
+  // space in the reveal, even when the user reverses it halfway through.
+  let stack = node.parentElement;
+  if (stack && getComputedStyle(stack).display === 'contents') stack = stack.parentElement;
+  const gap = stack?.matches('.entry-details-inner, .wt-form-reveal')
+    ? parseFloat(getComputedStyle(stack).rowGap) || 0 : 0;
+  const closed = { h: 0, margin: -gap, opacity: 0 };
+  const open = { h: fullHeight, margin: fullMargin, opacity: 1 };
+  const from = interrupted || (show ? closed : open);
+  const to = show ? open : closed;
   let done=false,frame=0,resolve;
   const finished=new Promise(r=>resolve=r);
   const record={target:show,finished,cancel(){
@@ -6725,12 +6737,10 @@ function wtSetVisible(node, show, {duration=WT_REVEAL_MS, after}={}){
   node.classList.add('wt-revealing');
   // Height is layout work, not a composited layer: do not promote every editor.
   const setFrame=t=>{
-    // A day group can grow while a nested entry opens. Keep the animated
-    // parent's intrinsic target in sync; otherwise its fixed in-flight height
-    // clips the child and makes adjacent history cards appear to overlap.
-    if(show)to.h=Math.max(to.h,node.scrollHeight);
+    // A child can open while its parent is still expanding.
+    if (show) to.h = Math.max(to.h, node.scrollHeight);
     const e=wtRevealEase(t);
-    node.style.height=(from.h+(to.h-from.h)*e)+'px';
+    node.style.setProperty(size, (from.h + (to.h - from.h) * e) + 'px');
     node.style.marginBottom=(from.margin+(to.margin-from.margin)*e)+'px';
     node.style.opacity=String(from.opacity+(to.opacity-from.opacity)*e);
   };
@@ -6739,7 +6749,7 @@ function wtSetVisible(node, show, {duration=WT_REVEAL_MS, after}={}){
   const step=now=>{
     if(done)return;
     if(!node.isConnected){record.cancel();return;}
-    const t=Math.min(1,(now-began)/Math.max(1,duration));
+    const t=Math.max(0, Math.min(1,(now-began)/Math.max(1,duration)));
     setFrame(t);
     if(t<1){frame=requestAnimationFrame(step);return;}
     done=true;
@@ -8551,7 +8561,11 @@ function refreshEditedField(entry, field) {
     return;
   }
 
-  const findField = () => wtFindActiveEntryEditor(entry.id)?.querySelector(`[data-field="${field}"]`);
+  renderAtEditorControl(entry, `[data-field="${field}"]`);
+}
+
+function renderAtEditorControl(entry, selector) {
+  const findField = () => wtFindActiveEntryEditor(entry.id)?.querySelector(selector);
   const before = findField()?.getBoundingClientRect();
   renderMain(entry.date);
   if (!before?.height || before.bottom <= 0 || before.top >= innerHeight || wtSheetSession) return;
@@ -8592,6 +8606,24 @@ async function handleFieldChange(id, field, rawValue) {
   refreshEditedField(entry, field);
 }
 
+// Both toggles share one editor. A superseded sequence must not replace
+// the controls while the other sequence is still measuring their heights.
+const pendingEditorToggles = new WeakMap();
+async function saveEditorToggle(entry, motion) {
+  const pending = (pendingEditorToggles.get(entry) || 0) + 1;
+  pendingEditorToggles.set(entry, pending);
+  try {
+    await Promise.all([persistEntry(entry), motion]);
+  } finally {
+    const remaining = pendingEditorToggles.get(entry) - 1;
+    if (remaining) pendingEditorToggles.set(entry, remaining);
+    else {
+      pendingEditorToggles.delete(entry);
+      renderAtEditorControl(entry, '.entry-edit-switches');
+    }
+  }
+}
+
 async function toggleEntryTime(id,enabled) {
   const entry=tracker.entries.find(e=>e.id===id&&!e.deletedAt);
   if(!entry)return;
@@ -8612,17 +8644,14 @@ async function toggleEntryTime(id,enabled) {
   entry.updatedAt=Date.now();
   const field=wtFindActiveEntryEditor(id)?.querySelector('.entry-edit-time-fields');
   if(field && enabled){
-    field.querySelector('[data-field="start"]')?.setAttribute('value',entry.start);
-    field.querySelector('[data-field="end"]')?.setAttribute('value',entry.end);
-    const startField=field.querySelector('[data-field="start"]');
-    const endField=field.querySelector('[data-field="end"]');
-    if(startField)startField.value=entry.start;
-    if(endField)endField.value=entry.end;
+    for (const input of field.querySelectorAll('input[data-field]')) {
+      input.value = entry[input.dataset.field];
+      syncValue(input);
+    }
   }
   const rows=field?.querySelectorAll(':scope > .wt-entry-time-part');
   const motion=wtRevealStack(rows?.[0],rows?.[1],enabled);
-  await Promise.all([persistEntry(entry),motion]);
-  renderMain(entry.date);
+  await saveEditorToggle(entry, motion);
 }
 async function setEntryOrder(id,enabled) {
   const entry=tracker.entries.find(e=>e.id===id&&!e.deletedAt);
@@ -8641,11 +8670,13 @@ async function setEntryOrder(id,enabled) {
   const shiftsRow=details?.querySelector('.entry-edit-order-shift-row');
   if(enabled){
     const qty=orderRow?.querySelector('[data-field="orderCount"]');
-    if(qty)qty.value=entry.orderCount;
+    if(qty) {
+      qty.value=entry.orderCount;
+      syncValue(qty);
+    }
   }
   const motion=wtRevealStack(orderRow,shiftsRow,enabled,enabled&&tracker.settings.orderShiftsEnabled!==false);
-  await Promise.all([persistEntry(entry),motion]);
-  renderMain(entry.date);
+  await saveEditorToggle(entry, motion);
 }
 async function adjustEntryOrderShifts(id,delta){
   const entry=tracker.entries.find(e=>e.id===id&&!e.deletedAt);

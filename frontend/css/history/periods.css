@@ -41,13 +41,14 @@
 }
 
 .wt-period-days {
-  border-top: 1px solid var(--border);
-  padding-top: var(--wt-card-inset);
   margin: 0 11px var(--wt-card-inset);
   min-width: 0;
 }
 
+/* The animated wrapper must be able to collapse all the way to zero. */
 .wt-period-days-inner {
+  border-top: var(--wt-card-border);
+  padding-top: var(--wt-card-inset);
   display: flex;
   flex-direction: column;
   gap: 8px;

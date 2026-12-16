@@ -317,15 +317,26 @@ function wtSetVisible(node, show, {duration=WT_REVEAL_MS, after}={}){
   }:null;
   if (previous) previous.cancel();
 
+  // A nested panel may shrink before the parent finishes opening. Cap its
+  // natural height instead of reserving empty space until the final frame.
+  const size = node.matches('.wt-period-days, .wt-day-group-body, .entry-details') ? 'max-height' : 'height';
   const clearFrame=()=>{
     node.classList.remove('wt-revealing');
-    for(const property of ['height','margin-bottom','opacity'])node.style.removeProperty(property);
+    for(const property of [size,'margin-bottom','opacity'])node.style.removeProperty(property);
   };
   node.hidden=false;
   const fullHeight=Math.max(0,node.getBoundingClientRect().height);
   const fullMargin=Math.max(0,parseFloat(getComputedStyle(node).marginBottom)||0);
-  const from=interrupted||{h:show?0:fullHeight,margin:show?0:fullMargin,opacity:show?0:1};
-  const to={h:show?fullHeight:0,margin:show?fullMargin:0,opacity:show?1:0};
+  // A flex gap appears as soon as a row leaves [hidden]. Include that
+  // space in the reveal, even when the user reverses it halfway through.
+  let stack = node.parentElement;
+  if (stack && getComputedStyle(stack).display === 'contents') stack = stack.parentElement;
+  const gap = stack?.matches('.entry-details-inner, .wt-form-reveal')
+    ? parseFloat(getComputedStyle(stack).rowGap) || 0 : 0;
+  const closed = { h: 0, margin: -gap, opacity: 0 };
+  const open = { h: fullHeight, margin: fullMargin, opacity: 1 };
+  const from = interrupted || (show ? closed : open);
+  const to = show ? open : closed;
   let done=false,frame=0,resolve;
   const finished=new Promise(r=>resolve=r);
   const record={target:show,finished,cancel(){
@@ -346,12 +357,10 @@ function wtSetVisible(node, show, {duration=WT_REVEAL_MS, after}={}){
   node.classList.add('wt-revealing');
   // Height is layout work, not a composited layer: do not promote every editor.
   const setFrame=t=>{
-    // A day group can grow while a nested entry opens. Keep the animated
-    // parent's intrinsic target in sync; otherwise its fixed in-flight height
-    // clips the child and makes adjacent history cards appear to overlap.
-    if(show)to.h=Math.max(to.h,node.scrollHeight);
+    // A child can open while its parent is still expanding.
+    if (show) to.h = Math.max(to.h, node.scrollHeight);
     const e=wtRevealEase(t);
-    node.style.height=(from.h+(to.h-from.h)*e)+'px';
+    node.style.setProperty(size, (from.h + (to.h - from.h) * e) + 'px');
     node.style.marginBottom=(from.margin+(to.margin-from.margin)*e)+'px';
     node.style.opacity=String(from.opacity+(to.opacity-from.opacity)*e);
   };
@@ -360,7 +369,7 @@ function wtSetVisible(node, show, {duration=WT_REVEAL_MS, after}={}){
   const step=now=>{
     if(done)return;
     if(!node.isConnected){record.cancel();return;}
-    const t=Math.min(1,(now-began)/Math.max(1,duration));
+    const t=Math.max(0, Math.min(1,(now-began)/Math.max(1,duration)));
     setFrame(t);
     if(t<1){frame=requestAnimationFrame(step);return;}
     done=true;

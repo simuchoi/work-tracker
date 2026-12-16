@@ -602,7 +602,11 @@ function refreshEditedField(entry, field) {
     return;
   }
 
-  const findField = () => wtFindActiveEntryEditor(entry.id)?.querySelector(`[data-field="${field}"]`);
+  renderAtEditorControl(entry, `[data-field="${field}"]`);
+}
+
+function renderAtEditorControl(entry, selector) {
+  const findField = () => wtFindActiveEntryEditor(entry.id)?.querySelector(selector);
   const before = findField()?.getBoundingClientRect();
   renderMain(entry.date);
   if (!before?.height || before.bottom <= 0 || before.top >= innerHeight || wtSheetSession) return;
@@ -643,6 +647,24 @@ async function handleFieldChange(id, field, rawValue) {
   refreshEditedField(entry, field);
 }
 
+// Both toggles share one editor. A superseded sequence must not replace
+// the controls while the other sequence is still measuring their heights.
+const pendingEditorToggles = new WeakMap();
+async function saveEditorToggle(entry, motion) {
+  const pending = (pendingEditorToggles.get(entry) || 0) + 1;
+  pendingEditorToggles.set(entry, pending);
+  try {
+    await Promise.all([persistEntry(entry), motion]);
+  } finally {
+    const remaining = pendingEditorToggles.get(entry) - 1;
+    if (remaining) pendingEditorToggles.set(entry, remaining);
+    else {
+      pendingEditorToggles.delete(entry);
+      renderAtEditorControl(entry, '.entry-edit-switches');
+    }
+  }
+}
+
 async function toggleEntryTime(id,enabled) {
   const entry=tracker.entries.find(e=>e.id===id&&!e.deletedAt);
   if(!entry)return;
@@ -663,17 +685,14 @@ async function toggleEntryTime(id,enabled) {
   entry.updatedAt=Date.now();
   const field=wtFindActiveEntryEditor(id)?.querySelector('.entry-edit-time-fields');
   if(field && enabled){
-    field.querySelector('[data-field="start"]')?.setAttribute('value',entry.start);
-    field.querySelector('[data-field="end"]')?.setAttribute('value',entry.end);
-    const startField=field.querySelector('[data-field="start"]');
-    const endField=field.querySelector('[data-field="end"]');
-    if(startField)startField.value=entry.start;
-    if(endField)endField.value=entry.end;
+    for (const input of field.querySelectorAll('input[data-field]')) {
+      input.value = entry[input.dataset.field];
+      syncValue(input);
+    }
   }
   const rows=field?.querySelectorAll(':scope > .wt-entry-time-part');
   const motion=wtRevealStack(rows?.[0],rows?.[1],enabled);
-  await Promise.all([persistEntry(entry),motion]);
-  renderMain(entry.date);
+  await saveEditorToggle(entry, motion);
 }
 async function setEntryOrder(id,enabled) {
   const entry=tracker.entries.find(e=>e.id===id&&!e.deletedAt);
@@ -692,11 +711,13 @@ async function setEntryOrder(id,enabled) {
   const shiftsRow=details?.querySelector('.entry-edit-order-shift-row');
   if(enabled){
     const qty=orderRow?.querySelector('[data-field="orderCount"]');
-    if(qty)qty.value=entry.orderCount;
+    if(qty) {
+      qty.value=entry.orderCount;
+      syncValue(qty);
+    }
   }
   const motion=wtRevealStack(orderRow,shiftsRow,enabled,enabled&&tracker.settings.orderShiftsEnabled!==false);
-  await Promise.all([persistEntry(entry),motion]);
-  renderMain(entry.date);
+  await saveEditorToggle(entry, motion);
 }
 async function adjustEntryOrderShifts(id,delta){
   const entry=tracker.entries.find(e=>e.id===id&&!e.deletedAt);

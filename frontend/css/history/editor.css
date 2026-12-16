@@ -44,13 +44,18 @@
 }
 
 .wt-period-entry-editor {
-  padding: var(--wt-card-inset);
-  border-top: var(--wt-card-border);
   contain: layout;
+}
+
+.wt-period-entry-editor::before {
+  content: "";
+  display: block;
+  border-top: var(--wt-card-border);
 }
 
 .wt-period-entry-editor .entry-details-inner {
   gap: 9px;
+  margin: var(--wt-card-inset);
   padding: 14px;
   border-top: var(--wt-card-border);
 }
@@ -82,15 +87,10 @@
   min-height: 0;
 }
 
+/* Let each time row participate in the editor's spacing directly.
+   An empty wrapper must not leave a gap above the orders. */
 .wt-journal-list .wt-work-fields .entry-edit-time-fields {
-  display: flex;
-  flex-direction: column;
-  gap: var(--wt-field-spacing);
-}
-
-/* An empty time stack must not add another gap between switches and orders. */
-.wt-journal-list .wt-work-fields .entry-edit-time-fields:not(:has(> .wt-entry-time-part:not([hidden]))) {
-  display: none;
+  display: contents;
 }
 
 :is(.is-day-off, .wt-period-entry-editor) :is(

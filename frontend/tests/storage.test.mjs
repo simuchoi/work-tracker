@@ -1494,6 +1494,90 @@ test('Cancelling a ready swipe resets journal and period cards without deleting 
   }
 });
 
+test('Opening a period and its editor starts at zero and follows a collapsing child', async t => {
+  const page = await openApp(t, { standalone: true, seed: example });
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  const result = await page.evaluate(async () => {
+    switchView('periods');
+    const week = $('weeklyListContainer').firstElementChild;
+    const days = week.querySelector('.wt-period-days');
+    const summary = week.querySelector('.wt-period-summary');
+    const start = week.offsetHeight;
+    summary.click();
+    const first = week.offsetHeight - start;
+    await wtVisibilityAnimations.get(days).finished;
+    const entry = days.querySelector('.wt-period-entry');
+    const head = entry.querySelector('.wt-period-entry-head');
+    const body = entry.querySelector('.entry-details');
+    const closed = entry.offsetHeight;
+    head.click();
+    const second = entry.offsetHeight - closed;
+    await wtVisibilityAnimations.get(body).finished;
+    summary.click();
+    await wtVisibilityAnimations.get(days).finished;
+
+    summary.click();
+    const parentMotion = wtVisibilityAnimations.get(days).finished;
+    head.click();
+    const childMotion = wtVisibilityAnimations.get(body).finished;
+    let excess = 0;
+    while (wtVisibilityAnimations.has(days)) {
+      excess = Math.max(excess, days.offsetHeight - days.firstElementChild.offsetHeight);
+      await new Promise(resolve => requestAnimationFrame(resolve));
+    }
+    await Promise.all([parentMotion, childMotion]);
+    return [first, second, excess, entry.offsetHeight - closed, days.style.maxHeight, body.style.maxHeight];
+  });
+  assert.deepEqual(result, [0, 0, 0, 0, '', '']);
+});
+
+test('Reversing editor switches keeps the current editor until all rows settle', async t => {
+  const page = await openApp(t, { standalone: true, seed: {
+    settings: { orderShiftsEnabled: true },
+    entries: [{ id: 'one', date: '2026-03-15', start: '08:15', end: '16:30',
+      hasOrder: true, orderCount: 12, orderShiftCount: 2 }]
+  } });
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  for (const view of ['main', 'periods']) {
+    const result = await page.evaluate(async view => {
+      const report = view === 'periods';
+      const root = $(report ? 'weeklyListContainer' : 'daysListContainer');
+      if (report) {
+        switchView(view);
+        root.querySelector('.wt-period-summary').click();
+        await wtVisibilityAnimations.get(root.querySelector('.wt-period-days')).finished;
+      } else {
+        root.querySelector('.entry-summary').click();
+        await wtVisibilityAnimations.get(root.querySelector('.entry-details')).finished;
+      }
+      const editor = () => root.querySelector('.entry-details');
+      const original = editor();
+      const revision = tracker.renderRevision;
+      const closing = setEntryOrder('one', false);
+      await new Promise(resolve => requestAnimationFrame(resolve));
+      const opening = setEntryOrder('one', true);
+      await closing;
+      const retained = original.isConnected;
+      await opening;
+      const reversed = tracker.renderRevision - revision;
+      // Keep at least one working field enabled. Reports omit days off.
+      await toggleEntryTime('one', false);
+      const before = editor().offsetHeight;
+      const time = toggleEntryTime('one', true);
+      const jumps = [editor().offsetHeight - before];
+      await Promise.all([time, setEntryOrder('one', false)]);
+      const parallel = tracker.renderRevision - revision - reversed - 1;
+      const withoutOrder = editor().offsetHeight;
+      const order = setEntryOrder('one', true);
+      jumps.push(editor().offsetHeight - withoutOrder);
+      await order;
+      return [retained, reversed, parallel, jumps, editor().querySelectorAll('.wt-revealing').length,
+        editor().querySelector('[data-field="orderCount"]').value, editor().querySelector('[data-field="orderShiftCount"]').value];
+    }, view);
+    assert.deepEqual(result, [true, 1, 1, [0, 0], 0, '12', '2'], view);
+  }
+});
+
 test('Journal toggles remove empty rows and restore the order draft after a day off', async t => {
   const page = await openApp(t, { standalone: true, seed: {
     settings: { orderShiftsEnabled: true },
@@ -1504,7 +1588,7 @@ test('Journal toggles remove empty rows and restore the order draft after a day 
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   const row = page.locator('#daysListContainer [data-entry-id="one"]');
   await row.locator('.entry-summary').click();
-  await page.waitForFunction(() => !document.querySelector('#daysListContainer .entry-details').style.height);
+  await page.waitForFunction(() => !document.querySelector('#daysListContainer .entry-details.wt-revealing'));
 
   async function toggle(field) {
     const input = await row.locator('[data-entry-track-' + field + ']').elementHandle();
