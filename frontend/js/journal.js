@@ -591,15 +591,25 @@ function renderMain(...dates) {
 }
 
 function refreshEditedField(entry, field) {
-  // A note changes the journal summary, but never report grouping or totals.
-  if (field === 'notes' && tracker.currentView === 'periods' && renderedReportKey === currentReportKey()) {
+  if (tracker.currentView === 'periods' && renderedReportKey === currentReportKey()) {
     const input = $(REPORTS[tracker.currentPeriod].pane)
-      .querySelector(`[data-field="notes"][data-id="${CSS.escape(entry.id)}"]`);
-    if (input) input.value = entry.notes;
-    tracker.renderRevision++;
-    renderJournalDays([entry.date]);
-    renderedReportKey = currentReportKey();
-    return;
+      .querySelector(`[data-field="${field}"][data-id="${CSS.escape(entry.id)}"]`);
+    const before = input?.getBoundingClientRect();
+    if (field === 'notes' || (input && refreshPeriodMetrics(entry, field, input))) {
+      if (input && input.value !== String(entry[field])) {
+        input.value = entry[field];
+        syncValue(input);
+      }
+      tracker.renderRevision++;
+      renderJournalDays([entry.date]);
+      if (field !== 'notes') {
+        wtUpdateSalarySummary();
+        wtUpdateSelectedDateRarity();
+      }
+      renderedReportKey = currentReportKey();
+      restoreEditorPosition(before, () => input);
+      return;
+    }
   }
 
   renderAtEditorControl(entry, `[data-field="${field}"]`);
@@ -609,6 +619,10 @@ function renderAtEditorControl(entry, selector) {
   const findField = () => wtFindActiveEntryEditor(entry.id)?.querySelector(selector);
   const before = findField()?.getBoundingClientRect();
   renderMain(entry.date);
+  restoreEditorPosition(before, findField);
+}
+
+function restoreEditorPosition(before, findField) {
   if (!before?.height || before.bottom <= 0 || before.top >= innerHeight || wtSheetSession) return;
   const after = findField()?.getBoundingClientRect();
   if (after?.height) window.scrollBy({ top: after.top - before.top, behavior: 'instant' });
@@ -728,7 +742,7 @@ async function adjustEntryOrderShifts(id,delta){
   entry.orderShiftCount=next;
   entry.updatedAt=Date.now();
   await persistEntry(entry);
-  renderMain(entry.date);
+  refreshEditedField(entry, 'orderShiftCount');
 }
 
 async function adjustEntryQty(id,delta) {
@@ -738,7 +752,7 @@ async function adjustEntryQty(id,delta) {
   if(next===entry.orderCount)return;
   entry.hasOrder=true;entry.orderCount=next;entry.orderDraftCount=next;entry.updatedAt=Date.now();
   await persistEntry(entry);
-  renderMain(entry.date);
+  refreshEditedField(entry, 'orderCount');
 }
 
 // ---------- Корзина (мягкое удаление) ----------

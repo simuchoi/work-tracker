@@ -2668,3 +2668,95 @@ test('Restoring an entry cannot reopen a dismissed trash sheet', async t => {
   });
   assert.equal(await page.locator('.modal-overlay').count(), 0);
 });
+
+test('Deep report edits preserve focus and drafts and match a full recalculation', async t => {
+  const page = await openApp(t, { standalone: true, seed: { entries: [] } });
+  await populateHistory(page, false);
+  const result = await page.evaluate(async () => {
+    switchView('periods');
+    switchPeriod('alltime');
+    const list = $('allTimeListContainer');
+    list.querySelector('.wt-period-summary').click();
+    const inner = list.querySelector('.wt-period-days-inner');
+    while (inner.childElementCount < 300) inner.lastElementChild.querySelector('button').focus({ preventScroll: true });
+    const row = inner.children[220];
+    inner.children[210].querySelector('button').click();
+    const draft = inner.children[210].querySelector('[data-field="notes"]');
+    draft.value = 'unfinished';
+    row.querySelector('button').click();
+    const checks = [];
+    async function edit(field, change) {
+      const input = row.querySelector('[data-field="' + field + '"]');
+      input.scrollIntoView({ block: 'center' });
+      input.focus({ preventScroll: true });
+      const top = input.getBoundingClientRect().top;
+      await change();
+      await new Promise(requestAnimationFrame);
+      checks.push([input.value, document.activeElement === input,
+        Math.abs(input.getBoundingClientRect().top - top) <= 1]);
+    }
+    await edit('start', () => handleFieldChange('220', 'start', '08:30'));
+    await edit('end', () => adjustEntryTime('220', 'end', 1));
+    await edit('orderCount', () => adjustEntryQty('220', 9));
+    await edit('orderCount', () => handleFieldChange('220', 'orderCount', '14'));
+    const snapshot = () => {
+      const card = list.querySelector('.wt-agg-swipe-card');
+      const current = list.querySelector('[data-wt-period-entry="220"]');
+      return [card.dataset.dominantTier, card.querySelector('button').innerHTML,
+        current.className, current.querySelector('button').innerHTML];
+    };
+    const updated = snapshot();
+    const retained = draft.isConnected && draft.value === 'unfinished';
+    renderReport(REPORTS.alltime);
+    return { checks, retained, matches: JSON.stringify(updated) === JSON.stringify(snapshot()) };
+  });
+  assert.deepEqual(result, { checks: ['08:30', '18:30', '10', '14'].map(value => [value, true, true]),
+    retained: true, matches: true });
+});
+
+test('Changing the start of a split shift reorders the report by time', async t => {
+  const page = await openApp(t, { standalone: true, seed: { entries: [
+    { id: 'early', date: '2026-03-15', start: '08:00', end: '10:00' },
+    { id: 'late', date: '2026-03-15', start: '12:00', end: '14:00' }
+  ] } });
+  const result = await page.evaluate(async () => {
+    switchView('periods');
+    switchPeriod('alltime');
+    const list = $('allTimeListContainer');
+    list.querySelector('.wt-period-summary').click();
+    const order = () => [...list.querySelectorAll('.wt-period-entry')].map(row => row.dataset.wtPeriodEntry);
+    const before = order();
+    list.querySelector('.wt-period-entry-head').click();
+    await handleFieldChange('early', 'start', '16:00');
+    return [before, order()];
+  });
+  assert.deepEqual(result, [['early', 'late'], ['late', 'early']]);
+});
+
+test('Order shift steppers update the visible period and value mirror on every tab', async t => {
+  const page = await openApp(t, { standalone: true, seed: {
+    settings: { orderShiftsEnabled: true },
+    entries: [{ id: 'one', date: '2026-03-15', hasOrder: true, orderCount: 2, orderShiftCount: 1 }]
+  } });
+  const result = await page.evaluate(async () => {
+    switchView('periods');
+    const checks = [];
+    for (const [tab, report] of Object.entries(REPORTS)) {
+      switchPeriod(tab);
+      const pane = $(report.pane);
+      const summary = pane.querySelector('.wt-period-summary');
+      summary.click();
+      const head = pane.querySelector('.wt-period-entry-head');
+      if (head.getAttribute('aria-expanded') === 'false') head.click();
+      const input = pane.querySelector('[data-field="orderShiftCount"]');
+      await adjustEntryOrderShifts('one', 1);
+      const markup = summary.innerHTML;
+      const mirror = input.parentElement.querySelector('.wt-value-ghost').textContent;
+      const kept = input.isConnected;
+      renderReport(report);
+      checks.push([kept, input.value, mirror, markup === pane.querySelector('.wt-period-summary').innerHTML]);
+    }
+    return checks;
+  });
+  assert.deepEqual(result, ['2', '3', '4', '5'].map(value => [true, value, value, true]));
+});

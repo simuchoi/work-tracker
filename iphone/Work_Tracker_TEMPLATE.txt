@@ -4474,7 +4474,7 @@ input.wt-confirm-input {
 
   <div class="wt-app-chrome">
     <header class="top-header">
-      <div class="app-brand"><div class="app-title" role="heading" aria-level="1">Work Tracker <span class="version-mark">6.88</span></div></div>
+      <div class="app-brand"><div class="app-title" role="heading" aria-level="1">Work Tracker <span class="version-mark">6.89</span></div></div>
       <div class="save-pill save-pill-ok" id="saveIndicator" role="status" aria-live="polite">Загрузка…</div>
     </header>
 
@@ -4830,7 +4830,7 @@ input.wt-confirm-input {
       <p class="wt-help-text"><b>Поэтому регулярно делайте экспорт JSON-бэкапа</b> — это единственный способ гарантированно не потерять данные при переустановке, смене телефона или сбросе.</p>
     </details>
 
-    <div class="footer-note">Версия 6.88 · Shortcuts · Локальный JSON</div>
+    <div class="footer-note">Версия 6.89 · Shortcuts · Локальный JSON</div>
   </div>
 
 </div>
@@ -8600,15 +8600,25 @@ function renderMain(...dates) {
 }
 
 function refreshEditedField(entry, field) {
-  // A note changes the journal summary, but never report grouping or totals.
-  if (field === 'notes' && tracker.currentView === 'periods' && renderedReportKey === currentReportKey()) {
+  if (tracker.currentView === 'periods' && renderedReportKey === currentReportKey()) {
     const input = $(REPORTS[tracker.currentPeriod].pane)
-      .querySelector(`[data-field="notes"][data-id="${CSS.escape(entry.id)}"]`);
-    if (input) input.value = entry.notes;
-    tracker.renderRevision++;
-    renderJournalDays([entry.date]);
-    renderedReportKey = currentReportKey();
-    return;
+      .querySelector(`[data-field="${field}"][data-id="${CSS.escape(entry.id)}"]`);
+    const before = input?.getBoundingClientRect();
+    if (field === 'notes' || (input && refreshPeriodMetrics(entry, field, input))) {
+      if (input && input.value !== String(entry[field])) {
+        input.value = entry[field];
+        syncValue(input);
+      }
+      tracker.renderRevision++;
+      renderJournalDays([entry.date]);
+      if (field !== 'notes') {
+        wtUpdateSalarySummary();
+        wtUpdateSelectedDateRarity();
+      }
+      renderedReportKey = currentReportKey();
+      restoreEditorPosition(before, () => input);
+      return;
+    }
   }
 
   renderAtEditorControl(entry, `[data-field="${field}"]`);
@@ -8618,6 +8628,10 @@ function renderAtEditorControl(entry, selector) {
   const findField = () => wtFindActiveEntryEditor(entry.id)?.querySelector(selector);
   const before = findField()?.getBoundingClientRect();
   renderMain(entry.date);
+  restoreEditorPosition(before, findField);
+}
+
+function restoreEditorPosition(before, findField) {
   if (!before?.height || before.bottom <= 0 || before.top >= innerHeight || wtSheetSession) return;
   const after = findField()?.getBoundingClientRect();
   if (after?.height) window.scrollBy({ top: after.top - before.top, behavior: 'instant' });
@@ -8737,7 +8751,7 @@ async function adjustEntryOrderShifts(id,delta){
   entry.orderShiftCount=next;
   entry.updatedAt=Date.now();
   await persistEntry(entry);
-  renderMain(entry.date);
+  refreshEditedField(entry, 'orderShiftCount');
 }
 
 async function adjustEntryQty(id,delta) {
@@ -8747,7 +8761,7 @@ async function adjustEntryQty(id,delta) {
   if(next===entry.orderCount)return;
   entry.hasOrder=true;entry.orderCount=next;entry.orderDraftCount=next;entry.updatedAt=Date.now();
   await persistEntry(entry);
-  renderMain(entry.date);
+  refreshEditedField(entry, 'orderCount');
 }
 
 // ---------- Корзина (мягкое удаление) ----------
@@ -8968,6 +8982,36 @@ function renderPeriodRows(root, items, loaded, markup, bind) {
   watchHistoryEnd(root, items.length, append);
 }
 
+// Keep the same entry references as the lazy loader, scoped to this mounted list.
+const periodGroups = new WeakMap();
+
+function refreshPeriodMetrics(entry, field, input) {
+  const row = input.closest('.wt-period-entry');
+  const group = periodGroups.get(row.parentElement);
+  if (!group || !group.earningEntries.includes(entry) || !wtHasWorkingContent(entry)) return false;
+  // Changing the start can reorder multiple shifts on the same day.
+  if (field === 'start' && group.earningEntries.some(other =>
+    other !== entry && other.date === entry.date && wtHasWorkingContent(other))) return false;
+
+  const card = row.closest('.wt-agg-swipe-card');
+  const kind = card.parentElement.dataset.aggKind;
+  const totals = entryTotals(group.earningEntries, tracker.settings);
+  const batch = document.createElement('div');
+  batch.innerHTML = reportCard(kind, { ...group, ...totals }) + wtRenderPeriodEntry(entry, kind, 0);
+  const nextCard = batch.querySelector('.wt-agg-swipe-card');
+  const nextRow = batch.querySelector('.wt-period-entry');
+  // Keep the observed buttons, their disclosure listeners and all live editors.
+  card.dataset.dominantTier = nextCard.dataset.dominantTier;
+  row.className = nextRow.className;
+  for (const [current, next] of [[card, nextCard], [row, nextRow]]) {
+    const button = current.querySelector('.entry-summary');
+    restoreSummary(button);
+    button.replaceChildren(...next.querySelector('.entry-summary').childNodes);
+  }
+  input.closest('.entry-details').querySelector('.wt-entry-time-error')?.remove();
+  return true;
+}
+
 function wtSetupPeriodDisclosure(container, groups, loadedEntries){
   if(!container)return;
   container.querySelectorAll(':scope > .wt-agg-swipe').forEach((row,index)=>{
@@ -8978,6 +9022,7 @@ function wtSetupPeriodDisclosure(container, groups, loadedEntries){
     const inner=details.querySelector('.wt-period-days-inner');
     const populate=()=>{
       if(inner.dataset.loaded==='true')return;
+      periodGroups.set(inner, groups[index]);
       const matches = groups[index].earningEntries.filter(wtHasWorkingContent)
         .sort((a,b)=>b.date.localeCompare(a.date)||((a.start||'').localeCompare(b.start||'')));
       const scope = wtPeriodKey(kind,key);

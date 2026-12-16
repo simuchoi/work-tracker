@@ -7,7 +7,9 @@ const root = new URL('../', import.meta.url);
 const templatePath = '../iphone/Work_Tracker_TEMPLATE.txt';
 const [revision, ...args] = process.argv.slice(2);
 // --deep samples 3,000 rows. --full continues to the end of each list.
-const full = args[0] === '--full';
+// --repeat loads the entire all-time report before measuring scroll and edits.
+const repeat = args[0] === '--repeat';
+const full = repeat || args[0] === '--full';
 const deep = full || args[0] === '--deep';
 const sizes = deep ? args.slice(1) : args;
 const counts = sizes.length ? sizes.map(Number) : deep ? [10000] : [100, 1000, 5000, 10000];
@@ -77,7 +79,7 @@ async function measure(count) {
 }
 
 // Scroll one loaded page at a time, waiting for the real intersection observer.
-async function measureDepth({ count, view, full }) {
+async function measureDepth({ count, view, full, repeat }) {
   const frame = () => new Promise(resolve => requestAnimationFrame(resolve));
   await frame();
   await frame();
@@ -88,7 +90,10 @@ async function measureDepth({ count, view, full }) {
     switchPeriod('alltime');
     $('allTimeListContainer').querySelector('.wt-period-summary').click();
   }
-  const list = report ? $('allTimeListContainer').querySelector('.wt-period-days-inner') : $('daysListContainer');
+  const currentList = () => report
+    ? $('allTimeListContainer').querySelector('.wt-period-days-inner')
+    : $('daysListContainer');
+  const list = currentList();
   const result = { version: document.querySelector('.version-mark').textContent, view, count, samples: [] };
   const start = performance.now();
   const depth = full ? count : Math.min(count, 3000);
@@ -107,6 +112,65 @@ async function measureDepth({ count, view, full }) {
     }
   }
   const index = Math.max(0, depth - 10);
+  if (repeat) {
+    result.passes = [];
+    result.edits = [];
+    const scroll = async direction => {
+      const rows = currentList();
+      const top = window.scrollY + rows.getBoundingClientRect().top;
+      const bottom = Math.max(top, top + rows.offsetHeight - innerHeight);
+      const [from, to] = direction === 'down' ? [top, bottom] : [bottom, top];
+      window.scrollTo({ top: from, behavior: 'instant' });
+      let previous = await frame();
+      const started = previous;
+      const gaps = [];
+      for (let step = 1; step <= 60; step++) {
+        window.scrollTo({ top: from + (to - from) * step / 60, behavior: 'instant' });
+        const now = await frame();
+        gaps.push(now - previous);
+        previous = now;
+      }
+      gaps.sort((a, b) => a - b);
+      result.passes.push({ direction, ms: Math.round(previous - started),
+        medianFrameMs: Math.round((gaps[29] + gaps[30]) / 2),
+        p95FrameMs: Math.round(gaps[56]), maxFrameMs: Math.round(gaps.at(-1)) });
+    };
+    const edit = async (name, value) => {
+      const field = () => currentList().children[index]?.querySelector(`[data-field="${name}"]`);
+      const before = field();
+      before.scrollIntoView({ block: 'center', behavior: 'instant' });
+      before.focus({ preventScroll: true });
+      await frame();
+      const focusedBefore = document.activeElement === before;
+      const top = before.getBoundingClientRect().top;
+      const scrollY = window.scrollY;
+      const start = performance.now();
+      await handleFieldChange(before.dataset.id, name, value);
+      const updated = field();
+      if (updated?.value !== String(value)) throw Error('Missing ' + name + ' change');
+      const displacement = updated.getBoundingClientRect().top - top;
+      const ms = Math.round(performance.now() - start);
+      await frame();
+      await frame();
+      result.edits.push({ field: name, ms, focusedBefore,
+        focusedAfter: document.activeElement === field(), shiftPx: Math.round(displacement),
+        settledShiftPx: Math.round(field().getBoundingClientRect().top - top),
+        scrollShiftPx: Math.round(window.scrollY - scrollY) });
+      if (currentList().childElementCount !== depth) throw Error('Loaded report depth changed');
+    };
+    result.editIndex = index;
+    for (let pass = 0; pass < 2; pass++) {
+      await scroll('down');
+      const row = currentList().children[index];
+      const summary = row.querySelector('.entry-summary');
+      if (summary.getAttribute('aria-expanded') !== 'true') summary.click();
+      await frame();
+      await edit('start', pass === 0 ? '08:30' : '08:00');
+      await edit('orderCount', 9 + pass);
+      await scroll('up');
+    }
+    return result;
+  }
   const target = () => list.children[index];
   target().scrollIntoView({ block: 'center', behavior: 'instant' });
   await frame();
@@ -160,8 +224,8 @@ try {
       await page.route('**/*', route => route.fulfill({ contentType: 'text/html', body }));
       await page.goto('https://tracker.test/', { timeout: 180000 });
       await page.waitForFunction(() => window.benchmarkReady, null, { timeout: 180000 });
-      for (const view of deep ? ['main', 'alltime'] : [null]) {
-        const result = view ? await page.evaluate(measureDepth, { count, view, full }) : await page.evaluate(measure, count);
+      for (const view of repeat ? ['alltime'] : deep ? ['main', 'alltime'] : [null]) {
+        const result = view ? await page.evaluate(measureDepth, { count, view, full, repeat }) : await page.evaluate(measure, count);
         if (errors.length) throw errors[0];
         console.log(JSON.stringify(result));
       }

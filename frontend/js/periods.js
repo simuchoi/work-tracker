@@ -86,6 +86,36 @@ function renderPeriodRows(root, items, loaded, markup, bind) {
   watchHistoryEnd(root, items.length, append);
 }
 
+// Keep the same entry references as the lazy loader, scoped to this mounted list.
+const periodGroups = new WeakMap();
+
+function refreshPeriodMetrics(entry, field, input) {
+  const row = input.closest('.wt-period-entry');
+  const group = periodGroups.get(row.parentElement);
+  if (!group || !group.earningEntries.includes(entry) || !wtHasWorkingContent(entry)) return false;
+  // Changing the start can reorder multiple shifts on the same day.
+  if (field === 'start' && group.earningEntries.some(other =>
+    other !== entry && other.date === entry.date && wtHasWorkingContent(other))) return false;
+
+  const card = row.closest('.wt-agg-swipe-card');
+  const kind = card.parentElement.dataset.aggKind;
+  const totals = entryTotals(group.earningEntries, tracker.settings);
+  const batch = document.createElement('div');
+  batch.innerHTML = reportCard(kind, { ...group, ...totals }) + wtRenderPeriodEntry(entry, kind, 0);
+  const nextCard = batch.querySelector('.wt-agg-swipe-card');
+  const nextRow = batch.querySelector('.wt-period-entry');
+  // Keep the observed buttons, their disclosure listeners and all live editors.
+  card.dataset.dominantTier = nextCard.dataset.dominantTier;
+  row.className = nextRow.className;
+  for (const [current, next] of [[card, nextCard], [row, nextRow]]) {
+    const button = current.querySelector('.entry-summary');
+    restoreSummary(button);
+    button.replaceChildren(...next.querySelector('.entry-summary').childNodes);
+  }
+  input.closest('.entry-details').querySelector('.wt-entry-time-error')?.remove();
+  return true;
+}
+
 function wtSetupPeriodDisclosure(container, groups, loadedEntries){
   if(!container)return;
   container.querySelectorAll(':scope > .wt-agg-swipe').forEach((row,index)=>{
@@ -96,6 +126,7 @@ function wtSetupPeriodDisclosure(container, groups, loadedEntries){
     const inner=details.querySelector('.wt-period-days-inner');
     const populate=()=>{
       if(inner.dataset.loaded==='true')return;
+      periodGroups.set(inner, groups[index]);
       const matches = groups[index].earningEntries.filter(wtHasWorkingContent)
         .sort((a,b)=>b.date.localeCompare(a.date)||((a.start||'').localeCompare(b.start||'')));
       const scope = wtPeriodKey(kind,key);
