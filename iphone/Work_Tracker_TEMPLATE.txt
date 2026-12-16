@@ -4474,7 +4474,7 @@ input.wt-confirm-input {
 
   <div class="wt-app-chrome">
     <header class="top-header">
-      <div class="app-brand"><div class="app-title" role="heading" aria-level="1">Work Tracker <span class="version-mark">6.92</span></div></div>
+      <div class="app-brand"><div class="app-title" role="heading" aria-level="1">Work Tracker <span class="version-mark">6.93</span></div></div>
       <div class="save-pill save-pill-ok" id="saveIndicator" role="status" aria-live="polite">Загрузка…</div>
     </header>
 
@@ -4830,7 +4830,7 @@ input.wt-confirm-input {
       <p class="wt-help-text"><b>Поэтому регулярно делайте экспорт JSON-бэкапа</b> — это единственный способ гарантированно не потерять данные при переустановке, смене телефона или сбросе.</p>
     </details>
 
-    <div class="footer-note">Версия 6.92 · Shortcuts · Локальный JSON</div>
+    <div class="footer-note">Версия 6.93 · Shortcuts · Локальный JSON</div>
   </div>
 
 </div>
@@ -7891,8 +7891,6 @@ function updateJournalDays(root, entries, month, dates, renderDay) {
   });
   return changed;
 }
-</script>
-<script>"use strict";
 
 // Keep the real button in the tab order. Only release the static markup of
 // collapsed summaries far outside the viewport. Never move an editor.
@@ -8002,119 +8000,54 @@ function summaryChips(metrics, { off = false, period = false } = {}) {
 </script>
 <script>"use strict";
 
-/* Work Tracker 6.10 — rarity of the date currently selected in the Journal.
-   All shifts on the same calendar date form one day's earnings; an unrecorded
-   date stays neutral, and an explicitly recorded day off stays red. */
-function wtUpdateSelectedDateRarity(){
-  const dateInput=$('newDate');
-  const stepper=document.querySelector('#viewMain .new-entry-card .date-stepper.journal-nav');
-  if(!stepper||!dateInput)return;
-  const date=dateInput.value;
-  const sameDay=date?activeEntries().filter(item=>item.date===date):[];
-  const worked=sameDay.filter(wtHasWorkingContent);
-  const tier=worked.length?wtEarningsTier(worked.reduce((sum, item) => sum + wtEntryEarnings(item), 0)):(sameDay.length?'off':'empty');
-  stepper.dataset.dayTier=tier;
+function bindEntryForm() {
+  $('newHasOrder').addEventListener('change', updateOrderToggleUi);
+  // Normalize only on commit. Clearing a draft must not disable orders.
+  for (const id of ['newOrderCount', 'newOrderShiftCount']) {
+    const input = $(id);
+    input.addEventListener('change', () => {
+      input.value = String(Math.max(1, Math.floor(Number(input.value) || 1)));
+      syncValue(input);
+    });
+  }
+  $('shiftMinusBtn').addEventListener('click', () => adjustOrderShifts(-1));
+  $('shiftPlusBtn').addEventListener('click', () => adjustOrderShifts(1));
+  $('newTrackTime').addEventListener('change', updateNewTimeUi);
+  $('newDate').addEventListener('change', () => changeNewDate(0));
+  $('datePrevBtn').addEventListener('click', () => changeNewDate(-1));
+  $('dateNextBtn').addEventListener('click', () => changeNewDate(1));
+  document.querySelectorAll('[data-new-time]').forEach(btn => {
+    btn.setAttribute('aria-label', btn.getAttribute('aria-label') + ' на ' + TIME_STEP + ' минут');
+    btn.addEventListener('click', () => adjustNewTime(btn.dataset.newTime, Number(btn.dataset.timeDirection)));
+  });
+  $('qtyMinusBtn').addEventListener('click', () => adjustQty(-1));
+  $('qtyPlusBtn').addEventListener('click', () => adjustQty(1));
+  $('addEntryBtn').addEventListener('click', handleAddEntry);
 }
-// Short weekday appears to the RIGHT of the relative date in the
-// Journal's main date selector: «сегодня · пт», «вчера · чт».
-function wtShortWeekday(dateStr){
-  const d=parseDate(dateStr);
-  return d?['вс','пн','вт','ср','чт','пт','сб'][d.getDay()]:'';
-}
+
 function updateNewDateLabel(){
   const date=$('newDate').value;
   const isToday=date===formatDateLocal(new Date());
   setText('newDateText',formatCompactDate(date));
   const relative=wtRelativeDateLabel(date);
-  const weekday=wtShortWeekday(date);
+  const parsed = parseDate(date);
+  const weekday = parsed ? ['вс', 'пн', 'вт', 'ср', 'чт', 'пт', 'сб'][parsed.getDay()] : '';
   setText('newDateWeekday',weekday?relative+' · '+weekday:relative);
   $('newDateWeekday').classList.toggle('is-today',isToday);
   document.querySelector('.new-entry-card .date-stepper-center')?.classList.toggle('is-today',isToday);
   document.querySelector('.new-entry-card .date-stepper')?.classList.toggle('is-today',isToday);
   wtUpdateSelectedDateRarity();
 }
-function shiftNewDate(delta){
-  const input=$('newDate');
-  input.value=addDaysLocal(input.value||formatDateLocal(new Date()),delta);
+
+function changeNewDate(delta) {
+  wtClearAddConfirmation();
+  if (delta) {
+    const input = $('newDate');
+    input.value = addDaysLocal(input.value || formatDateLocal(new Date()), delta);
+  }
   updateNewDateLabel();
   wtAutofillNextShiftForDate();
   wtUpdateSalarySummary();
-}
-function mountEntryEditor(details, item, options) {
-  if (details.firstElementChild) return;
-  details.innerHTML = entryEditorMarkup(item, details.id, options);
-  wtPrepareButtons(details);
-  details.addEventListener('change', ({target}) => {
-    if (!(target instanceof HTMLInputElement)) return;
-    const data = target.dataset;
-    if (data.field) handleFieldChange(item.id, data.field, target.value);
-    else if (data.dateInput) setEntryDate(target, target.value);
-    else if (data.entryTrackTime) toggleEntryTime(item.id, target.checked);
-    else if (data.entryTrackOrder) setEntryOrder(item.id, target.checked);
-  });
-  details.addEventListener('click', event => {
-    const button = event.target.closest('button');
-    if (!button) return;
-    const data = button.dataset;
-    if (data.stepField) adjustEntryTime(item.id, data.stepField, Number(data.timeDirection));
-    else if (data.entryDay) adjustEntryDate(button);
-    else if (data.entryQty) adjustEntryQty(item.id, Number(data.qtyDelta));
-    else if (data.entryOrderShiftsQty) adjustEntryOrderShifts(item.id, Number(data.shiftDelta));
-  });
-}
-
-async function setEntryDate(input, date){
-  const entry=tracker.entries.find(item=>item.id===input.dataset.dateInput && !item.deletedAt);
-  if(!entry)return;
-  const stepper=input.closest('.date-stepper-entry');
-  const inner=stepper.closest('.entry-details-inner');
-  inner.querySelector('.wt-date-conflict')?.remove();
-  if(!parseDate(date))date=entry.date;
-  input.value=date;
-
-  if(date!==entry.date){
-    const conflict=wtTimeConflict(tracker.entries, {...entry,date},entry.id);
-    if(!conflict){
-      const previousDate=entry.date;
-      entry.date=date;
-      entry.updatedAt=Date.now();
-      const filtered=$('monthFilterSelect').value!=='all';
-      updateMonthFilterOptions();
-      if(filtered)$('monthFilterSelect').value=date.slice(0,7);
-      if(activeEntries().some(other=>other.id!==entry.id && other.date===date)){
-        tracker.expandedDays.add(date);
-      }
-      const saving=persistEntry(entry);
-      renderMain(previousDate, date);
-      if(!(await saving))showToast('Не удалось сохранить изменение. Проверьте место в хранилище и сделайте бэкап.', 'error');
-      return;
-    }
-    const notice=document.createElement('div');
-    notice.className='wt-entry-time-error wt-date-conflict';
-    notice.setAttribute('role','status');
-    const other=conflict.other;
-    const reason=other
-      ? `Занято сменой за ${formatDisplayDate(other.date)} (${other.start}–${other.end}).`
-      : conflict.message+'.';
-    notice.textContent=reason+' Выбери другую дату. Запись остаётся за '+formatDisplayDate(entry.date)+'.';
-    stepper.after(notice);
-  }
-
-  // The picker and arrows share a transient selection on a busy date.
-  // Reopening the editor starts from the actual saved date.
-  const dayOff=inner.closest('.day-card').classList.contains('is-day-off');
-  const today=!dayOff && date===formatDateLocal(new Date());
-  stepper.querySelector('.date-stepper-date').textContent=formatCompactDate(date);
-  const weekday=stepper.querySelector('.date-stepper-weekday');
-  weekday.textContent=dayOff ? formatFullWeekday(date) : wtRelativeDateLabel(date);
-  for(const el of [stepper,stepper.querySelector('.date-stepper-center'),weekday]){
-    el.classList.toggle('is-today',today);
-  }
-}
-
-function adjustEntryDate(button){
-  const input=button.closest('.date-stepper-entry').querySelector('[data-date-input]');
-  return setEntryDate(input,addDaysLocal(input.value,Number(button.dataset.dayDelta)));
 }
 
 function wtAutofillNextShiftForDate() {
@@ -8223,6 +8156,27 @@ function updateOrderShiftsUi(){
   syncValue($('newOrderShiftCount'));
 }
 
+function adjustNewTime(id,delta) {
+  const input=$(id);
+  if(!input || input.disabled)return;
+  const prev=input.value;
+  input.value=shiftTime(input.value,delta,id==='newStart'?tracker.settings.defaultStart:tracker.settings.defaultEnd);
+  if(input.value!==prev)wtAnimateValue(input);
+}
+
+function adjustQty(delta) {
+  const input = $('newOrderCount');
+  const prev=input.value;
+  // Minimum one order; only the dedicated switch disables the mode.
+  const val = Math.max(1, (Number(input.value) || 1) + delta);
+  input.value = val;
+  updateOrderToggleUi();
+  if(input.value!==prev){
+    if(document.activeElement===input)input.blur();
+    wtAnimateValue(input);
+  }
+}
+
 function adjustOrderShifts(delta){
   const input=$('newOrderShiftCount');
   if(!input||input.disabled)return;
@@ -8230,17 +8184,6 @@ function adjustOrderShifts(delta){
   const next=Math.max(1,Math.floor(Number(input.value)||1)+delta);
   input.value=String(next);
   if(previous!==input.value)wtAnimateValue(input);
-}
-
-function wtShowEntryTimeError(id,conflict){
-  const inner=wtFindActiveEntryEditor(id)?.querySelector('.entry-details-inner');
-  if(!inner)return;
-  inner.querySelector('.wt-entry-time-error')?.remove();
-  const notice=document.createElement('div');
-  notice.className='wt-entry-time-error';notice.setAttribute('role','alert');
-  notice.textContent=conflict.other ? `${conflict.message}: ${conflict.other.start}–${conflict.other.end}` : conflict.message;
-  inner.prepend(notice);
-  setTimeout(()=>notice.remove(),3400);
 }
 
 function wtNewEntryDraft(dateVal){
@@ -8364,8 +8307,295 @@ async function createAndSaveEntry(dateVal, reuseId=null) {
   resetAddForm(dateVal,{keepMode:true});
   maybeShowBackupReminder();
 }
+</script>
+<script>"use strict";
 
-// ---------- Фильтр месяцев ----------
+function mountEntryEditor(details, item, options) {
+  if (details.firstElementChild) return;
+  details.innerHTML = entryEditorMarkup(item, details.id, options);
+  wtPrepareButtons(details);
+  details.addEventListener('change', ({target}) => {
+    if (!(target instanceof HTMLInputElement)) return;
+    const data = target.dataset;
+    if (data.field) handleFieldChange(item.id, data.field, target.value);
+    else if (data.dateInput) setEntryDate(target, target.value);
+    else if (data.entryTrackTime) toggleEntryTime(item.id, target.checked);
+    else if (data.entryTrackOrder) setEntryOrder(item.id, target.checked);
+  });
+  details.addEventListener('click', event => {
+    const button = event.target.closest('button');
+    if (!button) return;
+    const data = button.dataset;
+    if (data.stepField) adjustEntryTime(item.id, data.stepField, Number(data.timeDirection));
+    else if (data.entryDay) adjustEntryDate(button);
+    else if (data.entryQty) adjustEntryQty(item.id, Number(data.qtyDelta));
+    else if (data.entryOrderShiftsQty) adjustEntryOrderShifts(item.id, Number(data.shiftDelta));
+  });
+}
+
+function wtFindActiveEntryEditor(id){
+  const attr=CSS.escape(id);
+  if(tracker.currentView==='periods'){
+    const paneId=REPORTS[tracker.currentPeriod].pane;
+    const editor=paneId?document.querySelector(`#${paneId} .wt-period-entry-editor:not([hidden]) [data-entry-track-time="${attr}"]`)?.closest('.wt-period-entry-editor'):null;
+    if(editor)return editor;
+  }
+  return document.querySelector(`#daysListContainer [data-entry-track-time="${attr}"]`)?.closest('.entry-details');
+}
+
+async function setEntryDate(input, date){
+  const entry=tracker.entries.find(item=>item.id===input.dataset.dateInput && !item.deletedAt);
+  if(!entry)return;
+  const stepper=input.closest('.date-stepper-entry');
+  const inner=stepper.closest('.entry-details-inner');
+  inner.querySelector('.wt-date-conflict')?.remove();
+  if(!parseDate(date))date=entry.date;
+  input.value=date;
+
+  if(date!==entry.date){
+    const conflict=wtTimeConflict(tracker.entries, {...entry,date},entry.id);
+    if(!conflict){
+      const previousDate=entry.date;
+      entry.date=date;
+      entry.updatedAt=Date.now();
+      const filtered=$('monthFilterSelect').value!=='all';
+      updateMonthFilterOptions();
+      if(filtered)$('monthFilterSelect').value=date.slice(0,7);
+      if(activeEntries().some(other=>other.id!==entry.id && other.date===date)){
+        tracker.expandedDays.add(date);
+      }
+      const saving=persistEntry(entry);
+      renderMain(previousDate, date);
+      if(!(await saving))showToast('Не удалось сохранить изменение. Проверьте место в хранилище и сделайте бэкап.', 'error');
+      return;
+    }
+    const notice=document.createElement('div');
+    notice.className='wt-entry-time-error wt-date-conflict';
+    notice.setAttribute('role','status');
+    const other=conflict.other;
+    const reason=other
+      ? `Занято сменой за ${formatDisplayDate(other.date)} (${other.start}–${other.end}).`
+      : conflict.message+'.';
+    notice.textContent=reason+' Выбери другую дату. Запись остаётся за '+formatDisplayDate(entry.date)+'.';
+    stepper.after(notice);
+  }
+
+  // The picker and arrows share a transient selection on a busy date.
+  // Reopening the editor starts from the actual saved date.
+  const dayOff=inner.closest('.day-card').classList.contains('is-day-off');
+  const today=!dayOff && date===formatDateLocal(new Date());
+  stepper.querySelector('.date-stepper-date').textContent=formatCompactDate(date);
+  const weekday=stepper.querySelector('.date-stepper-weekday');
+  weekday.textContent=dayOff ? formatFullWeekday(date) : wtRelativeDateLabel(date);
+  for(const el of [stepper,stepper.querySelector('.date-stepper-center'),weekday]){
+    el.classList.toggle('is-today',today);
+  }
+}
+
+function adjustEntryDate(button){
+  const input=button.closest('.date-stepper-entry').querySelector('[data-date-input]');
+  return setEntryDate(input,addDaysLocal(input.value,Number(button.dataset.dayDelta)));
+}
+
+async function adjustEntryTime(id,field,delta){
+  const entry=tracker.entries.find(e=>e.id===id&&!e.deletedAt);
+  if(!entry || (field!=='start'&&field!=='end'))return;
+  const fallback=field==='start'?tracker.settings.defaultStart:tracker.settings.defaultEnd;
+  const next=shiftTime(entry[field],delta,fallback);
+  await handleFieldChange(id,field,next);
+}
+
+function wtShowEntryTimeError(id,conflict){
+  const inner=wtFindActiveEntryEditor(id)?.querySelector('.entry-details-inner');
+  if(!inner)return;
+  inner.querySelector('.wt-entry-time-error')?.remove();
+  const notice=document.createElement('div');
+  notice.className='wt-entry-time-error';notice.setAttribute('role','alert');
+  notice.textContent=conflict.other ? `${conflict.message}: ${conflict.other.start}–${conflict.other.end}` : conflict.message;
+  inner.prepend(notice);
+  setTimeout(()=>notice.remove(),3400);
+}
+
+function refreshEditedField(entry, field) {
+  if (tracker.currentView === 'periods' && renderedReportKey === currentReportKey()) {
+    const input = $(REPORTS[tracker.currentPeriod].pane)
+      .querySelector(`[data-field="${field}"][data-id="${CSS.escape(entry.id)}"]`);
+    const before = input?.getBoundingClientRect();
+    if (field === 'notes' || (input && refreshPeriodMetrics(entry, field, input))) {
+      if (input && input.value !== String(entry[field])) {
+        input.value = entry[field];
+        syncValue(input);
+      }
+      tracker.renderRevision++;
+      renderJournalDays([entry.date]);
+      if (field !== 'notes') {
+        wtUpdateSalarySummary();
+        wtUpdateSelectedDateRarity();
+      }
+      renderedReportKey = currentReportKey();
+      restoreEditorPosition(before, () => input);
+      return;
+    }
+  }
+
+  renderAtEditorControl(entry, `[data-field="${field}"]`);
+}
+
+function renderAtEditorControl(entry, selector) {
+  const findField = () => wtFindActiveEntryEditor(entry.id)?.querySelector(selector);
+  const before = findField()?.getBoundingClientRect();
+  renderMain(entry.date);
+  restoreEditorPosition(before, findField);
+}
+
+function restoreEditorPosition(before, findField) {
+  if (!before?.height || before.bottom <= 0 || before.top >= innerHeight || wtSheetSession) return;
+  const after = findField()?.getBoundingClientRect();
+  if (after?.height) window.scrollBy({ top: after.top - before.top, behavior: 'instant' });
+}
+
+async function handleFieldChange(id, field, rawValue) {
+  const entry = tracker.entries.find((e) => e.id === id);
+  if (!entry) return;
+  if(['start','end'].includes(field)){
+    const candidate={...entry,[field]:rawValue};
+    const conflict=wtTimeConflict(tracker.entries, candidate,id);
+    if(conflict){
+      // Recreate the original value in both native and mirrored inputs.
+      renderMain(entry.date);
+      wtShowEntryTimeError(id,conflict);
+      return;
+    }
+  }
+
+  if (field === 'orderCount') {
+    const n = Math.max(1, Math.floor(Number(rawValue) || 1));
+    entry.orderCount = n;
+    entry.orderDraftCount = n;
+    entry.hasOrder = true;
+  } else if (field==='orderShiftCount') {
+    entry.orderShiftCount=Math.max(1,Math.floor(Number(rawValue)||1));
+    entry.hasOrderShifts=true;
+    entry.hasOrder=true;
+  } else {
+    entry[field] = rawValue;
+  }
+  entry.updatedAt = Date.now();
+
+  const ok = await persistEntry(entry);
+  if (!ok) showToast('Не удалось сохранить изменение. Проверьте место в хранилище и сделайте бэкап.', 'error');
+  refreshEditedField(entry, field);
+}
+
+// Both toggles share one editor. A superseded sequence must not replace
+// the controls while the other sequence is still measuring their heights.
+const pendingEditorToggles = new WeakMap();
+async function saveEditorToggle(entry, motion) {
+  const pending = (pendingEditorToggles.get(entry) || 0) + 1;
+  pendingEditorToggles.set(entry, pending);
+  try {
+    await Promise.all([persistEntry(entry), motion]);
+  } finally {
+    const remaining = pendingEditorToggles.get(entry) - 1;
+    if (remaining) pendingEditorToggles.set(entry, remaining);
+    else {
+      pendingEditorToggles.delete(entry);
+      renderAtEditorControl(entry, '.entry-edit-switches');
+    }
+  }
+}
+
+async function toggleEntryTime(id,enabled) {
+  const entry=tracker.entries.find(e=>e.id===id&&!e.deletedAt);
+  if(!entry)return;
+  if(enabled){
+    const start=entry.start||tracker.settings.defaultStart || DEFAULT_START;
+    const end=entry.end||tracker.settings.defaultEnd || DEFAULT_END;
+    const conflict=wtTimeConflict(tracker.entries, {...entry,start,end},id);
+    if(conflict){
+      renderMain(entry.date);
+      wtShowEntryTimeError(id,conflict);
+      return;
+    }
+    entry.start=start;
+    entry.end=end;
+  }else{
+    entry.start='';entry.end='';
+  }
+  entry.updatedAt=Date.now();
+  const field=wtFindActiveEntryEditor(id)?.querySelector('.entry-edit-time-fields');
+  if(field && enabled){
+    for (const input of field.querySelectorAll('input[data-field]')) {
+      input.value = entry[input.dataset.field];
+      syncValue(input);
+    }
+  }
+  const rows=field?.querySelectorAll(':scope > .wt-entry-time-part');
+  const motion=wtRevealStack(rows?.[0],rows?.[1],enabled);
+  await saveEditorToggle(entry, motion);
+}
+async function setEntryOrder(id,enabled) {
+  const entry=tracker.entries.find(e=>e.id===id&&!e.deletedAt);
+  if(!entry)return;
+  if(enabled){
+    entry.orderCount=Math.max(1,Math.floor(Number(entry.orderCount)||Number(entry.orderDraftCount)||1));
+    entry.orderDraftCount=entry.orderCount;
+  }else{
+    entry.orderDraftCount=Math.max(1,Math.floor(Number(entry.orderCount)||Number(entry.orderDraftCount)||1));
+    entry.orderCount=0; // off means no payment and no order statistics
+  }
+  entry.hasOrder=enabled;
+  entry.updatedAt=Date.now();
+  const details=wtFindActiveEntryEditor(id);
+  const orderRow=details?.querySelector('.entry-edit-order-row');
+  const shiftsRow=details?.querySelector('.entry-edit-order-shift-row');
+  if(enabled){
+    const qty=orderRow?.querySelector('[data-field="orderCount"]');
+    if(qty) {
+      qty.value=entry.orderCount;
+      syncValue(qty);
+    }
+  }
+  const motion=wtRevealStack(orderRow,shiftsRow,enabled,enabled&&tracker.settings.orderShiftsEnabled!==false);
+  await saveEditorToggle(entry, motion);
+}
+async function adjustEntryOrderShifts(id,delta){
+  const entry=tracker.entries.find(e=>e.id===id&&!e.deletedAt);
+  if(!entry||tracker.settings.orderShiftsEnabled===false||!entry.hasOrder)return;
+  const previous=Math.max(1,Math.floor(Number(entry.orderShiftCount)||1));
+  const next=Math.max(1,previous+delta);
+  if(next===previous)return;
+  entry.orderShiftCount=next;
+  entry.updatedAt=Date.now();
+  await persistEntry(entry);
+  refreshEditedField(entry, 'orderShiftCount');
+}
+
+async function adjustEntryQty(id,delta) {
+  const entry=tracker.entries.find(e=>e.id===id&&!e.deletedAt);
+  if(!entry)return;
+  const next=Math.max(1,(Number(entry.orderCount)||1)+delta);
+  if(next===entry.orderCount)return;
+  entry.hasOrder=true;entry.orderCount=next;entry.orderDraftCount=next;entry.updatedAt=Date.now();
+  await persistEntry(entry);
+  refreshEditedField(entry, 'orderCount');
+}
+</script>
+<script>"use strict";
+
+/* Rarity of the date currently selected in the Journal.
+   All shifts on the same calendar date form one day's earnings; an unrecorded
+   date stays neutral, and an explicitly recorded day off stays red. */
+function wtUpdateSelectedDateRarity(){
+  const dateInput=$('newDate');
+  const stepper=document.querySelector('#viewMain .new-entry-card .date-stepper.journal-nav');
+  if(!stepper||!dateInput)return;
+  const date=dateInput.value;
+  const sameDay=date?activeEntries().filter(item=>item.date===date):[];
+  const worked=sameDay.filter(wtHasWorkingContent);
+  const tier=worked.length?wtEarningsTier(worked.reduce((sum, item) => sum + wtEntryEarnings(item), 0)):(sameDay.length?'off':'empty');
+  stepper.dataset.dayTier=tier;
+}
 
 function updateMonthFilterOptions() {
   const sel = $('monthFilterSelect');
@@ -8380,34 +8610,6 @@ function updateMonthFilterOptions() {
   }).join('');
 
   if ([...sel.options].some((o) => o.value === current)) sel.value = current;
-}
-
-// ---------- Рендер журнала ----------
-
-
-let pendingUndoIds = [];
-
-function updateUndoText() {
-  const count = pendingUndoIds.length;
-  $('undoText').textContent = count === 1 ? 'Запись в корзине' : `${count} ${wtEntryWord(count)} в корзине`;
-}
-
-function showUndoDelete(id) {
-  pendingUndoIds = Array.isArray(id) ? [...id] : [id];
-  updateUndoText();
-  wtShowMessage($('undoBar'), 8500, () => { pendingUndoIds = []; });
-}
-
-function hideUndoDelete() {
-  wtHideMessage($('undoBar'));
-  pendingUndoIds = [];
-}
-
-function removePendingUndo(id) {
-  if (!pendingUndoIds.includes(id)) return;
-  pendingUndoIds = pendingUndoIds.filter(item => item !== id);
-  if (pendingUndoIds.length) updateUndoText();
-  else hideUndoDelete();
 }
 
 // Smoothly update re-rendered journal values without delaying persistence.
@@ -8591,173 +8793,48 @@ function renderMain(...dates) {
   wtUpdateSelectedDateRarity();
   if(tracker.currentView==='periods')wtRenderCurrentPeriod();
 }
+</script>
+<script>"use strict";
 
-function refreshEditedField(entry, field) {
-  if (tracker.currentView === 'periods' && renderedReportKey === currentReportKey()) {
-    const input = $(REPORTS[tracker.currentPeriod].pane)
-      .querySelector(`[data-field="${field}"][data-id="${CSS.escape(entry.id)}"]`);
-    const before = input?.getBoundingClientRect();
-    if (field === 'notes' || (input && refreshPeriodMetrics(entry, field, input))) {
-      if (input && input.value !== String(entry[field])) {
-        input.value = entry[field];
-        syncValue(input);
-      }
-      tracker.renderRevision++;
-      renderJournalDays([entry.date]);
-      if (field !== 'notes') {
-        wtUpdateSalarySummary();
-        wtUpdateSelectedDateRarity();
-      }
-      renderedReportKey = currentReportKey();
-      restoreEditorPosition(before, () => input);
-      return;
-    }
+let pendingUndoIds = [];
+
+function updateUndoText() {
+  const count = pendingUndoIds.length;
+  $('undoText').textContent = count === 1 ? 'Запись в корзине' : `${count} ${wtEntryWord(count)} в корзине`;
+}
+
+function showUndoDelete(id) {
+  pendingUndoIds = Array.isArray(id) ? [...id] : [id];
+  updateUndoText();
+  wtShowMessage($('undoBar'), 8500, () => { pendingUndoIds = []; });
+}
+
+function hideUndoDelete() {
+  wtHideMessage($('undoBar'));
+  pendingUndoIds = [];
+}
+
+function removePendingUndo(id) {
+  if (!pendingUndoIds.includes(id)) return;
+  pendingUndoIds = pendingUndoIds.filter(item => item !== id);
+  if (pendingUndoIds.length) updateUndoText();
+  else hideUndoDelete();
+}
+
+async function undoDelete() {
+  const ids = pendingUndoIds;
+  hideUndoDelete();
+  const selected = ids.map(id => tracker.entries.find(entry => entry.id === id)).filter(Boolean);
+  if (!selected.length) return;
+  const now = Date.now();
+  for (const entry of selected) {
+    entry.deletedAt = null;
+    entry.updatedAt = now;
   }
-
-  renderAtEditorControl(entry, `[data-field="${field}"]`);
+  await persistEntries(selected);
+  updateMonthFilterOptions();
+  renderMain(...selected.map(entry => entry.date));
 }
-
-function renderAtEditorControl(entry, selector) {
-  const findField = () => wtFindActiveEntryEditor(entry.id)?.querySelector(selector);
-  const before = findField()?.getBoundingClientRect();
-  renderMain(entry.date);
-  restoreEditorPosition(before, findField);
-}
-
-function restoreEditorPosition(before, findField) {
-  if (!before?.height || before.bottom <= 0 || before.top >= innerHeight || wtSheetSession) return;
-  const after = findField()?.getBoundingClientRect();
-  if (after?.height) window.scrollBy({ top: after.top - before.top, behavior: 'instant' });
-}
-
-async function handleFieldChange(id, field, rawValue) {
-  const entry = tracker.entries.find((e) => e.id === id);
-  if (!entry) return;
-  if(['start','end'].includes(field)){
-    const candidate={...entry,[field]:rawValue};
-    const conflict=wtTimeConflict(tracker.entries, candidate,id);
-    if(conflict){
-      // Recreate the original value in both native and mirrored inputs.
-      renderMain(entry.date);
-      wtShowEntryTimeError(id,conflict);
-      return;
-    }
-  }
-
-  if (field === 'orderCount') {
-    const n = Math.max(1, Math.floor(Number(rawValue) || 1));
-    entry.orderCount = n;
-    entry.orderDraftCount = n;
-    entry.hasOrder = true;
-  } else if (field==='orderShiftCount') {
-    entry.orderShiftCount=Math.max(1,Math.floor(Number(rawValue)||1));
-    entry.hasOrderShifts=true;
-    entry.hasOrder=true;
-  } else {
-    entry[field] = rawValue;
-  }
-  entry.updatedAt = Date.now();
-
-  const ok = await persistEntry(entry);
-  if (!ok) showToast('Не удалось сохранить изменение. Проверьте место в хранилище и сделайте бэкап.', 'error');
-  refreshEditedField(entry, field);
-}
-
-// Both toggles share one editor. A superseded sequence must not replace
-// the controls while the other sequence is still measuring their heights.
-const pendingEditorToggles = new WeakMap();
-async function saveEditorToggle(entry, motion) {
-  const pending = (pendingEditorToggles.get(entry) || 0) + 1;
-  pendingEditorToggles.set(entry, pending);
-  try {
-    await Promise.all([persistEntry(entry), motion]);
-  } finally {
-    const remaining = pendingEditorToggles.get(entry) - 1;
-    if (remaining) pendingEditorToggles.set(entry, remaining);
-    else {
-      pendingEditorToggles.delete(entry);
-      renderAtEditorControl(entry, '.entry-edit-switches');
-    }
-  }
-}
-
-async function toggleEntryTime(id,enabled) {
-  const entry=tracker.entries.find(e=>e.id===id&&!e.deletedAt);
-  if(!entry)return;
-  if(enabled){
-    const start=entry.start||tracker.settings.defaultStart || DEFAULT_START;
-    const end=entry.end||tracker.settings.defaultEnd || DEFAULT_END;
-    const conflict=wtTimeConflict(tracker.entries, {...entry,start,end},id);
-    if(conflict){
-      renderMain(entry.date);
-      wtShowEntryTimeError(id,conflict);
-      return;
-    }
-    entry.start=start;
-    entry.end=end;
-  }else{
-    entry.start='';entry.end='';
-  }
-  entry.updatedAt=Date.now();
-  const field=wtFindActiveEntryEditor(id)?.querySelector('.entry-edit-time-fields');
-  if(field && enabled){
-    for (const input of field.querySelectorAll('input[data-field]')) {
-      input.value = entry[input.dataset.field];
-      syncValue(input);
-    }
-  }
-  const rows=field?.querySelectorAll(':scope > .wt-entry-time-part');
-  const motion=wtRevealStack(rows?.[0],rows?.[1],enabled);
-  await saveEditorToggle(entry, motion);
-}
-async function setEntryOrder(id,enabled) {
-  const entry=tracker.entries.find(e=>e.id===id&&!e.deletedAt);
-  if(!entry)return;
-  if(enabled){
-    entry.orderCount=Math.max(1,Math.floor(Number(entry.orderCount)||Number(entry.orderDraftCount)||1));
-    entry.orderDraftCount=entry.orderCount;
-  }else{
-    entry.orderDraftCount=Math.max(1,Math.floor(Number(entry.orderCount)||Number(entry.orderDraftCount)||1));
-    entry.orderCount=0; // off means no payment and no order statistics
-  }
-  entry.hasOrder=enabled;
-  entry.updatedAt=Date.now();
-  const details=wtFindActiveEntryEditor(id);
-  const orderRow=details?.querySelector('.entry-edit-order-row');
-  const shiftsRow=details?.querySelector('.entry-edit-order-shift-row');
-  if(enabled){
-    const qty=orderRow?.querySelector('[data-field="orderCount"]');
-    if(qty) {
-      qty.value=entry.orderCount;
-      syncValue(qty);
-    }
-  }
-  const motion=wtRevealStack(orderRow,shiftsRow,enabled,enabled&&tracker.settings.orderShiftsEnabled!==false);
-  await saveEditorToggle(entry, motion);
-}
-async function adjustEntryOrderShifts(id,delta){
-  const entry=tracker.entries.find(e=>e.id===id&&!e.deletedAt);
-  if(!entry||tracker.settings.orderShiftsEnabled===false||!entry.hasOrder)return;
-  const previous=Math.max(1,Math.floor(Number(entry.orderShiftCount)||1));
-  const next=Math.max(1,previous+delta);
-  if(next===previous)return;
-  entry.orderShiftCount=next;
-  entry.updatedAt=Date.now();
-  await persistEntry(entry);
-  refreshEditedField(entry, 'orderShiftCount');
-}
-
-async function adjustEntryQty(id,delta) {
-  const entry=tracker.entries.find(e=>e.id===id&&!e.deletedAt);
-  if(!entry)return;
-  const next=Math.max(1,(Number(entry.orderCount)||1)+delta);
-  if(next===entry.orderCount)return;
-  entry.hasOrder=true;entry.orderCount=next;entry.orderDraftCount=next;entry.updatedAt=Date.now();
-  await persistEntry(entry);
-  refreshEditedField(entry, 'orderCount');
-}
-
-// ---------- Корзина (мягкое удаление) ----------
 
 async function handleSoftDelete(id) {
   if (typeof id==='string' && id.startsWith('day:')) {
@@ -9035,15 +9112,6 @@ function wtSetupPeriodDisclosure(container, groups, loadedEntries){
       wtSetVisible(details,open,{duration:275});
     });
   });
-}
-function wtFindActiveEntryEditor(id){
-  const attr=CSS.escape(id);
-  if(tracker.currentView==='periods'){
-    const paneId=REPORTS[tracker.currentPeriod].pane;
-    const editor=paneId?document.querySelector(`#${paneId} .wt-period-entry-editor:not([hidden]) [data-entry-track-time="${attr}"]`)?.closest('.wt-period-entry-editor'):null;
-    if(editor)return editor;
-  }
-  return document.querySelector(`#daysListContainer [data-entry-track-time="${attr}"]`)?.closest('.entry-details');
 }
 
 // ---------- Недели / Месяцы ----------
@@ -9597,44 +9665,10 @@ function bindEvents() {
   initSwipeGestures();
   initAggregateSwipeGestures();
 
-  $('newHasOrder').addEventListener('change', updateOrderToggleUi);
-  $('newOrderShiftCount').addEventListener('change',()=>{
-    const el=$('newOrderShiftCount');
-    el.value=String(Math.max(1,Math.floor(Number(el.value)||1)));
-    syncValue(el);
-  });
-  $('shiftMinusBtn').addEventListener('click',()=>adjustOrderShifts(-1));
-  $('shiftPlusBtn').addEventListener('click',()=>adjustOrderShifts(1));
-  // A quantity edit is not a switch click: never turn Orders off on a
-  // temporary empty/zero value while typing. Normalize on commit instead.
-  $('newOrderCount').addEventListener('change',()=>{
-    const input=$('newOrderCount');
-    input.value=String(Math.max(1,Math.floor(Number(input.value)||1)));
-    syncValue(input);
-  });
-  $('newTrackTime').addEventListener('change', updateNewTimeUi);
-  $('newDate').addEventListener('change',()=>{wtClearAddConfirmation();updateNewDateLabel();wtAutofillNextShiftForDate();wtUpdateSalarySummary();});
-  $('datePrevBtn').addEventListener('click',()=>{wtClearAddConfirmation();shiftNewDate(-1);});
-  $('dateNextBtn').addEventListener('click',()=>{wtClearAddConfirmation();shiftNewDate(1);});
-  document.querySelectorAll('[data-new-time]').forEach(btn => {
-    btn.setAttribute('aria-label', btn.getAttribute('aria-label') + ' на ' + TIME_STEP + ' минут');
-    btn.addEventListener('click', () => adjustNewTime(btn.dataset.newTime, Number(btn.dataset.timeDirection)));
-  });
-  $('qtyMinusBtn').addEventListener('click', () => adjustQty(-1));
-  $('qtyPlusBtn').addEventListener('click', () => adjustQty(1));
-  $('addEntryBtn').addEventListener('click', handleAddEntry);
+  bindEntryForm();
   const useShortcuts = wtFileWasPassed || location.protocol === 'file:';
   $('wtSaveShortcutBtn').addEventListener('click', useShortcuts ? wtSaveThroughShortcuts : exportJson);
-  $('undoDeleteBtn').addEventListener('click', async()=>{
-    const ids=pendingUndoIds;
-    hideUndoDelete();
-    const selected=ids.map(id=>tracker.entries.find(e=>e.id===id)).filter(Boolean);
-    if(!selected.length)return;
-    const now=Date.now();
-    selected.forEach(entry=>{entry.deletedAt=null;entry.updatedAt=now;});
-    await persistEntries(selected);
-    updateMonthFilterOptions();renderMain(...selected.map(entry => entry.date));
-  });
+  $('undoDeleteBtn').addEventListener('click', undoDelete);
   $('monthFilterSelect').addEventListener('change', () => renderMain());
 
   $('saveErrorExportBtn').addEventListener('click', exportJson);
@@ -9794,35 +9828,6 @@ function bindEvents() {
   });
   $('backupReminderSelect').addEventListener('change', async (e) => { tracker.settings.backupReminderDays = Number(e.target.value); await persistSettings(); maybeShowBackupReminder(); });
   $('autoCleanTrashSelect').addEventListener('change', async (e) => { tracker.settings.autoCleanTrashDays = Number(e.target.value); if (await persistSettings()) await autoCleanTrashIfNeeded(); renderSettings(); });
-}
-
-function adjustNewTime(id,delta) {
-  const input=$(id);
-  if(!input || input.disabled)return;
-  const prev=input.value;
-  input.value=shiftTime(input.value,delta,id==='newStart'?tracker.settings.defaultStart:tracker.settings.defaultEnd);
-  if(input.value!==prev)wtAnimateValue(input);
-}
-
-async function adjustEntryTime(id,field,delta){
-  const entry=tracker.entries.find(e=>e.id===id&&!e.deletedAt);
-  if(!entry || (field!=='start'&&field!=='end'))return;
-  const fallback=field==='start'?tracker.settings.defaultStart:tracker.settings.defaultEnd;
-  const next=shiftTime(entry[field],delta,fallback);
-  await handleFieldChange(id,field,next);
-}
-
-function adjustQty(delta) {
-  const input = $('newOrderCount');
-  const prev=input.value;
-  // Minimum one order; only the dedicated switch disables the mode.
-  let val = Math.max(1, (Number(input.value) || 1) + delta);
-  input.value = val;
-  updateOrderToggleUi();
-  if(input.value!==prev){
-    if(document.activeElement===input)input.blur();
-    wtAnimateValue(input);
-  }
 }
 
 async function setTheme(theme) {

@@ -266,3 +266,20 @@ test('Restoring an entry cannot reopen a dismissed trash sheet', async t => {
   });
   assert.equal(await page.locator('.modal-overlay').count(), 0);
 });
+
+test('Undo restores every shift in the deleted day and leaves older trash alone', async t => {
+  const page = await openApp(t, { standalone: true, seed: { entries: [
+    { id: 'early', date: '2026-03-15', start: '08:00', end: '10:00' },
+    { id: 'late', date: '2026-03-15', start: '12:00', end: '14:00' },
+    { id: 'older', date: '2026-03-14', deletedAt: 123 }
+  ] } });
+  const group = page.locator('#daysListContainer .wt-day-group');
+  await group.evaluate(row => handleSoftDelete(row.dataset.entryId));
+  assert.equal(await group.count(), 0);
+  await page.click('#undoDeleteBtn');
+  await group.waitFor();
+  assert.deepEqual(await page.evaluate(() => trashEntries().map(entry => entry.id)), ['older']);
+  await page.reload();
+  await group.waitFor();
+  assert.deepEqual(await page.evaluate(() => activeEntries().map(entry => entry.id)), ['early', 'late']);
+});

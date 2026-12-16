@@ -147,15 +147,6 @@ function wtSetupPeriodDisclosure(container, groups, loadedEntries){
     });
   });
 }
-function wtFindActiveEntryEditor(id){
-  const attr=CSS.escape(id);
-  if(tracker.currentView==='periods'){
-    const paneId=REPORTS[tracker.currentPeriod].pane;
-    const editor=paneId?document.querySelector(`#${paneId} .wt-period-entry-editor:not([hidden]) [data-entry-track-time="${attr}"]`)?.closest('.wt-period-entry-editor'):null;
-    if(editor)return editor;
-  }
-  return document.querySelector(`#daysListContainer [data-entry-track-time="${attr}"]`)?.closest('.entry-details');
-}
 
 // ---------- Недели / Месяцы ----------
 

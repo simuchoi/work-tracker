@@ -8,5 +8,5 @@
     "types": [],
     "moduleDetection": "legacy"
   },
-  "include": ["js/domain/**/*", "js/state.js", "js/storage/**/*", "js/journal-view.js", "js/history-summaries.js", "js/calculations.js", "js/entry-editor.js", "js/summary.js", "js/values.js", "js/viewport.js", "js/earnings.js"]
+  "include": ["js/domain/**/*", "js/state.js", "js/storage/**/*", "js/journal/history.js", "js/calculations.js", "js/journal/editor-markup.js", "js/summary.js", "js/values.js", "js/viewport.js", "js/earnings.js"]
 }

@@ -115,44 +115,10 @@ function bindEvents() {
   initSwipeGestures();
   initAggregateSwipeGestures();
 
-  $('newHasOrder').addEventListener('change', updateOrderToggleUi);
-  $('newOrderShiftCount').addEventListener('change',()=>{
-    const el=$('newOrderShiftCount');
-    el.value=String(Math.max(1,Math.floor(Number(el.value)||1)));
-    syncValue(el);
-  });
-  $('shiftMinusBtn').addEventListener('click',()=>adjustOrderShifts(-1));
-  $('shiftPlusBtn').addEventListener('click',()=>adjustOrderShifts(1));
-  // A quantity edit is not a switch click: never turn Orders off on a
-  // temporary empty/zero value while typing. Normalize on commit instead.
-  $('newOrderCount').addEventListener('change',()=>{
-    const input=$('newOrderCount');
-    input.value=String(Math.max(1,Math.floor(Number(input.value)||1)));
-    syncValue(input);
-  });
-  $('newTrackTime').addEventListener('change', updateNewTimeUi);
-  $('newDate').addEventListener('change',()=>{wtClearAddConfirmation();updateNewDateLabel();wtAutofillNextShiftForDate();wtUpdateSalarySummary();});
-  $('datePrevBtn').addEventListener('click',()=>{wtClearAddConfirmation();shiftNewDate(-1);});
-  $('dateNextBtn').addEventListener('click',()=>{wtClearAddConfirmation();shiftNewDate(1);});
-  document.querySelectorAll('[data-new-time]').forEach(btn => {
-    btn.setAttribute('aria-label', btn.getAttribute('aria-label') + ' на ' + TIME_STEP + ' минут');
-    btn.addEventListener('click', () => adjustNewTime(btn.dataset.newTime, Number(btn.dataset.timeDirection)));
-  });
-  $('qtyMinusBtn').addEventListener('click', () => adjustQty(-1));
-  $('qtyPlusBtn').addEventListener('click', () => adjustQty(1));
-  $('addEntryBtn').addEventListener('click', handleAddEntry);
+  bindEntryForm();
   const useShortcuts = wtFileWasPassed || location.protocol === 'file:';
   $('wtSaveShortcutBtn').addEventListener('click', useShortcuts ? wtSaveThroughShortcuts : exportJson);
-  $('undoDeleteBtn').addEventListener('click', async()=>{
-    const ids=pendingUndoIds;
-    hideUndoDelete();
-    const selected=ids.map(id=>tracker.entries.find(e=>e.id===id)).filter(Boolean);
-    if(!selected.length)return;
-    const now=Date.now();
-    selected.forEach(entry=>{entry.deletedAt=null;entry.updatedAt=now;});
-    await persistEntries(selected);
-    updateMonthFilterOptions();renderMain(...selected.map(entry => entry.date));
-  });
+  $('undoDeleteBtn').addEventListener('click', undoDelete);
   $('monthFilterSelect').addEventListener('change', () => renderMain());
 
   $('saveErrorExportBtn').addEventListener('click', exportJson);
@@ -312,35 +278,6 @@ function bindEvents() {
   });
   $('backupReminderSelect').addEventListener('change', async (e) => { tracker.settings.backupReminderDays = Number(e.target.value); await persistSettings(); maybeShowBackupReminder(); });
   $('autoCleanTrashSelect').addEventListener('change', async (e) => { tracker.settings.autoCleanTrashDays = Number(e.target.value); if (await persistSettings()) await autoCleanTrashIfNeeded(); renderSettings(); });
-}
-
-function adjustNewTime(id,delta) {
-  const input=$(id);
-  if(!input || input.disabled)return;
-  const prev=input.value;
-  input.value=shiftTime(input.value,delta,id==='newStart'?tracker.settings.defaultStart:tracker.settings.defaultEnd);
-  if(input.value!==prev)wtAnimateValue(input);
-}
-
-async function adjustEntryTime(id,field,delta){
-  const entry=tracker.entries.find(e=>e.id===id&&!e.deletedAt);
-  if(!entry || (field!=='start'&&field!=='end'))return;
-  const fallback=field==='start'?tracker.settings.defaultStart:tracker.settings.defaultEnd;
-  const next=shiftTime(entry[field],delta,fallback);
-  await handleFieldChange(id,field,next);
-}
-
-function adjustQty(delta) {
-  const input = $('newOrderCount');
-  const prev=input.value;
-  // Minimum one order; only the dedicated switch disables the mode.
-  let val = Math.max(1, (Number(input.value) || 1) + delta);
-  input.value = val;
-  updateOrderToggleUi();
-  if(input.value!==prev){
-    if(document.activeElement===input)input.blur();
-    wtAnimateValue(input);
-  }
 }
 
 async function setTheme(theme) {

@@ -358,3 +358,22 @@ test('Journal toggles remove empty rows and restore the order draft after a day 
   await toggle('time');
   assert.equal(await row.locator('.entry-edit-step-row:visible').count(), 4);
 });
+
+test('Both new-entry counters normalize on change and step once per click', async t => {
+  const page = await openApp(t, { standalone: true, seed: {
+    settings: { defaultHasOrder: true, orderShiftsEnabled: true }, entries: []
+  } });
+  for (const [field, prefix] of [['newOrderCount', 'qty'], ['newOrderShiftCount', 'shift']]) {
+    const input = page.locator('#' + field);
+    await input.fill('3.7');
+    await input.blur();
+    assert.equal(await input.inputValue(), '3');
+    await page.click('#' + prefix + 'PlusBtn');
+    assert.equal(await input.inputValue(), '4');
+    await input.fill('0');
+    await input.blur();
+    await page.click('#' + prefix + 'MinusBtn');
+    assert.equal(await input.inputValue(), '1');
+    assert.ok(await page.isChecked('#newHasOrder'));
+  }
+});
