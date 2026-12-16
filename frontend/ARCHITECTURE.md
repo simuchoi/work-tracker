@@ -1,0 +1,76 @@
+# Карта JavaScript Work Tracker
+
+Срез 6.90. Код приложения совпадает с 6.89. Для повторного анализа из frontend выполните `npm.cmd run --silent audit:js > "$env:TEMP/wt-js.json"` в PowerShell. Команда использует установленный TypeScript и не запускает приложение. В JSON у каждого объявления есть номер строки, число ссылок и список файлов-потребителей.
+
+## Что видно по коду
+
+- 26 классических скриптов, 5 097 строк, 130 направленных связей между файлами. 10 пар с прямыми ссылками в обе стороны.
+- 326 объявлений верхнего уровня, из них 255 функций, 53 константы и 18 переменных. 187 имён используются из других файлов. Остальные 139 можно рассматривать для локализации при переносе. Каждый кандидат требует проверки страницы, автономной сборки и тестов.
+- Девять переменных используются за пределами своего файла. WT Open и WT SAVE делят `wtFileWasPassed`, `wtFileDirty`, `wtFileInitialized`, `wtFileSavingIntent`. Состояние диалога и анимаций передаётся через `wtSheetSession`, `wtSheetSerial`, `wtMotionReady`. Отчёт и отмена используют `renderedReportKey` и `pendingUndoIds`. Сам объект `tracker` объявлен через const, его содержимое изменяемо.
+- Объявлений без статических ссылок не обнаружено. Это не доказывает достижимость всех ветвей. Анализ учитывает прямые идентификаторы в загруженных скриптах, включая тела функций. Он не отслеживает имена в строках, обработчики через DOM, связи через события и зависимости тестов. Скрипт viewport запускается сам. Отсутствие входящих ссылок не повод его удалять.
+
+## Как читать карту
+
+Строки идут в порядке подключения в index.html. В последнем столбце перечислены файлы, имена из которых использует текущий файл. Число потребителей показывает, сколько других файлов ссылаются на него. Префикс js/ и расширение .js опущены.
+
+| Файл | Строк | Потребителей | Использует |
+|---|---:|---:|---|
+| [domain/config](js/domain/config.js) | 42 | 13 | — |
+| [domain/time](js/domain/time.js) | 141 | 10 | domain/config |
+| [domain/entries](js/domain/entries.js) | 87 | 9 | domain/config, domain/time |
+| [domain/periods](js/domain/periods.js) | 57 | 2 | domain/entries, domain/time |
+| [domain/tiers](js/domain/tiers.js) | 102 | 4 | domain/config |
+| [state](js/state.js) | 27 | 16 | domain/config |
+| [shortcuts](js/shortcuts.js) | 131 | 1 | backup, interface, state |
+| [calculations](js/calculations.js) | 188 | 7 | domain/config, domain/entries, domain/time, state |
+| [backup](js/backup.js) | 220 | 6 | domain/config, domain/entries, domain/tiers, domain/time, state |
+| [database](js/database.js) | 219 | 4 | state |
+| [storage](js/storage.js) | 162 | 5 | backup, database, domain/config, state |
+| [values](js/values.js) | 110 | 10 | — |
+| [viewport](js/viewport.js) | 57 | 0 | — |
+| [interface](js/interface.js) | 529 | 7 | app, calculations, navigation, settings, state, values |
+| [navigation](js/navigation.js) | 384 | 4 | interface, periods, settings, state, values |
+| [earnings](js/earnings.js) | 146 | 4 | calculations, domain/config, domain/entries, domain/periods, domain/tiers, state, values |
+| [entry-editor](js/entry-editor.js) | 71 | 1 | calculations, domain/config, domain/entries, domain/time, state |
+| [swipes](js/swipes.js) | 229 | 1 | journal, periods, values |
+| [journal-view](js/journal-view.js) | 128 | 3 | domain/time, history-summaries, state, values |
+| [history-summaries](js/history-summaries.js) | 74 | 2 | journal-view |
+| [summary](js/summary.js) | 32 | 2 | calculations, domain/config, state |
+| [journal](js/journal.js) | 886 | 5 | app, backup, calculations, database, domain/config, domain/entries, domain/time, earnings, entry-editor, interface, journal-view, navigation, periods, settings, state, storage, summary, values |
+| [periods](js/periods.js) | 256 | 3 | app, calculations, domain/entries, domain/periods, domain/tiers, domain/time, earnings, history-summaries, interface, journal-view, journal, navigation, state, storage, summary, values |
+| [settings](js/settings.js) | 247 | 5 | app, backup, calculations, database, domain/config, domain/entries, domain/time, earnings, interface, journal, state, storage, values |
+| [import](js/import.js) | 87 | 1 | app, backup, interface, journal, settings, state, storage, values |
+| [app](js/app.js) | 485 | 5 | backup, database, domain/config, domain/entries, domain/tiers, domain/time, earnings, import, interface, journal, navigation, settings, shortcuts, state, storage, swipes, values |
+
+## Границы и последовательность переноса
+
+1. **Тесты.** Выделить WebKit, открытие приложения и подготовку данных из tests/storage.test.mjs. Сохранить обработку pageerror, очистку временных каталогов, запуск HTML и шаблона, фиксированные даты. Разделить тесты по сценариям. Сверить имена и число тестов до и после. При запуске файлов параллельно учитывать память и число браузеров.
+2. **Хранение.** В domain нет ссылок на DOM-модули. database зависит только от state среди файлов приложения. storage зависит от database, backup, state и domain/config. Сохранить очередь, снимки, откат и формат. Перед переносом обновить пути в index.html, tsconfig.json, загрузчиках VM и тестах. shortcuts и import связаны с UI, их перенос сам по себе границу хранения не улучшит.
+3. **Два файла списка.** journal-view вызывает наблюдатели history-summaries. Обратная ссылка нужна только для HISTORY_BATCH_SIZE. Передать размер пакета в наблюдатель при подключении или оставить оба механизма в одном модуле, если их всегда меняют вместе. Не переносить размер пакета в финансовые правила.
+4. **Девять взаимосвязанных файлов.** app, interface, navigation, swipes, journal, periods, settings, import и shortcuts достижимы друг из друга по цепочкам ссылок. Ссылки внутри обработчиков могут разрешаться после загрузки. Цикл сам по себе не означает ошибку запуска.
+   - Вынести подготовку нажатий из app. Это уберёт единственную обратную ссылку interface → app через wtPrepareButtons. Сохранить подготовку динамически вставленных кнопок.
+   - Собрать обработчики редактора рядом с mountEntryEditor. Сейчас periods запрашивает его и updateMonthFilterOptions у journal, а journal обращается к refreshPeriodMetrics и wtFindActiveEntryEditor в periods.
+   - Перенести отмену удаления вместе с pendingUndoIds из app и journal в модуль корзины. Оставить тип цели удаления отдельной задачей с регрессионным тестом.
+   - Переносить функции настройки формы к форме. Координацию renderAll оставить на уровне приложения. Разделить команды экспорта и показ меню действий, чтобы interface не зависел от settings ради двух кнопок.
+   - Оставить переключение экранов владельцу навигации. Передавать сведения об активном отчёте при рендере вместо чтения REPORTS из periods. Отделить состояние диалога от кода перехода в настройки.
+5. **Только затем сокращать.** Небольшие модули с одной задачей оставить. Считать отдельно изменения производственного JS, инструментов и тестов. Не ставить план по строкам и не вводить универсальную шину событий ради уменьшения числа ссылок.
+
+## Повторы и несовпадающее поведение
+
+| Где | Общая часть | Что нельзя потерять |
+|---|---|---|
+| swipes.js 48, 111, 168, 207 | Координаты, ограничение смещения, кадр отрисовки | Разные условия выбора оси и блокировки клика. Журнал удаляет с отменой, период запрашивает подтверждение |
+| journal.js 549 и periods.js 52 | Подключение редактора, expandedEntries, aria-expanded | Сброс конфликта даты и обновление отчёта в журнале, пакетная загрузка в периодах |
+| journal.js 645, 736, 748 и app.js 333 | Числа и шаги счётчиков | Ручной ввод округляет, меняет флаги и показывает ошибку. Кнопки пропускают неизменившиеся значения. Черновик формы не записывается сразу |
+| backup.js 151 и domain/tiers.js 6–22 | Проверка возрастающего ряда | Импорт принимает четыре или пять чисел. Отображение достраивает прежний формат и допускает преобразование типов |
+| backup.js 80 и domain/entries.js 31 | Число смен на заказ | hasOrderShifts участвует в миграции. Не удалять его из JSON по результатам поиска ссылок |
+| settings.js 22, 62 и journal.js 327 | Создание новой записи | Заполнение месяца и демо различаются временем создания. Повторное использование выходного сохраняет ID и старые условия оплаты, вопрос ставки требует отдельного решения |
+| shortcuts.js 86, 108 | Два способа передачи большого JSON через буфер | Резервный путь нужен до проверки локального HTML и реального WT SAVE на iPhone. Не удалять как дубликат |
+
+Исторические комментарии с номерами версий есть в app.js, interface.js, journal.js и navigation.js. При переносе оставить объяснение ограничений жестов и фокуса, историю изменений хранить в Git.
+
+## Контроль поведения
+
+В tests/domain.test.mjs добавлены проверки старых порогов, черновика отключённых заказов, объединения явных ревизий с корзиной и двух последовательных правок при неудаче первой записи. Эти проверки не закрепляют дефекты из аудита 6.89 как желаемое поведение.
+
+Перед каждым переносом сверять порядок скриптов, проверку типов и состав тестов. После переноса проверить веб-страницу и автономный шаблон, импорт и экспорт, состояние редактора, отмену и повторное открытие. Исправления рисков удаления, импорта без updatedAt, конфликтов смен и черновиков нескольких вкладок выпускать отдельно от механического переноса.

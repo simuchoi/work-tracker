@@ -7,6 +7,7 @@
     "release": "node scripts/build-iphone.mjs --bump",
     "test": "npm run typecheck && node scripts/build-iphone.mjs --check && node --test tests/*.test.mjs",
     "typecheck": "tsc --noEmit",
+    "audit:js": "node scripts/audit-js.mjs",
     "audit:css": "node --test tests/css.test.mjs",
     "compare:visual": "node scripts/build-iphone.mjs --check && node scripts/visual/compare.mjs"
   },

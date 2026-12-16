@@ -90,19 +90,24 @@ test('Money stays grouped by currency, with no cross-currency salary tier', () =
   assert.equal(rules.salaryRarity(rules.entryTotals([], settings), 'day', settings).tier, null);
 });
 
-test('Storage imports, commits and rolls back without a document or UI callbacks', async () => {
-  const events = [];
-  let mirror;
+async function openStore(mirrorSave = () => {}) {
   const context = createContext({
     EventTarget, Event, structuredClone, console: { error() {} },
     writeChanges: async () => {},
     getStorageMode: async () => 'indexeddb',
-    mirrorSave: entries => { mirror = structuredClone(entries); }
+    mirrorSave
   });
   for (const [, file] of html.matchAll(/<script src="(js\/(?:domain\/[^"]+|state|backup|storage)\.js)">/g)) {
     runInContext(await readFile(new URL(file, root), 'utf8'), context, { filename: file });
   }
   const store = runInContext('tracker', context);
+  return { context, store };
+}
+
+test('Storage imports, commits and rolls back without a document or UI callbacks', async () => {
+  const events = [];
+  let mirror;
+  const { context, store } = await openStore(entries => { mirror = structuredClone(entries); });
   const channel = runInContext('storageEvents', context);
   for (const name of ['saving', 'saved', 'rollback', 'failed']) {
     channel.addEventListener(name, () => events.push(name));
@@ -119,4 +124,63 @@ test('Storage imports, commits and rolls back without a document or UI callbacks
   assert.equal(mirror[0].notes, 'committed');
   assert.equal(store.storageHealthy, false);
   assert.deepEqual(events, ['saved', 'saving', 'saved', 'saving', 'rollback', 'failed']);
+});
+
+test('Legacy thresholds migrate at display time without weakening backup validation', async () => {
+  const { context } = await openStore();
+  const values = [1000, 3000, 7000, 11000];
+  const { settings } = context.readBackup({ entries: [night], settings: { earningsColorThresholds: values } });
+  assert.deepEqual([...context.wtEarningsThresholds(settings)], [...values, 13000]);
+  assert.deepEqual([...settings.earningsColorThresholds], values);
+  for (const invalid of [[1000, 3000, 3000, 11000], ['1000', 3000, 7000, 11000]]) {
+    assert.throws(() => context.readBackup({ entries: [night], settings: { earningsColorThresholds: invalid } }),
+      /earningsColorThresholds/);
+  }
+});
+
+test('Disabled orders retain their draft and legacy shift flag through export', async () => {
+  const { context, store } = await openStore();
+  const source = [{ id: 'draft', date: night.date, hasOrder: false, orderDraftCount: 7, hasOrderShifts: true }];
+  await context.storeBackup(context.readBackup(source), true);
+  const snapshot = JSON.parse(JSON.stringify(context.wtMakeSnapshot()));
+  const [entry] = context.readBackup(snapshot).entries;
+  assert.equal(entry.orderDraftCount, 7);
+  assert.equal(entry.orderShiftCount, 1);
+  assert.equal(entry.hasOrderShifts, true);
+  assert.equal(entry.hasOrder, false);
+  assert.equal(context.entryMetrics(entry, { ...store.settings, orderPrice: 100 }).orders, 0);
+});
+
+test('Merging explicit revisions preserves equal timestamps and imports newer tombstones once', async () => {
+  const { context, store } = await openStore();
+  const original = { ...night, updatedAt: 10, notes: 'local' };
+  await context.storeBackup(context.readBackup([original]), true);
+  const equal = context.readBackup([{ ...original, notes: 'incoming' }]);
+  assert.equal(await context.storeBackup(equal, false), false);
+  assert.equal(store.entries[0].notes, 'local');
+  const removed = context.readBackup({ entries: [{ ...original, updatedAt: 11 }], trash: [night.id] });
+  assert.equal(await context.storeBackup(removed, false), true);
+  assert.equal(await context.storeBackup(removed, false), false);
+  assert.equal(store.entries.length, 1);
+  assert.equal(store.entries[0].deletedAt, 11);
+  assert.equal(context.activeEntries().length, 0);
+});
+
+test('A queued edit snapshots its own value even when the previous write fails', async () => {
+  const { context, store } = await openStore();
+  await context.storeBackup(context.readBackup([night]), true);
+  const writes = [];
+  context.writeChanges = async ({ items }) => {
+    writes.push(items[0].notes);
+    if (writes.length === 1) throw Error('quota');
+  };
+  const entry = store.entries[0];
+  entry.notes = 'first';
+  const first = context.persistEntry(entry);
+  entry.notes = 'second';
+  const second = context.persistEntry(entry);
+  assert.deepEqual(await Promise.all([first, second]), [false, true]);
+  assert.deepEqual(writes, ['first', 'second']);
+  assert.equal(store.entries[0].notes, 'second');
+  assert.equal(store.storageHealthy, true);
 });
