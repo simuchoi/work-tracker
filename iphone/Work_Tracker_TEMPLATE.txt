@@ -4448,7 +4448,7 @@ input.wt-confirm-input {
 
   <div class="wt-app-chrome">
     <header class="top-header">
-      <div class="app-brand"><div class="app-title" role="heading" aria-level="1">Work Tracker <span class="version-mark">6.82</span></div></div>
+      <div class="app-brand"><div class="app-title" role="heading" aria-level="1">Work Tracker <span class="version-mark">6.83</span></div></div>
       <div class="save-pill save-pill-ok" id="saveIndicator" role="status" aria-live="polite">Загрузка…</div>
     </header>
 
@@ -4804,7 +4804,7 @@ input.wt-confirm-input {
       <p class="wt-help-text"><b>Поэтому регулярно делайте экспорт JSON-бэкапа</b> — это единственный способ гарантированно не потерять данные при переустановке, смене телефона или сбросе.</p>
     </details>
 
-    <div class="footer-note">Версия 6.82 · Shortcuts · Локальный JSON</div>
+    <div class="footer-note">Версия 6.83 · Shortcuts · Локальный JSON</div>
   </div>
 
 </div>
@@ -6932,7 +6932,7 @@ function wtInstallScreenTabSwipes(){
   }
   let gesture=null,settling=false;
   let clickBlock=null,clickBlockUntil=0;
-  let preparedPeriodRevision=-1,preparedSettingsRevision='';
+  let preparedSettingsRevision='';
   const isControl=el=>Boolean(el.closest(
     'input,textarea,select,a,label,[contenteditable],[role="slider"],'+
     '.date-stepper,.time-stepper,.counter-wrap,.wt-primary-tabs,.wt-period-tabs,'+
@@ -6951,10 +6951,7 @@ function wtInstallScreenTabSwipes(){
     return false;
   }
   function prepareView(name){
-    if(name==='periods'&&preparedPeriodRevision!==tracker.renderRevision){
-      wtRenderCurrentPeriod();
-      preparedPeriodRevision=tracker.renderRevision;
-    }
+    if(name==='periods')wtRenderCurrentPeriod();
     const settingsRevision=tracker.renderRevision+':'+tracker.settingsRevision;
     if(name==='settings'&&preparedSettingsRevision!==settingsRevision){
       renderSettings();
@@ -6973,7 +6970,6 @@ function wtInstallScreenTabSwipes(){
     requestAnimationFrame(()=>requestAnimationFrame(()=>{
       if(tracker.currentView!=='periods'){
         wtRenderCurrentPeriod();
-        preparedPeriodRevision=tracker.renderRevision;
       }
       if(tracker.currentView!=='settings'){
         renderSettings();
@@ -7200,9 +7196,15 @@ function selectPanel(panels, current, selector) {
   }
 }
 
+let renderedReportKey = '';
+
 function wtRenderCurrentPeriod() {
   selectPanel(REPORTS, tracker.currentPeriod, '.wt-period-tabs');
+  const key = [tracker.currentPeriod, tracker.renderRevision, tracker.settingsRevision].join(':');
+  if (renderedReportKey === key) return;
   renderReport(REPORTS[tracker.currentPeriod]);
+  // Expanded reports share editor state with the journal.
+  renderedReportKey = tracker.expandedPeriods.size ? '' : key;
 }
 
 // Sections and reports share the visible area. Only the latest fade may run.
@@ -7720,6 +7722,53 @@ function compareShifts(a, b) {
   return a.createdAt - b.createdAt;
 }
 
+const HISTORY_BATCH_SIZE = 60;
+
+/** @type {WeakMap<Element, () => void>} */
+const historyObservers = new WeakMap();
+
+/** @param {Element} root */
+function stopHistoryLoading(root) {
+  historyObservers.get(root)?.();
+  historyObservers.delete(root);
+}
+
+/** @param {number} total @param {number} loaded */
+function historyLimit(total, loaded) {
+  return typeof IntersectionObserver === 'undefined' ? total :
+    Math.min(total, Math.max(HISTORY_BATCH_SIZE, loaded));
+}
+
+/**
+ * Keep mounted editors and focus intact. Observe the last real row so that
+ * list spacing, swipe targets and keyboard navigation need no sentinel.
+ * @param {Element} root
+ * @param {number} total
+ * @param {(start: number, end: number) => void} append
+ */
+function watchHistoryEnd(root, total, append) {
+  const last = root.lastElementChild;
+  const start = root.childElementCount;
+  if (!last || start >= total) return;
+  const more = () => {
+    if (historyObservers.get(root) !== stop) return;
+    stopHistoryLoading(root);
+    if (!root.isConnected || last !== root.lastElementChild) return;
+    append(start, Math.min(total, start + HISTORY_BATCH_SIZE));
+    watchHistoryEnd(root, total, append);
+  };
+  const observer = new IntersectionObserver(entries => {
+    if (entries.some(entry => entry.isIntersecting)) more();
+  }, { rootMargin: '1200px 0px' });
+  const stop = () => {
+    observer.disconnect();
+    last.removeEventListener('focusin', more);
+  };
+  historyObservers.set(root, stop);
+  last.addEventListener('focusin', more);
+  observer.observe(last);
+}
+
 /**
  * A day is the smallest independent card. Editing a shift can change the
  * order, totals and day-off appearance of its siblings.
@@ -7735,32 +7784,37 @@ function updateJournalDays(root, entries, month, dates, renderDay) {
   /** @type {Map<string, WorkEntry[]>} */
   const groups = new Map();
   for (const item of entries) {
-    if (!full && !dirty.has(item.date)) continue;
     if (month !== 'all' && !item.date.startsWith(month)) continue;
     const group = groups.get(item.date);
     if (group) group.push(item);
     else groups.set(item.date, [item]);
   }
 
+  stopHistoryLoading(root);
+  const days = [...groups].sort(([a], [b]) => a > b ? -1 : a < b ? 1 : 0);
   const existing = new Map(Array.from(root.querySelectorAll(':scope > [data-date]'),
     row => [row.getAttribute('data-date'), row]));
+  const loaded = root.dataset.month === month ? existing.size : 0;
+  let end = historyLimit(days.length, loaded);
+  // A new day above the loaded range must not evict an editor at its edge.
+  if (!full && loaded) {
+    const last = root.lastElementChild?.getAttribute('data-date');
+    if (last) end = Math.max(end, days.findIndex(([date]) => date === last) + 1);
+  }
   const fragment = document.createDocumentFragment();
   const changed = [];
   if (!full) {
     for (const date of dirty) if (!groups.has(date)) existing.get(date)?.remove();
     if (groups.size) root.querySelector(':scope > .empty-state')?.remove();
   }
-  for (const date of [...groups.keys()].sort().reverse()) {
-    const items = groups.get(date);
-    if (!items) continue;
-    const row = renderDay(date, items.sort(compareShifts));
+  for (let i = 0; i < end; i++) {
+    const [date, items] = days[i];
     const previous = existing.get(date);
+    if (!full && previous && !dirty.has(date)) continue;
+    const row = renderDay(date, items.sort(compareShifts));
     if (full) fragment.append(row);
     else if (previous) previous.replaceWith(row);
-    else {
-      const next = Array.from(root.children).find(child => (child.getAttribute('data-date') || '') < date);
-      root.insertBefore(row, next ?? null);
-    }
+    else root.insertBefore(row, root.children[i] ?? null);
     changed.push({ row, previous });
   }
   if (full) root.replaceChildren(fragment);
@@ -7768,6 +7822,15 @@ function updateJournalDays(root, entries, month, dates, renderDay) {
   if (!root.childElementCount) {
     root.innerHTML = '<div class="empty-state">Пока нет записей за этот период.<br>Добавь первую смену или заказ выше.</div>';
   }
+  watchHistoryEnd(root, days.length, (start, end) => {
+    const batch = document.createDocumentFragment();
+    for (const [date, items] of days.slice(start, end)) {
+      batch.append(renderDay(date, items.sort(compareShifts)));
+    }
+    const rows = tracker.expandedEntries.size ? Array.from(batch.children) : [];
+    root.append(batch);
+    rows.forEach(wtInitializeValueFields);
+  });
   return changed;
 }
 </script>
@@ -8693,12 +8756,29 @@ function wtBindPeriodEntryControls(root, items) {
       wtSetEntryDetailsVisible(body, open);
     });
   });
-  wtInitializeValueFields(root);
   wtPrepareButtons(root);
 }
-function wtSetupPeriodDisclosure(container){
+// Bind each new batch once, without traversing already mounted editors.
+function renderPeriodRows(root, items, loaded, markup, bind) {
+  stopHistoryLoading(root);
+  root.replaceChildren();
+  const append = (start, end) => {
+    const batch = document.createElement('div');
+    const rows = items.slice(start, end);
+    batch.innerHTML = rows.map((item, index) => markup(item, start + index)).join('');
+    bind(batch, rows);
+    const elements = [...batch.children];
+    root.append(...elements);
+    // Native value mirrors require connected inputs, including nested editors.
+    if (root.isConnected && tracker.expandedEntries.size) elements.forEach(wtInitializeValueFields);
+  };
+  append(0, historyLimit(items.length, loaded));
+  watchHistoryEnd(root, items.length, append);
+}
+
+function wtSetupPeriodDisclosure(container, groups, loadedEntries){
   if(!container)return;
-  container.querySelectorAll(':scope > .wt-agg-swipe').forEach(row=>{
+  container.querySelectorAll(':scope > .wt-agg-swipe').forEach((row,index)=>{
     const button=row.querySelector(':scope > .wt-agg-swipe-card .wt-period-summary');
     const details=row.querySelector(':scope > .wt-agg-swipe-card > .wt-period-days');
     if(!button||!details)return;
@@ -8706,14 +8786,20 @@ function wtSetupPeriodDisclosure(container){
     const inner=details.querySelector('.wt-period-days-inner');
     const populate=()=>{
       if(inner.dataset.loaded==='true')return;
-      const matches=activeEntries().filter(item=>wtAggregateMatches(item,kind,key) && wtHasWorkingContent(item))
+      const matches = groups[index].earningEntries.filter(wtHasWorkingContent)
         .sort((a,b)=>b.date.localeCompare(a.date)||((a.start||'').localeCompare(b.start||'')));
-      inner.innerHTML=matches.length?matches.map((item,index)=>wtRenderPeriodEntry(item,wtPeriodKey(kind,key),index)).join(''):'<div class="wt-period-no-work">В этом периоде нет рабочих записей</div>';
+      const scope = wtPeriodKey(kind,key);
+      if (matches.length) {
+        renderPeriodRows(inner, matches, loadedEntries.get(key) || 0,
+          (item, index) => wtRenderPeriodEntry(item, scope, index), wtBindPeriodEntryControls);
+      } else {
+        inner.innerHTML = '<div class="wt-period-no-work">В этом периоде нет рабочих записей</div>';
+      }
       inner.dataset.loaded='true';
-      wtBindPeriodEntryControls(inner, matches);
     };
     if(wtPeriodOpen(kind,key))populate();
     button.addEventListener('click',()=>{
+      renderedReportKey = '';
       const id=wtPeriodKey(kind,key),open=!tracker.expandedPeriods.has(id);
       if(open){tracker.expandedPeriods.add(id);populate();}else tracker.expandedPeriods.delete(id);
       button.setAttribute('aria-expanded',String(open));
@@ -8783,10 +8869,21 @@ function reportCard(kind, group) {
 function renderReport({ pane, kind }) {
   const container = $(pane).querySelector('.wt-period-list');
   const groups = aggregate(tracker.entries, kind, tracker.settings);
-  container.innerHTML = groups.length ? groups.map(group => reportCard(kind, group)).join('') :
-    '<div class="empty-state">Нет данных</div>';
-  wtSetupPeriodDisclosure(container);
-  wtPrepareButtons(container);
+  const loadedEntries = new Map();
+  for (const inner of container.querySelectorAll('.wt-period-days-inner[data-loaded]')) {
+    stopHistoryLoading(inner);
+    loadedEntries.set(inner.closest('.wt-agg-swipe').dataset.aggKey, inner.childElementCount);
+  }
+  if (!groups.length) {
+    stopHistoryLoading(container);
+    container.innerHTML = '<div class="empty-state">Нет данных</div>';
+    return;
+  }
+  renderPeriodRows(container, groups, container.childElementCount,
+    group => reportCard(kind, group), (batch, rows) => {
+      wtSetupPeriodDisclosure(batch, rows, loadedEntries);
+      wtPrepareButtons(batch);
+    });
 }
 
 // Compact confirm-before-delete gestures for all period summary cards.

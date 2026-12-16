@@ -2,6 +2,7 @@
   "name": "work-tracker",
   "private": true,
   "scripts": {
+    "benchmark": "node scripts/benchmark.mjs",
     "build": "node scripts/build-iphone.mjs",
     "release": "node scripts/build-iphone.mjs --bump",
     "test": "npm run typecheck && node scripts/build-iphone.mjs --check && node --test tests/*.test.mjs",

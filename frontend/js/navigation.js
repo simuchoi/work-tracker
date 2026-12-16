@@ -51,7 +51,7 @@ function wtInstallScreenTabSwipes(){
   }
   let gesture=null,settling=false;
   let clickBlock=null,clickBlockUntil=0;
-  let preparedPeriodRevision=-1,preparedSettingsRevision='';
+  let preparedSettingsRevision='';
   const isControl=el=>Boolean(el.closest(
     'input,textarea,select,a,label,[contenteditable],[role="slider"],'+
     '.date-stepper,.time-stepper,.counter-wrap,.wt-primary-tabs,.wt-period-tabs,'+
@@ -70,10 +70,7 @@ function wtInstallScreenTabSwipes(){
     return false;
   }
   function prepareView(name){
-    if(name==='periods'&&preparedPeriodRevision!==tracker.renderRevision){
-      wtRenderCurrentPeriod();
-      preparedPeriodRevision=tracker.renderRevision;
-    }
+    if(name==='periods')wtRenderCurrentPeriod();
     const settingsRevision=tracker.renderRevision+':'+tracker.settingsRevision;
     if(name==='settings'&&preparedSettingsRevision!==settingsRevision){
       renderSettings();
@@ -92,7 +89,6 @@ function wtInstallScreenTabSwipes(){
     requestAnimationFrame(()=>requestAnimationFrame(()=>{
       if(tracker.currentView!=='periods'){
         wtRenderCurrentPeriod();
-        preparedPeriodRevision=tracker.renderRevision;
       }
       if(tracker.currentView!=='settings'){
         renderSettings();
@@ -319,9 +315,15 @@ function selectPanel(panels, current, selector) {
   }
 }
 
+let renderedReportKey = '';
+
 function wtRenderCurrentPeriod() {
   selectPanel(REPORTS, tracker.currentPeriod, '.wt-period-tabs');
+  const key = [tracker.currentPeriod, tracker.renderRevision, tracker.settingsRevision].join(':');
+  if (renderedReportKey === key) return;
   renderReport(REPORTS[tracker.currentPeriod]);
+  // Expanded reports share editor state with the journal.
+  renderedReportKey = tracker.expandedPeriods.size ? '' : key;
 }
 
 // Sections and reports share the visible area. Only the latest fade may run.

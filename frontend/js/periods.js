@@ -64,12 +64,29 @@ function wtBindPeriodEntryControls(root, items) {
       wtSetEntryDetailsVisible(body, open);
     });
   });
-  wtInitializeValueFields(root);
   wtPrepareButtons(root);
 }
-function wtSetupPeriodDisclosure(container){
+// Bind each new batch once, without traversing already mounted editors.
+function renderPeriodRows(root, items, loaded, markup, bind) {
+  stopHistoryLoading(root);
+  root.replaceChildren();
+  const append = (start, end) => {
+    const batch = document.createElement('div');
+    const rows = items.slice(start, end);
+    batch.innerHTML = rows.map((item, index) => markup(item, start + index)).join('');
+    bind(batch, rows);
+    const elements = [...batch.children];
+    root.append(...elements);
+    // Native value mirrors require connected inputs, including nested editors.
+    if (root.isConnected && tracker.expandedEntries.size) elements.forEach(wtInitializeValueFields);
+  };
+  append(0, historyLimit(items.length, loaded));
+  watchHistoryEnd(root, items.length, append);
+}
+
+function wtSetupPeriodDisclosure(container, groups, loadedEntries){
   if(!container)return;
-  container.querySelectorAll(':scope > .wt-agg-swipe').forEach(row=>{
+  container.querySelectorAll(':scope > .wt-agg-swipe').forEach((row,index)=>{
     const button=row.querySelector(':scope > .wt-agg-swipe-card .wt-period-summary');
     const details=row.querySelector(':scope > .wt-agg-swipe-card > .wt-period-days');
     if(!button||!details)return;
@@ -77,14 +94,20 @@ function wtSetupPeriodDisclosure(container){
     const inner=details.querySelector('.wt-period-days-inner');
     const populate=()=>{
       if(inner.dataset.loaded==='true')return;
-      const matches=activeEntries().filter(item=>wtAggregateMatches(item,kind,key) && wtHasWorkingContent(item))
+      const matches = groups[index].earningEntries.filter(wtHasWorkingContent)
         .sort((a,b)=>b.date.localeCompare(a.date)||((a.start||'').localeCompare(b.start||'')));
-      inner.innerHTML=matches.length?matches.map((item,index)=>wtRenderPeriodEntry(item,wtPeriodKey(kind,key),index)).join(''):'<div class="wt-period-no-work">В этом периоде нет рабочих записей</div>';
+      const scope = wtPeriodKey(kind,key);
+      if (matches.length) {
+        renderPeriodRows(inner, matches, loadedEntries.get(key) || 0,
+          (item, index) => wtRenderPeriodEntry(item, scope, index), wtBindPeriodEntryControls);
+      } else {
+        inner.innerHTML = '<div class="wt-period-no-work">В этом периоде нет рабочих записей</div>';
+      }
       inner.dataset.loaded='true';
-      wtBindPeriodEntryControls(inner, matches);
     };
     if(wtPeriodOpen(kind,key))populate();
     button.addEventListener('click',()=>{
+      renderedReportKey = '';
       const id=wtPeriodKey(kind,key),open=!tracker.expandedPeriods.has(id);
       if(open){tracker.expandedPeriods.add(id);populate();}else tracker.expandedPeriods.delete(id);
       button.setAttribute('aria-expanded',String(open));
@@ -154,10 +177,21 @@ function reportCard(kind, group) {
 function renderReport({ pane, kind }) {
   const container = $(pane).querySelector('.wt-period-list');
   const groups = aggregate(tracker.entries, kind, tracker.settings);
-  container.innerHTML = groups.length ? groups.map(group => reportCard(kind, group)).join('') :
-    '<div class="empty-state">Нет данных</div>';
-  wtSetupPeriodDisclosure(container);
-  wtPrepareButtons(container);
+  const loadedEntries = new Map();
+  for (const inner of container.querySelectorAll('.wt-period-days-inner[data-loaded]')) {
+    stopHistoryLoading(inner);
+    loadedEntries.set(inner.closest('.wt-agg-swipe').dataset.aggKey, inner.childElementCount);
+  }
+  if (!groups.length) {
+    stopHistoryLoading(container);
+    container.innerHTML = '<div class="empty-state">Нет данных</div>';
+    return;
+  }
+  renderPeriodRows(container, groups, container.childElementCount,
+    group => reportCard(kind, group), (batch, rows) => {
+      wtSetupPeriodDisclosure(batch, rows, loadedEntries);
+      wtPrepareButtons(batch);
+    });
 }
 
 // Compact confirm-before-delete gestures for all period summary cards.

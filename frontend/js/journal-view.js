@@ -8,6 +8,53 @@ function compareShifts(a, b) {
   return a.createdAt - b.createdAt;
 }
 
+const HISTORY_BATCH_SIZE = 60;
+
+/** @type {WeakMap<Element, () => void>} */
+const historyObservers = new WeakMap();
+
+/** @param {Element} root */
+function stopHistoryLoading(root) {
+  historyObservers.get(root)?.();
+  historyObservers.delete(root);
+}
+
+/** @param {number} total @param {number} loaded */
+function historyLimit(total, loaded) {
+  return typeof IntersectionObserver === 'undefined' ? total :
+    Math.min(total, Math.max(HISTORY_BATCH_SIZE, loaded));
+}
+
+/**
+ * Keep mounted editors and focus intact. Observe the last real row so that
+ * list spacing, swipe targets and keyboard navigation need no sentinel.
+ * @param {Element} root
+ * @param {number} total
+ * @param {(start: number, end: number) => void} append
+ */
+function watchHistoryEnd(root, total, append) {
+  const last = root.lastElementChild;
+  const start = root.childElementCount;
+  if (!last || start >= total) return;
+  const more = () => {
+    if (historyObservers.get(root) !== stop) return;
+    stopHistoryLoading(root);
+    if (!root.isConnected || last !== root.lastElementChild) return;
+    append(start, Math.min(total, start + HISTORY_BATCH_SIZE));
+    watchHistoryEnd(root, total, append);
+  };
+  const observer = new IntersectionObserver(entries => {
+    if (entries.some(entry => entry.isIntersecting)) more();
+  }, { rootMargin: '1200px 0px' });
+  const stop = () => {
+    observer.disconnect();
+    last.removeEventListener('focusin', more);
+  };
+  historyObservers.set(root, stop);
+  last.addEventListener('focusin', more);
+  observer.observe(last);
+}
+
 /**
  * A day is the smallest independent card. Editing a shift can change the
  * order, totals and day-off appearance of its siblings.
@@ -23,32 +70,37 @@ function updateJournalDays(root, entries, month, dates, renderDay) {
   /** @type {Map<string, WorkEntry[]>} */
   const groups = new Map();
   for (const item of entries) {
-    if (!full && !dirty.has(item.date)) continue;
     if (month !== 'all' && !item.date.startsWith(month)) continue;
     const group = groups.get(item.date);
     if (group) group.push(item);
     else groups.set(item.date, [item]);
   }
 
+  stopHistoryLoading(root);
+  const days = [...groups].sort(([a], [b]) => a > b ? -1 : a < b ? 1 : 0);
   const existing = new Map(Array.from(root.querySelectorAll(':scope > [data-date]'),
     row => [row.getAttribute('data-date'), row]));
+  const loaded = root.dataset.month === month ? existing.size : 0;
+  let end = historyLimit(days.length, loaded);
+  // A new day above the loaded range must not evict an editor at its edge.
+  if (!full && loaded) {
+    const last = root.lastElementChild?.getAttribute('data-date');
+    if (last) end = Math.max(end, days.findIndex(([date]) => date === last) + 1);
+  }
   const fragment = document.createDocumentFragment();
   const changed = [];
   if (!full) {
     for (const date of dirty) if (!groups.has(date)) existing.get(date)?.remove();
     if (groups.size) root.querySelector(':scope > .empty-state')?.remove();
   }
-  for (const date of [...groups.keys()].sort().reverse()) {
-    const items = groups.get(date);
-    if (!items) continue;
-    const row = renderDay(date, items.sort(compareShifts));
+  for (let i = 0; i < end; i++) {
+    const [date, items] = days[i];
     const previous = existing.get(date);
+    if (!full && previous && !dirty.has(date)) continue;
+    const row = renderDay(date, items.sort(compareShifts));
     if (full) fragment.append(row);
     else if (previous) previous.replaceWith(row);
-    else {
-      const next = Array.from(root.children).find(child => (child.getAttribute('data-date') || '') < date);
-      root.insertBefore(row, next ?? null);
-    }
+    else root.insertBefore(row, root.children[i] ?? null);
     changed.push({ row, previous });
   }
   if (full) root.replaceChildren(fragment);
@@ -56,5 +108,14 @@ function updateJournalDays(root, entries, month, dates, renderDay) {
   if (!root.childElementCount) {
     root.innerHTML = '<div class="empty-state">Пока нет записей за этот период.<br>Добавь первую смену или заказ выше.</div>';
   }
+  watchHistoryEnd(root, days.length, (start, end) => {
+    const batch = document.createDocumentFragment();
+    for (const [date, items] of days.slice(start, end)) {
+      batch.append(renderDay(date, items.sort(compareShifts)));
+    }
+    const rows = tracker.expandedEntries.size ? Array.from(batch.children) : [];
+    root.append(batch);
+    rows.forEach(wtInitializeValueFields);
+  });
   return changed;
 }

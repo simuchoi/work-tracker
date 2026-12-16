@@ -532,15 +532,107 @@ test('Typing a new rate preserves history nodes and existing compensation', asyn
   assert.deepEqual(result, [true, 123, 168]);
 });
 
-async function populateHistory(page) {
-  await page.evaluate(() => {
+async function populateHistory(page, loadAll = true) {
+  await page.evaluate(loadAll => {
     tracker.entries = Array.from({ length: 1000 }, (_, i) => ({
       id: String(i), date: addDaysLocal('2026-03-15', -i),
       start: '09:00', end: '18:00', orderCount: 1, hasOrder: true
     }));
     renderMain();
-  });
+    if (!loadAll) return;
+    const root = $('daysListContainer');
+    while (root.childElementCount < tracker.entries.length) {
+      const count = root.childElementCount;
+      root.lastElementChild.querySelector('.entry-summary').focus({ preventScroll: true });
+      if (root.childElementCount <= count) throw Error('Keyboard navigation stalled');
+    }
+  }, loadAll);
 }
+
+test('Scrolling appends days without losing a draft, and filtering resets the range', async t => {
+  const page = await openApp(t, { standalone: true, seed: { entries: [] } });
+  await populateHistory(page, false);
+  const initial = await page.evaluate(() => {
+    const list = $('daysListContainer');
+    list.querySelector('.entry-summary').click();
+    const input = list.querySelector('[data-field="notes"]');
+    input.focus();
+    input.value = 'draft';
+    return list.childElementCount;
+  });
+  // Let the viewport finish bringing the focused field into view before scrolling.
+  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => {
+    $('daysListContainer').lastElementChild.scrollIntoView();
+    resolve();
+  })));
+  await page.waitForFunction(count => $('daysListContainer').childElementCount > count, initial);
+  const result = await page.evaluate(() => {
+    const list = $('daysListContainer');
+    const draft = document.activeElement.value;
+    const dates = [...list.children].map(row => row.dataset.date);
+    updateMonthFilterOptions();
+    $('monthFilterSelect').value = '2026-03';
+    renderMain();
+    const filtered = list.childElementCount;
+    $('monthFilterSelect').value = 'all';
+    renderMain();
+    return [draft, dates.every((date, i) => date === tracker.entries[i].date), filtered, list.childElementCount];
+  });
+  assert.deepEqual(result, ['draft', true, 15, initial]);
+});
+
+test('Inserting a new day keeps the last mounted row and deleted days stay out of later batches', async t => {
+  const page = await openApp(t, { standalone: true, seed: { entries: [] } });
+  await populateHistory(page, false);
+  const result = await page.evaluate(() => {
+    const list = $('daysListContainer');
+    const edge = list.lastElementChild;
+    const removed = tracker.entries[list.childElementCount];
+    const added = { ...tracker.entries[0], id: 'new', date: '2026-03-16' };
+    tracker.entries.push(added);
+    renderMain(added.date);
+    const retained = edge === list.lastElementChild;
+    removed.deletedAt = Date.now();
+    renderMain(removed.date);
+    edge.querySelector('.entry-summary').focus({ preventScroll: true });
+    const dates = [...list.children].map(row => row.dataset.date);
+    return [retained, dates[0], dates.includes(removed.date), dates.includes(addDaysLocal(removed.date, -1)),
+      dates.length === new Set(dates).size];
+  });
+  assert.deepEqual(result, [true, '2026-03-16', false, true, true]);
+});
+
+test('Reports reuse unchanged weeks and load all-time editors beyond the first batch', async t => {
+  const page = await openApp(t, { standalone: true, seed: { entries: [] } });
+  await populateHistory(page, false);
+  const result = await page.evaluate(async () => {
+    switchView('periods');
+    const weeks = $('weeklyListContainer');
+    const first = weeks.firstElementChild;
+    const limited = weeks.childElementCount < 143;
+    switchView('main');
+    switchView('periods');
+    const reused = first === weeks.firstElementChild;
+    switchView('main');
+    await handleFieldChange('0', 'notes', 'updated');
+    switchView('periods');
+    const refreshed = !first.isConnected;
+    weeks.querySelector('.wt-period-summary').click();
+    switchPeriod('alltime');
+    const list = $('allTimeListContainer');
+    list.querySelector('.wt-period-summary').click();
+    const inner = list.querySelector('.wt-period-days-inner');
+    const count = inner.childElementCount;
+    inner.lastElementChild.querySelector('button').focus();
+    const next = inner.children[count];
+    next.querySelector('button').click();
+    await handleFieldChange(String(count), 'notes', 'late');
+    const editor = list.querySelector('[data-wt-period-entry="' + count + '"] [data-field="notes"]');
+    const mirrored = editor.closest('.entry-details').querySelector('.wt-value-shell input[type="time"]');
+    return [limited, reused, refreshed, count < 1000, editor.value, !!mirrored];
+  });
+  assert.deepEqual(result, [true, true, true, true, 'late', true]);
+});
 
 test('Collapsed history creates no editors and reopening does not duplicate handlers', async t => {
   const page = await openApp(t, { standalone: true, seed: { entries: [] } });
