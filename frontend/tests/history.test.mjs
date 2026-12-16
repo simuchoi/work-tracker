@@ -1,0 +1,374 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { openApp } from './helpers/webkit.mjs';
+import { example } from './fixtures/backup.mjs';
+
+test('Journal and all report tabs share a single editor state in the iPhone build', async t => {
+  const page = await openApp(t, { standalone: true, seed: example });
+  await page.locator('#daysListContainer .entry-summary').first().click();
+  await page.locator('#daysListContainer [data-step-field="start"][data-time-direction="1"]').click();
+  await page.waitForFunction(() => $('totalHoursDisplay').textContent === '3ч 30м');
+  await page.locator('#tabBtnPeriods').click();
+  for (const id of ['Weekly', 'Monthly', 'Yearly', 'AllTime']) {
+    const button = page.locator('#periodBtn' + id);
+    if (id !== 'Weekly') await page.keyboard.press('ArrowRight');
+    assert.equal(await button.getAttribute('aria-selected'), 'true');
+    const report = page.locator('#view' + id);
+    assert.equal(await report.locator('.wt-period-summary .hours').textContent(), '3ч 30м');
+    await report.locator('.wt-period-summary').click();
+    assert.equal(await report.locator('[data-field="start"]').inputValue(), '23:00');
+    await button.focus();
+  }
+  await page.locator('#viewAllTime [data-step-field="end"][data-time-direction="-1"]').click();
+  await page.waitForFunction(() => $('totalHoursDisplay').textContent === '3ч 00м');
+  await page.locator('#tabBtnMain').click();
+  assert.equal(await page.locator('#daysListContainer [data-field="end"]').inputValue(), '02:00');
+  assert.equal(await page.evaluate(() => wtEntryEarnings(activeEntries()[0])), 126);
+});
+
+test('Typing a new rate preserves history nodes and existing compensation', async t => {
+  const page = await openApp(t, { standalone: true, seed: example });
+  await page.locator('#tabBtnSettings').click();
+  const result = await page.evaluate(() => {
+    const card = document.querySelector('#daysListContainer .day-card');
+    const input = $('hourlyRateInput');
+    for (const value of ['1', '12', '123']) {
+      input.value = value;
+      input.dispatchEvent(new Event('input'));
+    }
+    return [card.isConnected, tracker.settings.hourlyRate, wtEntryEarnings(activeEntries()[0])];
+  });
+  assert.deepEqual(result, [true, 123, 168]);
+});
+
+async function populateHistory(page, loadAll = true) {
+  await page.evaluate(loadAll => {
+    tracker.entries = Array.from({ length: 1000 }, (_, i) => ({
+      id: String(i), date: addDaysLocal('2026-03-15', -i),
+      start: '09:00', end: '18:00', orderCount: 1, hasOrder: true
+    }));
+    renderMain();
+    if (!loadAll) return;
+    const root = $('daysListContainer');
+    while (root.childElementCount < tracker.entries.length) {
+      const count = root.childElementCount;
+      root.lastElementChild.querySelector('.entry-summary').focus({ preventScroll: true });
+      if (root.childElementCount <= count) throw Error('Keyboard navigation stalled');
+    }
+  }, loadAll);
+}
+
+test('Scrolling appends days without losing a draft, and filtering resets the range', async t => {
+  const page = await openApp(t, { standalone: true, seed: { entries: [] } });
+  await populateHistory(page, false);
+  const initial = await page.evaluate(() => {
+    const list = $('daysListContainer');
+    list.querySelector('.entry-summary').click();
+    const input = list.querySelector('[data-field="notes"]');
+    input.focus();
+    input.value = 'draft';
+    return list.childElementCount;
+  });
+  // Let the viewport finish bringing the focused field into view before scrolling.
+  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => {
+    $('daysListContainer').lastElementChild.scrollIntoView();
+    resolve();
+  })));
+  await page.waitForFunction(count => $('daysListContainer').childElementCount > count, initial);
+  const result = await page.evaluate(() => {
+    const list = $('daysListContainer');
+    const draft = document.activeElement.value;
+    const dates = [...list.children].map(row => row.dataset.date);
+    updateMonthFilterOptions();
+    $('monthFilterSelect').value = '2026-03';
+    renderMain();
+    const filtered = list.childElementCount;
+    $('monthFilterSelect').value = 'all';
+    renderMain();
+    return [draft, dates.every((date, i) => date === tracker.entries[i].date), filtered, list.childElementCount];
+  });
+  assert.deepEqual(result, ['draft', true, 15, initial]);
+});
+
+test('Inserting a new day keeps the last mounted row and deleted days stay out of later batches', async t => {
+  const page = await openApp(t, { standalone: true, seed: { entries: [] } });
+  await populateHistory(page, false);
+  const result = await page.evaluate(() => {
+    const list = $('daysListContainer');
+    const edge = list.lastElementChild;
+    const removed = tracker.entries[list.childElementCount];
+    const added = { ...tracker.entries[0], id: 'new', date: '2026-03-16' };
+    tracker.entries.push(added);
+    renderMain(added.date);
+    const retained = edge === list.lastElementChild;
+    removed.deletedAt = Date.now();
+    renderMain(removed.date);
+    edge.querySelector('.entry-summary').focus({ preventScroll: true });
+    const dates = [...list.children].map(row => row.dataset.date);
+    return [retained, dates[0], dates.includes(removed.date), dates.includes(addDaysLocal(removed.date, -1)),
+      dates.length === new Set(dates).size];
+  });
+  assert.deepEqual(result, [true, '2026-03-16', false, true, true]);
+});
+
+test('Reports reuse unchanged weeks and load all-time editors beyond the first batch', async t => {
+  const page = await openApp(t, { standalone: true, seed: { entries: [] } });
+  await populateHistory(page, false);
+  const result = await page.evaluate(async () => {
+    switchView('periods');
+    const weeks = $('weeklyListContainer');
+    const first = weeks.firstElementChild;
+    const limited = weeks.childElementCount < 143;
+    switchView('main');
+    switchView('periods');
+    const reused = first === weeks.firstElementChild;
+    switchView('main');
+    await handleFieldChange('0', 'notes', 'updated');
+    switchView('periods');
+    const refreshed = !first.isConnected;
+    weeks.querySelector('.wt-period-summary').click();
+    switchPeriod('alltime');
+    const list = $('allTimeListContainer');
+    list.querySelector('.wt-period-summary').click();
+    const inner = list.querySelector('.wt-period-days-inner');
+    const count = inner.childElementCount;
+    inner.lastElementChild.querySelector('button').focus();
+    const next = inner.children[count];
+    next.querySelector('button').click();
+    await handleFieldChange(String(count), 'notes', 'late');
+    const editor = list.querySelector('[data-wt-period-entry="' + count + '"] [data-field="notes"]');
+    const mirrored = editor.closest('.entry-details').querySelector('.wt-value-shell input[type="time"]');
+    return [limited, reused, refreshed, count < 1000, editor.value, !!mirrored];
+  });
+  assert.deepEqual(result, [true, true, true, true, 'late', true]);
+});
+
+test('Deep journal scrolling keeps editor position and restores compact summaries on focus and return', async t => {
+  const page = await openApp(t, { standalone: true, seed: { entries: [] } });
+  await populateHistory(page, false);
+  const first = page.locator('#daysListContainer > :first-child .entry-summary');
+  const label = await first.innerText();
+  const height = (await first.boundingBox()).height;
+  for (let i = 0; i < 4; i++) {
+    const size = await page.evaluate(() => {
+      const root = $('daysListContainer');
+      root.lastElementChild.scrollIntoView();
+      return root.childElementCount;
+    });
+    await page.waitForFunction(n => $('daysListContainer').childElementCount > n, size);
+  }
+  await page.waitForFunction(() => !$('daysListContainer').querySelector('.entry-summary').childElementCount);
+  assert.ok(await first.getAttribute('aria-label'));
+  assert.ok(Math.abs((await first.boundingBox()).height - height) < 1);
+
+  const shift = await page.evaluate(async () => {
+    const list = $('daysListContainer');
+    const row = () => list.children[220];
+    const field = () => row().querySelector('[data-field="notes"]');
+    const top = () => field().getBoundingClientRect().top;
+    row().querySelector('.entry-summary').click();
+    field().scrollIntoView({ block: 'center' });
+    const before = top();
+    await handleFieldChange('220', 'notes', 'A new line in the summary');
+    const edited = top();
+    switchView('settings');
+    switchView('main');
+    return [edited - before, top() - edited];
+  });
+  assert.ok(shift.every(delta => Math.abs(delta) <= 1), JSON.stringify(shift));
+
+  await first.evaluate(button => button.focus({ preventScroll: true }));
+  assert.equal(await first.innerText(), label);
+  assert.equal(await first.getAttribute('aria-label'), null);
+  await page.evaluate(() => $('daysListContainer').children[1].scrollIntoView());
+  await page.locator('#daysListContainer > :nth-child(2) .entry-summary-metrics').waitFor();
+  assert.equal(await first.innerText(), label);
+});
+
+test('All-time note edits preserve the mounted report, position, drafts and export revision', async t => {
+  const page = await openApp(t, { standalone: true, seed: { entries: [] } });
+  await populateHistory(page, false);
+  const result = await page.evaluate(async () => {
+    switchView('periods');
+    switchPeriod('alltime');
+    const list = $('allTimeListContainer');
+    list.querySelector('.wt-period-summary').click();
+    const inner = list.querySelector('.wt-period-days-inner');
+    for (let i = 0; i < 4; i++) inner.lastElementChild.querySelector('button').focus({ preventScroll: true });
+    const open = i => {
+      const row = inner.children[i];
+      row.querySelector('button').click();
+      return row.querySelector('[data-field="notes"]');
+    };
+    const draft = open(210);
+    draft.value = 'unfinished';
+    const input = open(220);
+    input.scrollIntoView({ block: 'center' });
+    const top = input.getBoundingClientRect().top;
+    const revision = tracker.renderRevision;
+    await handleFieldChange('220', 'notes', 'saved');
+    switchView('settings');
+    switchView('periods');
+    return [input.isConnected, input.value, draft.isConnected, draft.value, tracker.renderRevision > revision,
+      Math.abs(input.getBoundingClientRect().top - top) <= 1];
+  });
+  assert.deepEqual(result, [true, 'saved', true, 'unfinished', true, true]);
+});
+
+test('Collapsed history creates no editors and reopening does not duplicate handlers', async t => {
+  const page = await openApp(t, { standalone: true, seed: { entries: [] } });
+  await populateHistory(page);
+  const result = await page.evaluate(() => {
+    const root = $('daysListContainer');
+    const editors = () => root.querySelectorAll('.entry-details-inner').length;
+    const before = [root.querySelectorAll('.entry-summary').length, editors()];
+    const head = root.querySelector('.entry-summary');
+    head.click();
+    head.click();
+    head.click();
+    let changes = 0;
+    adjustEntryTime = () => { changes++; };
+    root.querySelector('[data-step-field="start"]').click();
+    return [...before, editors(), changes];
+  });
+  assert.deepEqual(result, [1000, 0, 1, 1]);
+});
+
+test('Editing one day preserves the other 999 rows and their open controls', async t => {
+  const page = await openApp(t, { standalone: true, seed: { entries: [] } });
+  await populateHistory(page);
+  const result = await page.evaluate(async () => {
+    const root = $('daysListContainer');
+    const before = [...root.children];
+    before[1].querySelector('.entry-summary').click();
+    const input = before[1].querySelector('[data-field="notes"]');
+    input.value = 'draft';
+    await handleFieldChange('0', 'notes', 'changed');
+    return [before.filter(row => row.isConnected).length, input.isConnected,
+      root.querySelector('[data-field="notes"]').value, root.querySelector('.entry-summary-note').textContent];
+  });
+  assert.deepEqual(result, [999, true, 'draft', 'changed']);
+});
+
+test('Moving, grouping, deleting and restoring entries preserves date order and the filter', async t => {
+  const page = await openApp(t, { standalone: true, seed: { entries: [
+    { id: 'a', date: '2026-03-03', start: '09:00', end: '12:00' },
+    { id: 'b', date: '2026-03-02', start: '12:00', end: '15:00' },
+    { id: 'c', date: '2026-02-01', orderCount: 2 }
+  ] } });
+  const result = await page.evaluate(async () => {
+    const root = $('daysListContainer');
+    const dates = () => [...root.children].map(row => row.dataset.date);
+    const other = root.lastElementChild;
+    root.querySelector('.entry-summary').click();
+    const move = date => setEntryDate(root.querySelector('[data-date-input="a"]'), date);
+    await move('2026-03-02');
+    const merged = [dates(), root.querySelector('.wt-day-group-head .hours').textContent];
+    await move('2026-03-01');
+    const split = [dates(), other.isConnected, !!root.querySelector('.wt-day-group')];
+    await handleSoftDelete('a');
+    const afterDelete = dates();
+    $('undoDeleteBtn').click();
+    await writeQueue;
+    await new Promise(resolve => requestAnimationFrame(resolve));
+    const restored = dates();
+    $('monthFilterSelect').value = '2026-02';
+    $('monthFilterSelect').dispatchEvent(new Event('change'));
+    return [merged, split, afterDelete, restored, dates()];
+  });
+  const all = ['2026-03-02', '2026-03-01', '2026-02-01'];
+  const pair = ['2026-03-02', '2026-02-01'];
+  assert.deepEqual(result, [[pair, '6ч 00м'], [all, true, false], pair, all, ['2026-02-01']]);
+});
+
+test('Deep report edits preserve focus and drafts and match a full recalculation', async t => {
+  const page = await openApp(t, { standalone: true, seed: { entries: [] } });
+  await populateHistory(page, false);
+  const result = await page.evaluate(async () => {
+    switchView('periods');
+    switchPeriod('alltime');
+    const list = $('allTimeListContainer');
+    list.querySelector('.wt-period-summary').click();
+    const inner = list.querySelector('.wt-period-days-inner');
+    while (inner.childElementCount < 300) inner.lastElementChild.querySelector('button').focus({ preventScroll: true });
+    const row = inner.children[220];
+    inner.children[210].querySelector('button').click();
+    const draft = inner.children[210].querySelector('[data-field="notes"]');
+    draft.value = 'unfinished';
+    row.querySelector('button').click();
+    const checks = [];
+    async function edit(field, change) {
+      const input = row.querySelector('[data-field="' + field + '"]');
+      input.scrollIntoView({ block: 'center' });
+      input.focus({ preventScroll: true });
+      const top = input.getBoundingClientRect().top;
+      await change();
+      await new Promise(requestAnimationFrame);
+      checks.push([input.value, document.activeElement === input,
+        Math.abs(input.getBoundingClientRect().top - top) <= 1]);
+    }
+    await edit('start', () => handleFieldChange('220', 'start', '08:30'));
+    await edit('end', () => adjustEntryTime('220', 'end', 1));
+    await edit('orderCount', () => adjustEntryQty('220', 9));
+    await edit('orderCount', () => handleFieldChange('220', 'orderCount', '14'));
+    const snapshot = () => {
+      const card = list.querySelector('.wt-agg-swipe-card');
+      const current = list.querySelector('[data-wt-period-entry="220"]');
+      return [card.dataset.dominantTier, card.querySelector('button').innerHTML,
+        current.className, current.querySelector('button').innerHTML];
+    };
+    const updated = snapshot();
+    const retained = draft.isConnected && draft.value === 'unfinished';
+    renderReport(REPORTS.alltime);
+    return { checks, retained, matches: JSON.stringify(updated) === JSON.stringify(snapshot()) };
+  });
+  assert.deepEqual(result, { checks: ['08:30', '18:30', '10', '14'].map(value => [value, true, true]),
+    retained: true, matches: true });
+});
+
+test('Changing the start of a split shift reorders the report by time', async t => {
+  const page = await openApp(t, { standalone: true, seed: { entries: [
+    { id: 'early', date: '2026-03-15', start: '08:00', end: '10:00' },
+    { id: 'late', date: '2026-03-15', start: '12:00', end: '14:00' }
+  ] } });
+  const result = await page.evaluate(async () => {
+    switchView('periods');
+    switchPeriod('alltime');
+    const list = $('allTimeListContainer');
+    list.querySelector('.wt-period-summary').click();
+    const order = () => [...list.querySelectorAll('.wt-period-entry')].map(row => row.dataset.wtPeriodEntry);
+    const before = order();
+    list.querySelector('.wt-period-entry-head').click();
+    await handleFieldChange('early', 'start', '16:00');
+    return [before, order()];
+  });
+  assert.deepEqual(result, [['early', 'late'], ['late', 'early']]);
+});
+
+test('Order shift steppers update the visible period and value mirror on every tab', async t => {
+  const page = await openApp(t, { standalone: true, seed: {
+    settings: { orderShiftsEnabled: true },
+    entries: [{ id: 'one', date: '2026-03-15', hasOrder: true, orderCount: 2, orderShiftCount: 1 }]
+  } });
+  const result = await page.evaluate(async () => {
+    switchView('periods');
+    const checks = [];
+    for (const [tab, report] of Object.entries(REPORTS)) {
+      switchPeriod(tab);
+      const pane = $(report.pane);
+      const summary = pane.querySelector('.wt-period-summary');
+      summary.click();
+      const head = pane.querySelector('.wt-period-entry-head');
+      if (head.getAttribute('aria-expanded') === 'false') head.click();
+      const input = pane.querySelector('[data-field="orderShiftCount"]');
+      await adjustEntryOrderShifts('one', 1);
+      const markup = summary.innerHTML;
+      const mirror = input.parentElement.querySelector('.wt-value-ghost').textContent;
+      const kept = input.isConnected;
+      renderReport(report);
+      checks.push([kept, input.value, mirror, markup === pane.querySelector('.wt-period-summary').innerHTML]);
+    }
+    return checks;
+  });
+  assert.deepEqual(result, ['2', '3', '4', '5'].map(value => [true, value, value, true]));
+});

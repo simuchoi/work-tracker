@@ -5,7 +5,7 @@
     "benchmark": "node scripts/benchmark.mjs",
     "build": "node scripts/build-iphone.mjs",
     "release": "node scripts/build-iphone.mjs --bump",
-    "test": "npm run typecheck && node scripts/build-iphone.mjs --check && node --test tests/*.test.mjs",
+    "test": "npm run typecheck && node scripts/build-iphone.mjs --check && node --test --test-concurrency=2 tests/*.test.mjs",
     "typecheck": "tsc --noEmit",
     "audit:js": "node scripts/audit-js.mjs",
     "audit:css": "node --test tests/css.test.mjs",

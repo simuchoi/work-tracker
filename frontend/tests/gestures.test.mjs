@@ -1,0 +1,354 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { openApp } from './helpers/webkit.mjs';
+import { example } from './fixtures/backup.mjs';
+import { cardSeed } from './fixtures/cards.mjs';
+
+test('Period cards inherit the press tint of the selected theme', async t => {
+  const page = await openApp(t, { standalone: true, seed: example });
+  const tints = await page.evaluate(() => {
+    switchView('periods');
+    const card = document.querySelector('#weeklyListContainer .swipe-row');
+    return ['dark', 'light', 'dark'].map(theme => {
+      setTheme(theme);
+      return getComputedStyle(card).getPropertyValue('--wt-pressed-tint').replace(/\s/g, '');
+    });
+  });
+  assert.equal(tints[0], tints[2]);
+  assert.notEqual(tints[0], tints[1]);
+  assert.ok(tints.every(Boolean));
+});
+
+test('Button, date and switch overlays share press timing and respect reduced motion', async t => {
+  const page = await openApp(t, { standalone: true, seed: example });
+  const targets = ['#qtyPlusBtn', '.new-entry-card .date-stepper-center', '.inline-toggle-row > label'];
+  for (const reducedMotion of ['no-preference', 'reduce']) {
+    await page.emulateMedia({ reducedMotion });
+    for (const selector of targets) {
+      const timing = await page.locator(selector).first().evaluate(el => {
+        const style = () => getComputedStyle(el, '::after');
+        const release = style().transitionDuration;
+        el.classList.add('wt-pressed');
+        const press = style().transitionDuration;
+        const visible = style().opacity;
+        el.classList.remove('wt-pressed');
+        return { press, release, visible };
+      });
+      assert.equal(timing.press, reducedMotion === 'reduce' ? '0s' : '0.07s', selector);
+      assert.equal(timing.release, reducedMotion === 'reduce' ? '0s' : '0.23s', selector);
+      if (reducedMotion === 'reduce') assert.equal(timing.visible, '1', selector);
+    }
+  }
+});
+
+test('Add feedback keeps the journal press overlay and a stable button size', async t => {
+  const page = await openApp(t, { standalone: true, seed: example });
+  await page.setViewportSize({ width: 320, height: 844 });
+  const button = page.locator('#addEntryBtn');
+  await button.scrollIntoViewIfNeeded();
+  const box = await button.boundingBox();
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
+  const overlay = await button.evaluate(el => {
+    const style = getComputedStyle(el, '::after');
+    return [parseFloat(style.width) > el.offsetWidth, parseFloat(style.height) > el.offsetHeight];
+  });
+  assert.deepEqual(overlay, [true, true]);
+  await page.mouse.move(1, 1);
+  await page.mouse.up();
+  for (const error of [false, true]) {
+    const feedback = await button.evaluate((el, error) => {
+      if (error) wtShowAddError('Укажите время работы');
+      else wtShowAddConfirmation();
+      const label = el.querySelector('.wt-press-label');
+      return [label.textContent, label.scrollWidth <= el.clientWidth, el.offsetHeight];
+    }, error);
+    assert.deepEqual(feedback, [error ? 'Укажите время работы' : 'Добавлено', true, 50]);
+    assert.deepEqual(await button.boundingBox(), box);
+  }
+});
+
+test('Grouped journal entries preserve off-day colors and fit narrow time intervals', async t => {
+  const page = await openApp(t, { standalone: true, seed: { entries: [
+    { id: 'early', date: '2026-03-15', start: '08:15', end: '16:30' },
+    { id: 'late', date: '2026-03-15', start: '17:00', end: '18:30' },
+    { id: 'off1', date: '2026-03-14' },
+    { id: 'off2', date: '2026-03-14' }
+  ] } });
+  await page.setViewportSize({ width: 320, height: 844 });
+  await page.locator('.wt-day-group:not(.wt-day-group-off) .wt-day-group-head').first().click();
+  const interval = page.locator('.wt-subentry-interval').first();
+  await interval.waitFor();
+  assert.ok(await interval.evaluate(el => {
+    const row = el.parentElement;
+    return row.scrollWidth <= row.clientWidth && el.scrollWidth <= el.clientWidth;
+  }));
+
+  for (const [theme, count, label] of [
+    ['light', 'rgb(82, 55, 115)', 'rgb(255, 193, 206)'],
+    ['dark', 'rgb(231, 204, 255)', 'rgb(84, 37, 46)']
+  ]) {
+    await page.evaluate(theme => setTheme(theme), theme);
+    const head = page.locator('.wt-day-group-off .wt-day-group-head').first();
+    assert.deepEqual(await head.evaluate(el => ({
+      count: getComputedStyle(el.querySelector('.wt-group-count')).color,
+      label: getComputedStyle(el.querySelector('.wt-day-off-label')).backgroundColor
+    })), { count, label });
+  }
+});
+
+test('Only period summaries shrink individual values on press and respect reduced motion', async t => {
+  const page = await openApp(t, { standalone: true, seed: example });
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  const pressedScales = locator => locator.evaluate(async el => {
+    el.classList.add('wt-pressed');
+    const values = [...el.querySelectorAll('.day-badge, .day-date-text, .wt-card-time-value, .entry-chip')];
+    for (const value of values) {
+      for (const animation of value.getAnimations()) animation.finish();
+    }
+    const scales = values.map(value => {
+      const { transform } = getComputedStyle(value);
+      return transform === 'none' ? 1 : new DOMMatrixReadOnly(transform).a;
+    });
+    el.classList.remove('wt-pressed');
+    return scales;
+  });
+  const journal = await pressedScales(page.locator('#daysListContainer .entry-summary').first());
+  assert.ok(journal.length >= 4 && journal.every(scale => scale === 1));
+  await page.evaluate(() => switchView('periods'));
+  const summary = page.locator('#viewWeekly .wt-period-summary').first();
+  const periods = await pressedScales(summary);
+  assert.ok(periods.length >= 4 && periods.every(scale => Math.abs(scale - .9) < .001));
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  assert.ok((await pressedScales(summary)).every(scale => scale === 1));
+});
+
+async function dragSummary(page, row, distance) {
+  const summary = row.locator(':scope > .day-card > .entry-summary');
+  await summary.evaluate(el => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+  const rect = await summary.boundingBox();
+  const x = rect.x + rect.width * .75;
+  const y = rect.y + rect.height / 2;
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x - distance, y, { steps: 5 });
+}
+
+test('A nested swipe keeps the parent still and deletes only the selected entry', async t => {
+  const page = await openApp(t, { standalone: true, seed: { entries: [
+    { id: 'early', date: '2026-03-15', start: '08:15', end: '12:00' },
+    { id: 'late', date: '2026-03-15', start: '13:00', end: '16:00' }
+  ] } });
+  await page.locator('.wt-day-group-head').click();
+  const row = page.locator('.wt-day-subentry[data-entry-id="early"]');
+  await row.waitFor();
+  await page.waitForFunction(() => getComputedStyle(document.querySelector('.wt-day-group')).transform === 'none');
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await dragSummary(page, row, 160);
+  await page.waitForFunction(() => {
+    const row = document.querySelector('.wt-day-subentry.swipe-ready');
+    return row && getComputedStyle(row.querySelector('.entry-summary'), '::after').opacity === '1' &&
+      Math.abs(new DOMMatrixReadOnly(getComputedStyle(row).transform).a - .98) < .001;
+  });
+  const result = await row.evaluate(el => {
+    const frame = getComputedStyle(el, '::after');
+    const card = el.querySelector('.day-card');
+    const parent = el.closest('.wt-day-group');
+    return {
+      parent: getComputedStyle(parent.querySelector('.day-card')).transform,
+      parentAction: getComputedStyle(parent.querySelector('.swipe-back')).visibility,
+      action: getComputedStyle(el.querySelector('.swipe-back')).visibility,
+      outline: [frame.borderTopWidth, frame.borderBottomWidth, frame.borderRadius],
+      aboveCard: Number(frame.zIndex) > Number(getComputedStyle(card).zIndex),
+      capped: Math.abs(new DOMMatrixReadOnly(getComputedStyle(card).transform).e + el.offsetWidth / 3) < 1
+    };
+  });
+  assert.deepEqual(result, {
+    parent: 'none', parentAction: 'hidden', action: 'visible',
+    outline: ['1px', '1px', '19px'], aboveCard: true, capped: true
+  });
+  const timings = await row.evaluateHandle(el => {
+    const durations = {};
+    const observer = new MutationObserver(() => {
+      if (!el.classList.contains('swipe-completing')) return;
+      durations.dismiss = getComputedStyle(el.querySelector('.day-card')).transitionDuration;
+      durations.collapse = getComputedStyle(el).transitionDuration;
+      observer.disconnect();
+    });
+    observer.observe(el, { attributes: true, attributeFilter: ['class'] });
+    return durations;
+  });
+  await page.mouse.up();
+  await row.waitFor({ state: 'detached' });
+  assert.deepEqual(await timings.jsonValue(), { dismiss: '0.22s', collapse: '0.065s, 0.065s' });
+  assert.deepEqual(await page.evaluate(() => activeEntries().map(entry => entry.id)), ['late']);
+  await page.locator('#undoDeleteBtn').click();
+  await page.waitForFunction(() => activeEntries().length === 2);
+  assert.deepEqual(await page.evaluate(() => activeEntries().map(entry => entry.id).sort()), ['early', 'late']);
+});
+
+test('Cancelled swipes return the frame and face together without overshooting', async t => {
+  const page = await openApp(t, { standalone: true, seed: example });
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  for (const selector of ['#daysListContainer', '#viewWeekly']) {
+    if (selector === '#viewWeekly') await page.evaluate(() => switchView('periods'));
+    const row = page.locator(selector + ' .swipe-row').first();
+    const resting = await row.evaluate(el => el.getBoundingClientRect().width);
+    await dragSummary(page, row, 160);
+    await page.waitForFunction(selector => document.querySelector(selector + ' .swipe-ready'), selector);
+    const samples = await row.evaluate(async el => {
+      const face = el.querySelector(':scope > .day-card');
+      await Promise.allSettled(el.getAnimations().map(a => a.finished));
+      el.dispatchEvent(new PointerEvent('pointercancel', { bubbles: true, pointerType: 'mouse', isPrimary: true }));
+      const transitions = [...el.getAnimations(), ...face.getAnimations()].filter(a => a.transitionProperty === 'transform');
+      const frames = [];
+      for (const progress of [0, .25, .5, .65, .9, 1]) {
+        for (const animation of transitions) {
+          animation.pause();
+          animation.currentTime = animation.effect.getTiming().duration * progress;
+        }
+        const rect = el.getBoundingClientRect();
+        frames.push([rect.width, face.getBoundingClientRect().left - rect.left - el.clientLeft]);
+      }
+      for (const animation of transitions) animation.finish();
+      return { frames, durations: transitions.map(a => a.effect.getTiming().duration) };
+    });
+    await page.mouse.up();
+    assert.equal(samples.durations.length, selector === '#daysListContainer' ? 2 : 1);
+    assert.equal(new Set(samples.durations).size, 1);
+    assert.ok(samples.frames[0][1] < -50);
+    for (const [i, [width, offset]] of samples.frames.entries()) {
+      assert.ok(width <= resting + .01 && offset <= .01, JSON.stringify(samples));
+      if (i) assert.ok(offset >= samples.frames[i - 1][1] - .01, JSON.stringify(samples));
+    }
+    await page.waitForFunction(selector => !document.querySelector(selector + ' .wt-swipe-returning'), selector);
+    assert.equal(await row.evaluate(el => el.getBoundingClientRect().width), resting);
+  }
+});
+
+test('A fresh tap opens a period immediately after a cancelled swipe', async t => {
+  const page = await openApp(t, { standalone: true, seed: example });
+  await page.evaluate(() => switchView('periods'));
+  const row = page.locator('#viewWeekly .swipe-row').first();
+  await dragSummary(page, row, 65);
+  await page.mouse.up();
+  const summary = row.locator('.wt-period-summary');
+  assert.equal(await summary.getAttribute('aria-expanded'), 'false');
+  await summary.click();
+  assert.equal(await summary.getAttribute('aria-expanded'), 'true');
+});
+
+test('Cancelling a ready swipe resets journal and period cards without deleting data', async t => {
+  const page = await openApp(t, { standalone: true, seed: example });
+  for (const selector of ['#daysListContainer', '#viewWeekly']) {
+    if (selector === '#viewWeekly') await page.evaluate(() => switchView('periods'));
+    const row = page.locator(selector + ' .swipe-row').first();
+    await dragSummary(page, row, 160);
+    await row.locator(':scope.swipe-ready').waitFor();
+    assert.ok(await row.evaluate(el => {
+      const action = el.querySelector('.swipe-back, .wt-period-delete').getBoundingClientRect();
+      const face = el.querySelector('.day-card').getBoundingClientRect();
+      return action.left > el.getBoundingClientRect().left && action.left < face.right;
+    }), selector);
+    await row.dispatchEvent('pointercancel', { isPrimary: true, pointerType: 'mouse' });
+    await page.mouse.up();
+    await page.waitForFunction(selector => {
+      const row = document.querySelector(selector + ' .swipe-row');
+      return !row.matches('.is-swiping, .swipe-ready, .wt-swipe-returning') &&
+        getComputedStyle(row.querySelector('.day-card')).transform === 'none' &&
+        getComputedStyle(row.querySelector('.swipe-back, .wt-period-delete')).visibility === 'hidden';
+    }, selector);
+    assert.deepEqual(await page.evaluate(() => activeEntries().map(entry => entry.id)), ['night']);
+  }
+});
+
+test('Period frames keep their tier and nested carets follow the theme', async t => {
+  const page = await openApp(t, { standalone: true, seed: example });
+  await page.locator('#tabBtnPeriods').click();
+  const row = page.locator('#viewWeekly .wt-agg-swipe').first();
+  await row.locator('.wt-period-summary').click();
+  await row.locator('.wt-period-entry').first().waitFor();
+  for (const theme of ['light', 'dark']) {
+    await page.evaluate(theme => setTheme(theme), theme);
+    const mismatches = await row.evaluate((row, theme) => {
+      const card = row.querySelector('.wt-agg-swipe-card');
+      const entry = row.querySelector('.wt-period-entry');
+      const reference = document.createElement('span');
+      row.append(reference);
+      const color = name => {
+        reference.style.color = 'var(--wt-' + name + ')';
+        return getComputedStyle(reference).color;
+      };
+      const tiers = ['gray', 'green', 'blue', 'purple', 'orange', 'mythic'];
+      const failures = [];
+      for (const [i, tier] of tiers.entries()) {
+        const nested = tiers[(i + 1) % tiers.length];
+        card.dataset.dominantTier = tier;
+        entry.className = 'wt-period-entry wt-period-entry-' + nested;
+        const edge = color('tier-' + tier + '-edge');
+        const caretEdge = theme === 'light' ? color('caret-edge') : edge;
+        if (getComputedStyle(row).borderTopColor !== edge ||
+            getComputedStyle(card).backgroundColor !== color('tier-' + tier + '-surface') ||
+            getComputedStyle(entry).borderTopColor !== color('tier-' + nested + '-edge') ||
+            getComputedStyle(entry).backgroundColor !== color('tier-' + nested + '-surface') ||
+            getComputedStyle(entry.querySelector('.entry-summary-caret')).borderTopColor !== caretEdge) {
+          failures.push(tier);
+        }
+      }
+      entry.className = 'wt-period-entry wt-period-entry-gray wt-period-entry-off';
+      if (getComputedStyle(entry).borderTopColor !== color('off-period-edge') ||
+          getComputedStyle(entry).backgroundColor !== color('off-surface')) failures.push('off');
+      reference.remove();
+      return failures;
+    }, theme);
+    assert.deepEqual(mismatches, [], theme);
+  }
+});
+
+test('Rapid report changes keep one fade and a completed swipe needs no second fade', async t => {
+  const page = await openApp(t, { standalone: true, seed: cardSeed('light') });
+  for (const reducedMotion of ['no-preference', 'reduce']) {
+    await page.emulateMedia({ reducedMotion });
+    const result = await page.evaluate(() => {
+      const panes = [...Object.values(VIEWS), ...Object.values(REPORTS)].map(item => $(item.pane));
+      const fades = () => panes.flatMap(pane => pane.getAnimations().map(() => pane.id));
+      switchView('periods');
+      for (const period of ['monthly', 'yearly', 'weekly', 'monthly']) switchPeriod(period);
+      const during = fades();
+      switchView('main', { prepared: true });
+      return { during, after: fades() };
+    });
+    assert.deepEqual(result, { during: reducedMotion === 'reduce' ? [] : ['viewMonthly'], after: [] });
+  }
+});
+
+test('Section swipes track the drag and clean up both panes on cancel or commit', async t => {
+  const page = await openApp(t, { standalone: true, seed: example });
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  const tabs = page.locator('.wt-primary-tabs');
+  const header = await page.locator('.top-header').boundingBox();
+  const y = header.y + 10;
+  for (const cancel of [true, false]) {
+    await page.mouse.move(320, y);
+    await page.mouse.down();
+    await page.mouse.move(100, y, { steps: 5 });
+    const drag = await tabs.evaluate(el => {
+      const marker = getComputedStyle(el, '::before');
+      const step = parseFloat(marker.width) + parseFloat(getComputedStyle(el).columnGap);
+      return {
+        progress: new DOMMatrixReadOnly(marker.transform).e / step,
+        duration: marker.transitionDuration,
+        panes: document.querySelectorAll('.wt-section-dragging > .wt-track-visible').length
+      };
+    });
+    assert.ok(Math.abs(drag.progress - 220 / 390) < .001);
+    assert.equal(drag.duration, '0s');
+    assert.equal(drag.panes, 2);
+    if (cancel) await tabs.dispatchEvent('pointercancel', { isPrimary: true, pointerType: 'mouse' });
+    await page.mouse.up();
+    await page.waitForFunction(() => !document.documentElement.classList.contains('wt-screen-swiping'));
+    assert.equal(await tabs.locator('[aria-selected="true"]').getAttribute('id'), cancel ? 'tabBtnMain' : 'tabBtnPeriods');
+    assert.equal(await page.locator('.wt-section-pane:visible').count(), 1);
+    assert.equal(await page.locator('.wt-track-visible, .wt-screen-tab-settling').count(), 0);
+  }
+});
