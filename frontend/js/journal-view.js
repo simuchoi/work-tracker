@@ -77,6 +77,7 @@ function updateJournalDays(root, entries, month, dates, renderDay) {
   }
 
   stopHistoryLoading(root);
+  if (full) disconnectSummaries(root);
   const days = [...groups].sort(([a], [b]) => a > b ? -1 : a < b ? 1 : 0);
   const existing = new Map(Array.from(root.querySelectorAll(':scope > [data-date]'),
     row => [row.getAttribute('data-date'), row]));
@@ -90,7 +91,11 @@ function updateJournalDays(root, entries, month, dates, renderDay) {
   const fragment = document.createDocumentFragment();
   const changed = [];
   if (!full) {
-    for (const date of dirty) if (!groups.has(date)) existing.get(date)?.remove();
+    for (const date of dirty) {
+      const row = existing.get(date);
+      if (row) unobserveSummary(root, row);
+      if (!groups.has(date)) row?.remove();
+    }
     if (groups.size) root.querySelector(':scope > .empty-state')?.remove();
   }
   for (let i = 0; i < end; i++) {
@@ -108,14 +113,16 @@ function updateJournalDays(root, entries, month, dates, renderDay) {
   if (!root.childElementCount) {
     root.innerHTML = '<div class="empty-state">Пока нет записей за этот период.<br>Добавь первую смену или заказ выше.</div>';
   }
+  observeSummaries(root, changed.map(change => change.row));
   watchHistoryEnd(root, days.length, (start, end) => {
     const batch = document.createDocumentFragment();
     for (const [date, items] of days.slice(start, end)) {
       batch.append(renderDay(date, items.sort(compareShifts)));
     }
-    const rows = tracker.expandedEntries.size ? Array.from(batch.children) : [];
+    const rows = Array.from(batch.children);
     root.append(batch);
-    rows.forEach(wtInitializeValueFields);
+    observeSummaries(root, rows);
+    if (tracker.expandedEntries.size) rows.forEach(wtInitializeValueFields);
   });
   return changed;
 }

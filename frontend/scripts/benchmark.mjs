@@ -5,8 +5,12 @@ import { webkit } from 'playwright';
 
 const root = new URL('../', import.meta.url);
 const templatePath = '../iphone/Work_Tracker_TEMPLATE.txt';
-const [revision, ...sizes] = process.argv.slice(2);
-const counts = sizes.length ? sizes.map(Number) : [100, 1000, 5000, 10000];
+const [revision, ...args] = process.argv.slice(2);
+// --deep samples 3,000 rows. --full continues to the end of each list.
+const full = args[0] === '--full';
+const deep = full || args[0] === '--deep';
+const sizes = deep ? args.slice(1) : args;
+const counts = sizes.length ? sizes.map(Number) : deep ? [10000] : [100, 1000, 5000, 10000];
 if (!counts.every(n => Number.isInteger(n) && n > 0 && n <= 10000)) throw Error('Expected 1–10000 entries');
 const template = revision && revision !== 'current'
   ? execFileSync('git', ['show', '--end-of-options', revision + ':iphone/Work_Tracker_TEMPLATE.txt'],
@@ -72,6 +76,72 @@ async function measure(count) {
   return result;
 }
 
+// Scroll one loaded page at a time, waiting for the real intersection observer.
+async function measureDepth({ count, view, full }) {
+  const frame = () => new Promise(resolve => requestAnimationFrame(resolve));
+  await frame();
+  await frame();
+  await frame();
+  const report = view === 'alltime';
+  if (report) {
+    switchView('periods');
+    switchPeriod('alltime');
+    $('allTimeListContainer').querySelector('.wt-period-summary').click();
+  }
+  const list = report ? $('allTimeListContainer').querySelector('.wt-period-days-inner') : $('daysListContainer');
+  const result = { version: document.querySelector('.version-mark').textContent, view, count, samples: [] };
+  const start = performance.now();
+  const depth = full ? count : Math.min(count, 3000);
+  for (;;) {
+    const size = list.childElementCount;
+    if (size === 60 || size % 600 === 0 || size >= depth) {
+      result.samples.push({ size, elements: list.getElementsByTagName('*').length,
+        ms: Math.round(performance.now() - start) });
+    }
+    if (size >= depth) break;
+    list.lastElementChild.scrollIntoView({ block: 'center', behavior: 'instant' });
+    const deadline = performance.now() + 10000;
+    while (list.childElementCount === size) {
+      if (performance.now() > deadline) throw Error('Loading stalled at ' + size);
+      await frame();
+    }
+  }
+  const index = Math.max(0, depth - 10);
+  const target = () => list.children[index];
+  target().scrollIntoView({ block: 'center', behavior: 'instant' });
+  await frame();
+  await frame();
+  target().querySelector('.entry-summary').click();
+  const field = () => target().querySelector('[data-field="notes"]');
+  field().scrollIntoView({ block: 'center', behavior: 'instant' });
+  await frame();
+  await frame();
+  const top = () => field().getBoundingClientRect().top;
+  const before = top();
+  const edit = performance.now();
+  const note = 'Long note '.repeat(12);
+  await handleFieldChange('shift-' + index, 'notes', note);
+  if (field().value !== note) throw Error('Missing change');
+  result.editShift = Math.round(top() - before);
+  result.editMs = Math.round(performance.now() - edit);
+  await frame();
+  const edited = top();
+  const back = performance.now();
+  switchView('settings');
+  await frame();
+  switchView(report ? 'periods' : 'main');
+  await frame();
+  await frame();
+  result.returnShift = Math.round(top() - edited);
+  result.roundTripMs = Math.round(performance.now() - back);
+  result.finalElements = list.getElementsByTagName('*').length;
+  list.firstElementChild.scrollIntoView({ block: 'center', behavior: 'instant' });
+  await frame();
+  await frame();
+  if (!list.querySelector('.entry-summary').querySelector('.entry-summary-metrics')) throw Error('First row missing');
+  return result;
+}
+
 const browser = await webkit.launch();
 try {
   for (const count of counts) {
@@ -90,9 +160,11 @@ try {
       await page.route('**/*', route => route.fulfill({ contentType: 'text/html', body }));
       await page.goto('https://tracker.test/', { timeout: 180000 });
       await page.waitForFunction(() => window.benchmarkReady, null, { timeout: 180000 });
-      const result = await page.evaluate(measure, count);
-      if (errors.length) throw errors[0];
-      console.log(JSON.stringify(result));
+      for (const view of deep ? ['main', 'alltime'] : [null]) {
+        const result = view ? await page.evaluate(measureDepth, { count, view, full }) : await page.evaluate(measure, count);
+        if (errors.length) throw errors[0];
+        console.log(JSON.stringify(result));
+      }
     } finally {
       await page.close();
     }

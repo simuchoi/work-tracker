@@ -4448,7 +4448,7 @@ input.wt-confirm-input {
 
   <div class="wt-app-chrome">
     <header class="top-header">
-      <div class="app-brand"><div class="app-title" role="heading" aria-level="1">Work Tracker <span class="version-mark">6.83</span></div></div>
+      <div class="app-brand"><div class="app-title" role="heading" aria-level="1">Work Tracker <span class="version-mark">6.84</span></div></div>
       <div class="save-pill save-pill-ok" id="saveIndicator" role="status" aria-live="polite">Загрузка…</div>
     </header>
 
@@ -4804,7 +4804,7 @@ input.wt-confirm-input {
       <p class="wt-help-text"><b>Поэтому регулярно делайте экспорт JSON-бэкапа</b> — это единственный способ гарантированно не потерять данные при переустановке, смене телефона или сбросе.</p>
     </details>
 
-    <div class="footer-note">Версия 6.83 · Shortcuts · Локальный JSON</div>
+    <div class="footer-note">Версия 6.84 · Shortcuts · Локальный JSON</div>
   </div>
 
 </div>
@@ -7198,13 +7198,16 @@ function selectPanel(panels, current, selector) {
 
 let renderedReportKey = '';
 
+function currentReportKey() {
+  return [tracker.currentPeriod, tracker.renderRevision, tracker.settingsRevision].join(':');
+}
+
 function wtRenderCurrentPeriod() {
   selectPanel(REPORTS, tracker.currentPeriod, '.wt-period-tabs');
-  const key = [tracker.currentPeriod, tracker.renderRevision, tracker.settingsRevision].join(':');
+  const key = currentReportKey();
   if (renderedReportKey === key) return;
   renderReport(REPORTS[tracker.currentPeriod]);
-  // Expanded reports share editor state with the journal.
-  renderedReportKey = tracker.expandedPeriods.size ? '' : key;
+  renderedReportKey = key;
 }
 
 // Sections and reports share the visible area. Only the latest fade may run.
@@ -7791,6 +7794,7 @@ function updateJournalDays(root, entries, month, dates, renderDay) {
   }
 
   stopHistoryLoading(root);
+  if (full) disconnectSummaries(root);
   const days = [...groups].sort(([a], [b]) => a > b ? -1 : a < b ? 1 : 0);
   const existing = new Map(Array.from(root.querySelectorAll(':scope > [data-date]'),
     row => [row.getAttribute('data-date'), row]));
@@ -7804,7 +7808,11 @@ function updateJournalDays(root, entries, month, dates, renderDay) {
   const fragment = document.createDocumentFragment();
   const changed = [];
   if (!full) {
-    for (const date of dirty) if (!groups.has(date)) existing.get(date)?.remove();
+    for (const date of dirty) {
+      const row = existing.get(date);
+      if (row) unobserveSummary(root, row);
+      if (!groups.has(date)) row?.remove();
+    }
     if (groups.size) root.querySelector(':scope > .empty-state')?.remove();
   }
   for (let i = 0; i < end; i++) {
@@ -7822,16 +7830,93 @@ function updateJournalDays(root, entries, month, dates, renderDay) {
   if (!root.childElementCount) {
     root.innerHTML = '<div class="empty-state">Пока нет записей за этот период.<br>Добавь первую смену или заказ выше.</div>';
   }
+  observeSummaries(root, changed.map(change => change.row));
   watchHistoryEnd(root, days.length, (start, end) => {
     const batch = document.createDocumentFragment();
     for (const [date, items] of days.slice(start, end)) {
       batch.append(renderDay(date, items.sort(compareShifts)));
     }
-    const rows = tracker.expandedEntries.size ? Array.from(batch.children) : [];
+    const rows = Array.from(batch.children);
     root.append(batch);
-    rows.forEach(wtInitializeValueFields);
+    observeSummaries(root, rows);
+    if (tracker.expandedEntries.size) rows.forEach(wtInitializeValueFields);
   });
   return changed;
+}
+</script>
+<script>"use strict";
+
+// Keep the real button in the tab order. Only release the static markup of
+// collapsed summaries far outside the viewport. Never move an editor.
+/** @type {WeakMap<Element, IntersectionObserver>} */
+const summaryObservers = new WeakMap();
+/** @type {WeakMap<HTMLButtonElement, string>} */
+const compactSummaries = new WeakMap();
+
+/** @param {HTMLButtonElement} button */
+function restoreSummary(button) {
+  const markup = compactSummaries.get(button);
+  if (!markup) return;
+  compactSummaries.delete(button);
+  button.innerHTML = markup;
+  button.removeAttribute('aria-label');
+  button.style.removeProperty('height');
+  button.removeEventListener('focus', restoreFocusedSummary);
+  button.removeEventListener('click', restoreFocusedSummary, true);
+}
+
+/** @param {Event} event */
+function restoreFocusedSummary(event) {
+  if (event.currentTarget instanceof HTMLButtonElement) restoreSummary(event.currentTarget);
+}
+
+/** @param {IntersectionObserverEntry[]} entries */
+function updateSummaryVisibility(entries) {
+  for (const { target, isIntersecting, boundingClientRect } of entries) {
+    if (!(target instanceof HTMLButtonElement) || !target.isConnected) continue;
+    if (isIntersecting) {
+      restoreSummary(target);
+      continue;
+    }
+    if (!boundingClientRect.height || target.hasAttribute('aria-label') ||
+        target.getAttribute('aria-expanded') !== 'false' || target === document.activeElement ||
+        target.closest('.is-swiping, .wt-swipe-returning, .wt-card-pressed, .wt-track-visible')) continue;
+    compactSummaries.set(target, target.innerHTML);
+    const label = Array.from(target.querySelectorAll('span, .entry-summary-note'),
+      part => part.childElementCount ? '' : part.textContent?.trim()).filter(Boolean).join(' ');
+    target.setAttribute('aria-label', label);
+    target.style.height = boundingClientRect.height + 'px';
+    target.replaceChildren();
+    target.addEventListener('focus', restoreFocusedSummary);
+    target.addEventListener('click', restoreFocusedSummary, true);
+  }
+}
+
+/** @param {Element} root */
+function disconnectSummaries(root) {
+  summaryObservers.get(root)?.disconnect();
+  summaryObservers.delete(root);
+}
+
+/** @param {Element} root @param {Element} row */
+function unobserveSummary(root, row) {
+  const button = row.querySelector('.entry-summary');
+  if (button) summaryObservers.get(root)?.unobserve(button);
+}
+
+/** @param {Element} root @param {Element[]} rows */
+function observeSummaries(root, rows) {
+  if (typeof IntersectionObserver === 'undefined' || root.childElementCount <= 2 * HISTORY_BATCH_SIZE) return;
+  let observer = summaryObservers.get(root);
+  if (!observer) {
+    observer = new IntersectionObserver(updateSummaryVisibility, { rootMargin: '2000px 0px' });
+    summaryObservers.set(root, observer);
+    rows = Array.from(root.children);
+  }
+  for (const row of rows) {
+    const button = row.querySelector('.entry-summary');
+    if (button) observer.observe(button);
+  }
 }
 </script>
 <script>"use strict";
@@ -8420,6 +8505,8 @@ function renderDay(date, items) {
     summary.addEventListener('click',()=>{
       if(tracker.expandedEntries.has(item.id))tracker.expandedEntries.delete(item.id);
       else tracker.expandedEntries.add(item.id);
+      // The report may still contain the same entry in its previous state.
+      renderedReportKey = '';
       const expanded=tracker.expandedEntries.has(item.id);
       // Анимируем только содержимое; ручка привязана к заголовку и не пересчитывается.
       if(!expanded && details.querySelector('.wt-date-conflict')){
@@ -8437,8 +8524,7 @@ function renderDay(date, items) {
   return row;
 }
 
-function renderMain(...dates) {
-  tracker.renderRevision++;
+function renderJournalDays(dates) {
   const root = $('daysListContainer');
   const month = $('monthFilterSelect').value;
   const changed = updateJournalDays(root, activeEntries(), month, dates, renderDay);
@@ -8446,11 +8532,36 @@ function renderMain(...dates) {
     if (tracker.expandedEntries.size) wtInitializeValueFields(row);
     if (previous && !wtShouldReduceMotion()) animateDayChanges(row, previous);
   }
+}
+
+function renderMain(...dates) {
+  tracker.renderRevision++;
+  renderJournalDays(dates);
   // Main dashboard metrics follow the same calendar period as the salary tile,
   // independent of the journal's month filter.
   wtUpdateSalarySummary();
   wtUpdateSelectedDateRarity();
   if(tracker.currentView==='periods')wtRenderCurrentPeriod();
+}
+
+function refreshEditedField(entry, field) {
+  // A note changes the journal summary, but never report grouping or totals.
+  if (field === 'notes' && tracker.currentView === 'periods' && renderedReportKey === currentReportKey()) {
+    const input = $(REPORTS[tracker.currentPeriod].pane)
+      .querySelector(`[data-field="notes"][data-id="${CSS.escape(entry.id)}"]`);
+    if (input) input.value = entry.notes;
+    tracker.renderRevision++;
+    renderJournalDays([entry.date]);
+    renderedReportKey = currentReportKey();
+    return;
+  }
+
+  const findField = () => wtFindActiveEntryEditor(entry.id)?.querySelector(`[data-field="${field}"]`);
+  const before = findField()?.getBoundingClientRect();
+  renderMain(entry.date);
+  if (!before?.height || before.bottom <= 0 || before.top >= innerHeight || wtSheetSession) return;
+  const after = findField()?.getBoundingClientRect();
+  if (after?.height) window.scrollBy({ top: after.top - before.top, behavior: 'instant' });
 }
 
 async function handleFieldChange(id, field, rawValue) {
@@ -8483,7 +8594,7 @@ async function handleFieldChange(id, field, rawValue) {
 
   const ok = await persistEntry(entry);
   if (!ok) showToast('Не удалось сохранить изменение. Проверьте место в хранилище и сделайте бэкап.', 'error');
-  renderMain(entry.date);
+  refreshEditedField(entry, field);
 }
 
 async function toggleEntryTime(id,enabled) {
@@ -8761,6 +8872,7 @@ function wtBindPeriodEntryControls(root, items) {
 // Bind each new batch once, without traversing already mounted editors.
 function renderPeriodRows(root, items, loaded, markup, bind) {
   stopHistoryLoading(root);
+  disconnectSummaries(root);
   root.replaceChildren();
   const append = (start, end) => {
     const batch = document.createElement('div');
@@ -8769,6 +8881,7 @@ function renderPeriodRows(root, items, loaded, markup, bind) {
     bind(batch, rows);
     const elements = [...batch.children];
     root.append(...elements);
+    observeSummaries(root, elements);
     // Native value mirrors require connected inputs, including nested editors.
     if (root.isConnected && tracker.expandedEntries.size) elements.forEach(wtInitializeValueFields);
   };
@@ -8799,7 +8912,6 @@ function wtSetupPeriodDisclosure(container, groups, loadedEntries){
     };
     if(wtPeriodOpen(kind,key))populate();
     button.addEventListener('click',()=>{
-      renderedReportKey = '';
       const id=wtPeriodKey(kind,key),open=!tracker.expandedPeriods.has(id);
       if(open){tracker.expandedPeriods.add(id);populate();}else tracker.expandedPeriods.delete(id);
       button.setAttribute('aria-expanded',String(open));
@@ -8872,10 +8984,12 @@ function renderReport({ pane, kind }) {
   const loadedEntries = new Map();
   for (const inner of container.querySelectorAll('.wt-period-days-inner[data-loaded]')) {
     stopHistoryLoading(inner);
+    disconnectSummaries(inner);
     loadedEntries.set(inner.closest('.wt-agg-swipe').dataset.aggKey, inner.childElementCount);
   }
   if (!groups.length) {
     stopHistoryLoading(container);
+    disconnectSummaries(container);
     container.innerHTML = '<div class="empty-state">Нет данных</div>';
     return;
   }

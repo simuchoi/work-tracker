@@ -317,13 +317,16 @@ function selectPanel(panels, current, selector) {
 
 let renderedReportKey = '';
 
+function currentReportKey() {
+  return [tracker.currentPeriod, tracker.renderRevision, tracker.settingsRevision].join(':');
+}
+
 function wtRenderCurrentPeriod() {
   selectPanel(REPORTS, tracker.currentPeriod, '.wt-period-tabs');
-  const key = [tracker.currentPeriod, tracker.renderRevision, tracker.settingsRevision].join(':');
+  const key = currentReportKey();
   if (renderedReportKey === key) return;
   renderReport(REPORTS[tracker.currentPeriod]);
-  // Expanded reports share editor state with the journal.
-  renderedReportKey = tracker.expandedPeriods.size ? '' : key;
+  renderedReportKey = key;
 }
 
 // Sections and reports share the visible area. Only the latest fade may run.

@@ -551,6 +551,8 @@ function renderDay(date, items) {
     summary.addEventListener('click',()=>{
       if(tracker.expandedEntries.has(item.id))tracker.expandedEntries.delete(item.id);
       else tracker.expandedEntries.add(item.id);
+      // The report may still contain the same entry in its previous state.
+      renderedReportKey = '';
       const expanded=tracker.expandedEntries.has(item.id);
       // Анимируем только содержимое; ручка привязана к заголовку и не пересчитывается.
       if(!expanded && details.querySelector('.wt-date-conflict')){
@@ -568,8 +570,7 @@ function renderDay(date, items) {
   return row;
 }
 
-function renderMain(...dates) {
-  tracker.renderRevision++;
+function renderJournalDays(dates) {
   const root = $('daysListContainer');
   const month = $('monthFilterSelect').value;
   const changed = updateJournalDays(root, activeEntries(), month, dates, renderDay);
@@ -577,11 +578,36 @@ function renderMain(...dates) {
     if (tracker.expandedEntries.size) wtInitializeValueFields(row);
     if (previous && !wtShouldReduceMotion()) animateDayChanges(row, previous);
   }
+}
+
+function renderMain(...dates) {
+  tracker.renderRevision++;
+  renderJournalDays(dates);
   // Main dashboard metrics follow the same calendar period as the salary tile,
   // independent of the journal's month filter.
   wtUpdateSalarySummary();
   wtUpdateSelectedDateRarity();
   if(tracker.currentView==='periods')wtRenderCurrentPeriod();
+}
+
+function refreshEditedField(entry, field) {
+  // A note changes the journal summary, but never report grouping or totals.
+  if (field === 'notes' && tracker.currentView === 'periods' && renderedReportKey === currentReportKey()) {
+    const input = $(REPORTS[tracker.currentPeriod].pane)
+      .querySelector(`[data-field="notes"][data-id="${CSS.escape(entry.id)}"]`);
+    if (input) input.value = entry.notes;
+    tracker.renderRevision++;
+    renderJournalDays([entry.date]);
+    renderedReportKey = currentReportKey();
+    return;
+  }
+
+  const findField = () => wtFindActiveEntryEditor(entry.id)?.querySelector(`[data-field="${field}"]`);
+  const before = findField()?.getBoundingClientRect();
+  renderMain(entry.date);
+  if (!before?.height || before.bottom <= 0 || before.top >= innerHeight || wtSheetSession) return;
+  const after = findField()?.getBoundingClientRect();
+  if (after?.height) window.scrollBy({ top: after.top - before.top, behavior: 'instant' });
 }
 
 async function handleFieldChange(id, field, rawValue) {
@@ -614,7 +640,7 @@ async function handleFieldChange(id, field, rawValue) {
 
   const ok = await persistEntry(entry);
   if (!ok) showToast('Не удалось сохранить изменение. Проверьте место в хранилище и сделайте бэкап.', 'error');
-  renderMain(entry.date);
+  refreshEditedField(entry, field);
 }
 
 async function toggleEntryTime(id,enabled) {

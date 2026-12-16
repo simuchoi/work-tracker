@@ -69,6 +69,7 @@ function wtBindPeriodEntryControls(root, items) {
 // Bind each new batch once, without traversing already mounted editors.
 function renderPeriodRows(root, items, loaded, markup, bind) {
   stopHistoryLoading(root);
+  disconnectSummaries(root);
   root.replaceChildren();
   const append = (start, end) => {
     const batch = document.createElement('div');
@@ -77,6 +78,7 @@ function renderPeriodRows(root, items, loaded, markup, bind) {
     bind(batch, rows);
     const elements = [...batch.children];
     root.append(...elements);
+    observeSummaries(root, elements);
     // Native value mirrors require connected inputs, including nested editors.
     if (root.isConnected && tracker.expandedEntries.size) elements.forEach(wtInitializeValueFields);
   };
@@ -107,7 +109,6 @@ function wtSetupPeriodDisclosure(container, groups, loadedEntries){
     };
     if(wtPeriodOpen(kind,key))populate();
     button.addEventListener('click',()=>{
-      renderedReportKey = '';
       const id=wtPeriodKey(kind,key),open=!tracker.expandedPeriods.has(id);
       if(open){tracker.expandedPeriods.add(id);populate();}else tracker.expandedPeriods.delete(id);
       button.setAttribute('aria-expanded',String(open));
@@ -180,10 +181,12 @@ function renderReport({ pane, kind }) {
   const loadedEntries = new Map();
   for (const inner of container.querySelectorAll('.wt-period-days-inner[data-loaded]')) {
     stopHistoryLoading(inner);
+    disconnectSummaries(inner);
     loadedEntries.set(inner.closest('.wt-agg-swipe').dataset.aggKey, inner.childElementCount);
   }
   if (!groups.length) {
     stopHistoryLoading(container);
+    disconnectSummaries(container);
     container.innerHTML = '<div class="empty-state">Нет данных</div>';
     return;
   }

@@ -634,6 +634,78 @@ test('Reports reuse unchanged weeks and load all-time editors beyond the first b
   assert.deepEqual(result, [true, true, true, true, 'late', true]);
 });
 
+test('Deep journal scrolling keeps editor position and restores compact summaries on focus and return', async t => {
+  const page = await openApp(t, { standalone: true, seed: { entries: [] } });
+  await populateHistory(page, false);
+  const first = page.locator('#daysListContainer > :first-child .entry-summary');
+  const label = await first.innerText();
+  const height = (await first.boundingBox()).height;
+  for (let i = 0; i < 4; i++) {
+    const size = await page.evaluate(() => {
+      const root = $('daysListContainer');
+      root.lastElementChild.scrollIntoView();
+      return root.childElementCount;
+    });
+    await page.waitForFunction(n => $('daysListContainer').childElementCount > n, size);
+  }
+  await page.waitForFunction(() => !$('daysListContainer').querySelector('.entry-summary').childElementCount);
+  assert.ok(await first.getAttribute('aria-label'));
+  assert.ok(Math.abs((await first.boundingBox()).height - height) < 1);
+
+  const shift = await page.evaluate(async () => {
+    const list = $('daysListContainer');
+    const row = () => list.children[220];
+    const field = () => row().querySelector('[data-field="notes"]');
+    const top = () => field().getBoundingClientRect().top;
+    row().querySelector('.entry-summary').click();
+    field().scrollIntoView({ block: 'center' });
+    const before = top();
+    await handleFieldChange('220', 'notes', 'A new line in the summary');
+    const edited = top();
+    switchView('settings');
+    switchView('main');
+    return [edited - before, top() - edited];
+  });
+  assert.ok(shift.every(delta => Math.abs(delta) <= 1), JSON.stringify(shift));
+
+  await first.evaluate(button => button.focus({ preventScroll: true }));
+  assert.equal(await first.innerText(), label);
+  assert.equal(await first.getAttribute('aria-label'), null);
+  await page.evaluate(() => $('daysListContainer').children[1].scrollIntoView());
+  await page.locator('#daysListContainer > :nth-child(2) .entry-summary-metrics').waitFor();
+  assert.equal(await first.innerText(), label);
+});
+
+test('All-time note edits preserve the mounted report, position, drafts and export revision', async t => {
+  const page = await openApp(t, { standalone: true, seed: { entries: [] } });
+  await populateHistory(page, false);
+  const result = await page.evaluate(async () => {
+    switchView('periods');
+    switchPeriod('alltime');
+    const list = $('allTimeListContainer');
+    list.querySelector('.wt-period-summary').click();
+    const inner = list.querySelector('.wt-period-days-inner');
+    for (let i = 0; i < 4; i++) inner.lastElementChild.querySelector('button').focus({ preventScroll: true });
+    const open = i => {
+      const row = inner.children[i];
+      row.querySelector('button').click();
+      return row.querySelector('[data-field="notes"]');
+    };
+    const draft = open(210);
+    draft.value = 'unfinished';
+    const input = open(220);
+    input.scrollIntoView({ block: 'center' });
+    const top = input.getBoundingClientRect().top;
+    const revision = tracker.renderRevision;
+    await handleFieldChange('220', 'notes', 'saved');
+    switchView('settings');
+    switchView('periods');
+    return [input.isConnected, input.value, draft.isConnected, draft.value, tracker.renderRevision > revision,
+      Math.abs(input.getBoundingClientRect().top - top) <= 1];
+  });
+  assert.deepEqual(result, [true, 'saved', true, 'unfinished', true, true]);
+});
+
 test('Collapsed history creates no editors and reopening does not duplicate handlers', async t => {
   const page = await openApp(t, { standalone: true, seed: { entries: [] } });
   await populateHistory(page);
