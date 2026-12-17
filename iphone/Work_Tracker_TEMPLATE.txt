@@ -4507,7 +4507,7 @@ input.wt-confirm-input {
 
   <div class="wt-app-chrome">
     <header class="top-header">
-      <div class="app-brand"><div class="app-title" role="heading" aria-level="1">Work Tracker <span class="version-mark">6.97</span></div></div>
+      <div class="app-brand"><div class="app-title" role="heading" aria-level="1">Work Tracker <span class="version-mark">6.98</span></div></div>
       <div class="save-pill save-pill-ok" id="saveIndicator" role="status" aria-live="polite">Загрузка…</div>
     </header>
 
@@ -4863,7 +4863,7 @@ input.wt-confirm-input {
       <p class="wt-help-text"><b>Поэтому регулярно делайте экспорт JSON-бэкапа</b> — это единственный способ гарантированно не потерять данные при переустановке, смене телефона или сбросе.</p>
     </details>
 
-    <div class="footer-note">Версия 6.97 · Shortcuts · Локальный JSON</div>
+    <div class="footer-note">Версия 6.98 · Shortcuts · Локальный JSON</div>
   </div>
 
 </div>
@@ -8066,7 +8066,21 @@ function summaryChips(metrics, { off = false, period = false } = {}) {
 </script>
 <script>"use strict";
 
+function refreshDateAtMidnight() {
+  const now = new Date();
+  const next = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 1);
+  setTimeout(() => {
+    updateNewDateLabel();
+    refreshDateAtMidnight();
+  }, next - now);
+}
+
 function bindEntryForm() {
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) updateNewDateLabel();
+  });
+  window.addEventListener('focus', updateNewDateLabel);
+  refreshDateAtMidnight();
   $('newHasOrder').addEventListener('change', updateOrderToggleUi);
   // Normalize only on commit. Clearing a draft must not disable orders.
   for (const id of ['newOrderCount', 'newOrderShiftCount']) {
@@ -9441,6 +9455,60 @@ function wtConfirmAggregateDelete(kind,key){
 </script>
 <script>"use strict";
 
+function triggerDownload(blob, filename) {
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(blob);
+  link.download = filename;
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  setTimeout(() => URL.revokeObjectURL(link.href), 30000);
+}
+
+async function exportJson({ recordBackup = true } = {}) {
+  const json = JSON.stringify(wtMakeSnapshot(), null, 2);
+  const filename = `backup_work_tracker_${formatDateLocal(new Date())}.json`;
+  const blob = new Blob([json], { type: 'application/json;charset=utf-8;' });
+
+  let exported = false;
+  let cancelled = false;
+  if (navigator.canShare && navigator.share && typeof File !== 'undefined') {
+    try {
+      const file = new File([blob], filename, { type: 'application/json' });
+      if (navigator.canShare({ files: [file] })) {
+        // Вызов должен исходить непосредственно от нажатия пользователя.
+        await navigator.share({ files: [file], title: 'Резервная копия Work Tracker' });
+        exported = true;
+      }
+    } catch (e) {
+      if (e && e.name === 'AbortError') cancelled = true;
+      else console.warn('Системный обмен файлами не сработал', e);
+    }
+  }
+  if (cancelled) return false;
+  if (!exported) {
+    // Safari/Quick Look могут не поддерживать share(files). Скачивание — запасной вариант,
+    // место назначения пользователь выбирает в настройках Safari или в приложении «Файлы».
+    triggerDownload(blob, filename);
+    exported = true; // запуск скачивания, но не подтверждение записи на диск
+  }
+  if (exported && recordBackup) {
+    tracker.settings.lastBackupAt = Date.now();
+    await persistSettings();
+    maybeShowBackupReminder();
+    if (tracker.currentView === 'settings') renderSettings();
+  }
+  return exported;
+}
+
+function exportCsv() {
+  const csv = buildCsv(tracker.entries);
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  triggerDownload(blob, `Смены_и_заказы_${formatDateLocal(new Date())}.csv`);
+}
+</script>
+<script>"use strict";
+
 function applyTheme() {
   const isDark = tracker.settings.theme === 'dark' ||
     (tracker.settings.theme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
@@ -9461,6 +9529,117 @@ async function setTheme(theme) {
   tracker.settings.theme = theme;
   applyTheme();
   await persistSettings();
+}
+
+/** @param {HTMLInputElement} input @param {string | number} value */
+function displayRate(input, value) {
+  input.value = String(value);
+  input.toggleAttribute('data-long-rate', input.value.length > 7);
+}
+
+function renderSettings() {
+  const salaryEnabled=tracker.settings.hourlyRateEnabled!==false;
+  $('hourlyRateEnabledCheckbox').checked=salaryEnabled;
+  $('hourlyRateReveal').hidden=!salaryEnabled;
+  displayRate($('hourlyRateInput'), limitRate(tracker.settings.hourlyRate) || '');
+  displayRate($('orderPriceInput'), limitRate(tracker.settings.orderPrice) || '');
+  $('orderCurrencySelect').value = WT_CURRENCY_SYMBOLS[tracker.settings.currency] ? tracker.settings.currency : 'RUB';
+  $('rateCurrencySelect').value = WT_CURRENCY_SYMBOLS[tracker.settings.currency] ? tracker.settings.currency : 'RUB';
+  $('salaryPeriodUnitSelect').value=SALARY_UNITS.includes(tracker.settings.salaryPeriodUnit)?tracker.settings.salaryPeriodUnit:'all';
+  $('salaryPeriodReveal').hidden=!salaryEnabled;
+  $('weekStartSelect').value = tracker.settings.weekStart;
+  $('defaultStartInput').value = tracker.settings.defaultStart;
+  $('defaultEndInput').value = tracker.settings.defaultEnd;
+  $('defaultTrackTimeCheckbox').checked = tracker.settings.defaultTrackTime !== false;
+  $('defaultHasOrderCheckbox').checked = tracker.settings.defaultHasOrder;
+  $('orderShiftsEnabledCheckbox').checked=tracker.settings.orderShiftsEnabled!==false;
+  $('orderShiftsHint').hidden=tracker.settings.orderShiftsEnabled===false;
+  wtRenderRarityEditor();
+  $('backupReminderSelect').value = String(tracker.settings.backupReminderDays);
+  $('autoCleanTrashSelect').value = String(tracker.settings.autoCleanTrashDays);
+  setText('trashCountLabel', String(trashEntries().length));
+
+  applyTheme();
+  renderStorageStatus();
+  renderInstallStatus();
+  getStorageMode().then((mode) => {
+    setText('storageModeLabel', mode === 'indexeddb' ? 'IndexedDB' : mode === 'localstorage' ? 'localStorage (резервный режим)' : 'недоступно (только память)');
+  });
+}
+
+async function renderStorageStatus() {
+  const persist = await requestPersistentStorage();
+  setText('persistStatusLabel', persist.supported
+    ? (persist.persisted ? 'разрешено' : 'не разрешено (браузер может очистить данные при нехватке места)')
+    : 'не поддерживается этим браузером');
+
+  const estimate = await getStorageEstimate();
+  if (estimate && typeof estimate.usage === 'number') {
+    const usedMb = (estimate.usage / (1024 * 1024)).toFixed(2);
+    const quotaMb = (estimate.quota / (1024 * 1024)).toFixed(0);
+    setText('storageEstimateLabel', `${usedMb} МБ из ${quotaMb} МБ`);
+  } else {
+    setText('storageEstimateLabel', 'недоступно в этом браузере');
+  }
+}
+
+function renderInstallStatus() {
+  const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+  $('installHint').hidden = isStandalone;
+  $('installedNote').hidden = !isStandalone;
+}
+
+// The browser may replace an unused prompt. Only the latest one is valid.
+window.addEventListener('beforeinstallprompt', event => {
+  event.preventDefault();
+  const button = $('androidInstallBtn');
+  button.hidden = false;
+  button.onclick = () => {
+    button.onclick = null;
+    button.hidden = true;
+    event.prompt();
+  };
+});
+
+// ---------- Напоминание о бэкапе ----------
+
+function maybeShowBackupReminder() {
+  if (!tracker.settings.backupReminderDays) { $('backupBanner').hidden = true; return; }
+  const last = tracker.settings.lastBackupAt;
+  const daysSince = last ? (Date.now() - last) / 86400000 : Infinity;
+  if (daysSince >= tracker.settings.backupReminderDays) {
+    setText('backupBannerText', last
+      ? `Последний бэкап был ${Math.floor(daysSince)} дн. назад. Рекомендуем сделать новый.`
+      : 'Вы ещё ни разу не делали бэкап. Рекомендуем сделать его сейчас.');
+    $('backupBanner').hidden = false;
+  } else {
+    $('backupBanner').hidden = true;
+  }
+}
+</script>
+<script>"use strict";
+
+function bindDataActions() {
+  $('openTrashBtn').addEventListener('click', event => showTrashSheet(event.currentTarget));
+  $('fillMonthBtn').addEventListener('click', event => {
+    showConfirm({
+      opener: event.currentTarget,
+      title: 'Заполнить текущий месяц',
+      text: 'Будут добавлены записи на все дни текущего месяца, которых ещё нет в журнале: будни — с рабочим временем по умолчанию, выходные — пустые.',
+      confirmLabel: 'Заполнить',
+      onConfirm: fillCurrentMonth
+    });
+  });
+  $('addSamplesBtn').addEventListener('click', event => {
+    showConfirm({
+      opener: event.currentTarget,
+      title: 'Добавить примеры',
+      text: 'Будут добавлены 3 демонстрационные записи текущего месяца, чтобы посмотреть, как работает журнал.',
+      confirmLabel: 'Добавить',
+      onConfirm: addSampleData
+    });
+  });
+  $('clearAllBtn').addEventListener('click', handleClearAll);
 }
 
 // ---------- Заполнить месяц ----------
@@ -9562,136 +9741,6 @@ function handleClearAll() {
   });
 }
 
-// ---------- Экспорт JSON / CSV ----------
-
-function triggerDownload(blob, filename) {
-  const link = document.createElement('a');
-  link.href = URL.createObjectURL(blob);
-  link.download = filename;
-  document.body.appendChild(link);
-  link.click();
-  document.body.removeChild(link);
-  setTimeout(() => URL.revokeObjectURL(link.href), 30000);
-}
-
-async function exportJson({ recordBackup = true } = {}) {
-  const json = JSON.stringify(wtMakeSnapshot(), null, 2);
-  const filename = `backup_work_tracker_${formatDateLocal(new Date())}.json`;
-  const blob = new Blob([json], { type: 'application/json;charset=utf-8;' });
-
-  let exported = false;
-  let cancelled = false;
-  if (navigator.canShare && navigator.share && typeof File !== 'undefined') {
-    try {
-      const file = new File([blob], filename, { type: 'application/json' });
-      if (navigator.canShare({ files: [file] })) {
-        // Вызов должен исходить непосредственно от нажатия пользователя.
-        await navigator.share({ files: [file], title: 'Резервная копия Work Tracker' });
-        exported = true;
-      }
-    } catch (e) {
-      if (e && e.name === 'AbortError') cancelled = true;
-      else console.warn('Системный обмен файлами не сработал', e);
-    }
-  }
-  if (cancelled) return false;
-  if (!exported) {
-    // Safari/Quick Look могут не поддерживать share(files). Скачивание — запасной вариант,
-    // место назначения пользователь выбирает в настройках Safari или в приложении «Файлы».
-    triggerDownload(blob, filename);
-    exported = true; // запуск скачивания, но не подтверждение записи на диск
-  }
-  if (exported && recordBackup) {
-    tracker.settings.lastBackupAt = Date.now();
-    await persistSettings();
-    maybeShowBackupReminder();
-    if (tracker.currentView === 'settings') renderSettings();
-  }
-  return exported;
-}
-
-function exportCsv() {
-  const csv = buildCsv(tracker.entries);
-  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-  triggerDownload(blob, `Смены_и_заказы_${formatDateLocal(new Date())}.csv`);
-}
-
-// ---------- Настройки ----------
-
-/** @param {HTMLInputElement} input @param {string | number} value */
-function displayRate(input, value) {
-  input.value = String(value);
-  input.toggleAttribute('data-long-rate', input.value.length > 7);
-}
-
-function renderSettings() {
-  const salaryEnabled=tracker.settings.hourlyRateEnabled!==false;
-  $('hourlyRateEnabledCheckbox').checked=salaryEnabled;
-  $('hourlyRateReveal').hidden=!salaryEnabled;
-  displayRate($('hourlyRateInput'), limitRate(tracker.settings.hourlyRate) || '');
-  displayRate($('orderPriceInput'), limitRate(tracker.settings.orderPrice) || '');
-  $('orderCurrencySelect').value = WT_CURRENCY_SYMBOLS[tracker.settings.currency] ? tracker.settings.currency : 'RUB';
-  $('rateCurrencySelect').value = WT_CURRENCY_SYMBOLS[tracker.settings.currency] ? tracker.settings.currency : 'RUB';
-  $('salaryPeriodUnitSelect').value=SALARY_UNITS.includes(tracker.settings.salaryPeriodUnit)?tracker.settings.salaryPeriodUnit:'all';
-  $('salaryPeriodReveal').hidden=!salaryEnabled;
-  $('weekStartSelect').value = tracker.settings.weekStart;
-  $('defaultStartInput').value = tracker.settings.defaultStart;
-  $('defaultEndInput').value = tracker.settings.defaultEnd;
-  $('defaultTrackTimeCheckbox').checked = tracker.settings.defaultTrackTime !== false;
-  $('defaultHasOrderCheckbox').checked = tracker.settings.defaultHasOrder;
-  $('orderShiftsEnabledCheckbox').checked=tracker.settings.orderShiftsEnabled!==false;
-  $('orderShiftsHint').hidden=tracker.settings.orderShiftsEnabled===false;
-  wtRenderRarityEditor();
-  $('backupReminderSelect').value = String(tracker.settings.backupReminderDays);
-  $('autoCleanTrashSelect').value = String(tracker.settings.autoCleanTrashDays);
-  setText('trashCountLabel', String(trashEntries().length));
-
-  applyTheme();
-  renderStorageStatus();
-  renderInstallStatus();
-  getStorageMode().then((mode) => {
-    setText('storageModeLabel', mode === 'indexeddb' ? 'IndexedDB' : mode === 'localstorage' ? 'localStorage (резервный режим)' : 'недоступно (только память)');
-  });
-}
-
-async function renderStorageStatus() {
-  const persist = await requestPersistentStorage();
-  setText('persistStatusLabel', persist.supported
-    ? (persist.persisted ? 'разрешено' : 'не разрешено (браузер может очистить данные при нехватке места)')
-    : 'не поддерживается этим браузером');
-
-  const estimate = await getStorageEstimate();
-  if (estimate && typeof estimate.usage === 'number') {
-    const usedMb = (estimate.usage / (1024 * 1024)).toFixed(2);
-    const quotaMb = (estimate.quota / (1024 * 1024)).toFixed(0);
-    setText('storageEstimateLabel', `${usedMb} МБ из ${quotaMb} МБ`);
-  } else {
-    setText('storageEstimateLabel', 'недоступно в этом браузере');
-  }
-}
-
-function renderInstallStatus() {
-  const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
-  $('installHint').hidden = isStandalone;
-  $('installedNote').hidden = !isStandalone;
-}
-
-// ---------- Напоминание о бэкапе ----------
-
-function maybeShowBackupReminder() {
-  if (!tracker.settings.backupReminderDays) { $('backupBanner').hidden = true; return; }
-  const last = tracker.settings.lastBackupAt;
-  const daysSince = last ? (Date.now() - last) / 86400000 : Infinity;
-  if (daysSince >= tracker.settings.backupReminderDays) {
-    setText('backupBannerText', last
-      ? `Последний бэкап был ${Math.floor(daysSince)} дн. назад. Рекомендуем сделать новый.`
-      : 'Вы ещё ни разу не делали бэкап. Рекомендуем сделать его сейчас.');
-    $('backupBanner').hidden = false;
-  } else {
-    $('backupBanner').hidden = true;
-  }
-}
-
 // ---------- Автоочистка корзины (если включена пользователем) ----------
 
 async function autoCleanTrashIfNeeded() {
@@ -9707,6 +9756,151 @@ async function autoCleanTrashIfNeeded() {
     console.error('Ошибка автоочистки', error);
     showNotice('Не удалось очистить корзину. Записи сохранены.', 'error');
   }
+}
+</script>
+<script>"use strict";
+
+function bindSettingsControls() {
+  for (const theme of ['System', 'Light', 'Dark']) {
+    $('themeRadio' + theme).addEventListener('change', () => setTheme(theme.toLowerCase()));
+  }
+  for (const key of ['defaultStart', 'defaultEnd']) {
+    $(key + 'Input').addEventListener('change', event => {
+      tracker.settings[key] = event.target.value;
+      return persistSettings();
+    });
+  }
+  for (const key of ['defaultTrackTime', 'defaultHasOrder']) {
+    $(key + 'Checkbox').addEventListener('change', event => {
+      tracker.settings[key] = event.target.checked;
+      return persistSettings();
+    });
+  }
+  $('weekStartSelect').addEventListener('change', async event => {
+    tracker.settings.weekStart = event.target.value;
+    await persistSettings();
+    wtUpdateSalarySummary();
+  });
+  $('hourlyRateEnabledCheckbox').addEventListener('change', async event => {
+    const enabled = event.target.checked;
+    tracker.settings.hourlyRateEnabled = enabled;
+    if (!enabled && $('hourlyRateReveal').contains(document.activeElement)) document.activeElement.blur();
+    wtSetVisible($('hourlyRateReveal'), enabled, { duration: 345 });
+    wtSetVisible($('salaryPeriodReveal'), enabled, { duration: 345 });
+    renderMain();
+    await persistSettings();
+  });
+  // During typing only the summary needs updating. Saved entries keep their rates.
+  for (const key of ['hourlyRate', 'orderPrice']) {
+    const input = $(key + 'Input');
+    input.addEventListener('input', () => {
+      tracker.settings[key] = parseRateInput(input.value);
+      wtUpdateSalarySummary();
+    });
+    input.addEventListener('change', async () => {
+      const rate = parseRateInput(input.value);
+      tracker.settings[key] = rate;
+      displayRate(input, rate ? String(rate) : input.value);
+      await persistSettings();
+      renderMain();
+    });
+  }
+  async function changeCurrency(event) {
+    // Hours and orders share a currency without converting saved amounts.
+    const currency = event.target.value;
+    tracker.settings.currency = WT_CURRENCY_SYMBOLS[currency] ? currency : 'RUB';
+    $('rateCurrencySelect').value = tracker.settings.currency;
+    $('orderCurrencySelect').value = tracker.settings.currency;
+    wtRenderRarityEditor();
+    await persistSettings();
+    renderMain();
+  }
+  $('rateCurrencySelect').addEventListener('change', changeCurrency);
+  $('orderCurrencySelect').addEventListener('change', changeCurrency);
+  $('salaryPeriodUnitSelect').addEventListener('change', async event => {
+    tracker.settings.salaryPeriodUnit = event.target.value;
+    tracker.salaryOffset = 0;
+    wtUpdateSalarySummary();
+    await persistSettings();
+  });
+  $('orderShiftsEnabledCheckbox').addEventListener('change', async event => {
+    tracker.settings.orderShiftsEnabled = event.target.checked;
+    $('orderShiftsHint').hidden = !event.target.checked;
+    await persistSettings();
+    updateOrderShiftsUi();
+    renderMain();
+  });
+  $('backupReminderSelect').addEventListener('change', async event => {
+    tracker.settings.backupReminderDays = Number(event.target.value);
+    await persistSettings();
+    maybeShowBackupReminder();
+  });
+  $('autoCleanTrashSelect').addEventListener('change', async event => {
+    tracker.settings.autoCleanTrashDays = Number(event.target.value);
+    if (await persistSettings()) await autoCleanTrashIfNeeded();
+    renderSettings();
+  });
+}
+
+function bindRarityControls() {
+  const tabs = Array.from(document.querySelectorAll('#wtRarityPeriodTabs [data-rarity-unit]'));
+  bindTabs(tabs, index => {
+    const unit = tabs[index]?.dataset.rarityUnit;
+    if (!unit || tracker.rarityUnit === unit) return;
+    tracker.rarityUnit = unit;
+    wtRenderRarityEditor();
+    if (!wtShouldReduceMotion()) {
+      $('wtEarningsThresholdFields')?.animate?.([{ opacity: .8 }, { opacity: 1 }], { duration: 155, easing: 'ease-out' });
+    }
+  });
+
+  async function saveThresholds() {
+    wtRenderRarityEditor();
+    await persistSettings();
+    renderMain();
+  }
+
+  $('wtWorkScheduleSelect').addEventListener('change', event => {
+    const days = Number(event.target.value);
+    if (!validWorkDays(days)) return;
+    tracker.settings.workDaysPerWeek = days;
+    return saveThresholds();
+  });
+  $('wtRarityResetPeriodBtn').addEventListener('click', () => {
+    if (tracker.rarityUnit === 'day') return;
+    tracker.settings.salaryRarityThresholds ??= {};
+    tracker.settings.salaryRarityThresholds[tracker.rarityUnit] = null;
+    return saveThresholds();
+  });
+
+  WT_RARITY_FIELD_IDS.forEach((id, index) => {
+    $(id).addEventListener('change', event => {
+      const raw = event.target.value.trim();
+      const value = Number(raw);
+      if (!raw || !Number.isFinite(value) || value < 0) {
+        return wtShowRarityError('Введите неотрицательную сумму. Изменения не сохранены.');
+      }
+      const { settings, rarityUnit } = tracker;
+      if (rarityUnit === 'day') {
+        const next = wtEarningsThresholds(settings);
+        next[index] = value;
+        if (!wtRarityThresholdsValid(next)) {
+          return wtShowRarityError('Дневные пороги должны строго возрастать. Изменения не сохранены.');
+        }
+        settings.earningsColorThresholds = next;
+      } else {
+        // Unedited tiers continue tracking daily thresholds.
+        const next = wtRarityCustomOverrides(settings, rarityUnit);
+        next[index] = value;
+        if (!wtRarityOverridesValid(next)) {
+          return wtShowRarityError('Ручные пороги этого периода должны строго возрастать. Изменения не сохранены.');
+        }
+        settings.salaryRarityThresholds ??= {};
+        settings.salaryRarityThresholds[rarityUnit] = next;
+      }
+      return saveThresholds();
+    });
+  });
 }
 </script>
 <script>"use strict";
@@ -9797,199 +9991,43 @@ function showImportPreviewSheet(backup) {
 </script>
 <script>"use strict";
 
-// ---------- PWA: установка ----------
-
-let deferredInstallPrompt = null;
-
-window.addEventListener('beforeinstallprompt', (e) => {
-  e.preventDefault();
-  deferredInstallPrompt = e;
-  const btn = $('androidInstallBtn');
-  btn.hidden = false;
-  btn.addEventListener('click', async () => {
-    btn.hidden = true;
-    deferredInstallPrompt.prompt();
-    await deferredInstallPrompt.userChoice;
-    deferredInstallPrompt = null;
-  }, { once: true });
-});
-
-// ---------- Привязка обработчиков ----------
+function bindFileActions() {
+  const useShortcuts = wtFileWasPassed || location.protocol === 'file:';
+  $('wtSaveShortcutBtn').addEventListener('click', useShortcuts ? wtSaveThroughShortcuts : exportJson);
+  for (const id of ['saveErrorExportBtn', 'backupBannerBtn', 'saveToFilesBtn', 'exportJsonBtn']) {
+    $(id).addEventListener('click', exportJson);
+  }
+  $('exportCsvBtn').addEventListener('click', exportCsv);
+  $('importBtn').addEventListener('click', () => $('importFile').click());
+  $('importFile').addEventListener('change', ({ target }) => {
+    const file = target.files[0];
+    if (file) handleImportFile(file);
+    target.value = '';
+  });
+}
 
 function bindEvents() {
-  for(const [id,delta] of [['salaryPrevBtn',-1],['salaryNextBtn',1]])$(id).addEventListener('click',()=>{tracker.salaryOffset+=delta;wtUpdateSalarySummary();});
   wtInstallNavigation();
   wtInstallScreenTabSwipes();
   wtInstallSmoothDetails();
   wtInstallTactileFeedback();
   initSwipeGestures();
   initAggregateSwipeGestures();
-
   bindEntryForm();
-  const useShortcuts = wtFileWasPassed || location.protocol === 'file:';
-  $('wtSaveShortcutBtn').addEventListener('click', useShortcuts ? wtSaveThroughShortcuts : exportJson);
-  $('monthFilterSelect').addEventListener('change', () => renderMain());
+  bindFileActions();
+  bindDataActions();
+  bindSettingsControls();
+  bindRarityControls();
 
-  $('saveErrorExportBtn').addEventListener('click', exportJson);
-  $('backupBannerBtn').addEventListener('click', exportJson);
-
-  if ($('dockExportCsv')) $('dockExportCsv').addEventListener('click', exportCsv);
-  $('dockActions').addEventListener('click', event => showActionsSheet(event.currentTarget));
-
-  $('openTrashBtn').addEventListener('click', event => showTrashSheet(event.currentTarget));
-  $('saveToFilesBtn').addEventListener('click', exportJson);
-  $('exportJsonBtn').addEventListener('click', exportJson);
-  $('exportCsvBtn').addEventListener('click', exportCsv);
-  $('importBtn').addEventListener('click', () => $('importFile').click());
-  $('importFile').addEventListener('change', (e) => {
-    const file = e.target.files[0];
-    if (file) handleImportFile(file);
-    e.target.value = '';
-  });
-  $('fillMonthBtn').addEventListener('click', event => {
-    showConfirm({
-      opener: event.currentTarget,
-      title: 'Заполнить текущий месяц',
-      text: 'Будут добавлены записи на все дни текущего месяца, которых ещё нет в журнале: будни — с рабочим временем по умолчанию, выходные — пустые.',
-      confirmLabel: 'Заполнить',
-      onConfirm: fillCurrentMonth
-    });
-  });
-  $('addSamplesBtn').addEventListener('click', event => {
-    showConfirm({
-      opener: event.currentTarget,
-      title: 'Добавить примеры',
-      text: 'Будут добавлены 3 демонстрационные записи текущего месяца, чтобы посмотреть, как работает журнал.',
-      confirmLabel: 'Добавить',
-      onConfirm: addSampleData
-    });
-  });
-  $('clearAllBtn').addEventListener('click', handleClearAll);
-
-  $('themeRadioSystem').addEventListener('change', () => setTheme('system'));
-  $('themeRadioLight').addEventListener('change', () => setTheme('light'));
-  $('themeRadioDark').addEventListener('change', () => setTheme('dark'));
-
-  const rarityTabs=Array.from(document.querySelectorAll('#wtRarityPeriodTabs [data-rarity-unit]'));
-  function wtSelectRarityTab(index){
-    const button=rarityTabs[index];
-    if(!button||tracker.rarityUnit===button.dataset.rarityUnit)return;
-    tracker.rarityUnit=button.dataset.rarityUnit;
-    wtRenderRarityEditor();
-    const fields=$('wtEarningsThresholdFields');
-    if(fields && !wtShouldReduceMotion() && fields.animate){
-      try{fields.animate([{opacity:.8},{opacity:1}],{duration:155,easing:'ease-out'});}catch(_){}
-    }
-  }
-  bindTabs(rarityTabs, wtSelectRarityTab);
-  $('wtWorkScheduleSelect').addEventListener('change',async(e)=>{
-    const days=Number(e.target.value);
-    if(!validWorkDays(days))return;
-    tracker.settings.workDaysPerWeek=days;
-    wtRenderRarityEditor();
-    await persistSettings();
-    renderMain();
-  });
-  $('wtRarityResetPeriodBtn').addEventListener('click',async()=>{
-    if(tracker.rarityUnit==='day')return;
-    tracker.settings.salaryRarityThresholds??={};
-    tracker.settings.salaryRarityThresholds[tracker.rarityUnit]=null;
-    wtRenderRarityEditor();
-    await persistSettings();
-    renderMain();
-  });
-  WT_RARITY_FIELD_IDS.forEach((id,index)=>{
-    $(id).addEventListener('change',async()=>{
-      const input=$(id);
-      const raw=input.value.trim();
-      const value=Number(raw);
-      if(raw===''||!Number.isFinite(value)||value<0){
-        wtShowRarityError('Введите неотрицательную сумму. Изменения не сохранены.');
-        return;
-      }
-      if(tracker.rarityUnit==='day'){
-        const next=wtEarningsThresholds(tracker.settings);
-        next[index]=value;
-        if(!wtRarityThresholdsValid(next)){
-          wtShowRarityError('Дневные пороги должны строго возрастать. Изменения не сохранены.');
-          return;
-        }
-        tracker.settings.earningsColorThresholds=next;
-      }else{
-        const next=wtRarityCustomOverrides(tracker.settings, tracker.rarityUnit);
-        next[index]=value;
-        if(!wtRarityOverridesValid(next)){
-          wtShowRarityError('Ручные пороги этого периода должны строго возрастать. Изменения не сохранены.');
-          return;
-        }
-        tracker.settings.salaryRarityThresholds??={};
-        // Only the edited tier becomes independent; all other unedited tiers
-        // continue tracking daily thresholds, and the other period is untouched.
-        tracker.settings.salaryRarityThresholds[tracker.rarityUnit]=next;
-      }
-      wtRenderRarityEditor();
-      await persistSettings();
-      renderMain();
-    });
-  });
-  $('weekStartSelect').addEventListener('change', async (e) => { tracker.settings.weekStart = e.target.value; await persistSettings(); wtUpdateSalarySummary(); });
-  $('defaultStartInput').addEventListener('change', async (e) => { tracker.settings.defaultStart = e.target.value; await persistSettings(); });
-  $('defaultEndInput').addEventListener('change', async (e) => { tracker.settings.defaultEnd = e.target.value; await persistSettings(); });
-  $('hourlyRateEnabledCheckbox').addEventListener('change',async(e)=>{
-    tracker.settings.hourlyRateEnabled=e.target.checked;
-    if(!tracker.settings.hourlyRateEnabled && $('hourlyRateReveal').contains(document.activeElement)) {
-      document.activeElement.blur();
-    }
-    wtSetVisible($('hourlyRateReveal'),tracker.settings.hourlyRateEnabled,{duration:345});
-    wtSetVisible($('salaryPeriodReveal'),tracker.settings.hourlyRateEnabled,{duration:345});
-    renderMain();
-    await persistSettings();
-  });
-  // During typing only the summary needs updating. Saved entries keep their rates.
-  for (const key of ['hourlyRate', 'orderPrice']) {
-    const input = $(key + 'Input');
-    input.addEventListener('input', () => {
-      tracker.settings[key] = parseRateInput(input.value);
+  for (const [id, delta] of [['salaryPrevBtn', -1], ['salaryNextBtn', 1]]) {
+    $(id).addEventListener('click', () => {
+      tracker.salaryOffset += delta;
       wtUpdateSalarySummary();
     });
-    input.addEventListener('change', async () => {
-      const rate = parseRateInput(input.value);
-      tracker.settings[key] = rate;
-      displayRate(input, rate ? String(rate) : input.value);
-      await persistSettings();
-      renderMain();
-    });
   }
-  async function updateCompensationCurrency(currency){
-    // One shared currency for hours and orders: no hidden exchange conversion.
-    tracker.settings.currency=WT_CURRENCY_SYMBOLS[currency]?currency:'RUB';
-    $('rateCurrencySelect').value=tracker.settings.currency;
-    $('orderCurrencySelect').value=tracker.settings.currency;
-    wtRenderRarityEditor();
-    await persistSettings();
-    renderMain();
-  }
-  $('rateCurrencySelect').addEventListener('change',e=>updateCompensationCurrency(e.target.value));
-  $('orderCurrencySelect').addEventListener('change',e=>updateCompensationCurrency(e.target.value));
-  $('salaryPeriodUnitSelect').addEventListener('change',async e=>{
-    tracker.settings.salaryPeriodUnit=e.target.value;tracker.salaryOffset=0;
-    wtUpdateSalarySummary();
-    await persistSettings();
-  });
-  $('defaultTrackTimeCheckbox').addEventListener('change', async (e) => { tracker.settings.defaultTrackTime = e.target.checked; await persistSettings(); });
-  $('defaultHasOrderCheckbox').addEventListener('change', async (e) => { tracker.settings.defaultHasOrder = e.target.checked; await persistSettings(); });
-  $('orderShiftsEnabledCheckbox').addEventListener('change',async(e)=>{
-    tracker.settings.orderShiftsEnabled=e.target.checked;
-    $('orderShiftsHint').hidden=!e.target.checked;
-    await persistSettings();
-    updateOrderShiftsUi();
-    renderMain();
-  });
-  $('backupReminderSelect').addEventListener('change', async (e) => { tracker.settings.backupReminderDays = Number(e.target.value); await persistSettings(); maybeShowBackupReminder(); });
-  $('autoCleanTrashSelect').addEventListener('change', async (e) => { tracker.settings.autoCleanTrashDays = Number(e.target.value); if (await persistSettings()) await autoCleanTrashIfNeeded(); renderSettings(); });
+  $('monthFilterSelect').addEventListener('change', () => renderMain());
+  $('dockActions').addEventListener('click', event => showActionsSheet(event.currentTarget));
 }
-
-// ---------- Инициализация ----------
 
 function renderAll() {
   updateMonthFilterOptions();
@@ -10042,26 +10080,42 @@ function offerRecovery(mirror) {
   });
 }
 
+function loadShortcutData(seed) {
+  let source = readBackup(seed, { allowEmpty: true });
+  const draft = wtReadDraft();
+  if (draft) {
+    try {
+      source = readBackup(draft.snapshot);
+      wtFileDirty = Boolean(draft.dirty);
+      wtFileSavingIntent = Boolean(draft.pendingSave);
+    } catch {
+      showNotice('Черновик повреждён. Загружен исходный JSON.', 'error');
+    }
+  }
+  tracker.entries = source.entries;
+  tracker.settings = source.settings ?? defaultSettings();
+  wtFileWasPassed = true;
+}
+
+function showStorageStatus(mode) {
+  setSaveIndicator(tracker.storageHealthy && mode !== 'memory' ? 'ok' : 'error');
+  if ((location.protocol === 'file:' || mode !== 'indexeddb') && !wtFileWasPassed) {
+    $('localFileBanner').hidden = false;
+    const notes = [];
+    if (location.protocol === 'file:') notes.push('Локальный HTML: данные могут исчезнуть при смене способа открытия файла или очистке браузера.');
+    if (mode === 'localstorage') notes.push('Используется запасное локальное хранилище.');
+    if (mode === 'memory') notes.push('Хранилище недоступно: записи не переживут закрытие страницы.');
+    notes.push('Для сохранения в файл нажми «Сохранить».');
+    setText('localFileBannerText', notes.join(' '));
+  }
+}
+
 async function init() {
   setSaveIndicator('saving');
-  let wtSeed;
   try {
-    wtSeed = wtGetSeed();
+    const wtSeed = wtGetSeed();
     if (wtSeed) {
-      let source = readBackup(wtSeed, { allowEmpty: true });
-      const draft = wtReadDraft();
-      if (draft) {
-        try {
-          source = readBackup(draft.snapshot);
-          wtFileDirty = Boolean(draft.dirty);
-          wtFileSavingIntent = Boolean(draft.pendingSave);
-        } catch {
-          showNotice('Черновик повреждён. Загружен исходный JSON.', 'error');
-        }
-      }
-      tracker.entries = source.entries;
-      tracker.settings = source.settings ?? defaultSettings();
-      wtFileWasPassed = true;
+      loadShortcutData(wtSeed);
     } else {
       const mirror = await loadInitialData();
       if (!tracker.storageHealthy) {
@@ -10079,17 +10133,8 @@ async function init() {
   }
   rememberCommittedState();
   resetAddForm();
-  const mode = await getStorageMode();
-  setSaveIndicator(tracker.storageHealthy && mode !== 'memory' ? 'ok' : 'error');
-  if ((location.protocol === 'file:' || mode !== 'indexeddb') && !wtSeed) {
-    $('localFileBanner').hidden = false;
-    const notes = [];
-    if (location.protocol === 'file:') notes.push('Локальный HTML: данные могут исчезнуть при смене способа открытия файла или очистке браузера.');
-    if (mode === 'localstorage') notes.push('Используется запасное локальное хранилище.');
-    if (mode === 'memory') notes.push('Хранилище недоступно: записи не переживут закрытие страницы.');
-    notes.push('Для сохранения в файл нажми «Сохранить».');
-    setText('localFileBannerText', notes.join(' '));
-  }
+  showStorageStatus(await getStorageMode());
+
   // Legacy entries have no financial snapshot. Freeze their currently configured
   // compensation once, without changing dates, time, or order counts.
   const legacy = freezeLegacyRates(tracker.entries, tracker.settings);
@@ -10102,8 +10147,8 @@ async function init() {
   document.dispatchEvent(new Event('wt:sections-ready'));
   maybeShowBackupReminder();
   await autoCleanTrashIfNeeded();
-  wtFileInitialized=true;
-  wtMotionReady=true;
+  wtFileInitialized = true;
+  wtMotionReady = true;
   if (wtFileWasPassed) {
     wtSetFileStatus(wtFileSavingIntent ? 'sent' : wtFileDirty ? 'dirty' : 'ok');
     wtRememberDraft();
@@ -10112,17 +10157,7 @@ async function init() {
   }
 }
 
-// Work Tracker 6.39 — «Добавить» remains in its original form row.
-// No scroll/resize listener moves this button over journal entries.
-
-document.addEventListener('visibilitychange',()=>{if(!document.hidden && document.getElementById('newDate'))updateNewDateLabel();});
-window.addEventListener('focus',()=>{if(document.getElementById('newDate'))updateNewDateLabel();});
-function wtRefreshTodayAtMidnight(){
-  const now=new Date();
-  const next=new Date(now.getFullYear(),now.getMonth(),now.getDate()+1,0,0,1);
-  setTimeout(()=>{if(document.getElementById('newDate'))updateNewDateLabel();wtRefreshTodayAtMidnight();},next-now);
-}
-document.addEventListener('DOMContentLoaded',()=>{init();wtRefreshTodayAtMidnight();});
+document.addEventListener('DOMContentLoaded', init, { once: true });
 </script>
 </body>
 </html>

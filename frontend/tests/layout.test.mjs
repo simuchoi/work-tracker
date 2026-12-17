@@ -436,3 +436,22 @@ test('Rate controls leave the gap clear and report shadows paint outside the row
   await row.evaluate(el => { el.style.boxShadow = 'none'; });
   assert.ok(!shadow.equals(await page.screenshot({ clip })));
 });
+
+test('Repeated install offers only trigger the newest browser prompt once', async t => {
+  const page = await openApp(t);
+  const calls = await page.evaluate(() => {
+    const button = document.getElementById('androidInstallBtn');
+    const prompts = [];
+    for (const id of [1, 2, 3]) {
+      const offer = new Event('beforeinstallprompt', { cancelable: true });
+      offer.prompt = () => prompts.push(id);
+      window.dispatchEvent(offer);
+      if (id === 2 || id === 3) {
+        button.click();
+        button.click();
+      }
+    }
+    return { prompts, hidden: button.hidden };
+  });
+  assert.deepEqual(calls, { prompts: [2, 3], hidden: true });
+});

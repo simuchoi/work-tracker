@@ -1,6 +1,20 @@
 "use strict";
 
+function refreshDateAtMidnight() {
+  const now = new Date();
+  const next = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 1);
+  setTimeout(() => {
+    updateNewDateLabel();
+    refreshDateAtMidnight();
+  }, next - now);
+}
+
 function bindEntryForm() {
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) updateNewDateLabel();
+  });
+  window.addEventListener('focus', updateNewDateLabel);
+  refreshDateAtMidnight();
   $('newHasOrder').addEventListener('change', updateOrderToggleUi);
   // Normalize only on commit. Clearing a draft must not disable orders.
   for (const id of ['newOrderCount', 'newOrderShiftCount']) {
