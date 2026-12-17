@@ -31,7 +31,6 @@ function bindEvents() {
   bindEntryForm();
   const useShortcuts = wtFileWasPassed || location.protocol === 'file:';
   $('wtSaveShortcutBtn').addEventListener('click', useShortcuts ? wtSaveThroughShortcuts : exportJson);
-  $('undoDeleteBtn').addEventListener('click', undoDelete);
   $('monthFilterSelect').addEventListener('change', () => renderMain());
 
   $('saveErrorExportBtn').addEventListener('click', exportJson);

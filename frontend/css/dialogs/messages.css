@@ -35,6 +35,16 @@
   font-weight: var(--wt-weight-strong);
 }
 
+.undo-countdown {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--wt-weight-extra-bold);
+}
+
+.undo-text {
+  flex: 1;
+}
+
 .wt-undo-slot {
   overflow: hidden;
   border-radius: var(--radius);

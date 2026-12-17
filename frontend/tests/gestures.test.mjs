@@ -397,7 +397,10 @@ test('Swiping a day replaces it in place until undo expires, including reduced m
       ['15', 'undo', '13']);
     assert.equal(await page.locator('.wt-messages #undoBar').count(), 0);
     assert.equal(await slot.evaluate(el => getComputedStyle(el).height), height);
-    await page.clock.fastForward(7000);
+    for (const seconds of [3, 2, 1]) {
+      if (seconds < 3) await page.clock.fastForward(1000);
+      assert.equal(await slot.locator('.undo-countdown').textContent(), seconds + ' с');
+    }
     assert.equal(await slot.locator('#undoBar').evaluate(el => getComputedStyle(el).height), height);
     assert.ok(await slot.isVisible());
     await page.clock.fastForward(2000);

@@ -4160,6 +4160,16 @@ input.wt-confirm-input {
   font-weight: var(--wt-weight-strong);
 }
 
+.undo-countdown {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--wt-weight-extra-bold);
+}
+
+.undo-text {
+  flex: 1;
+}
+
 .wt-undo-slot {
   overflow: hidden;
   border-radius: var(--radius);
@@ -4497,7 +4507,7 @@ input.wt-confirm-input {
 
   <div class="wt-app-chrome">
     <header class="top-header">
-      <div class="app-brand"><div class="app-title" role="heading" aria-level="1">Work Tracker <span class="version-mark">6.96</span></div></div>
+      <div class="app-brand"><div class="app-title" role="heading" aria-level="1">Work Tracker <span class="version-mark">6.97</span></div></div>
       <div class="save-pill save-pill-ok" id="saveIndicator" role="status" aria-live="polite">Загрузка…</div>
     </header>
 
@@ -4853,7 +4863,7 @@ input.wt-confirm-input {
       <p class="wt-help-text"><b>Поэтому регулярно делайте экспорт JSON-бэкапа</b> — это единственный способ гарантированно не потерять данные при переустановке, смене телефона или сбросе.</p>
     </details>
 
-    <div class="footer-note">Версия 6.96 · Shortcuts · Локальный JSON</div>
+    <div class="footer-note">Версия 6.97 · Shortcuts · Локальный JSON</div>
   </div>
 
 </div>
@@ -4870,7 +4880,7 @@ input.wt-confirm-input {
 <div id="sheetRoot"></div>
   <div class="wt-messages">
     <div id="wtNotice" class="wt-notice" hidden role="status" aria-live="polite"></div>
-    <div id="undoBar" class="undo-bar" hidden role="status" aria-live="polite"><span id="undoText">Запись перемещена в корзину</span><button type="button" id="undoDeleteBtn">Отменить</button></div>
+    <div id="undoBar" class="undo-bar" hidden role="status" aria-live="polite"><span class="undo-countdown" aria-hidden="true"></span><span class="undo-text" id="undoText">Запись перемещена в корзину</span><button type="button" id="undoDeleteBtn">Отменить</button></div>
   </div>
 
 <script>"use strict";
@@ -6707,19 +6717,28 @@ function wtResumeMessages(){
   if(wtSheetSession)return;
   for(const [element,state] of wtActiveMessages){
     if(state.timer!==null)continue;
-    state.started=performance.now();
-    state.timer=setTimeout(()=>{
-      wtHideMessage(element);
-      state.onExpire?.();
-    },state.remaining);
+    state.started = performance.now();
+    const tick = () => {
+      const remaining = state.remaining - (performance.now() - state.started);
+      if (remaining <= 0) {
+        wtHideMessage(element);
+        state.onExpire?.();
+        return;
+      }
+      const seconds = Math.ceil(remaining / 1000);
+      state.onTick?.(seconds);
+      const delay = state.onTick ? remaining - (seconds - 1) * 1000 : remaining;
+      state.timer = setTimeout(tick, Math.ceil(delay));
+    };
+    tick();
   }
 }
 
-function wtShowMessage(element,duration,onExpire){
+function wtShowMessage(element,duration,onExpire,onTick){
   clearTimeout(wtActiveMessages.get(element)?.timer);
-  wtActiveMessages.set(element,{remaining:duration,timer:null,onExpire});
-  wtResumeMessages();
+  wtActiveMessages.set(element,{remaining:duration,timer:null,onExpire,onTick});
   element.classList.remove('wt-ui-leaving');element.hidden=false;
+  wtResumeMessages();
 }
 function wtHideMessage(element){
   clearTimeout(wtActiveMessages.get(element)?.timer);
@@ -7336,6 +7355,7 @@ function switchPeriod(period){
   cancelPanelFade();
   tracker.currentPeriod=period;
   wtRenderCurrentPeriod();
+  syncUndoLocation();
   if(tracker.currentView==='periods'){
     // Do not leave the user scrolled far down in the previous period list.
     wtViewScroll.set('periods',0);
@@ -7870,14 +7890,16 @@ function watchHistoryEnd(root, total, append) {
  * @param {string} month
  * @param {string[]} dates Empty for a full refresh (settings, import, filter).
  * @param {(date: string, items: WorkEntry[]) => HTMLElement} renderDay
- * @param {string} [undoDate] Keep a deleted day in layout without including it in totals.
+ * @param {string[]} [undoDates] Keep a deleted day in layout without including it in totals.
  */
-function updateJournalDays(root, entries, month, dates, renderDay, undoDate) {
+function updateJournalDays(root, entries, month, dates, renderDay, undoDates = []) {
   const full = !dates.length || root.dataset.month !== month;
   const dirty = new Set(dates);
   /** @type {Map<string, WorkEntry[]>} */
   const groups = new Map();
-  if (undoDate && (month === 'all' || undoDate.startsWith(month))) groups.set(undoDate, []);
+  for (const date of undoDates) {
+    if (month === 'all' || date.startsWith(month)) groups.set(date, []);
+  }
   for (const item of entries) {
     if (month !== 'all' && !item.date.startsWith(month)) continue;
     const group = groups.get(item.date);
@@ -8802,22 +8824,16 @@ function groupDayRows(date, items, rows) {
     head.setAttribute('aria-expanded',String(open));
     head.setAttribute('aria-label',`Записи за ${formatDisplayDate(date)}. ${items.length} ${wtEntryWord(items.length)}. ${open?'Свернуть':'Раскрыть'}.`);
     wtSetVisible(body,open,{duration:280});
-    if (undoSlot?.date === date) syncUndoLocation();
+    syncUndoLocation();
   });
   return group;
 }
 
 function renderDay(date, items) {
-  const slot = undoSlot?.date === date ? undoSlot : null;
-  if (slot) {
-    // A rerender can turn a standalone placeholder into a nested one.
-    slot.element = document.createElement('div');
-    slot.element.className = 'wt-undo-slot';
-    slot.element.style.height = slot.height;
-  }
-  if (slot && !items.length) {
-    slot.element.dataset.date = date;
-    return slot.element;
+  const slots = [...undoSlots].filter(slot => slot.date === date).sort((a,b) => a.index - b.index);
+  if (!items.length && slots.length === 1) {
+    slots[0].element.dataset.date = date;
+    return slots[0].element;
   }
   const dayOff = !items.some(wtHasWorkingContent);
   const weekend = isWeekend(date), dayName = getDayName(date);
@@ -8868,8 +8884,11 @@ function renderDay(date, items) {
     swipeRow.appendChild(card);
     return swipeRow;
   });
-  const row = rows.length === 1 && !slot ? rows[0] : groupDayRows(date, items, rows);
-  if (slot) {
+  const row = rows.length === 1 && !slots.length ? rows[0] : groupDayRows(date, items, rows);
+  for (const slot of slots) {
+    // Keep the old top-level placeholder in place until history replaces it.
+    if (slot.element.dataset.date) slot.element = slot.element.cloneNode(false);
+    delete slot.element.dataset.date;
     const inner = row.querySelector('.wt-day-group-inner');
     inner.insertBefore(slot.element, inner.children[slot.index] ?? null);
   }
@@ -8880,7 +8899,8 @@ function renderDay(date, items) {
 function renderJournalDays(dates) {
   const root = $('daysListContainer');
   const month = $('monthFilterSelect').value;
-  const changed = updateJournalDays(root, activeEntries(), month, dates, renderDay, undoSlot?.date);
+  const undoDates = [...undoSlots].map(slot => slot.date).filter(Boolean);
+  const changed = updateJournalDays(root, activeEntries(), month, dates, renderDay, undoDates);
   syncUndoLocation();
   for (const { row, previous } of changed) {
     if (tracker.expandedEntries.size) wtInitializeValueFields(row);
@@ -8900,36 +8920,79 @@ function renderMain(...dates) {
 </script>
 <script>"use strict";
 
-let pendingUndoIds = [];
-let undoSlot = null;
+const UNDO_SECONDS = 3;
+const undoSlots = new Set();
 const undoBar = $('undoBar');
 const messageStack = undoBar.parentElement;
 
-// Keep one live region and one button. A filtered-out day falls back to the stack.
 function syncUndoLocation() {
-  const slot = undoSlot?.element;
-  const group = slot?.closest('.wt-day-group');
-  const inline = slot?.isConnected && tracker.currentView === 'main' &&
-    (!group || tracker.expandedDays.has(group.dataset.date));
-  const target = inline ? slot : messageStack;
-  if (undoBar.parentElement !== target) target.append(undoBar);
+  for (const { element, bar, kind } of undoSlots) {
+    const group = element?.closest('.wt-day-group');
+    const visible = kind
+      ? tracker.currentView === 'periods' && REPORTS[tracker.currentPeriod].kind === kind
+      : tracker.currentView === 'main' && (!group || tracker.expandedDays.has(group.dataset.date));
+    const target = visible && element?.isConnected ? element : messageStack;
+    if (bar.parentElement !== target) target.append(bar);
+  }
 }
 
-function updateUndoText() {
-  const count = pendingUndoIds.length;
-  $('undoText').textContent = count === 1 ? 'Запись в корзине' : `${count} ${wtEntryWord(count)} в корзине`;
+function updateUndoText({ bar, ids }) {
+  const count = ids.length;
+  bar.querySelector('.undo-text').textContent = count === 1 ? 'Запись в корзине' : `${count} ${wtEntryWord(count)} в корзине`;
 }
 
-function showUndoDelete(id) {
-  pendingUndoIds = Array.isArray(id) ? [...id] : [id];
-  updateUndoText();
-  wtShowMessage(undoBar, 8500, expireUndo);
+function showUndoDelete(id, row, location = {}) {
+  const busy = [...undoSlots].some(slot => slot.bar === undoBar);
+  const bar = busy ? undoBar.cloneNode(true) : undoBar;
+  if (bar !== undoBar) {
+    bar.removeAttribute('id');
+    bar.querySelectorAll('[id]').forEach(el => el.removeAttribute('id'));
+  }
+  const slot = { ...location, bar, ids: Array.isArray(id) ? [...id] : [id] };
+  if (row?.offsetHeight) {
+    slot.index = Array.from(row.parentElement.children).indexOf(row);
+    slot.height = getComputedStyle(row).height;
+    slot.element = document.createElement('div');
+    slot.element.className = 'wt-undo-slot';
+    slot.element.style.height = slot.height;
+  }
+  undoSlots.add(slot);
+  updateUndoText(slot);
+  bar.querySelector('button').onclick = () => undoDelete(slot);
+  const timer = bar.querySelector('.undo-countdown');
+  timer.textContent = UNDO_SECONDS + ' с';
+  wtShowMessage(bar, UNDO_SECONDS * 1000, () => expireUndo(slot), seconds => {
+    timer.textContent = seconds + ' с';
+  });
+  syncUndoLocation();
 }
 
-async function expireUndo() {
-  pendingUndoIds = [];
-  const slot = undoSlot;
-  if (!slot) return;
+function discardUndo(slot, refresh = true) {
+  if (!undoSlots.delete(slot)) return;
+  const { bar, date, kind, element } = slot;
+  bar.hidden = true;
+  bar.querySelector('button').onclick = null;
+  wtHideMessage(bar);
+  if (bar === undoBar) messageStack.append(bar);
+  else bar.remove();
+  if (!refresh) return;
+  for (const other of undoSlots) {
+    if (other.date === date && other.kind === kind && other.index > slot.index) other.index--;
+  }
+  if (date) renderJournalDays([date]);
+  if (kind) {
+    element?.remove();
+    renderedReportKey = '';
+    if (tracker.currentView === 'periods' && REPORTS[tracker.currentPeriod].kind === kind) wtRenderCurrentPeriod();
+  }
+}
+
+function hideUndoDelete() {
+  for (const slot of undoSlots) discardUndo(slot);
+}
+
+async function expireUndo(slot) {
+  slot.ids = [];
   const el = slot.element;
   if (!wtShouldReduceMotion() && el?.offsetHeight) {
     const gap = getComputedStyle(el.parentElement).rowGap;
@@ -8939,41 +9002,27 @@ async function expireUndo() {
     ], { duration: 380, easing: 'cubic-bezier(.4,0,.2,1)', fill: 'both' });
     await Promise.allSettled([exit.finished]);
   }
-  if (slot === undoSlot) hideUndoDelete();
-}
-
-function hideUndoDelete(refresh = true) {
-  const slot = undoSlot;
-  undoSlot = null;
-  pendingUndoIds = [];
-  if (slot) {
-    undoBar.hidden = true;
-  }
-  wtHideMessage(undoBar);
-  syncUndoLocation();
-  if (slot && refresh) renderJournalDays([slot.date]);
+  discardUndo(slot);
 }
 
 function showDeletedRow(ids, date, row) {
-  const previous = undoSlot?.date;
-  const height = row?.offsetHeight && getComputedStyle(row).height;
-  const index = row?.classList.contains('wt-day-subentry')
-    ? Array.from(row.parentElement.children).indexOf(row) : 0;
-  undoSlot = height ? { date, index, height, element: null } : null;
+  showUndoDelete(ids, row, row?.offsetHeight ? { date } : {});
   updateMonthFilterOptions();
-  renderMain(...new Set([date, previous].filter(Boolean)));
-  showUndoDelete(ids);
+  renderMain(date);
 }
 
 function removePendingUndo(id) {
-  if (!pendingUndoIds.includes(id)) return;
-  pendingUndoIds = pendingUndoIds.filter(item => item !== id);
-  if (pendingUndoIds.length) updateUndoText();
-  else hideUndoDelete();
+  for (const slot of undoSlots) {
+    if (!slot.ids.includes(id)) continue;
+    slot.ids = slot.ids.filter(item => item !== id);
+    if (slot.ids.length) updateUndoText(slot);
+    else discardUndo(slot);
+  }
 }
 
 function animateRestoredRow(slot, ids) {
-  const day = Array.from($('daysListContainer').children).find(el => el.dataset.date === slot.date);
+  const day = slot.kind ? periodRow(slot.kind, slot.key)
+    : Array.from($('daysListContainer').children).find(el => el.dataset.date === slot.date);
   if (!day) return;
   const row = ids.length > 1 ? day : Array.from(day.querySelectorAll('.wt-day-subentry'))
     .find(el => el.dataset.entryId === ids[0]) ?? day;
@@ -8988,14 +9037,14 @@ function animateRestoredRow(slot, ids) {
   ], timing);
 }
 
-async function undoDelete() {
-  const ids = pendingUndoIds;
+async function undoDelete(slot) {
+  const { ids } = slot;
   if (!ids.length) return;
-  const slot = undoSlot;
-  const inline = slot?.element === undoBar.parentElement;
-  hideUndoDelete(false);
-  const selected = ids.map(id => tracker.entries.find(entry => entry.id === id)).filter(Boolean);
-  if (!selected.length) return;
+  const inline = slot.element === slot.bar.parentElement;
+  discardUndo(slot, false);
+  const restoring = new Set(ids);
+  const selected = tracker.entries.filter(entry => entry.deletedAt && restoring.has(entry.id));
+  if (!selected.length) { renderAll(); return; }
   const now = Date.now();
   for (const entry of selected) {
     entry.deletedAt = null;
@@ -9003,9 +9052,11 @@ async function undoDelete() {
   }
   await persistEntries(selected);
   updateMonthFilterOptions();
-  renderMain(...selected.map(entry => entry.date));
+  renderMain(...new Set(selected.map(entry => entry.date)));
   if (inline && !wtShouldReduceMotion()) animateRestoredRow(slot, ids);
 }
+</script>
+<script>"use strict";
 
 async function handleSoftDelete(id, row) {
   if (typeof id==='string' && id.startsWith('day:')) {
@@ -9330,6 +9381,11 @@ function reportCard(kind, group) {
   return wtPeriodCard(kind, key, group, heading, formatDisplayDate(start) + ' — ' + formatDisplayDate(end));
 }
 
+function periodRow(kind, key) {
+  return Array.from(document.querySelectorAll('.wt-agg-swipe'))
+    .find(row => row.dataset.aggKind === kind && row.dataset.aggKey === key);
+}
+
 function renderReport({ pane, kind }) {
   const container = $(pane).querySelector('.wt-period-list');
   const groups = aggregate(tracker.entries, kind, tracker.settings);
@@ -9339,7 +9395,8 @@ function renderReport({ pane, kind }) {
     disconnectSummaries(inner);
     loadedEntries.set(inner.closest('.wt-agg-swipe').dataset.aggKey, inner.childElementCount);
   }
-  if (!groups.length) {
+  const slots = [...undoSlots].filter(slot => slot.kind === kind).sort((a,b) => a.index - b.index);
+  if (!groups.length && !slots.length) {
     stopHistoryLoading(container);
     disconnectSummaries(container);
     container.innerHTML = '<div class="empty-state">Нет данных</div>';
@@ -9350,6 +9407,8 @@ function renderReport({ pane, kind }) {
       wtSetupPeriodDisclosure(batch, rows, loadedEntries);
       wtPrepareButtons(batch);
     });
+  for (const slot of slots) container.insertBefore(slot.element, container.children[slot.index] ?? null);
+  syncUndoLocation();
 }
 
 // Compact confirm-before-delete gestures for all period summary cards.
@@ -9365,7 +9424,8 @@ async function wtDeleteAggregate(kind,key){
     for(const old of before){old.entry.deletedAt=old.deletedAt;old.entry.updatedAt=old.updatedAt;}
     showToast('Не удалось переместить записи в корзину.','error');return;
   }
-  updateMonthFilterOptions();
+  const row = periodRow(kind, key);
+  showUndoDelete(affected.map(entry => entry.id), row, row?.offsetHeight ? { kind, key } : {});
   renderAll();
 }
 function wtConfirmAggregateDelete(kind,key){
@@ -9768,7 +9828,6 @@ function bindEvents() {
   bindEntryForm();
   const useShortcuts = wtFileWasPassed || location.protocol === 'file:';
   $('wtSaveShortcutBtn').addEventListener('click', useShortcuts ? wtSaveThroughShortcuts : exportJson);
-  $('undoDeleteBtn').addEventListener('click', undoDelete);
   $('monthFilterSelect').addEventListener('change', () => renderMain());
 
   $('saveErrorExportBtn').addEventListener('click', exportJson);

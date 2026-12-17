@@ -86,10 +86,10 @@ test('Dialogs pause undo and defer new notices until the final dismissal', async
   const page = await openApp(t, { standalone: true, seed: example });
   await page.clock.install();
   await page.evaluate(() => showUndoDelete('one'));
-  await page.clock.fastForward(3000);
+  await page.clock.fastForward(800);
   await page.evaluate(() => {
     showActionsSheet();
-    showNotice('Queued');
+    showNotice('Queued', 'success', 600);
     showActionsSheet();
   });
   await page.clock.fastForward(10000);
@@ -99,7 +99,7 @@ test('Dialogs pause undo and defer new notices until the final dismissal', async
   await page.evaluate(() => closeSheet());
   assert.ok(await page.locator('#wtNotice').isVisible());
   assert.ok(await page.locator('#undoBar').isVisible());
-  await page.clock.fastForward(3800);
+  await page.clock.fastForward(1000);
   assert.ok(await page.locator('#wtNotice').isHidden());
   assert.ok(await page.locator('#undoBar').isVisible());
   await page.clock.fastForward(2000);
@@ -117,11 +117,11 @@ test('Trash actions remove restored and permanently deleted entries from pending
   });
   await page.locator('[data-restore="night"]').click();
   await page.locator('[data-restore="night"]').waitFor({ state: 'detached' });
-  assert.deepEqual(await page.evaluate(() => pendingUndoIds), ['trash']);
+  assert.deepEqual(await page.evaluate(() => [...undoSlots].flatMap(slot => slot.ids)), ['trash']);
   assert.equal(await page.locator('#undoText').textContent(), 'Запись в корзине');
   await page.evaluate(() => hardDeleteFromTrash('trash'));
   await page.locator('#confirmYesBtn').click();
-  await page.waitForFunction(() => !pendingUndoIds.length);
+  await page.waitForFunction(() => !undoSlots.size);
   await page.evaluate(() => closeSheet());
   assert.ok(await page.locator('#undoBar').isHidden());
 });
@@ -299,4 +299,42 @@ test('Only the current backdrop dismisses a replacement sheet', async t => {
   await overlay.evaluate(el => el.click());
   assert.equal(await overlay.count(), 0);
   assert.equal(await page.locator('.container').evaluate(el => el.inert), false);
+});
+
+test('Two shifts keep independent undo clocks even when the last shift is deleted', async t => {
+  const page = await openApp(t, { standalone: true, seed: { entries: [
+    { id: 'early', date: '2026-03-15', start: '08:00', end: '10:00' },
+    { id: 'late', date: '2026-03-15', start: '12:00', end: '14:00' }
+  ] } });
+  await page.clock.install();
+  await page.locator('.wt-day-group-head').click();
+  for (const id of ['early', 'late']) {
+    await page.locator('[data-entry-id="' + id + '"]').evaluate(row => handleSoftDelete(row.dataset.entryId, row));
+    if (id === 'early') await page.clock.fastForward(1100);
+  }
+  const slots = page.locator('#daysListContainer .wt-undo-slot');
+  assert.deepEqual(await slots.locator('.undo-countdown').allTextContents(), ['2 с', '3 с']);
+  await page.clock.fastForward(2000);
+  assert.deepEqual(await slots.locator('.undo-countdown').allTextContents(), ['1 с']);
+  await slots.locator('button').click();
+  assert.deepEqual(await page.evaluate(() => activeEntries().map(e => e.id)), ['late']);
+  assert.deepEqual(await page.evaluate(() => trashEntries().map(e => e.id)), ['early']);
+});
+
+test('Confirmed period removal offers in-place undo in every report', async t => {
+  const page = await openApp(t, { standalone: true, seed: { entries: [
+    { id: 'shift', date: '2026-03-15', start: '08:00', end: '10:00' }
+  ] } });
+  await page.evaluate(() => switchView('periods'));
+  for (const period of ['weekly', 'monthly', 'yearly', 'alltime']) {
+    await page.evaluate(period => switchPeriod(period), period);
+    const card = page.locator('.wt-agg-swipe:visible');
+    await card.evaluate(row => wtConfirmAggregateDelete(row.dataset.aggKind, row.dataset.aggKey));
+    await page.click('#confirmYesBtn');
+    const slot = page.locator('.wt-period-list .wt-undo-slot:visible');
+    assert.equal(await slot.locator('.undo-countdown').textContent(), '3 с');
+    await slot.locator('button').click();
+    await card.waitFor();
+    assert.equal(await page.evaluate(() => activeEntries().length), 1);
+  }
 });

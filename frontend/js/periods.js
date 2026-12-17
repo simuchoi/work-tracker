@@ -197,6 +197,11 @@ function reportCard(kind, group) {
   return wtPeriodCard(kind, key, group, heading, formatDisplayDate(start) + ' — ' + formatDisplayDate(end));
 }
 
+function periodRow(kind, key) {
+  return Array.from(document.querySelectorAll('.wt-agg-swipe'))
+    .find(row => row.dataset.aggKind === kind && row.dataset.aggKey === key);
+}
+
 function renderReport({ pane, kind }) {
   const container = $(pane).querySelector('.wt-period-list');
   const groups = aggregate(tracker.entries, kind, tracker.settings);
@@ -206,7 +211,8 @@ function renderReport({ pane, kind }) {
     disconnectSummaries(inner);
     loadedEntries.set(inner.closest('.wt-agg-swipe').dataset.aggKey, inner.childElementCount);
   }
-  if (!groups.length) {
+  const slots = [...undoSlots].filter(slot => slot.kind === kind).sort((a,b) => a.index - b.index);
+  if (!groups.length && !slots.length) {
     stopHistoryLoading(container);
     disconnectSummaries(container);
     container.innerHTML = '<div class="empty-state">Нет данных</div>';
@@ -217,6 +223,8 @@ function renderReport({ pane, kind }) {
       wtSetupPeriodDisclosure(batch, rows, loadedEntries);
       wtPrepareButtons(batch);
     });
+  for (const slot of slots) container.insertBefore(slot.element, container.children[slot.index] ?? null);
+  syncUndoLocation();
 }
 
 // Compact confirm-before-delete gestures for all period summary cards.
@@ -232,7 +240,8 @@ async function wtDeleteAggregate(kind,key){
     for(const old of before){old.entry.deletedAt=old.deletedAt;old.entry.updatedAt=old.updatedAt;}
     showToast('Не удалось переместить записи в корзину.','error');return;
   }
-  updateMonthFilterOptions();
+  const row = periodRow(kind, key);
+  showUndoDelete(affected.map(entry => entry.id), row, row?.offsetHeight ? { kind, key } : {});
   renderAll();
 }
 function wtConfirmAggregateDelete(kind,key){

@@ -352,6 +352,7 @@ function switchPeriod(period){
   cancelPanelFade();
   tracker.currentPeriod=period;
   wtRenderCurrentPeriod();
+  syncUndoLocation();
   if(tracker.currentView==='periods'){
     // Do not leave the user scrolled far down in the previous period list.
     wtViewScroll.set('periods',0);

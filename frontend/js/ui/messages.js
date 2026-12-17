@@ -26,19 +26,28 @@ function wtResumeMessages(){
   if(wtSheetSession)return;
   for(const [element,state] of wtActiveMessages){
     if(state.timer!==null)continue;
-    state.started=performance.now();
-    state.timer=setTimeout(()=>{
-      wtHideMessage(element);
-      state.onExpire?.();
-    },state.remaining);
+    state.started = performance.now();
+    const tick = () => {
+      const remaining = state.remaining - (performance.now() - state.started);
+      if (remaining <= 0) {
+        wtHideMessage(element);
+        state.onExpire?.();
+        return;
+      }
+      const seconds = Math.ceil(remaining / 1000);
+      state.onTick?.(seconds);
+      const delay = state.onTick ? remaining - (seconds - 1) * 1000 : remaining;
+      state.timer = setTimeout(tick, Math.ceil(delay));
+    };
+    tick();
   }
 }
 
-function wtShowMessage(element,duration,onExpire){
+function wtShowMessage(element,duration,onExpire,onTick){
   clearTimeout(wtActiveMessages.get(element)?.timer);
-  wtActiveMessages.set(element,{remaining:duration,timer:null,onExpire});
-  wtResumeMessages();
+  wtActiveMessages.set(element,{remaining:duration,timer:null,onExpire,onTick});
   element.classList.remove('wt-ui-leaving');element.hidden=false;
+  wtResumeMessages();
 }
 function wtHideMessage(element){
   clearTimeout(wtActiveMessages.get(element)?.timer);

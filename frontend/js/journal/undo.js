@@ -1,0 +1,137 @@
+"use strict";
+
+const UNDO_SECONDS = 3;
+const undoSlots = new Set();
+const undoBar = $('undoBar');
+const messageStack = undoBar.parentElement;
+
+function syncUndoLocation() {
+  for (const { element, bar, kind } of undoSlots) {
+    const group = element?.closest('.wt-day-group');
+    const visible = kind
+      ? tracker.currentView === 'periods' && REPORTS[tracker.currentPeriod].kind === kind
+      : tracker.currentView === 'main' && (!group || tracker.expandedDays.has(group.dataset.date));
+    const target = visible && element?.isConnected ? element : messageStack;
+    if (bar.parentElement !== target) target.append(bar);
+  }
+}
+
+function updateUndoText({ bar, ids }) {
+  const count = ids.length;
+  bar.querySelector('.undo-text').textContent = count === 1 ? 'Запись в корзине' : `${count} ${wtEntryWord(count)} в корзине`;
+}
+
+function showUndoDelete(id, row, location = {}) {
+  const busy = [...undoSlots].some(slot => slot.bar === undoBar);
+  const bar = busy ? undoBar.cloneNode(true) : undoBar;
+  if (bar !== undoBar) {
+    bar.removeAttribute('id');
+    bar.querySelectorAll('[id]').forEach(el => el.removeAttribute('id'));
+  }
+  const slot = { ...location, bar, ids: Array.isArray(id) ? [...id] : [id] };
+  if (row?.offsetHeight) {
+    slot.index = Array.from(row.parentElement.children).indexOf(row);
+    slot.height = getComputedStyle(row).height;
+    slot.element = document.createElement('div');
+    slot.element.className = 'wt-undo-slot';
+    slot.element.style.height = slot.height;
+  }
+  undoSlots.add(slot);
+  updateUndoText(slot);
+  bar.querySelector('button').onclick = () => undoDelete(slot);
+  const timer = bar.querySelector('.undo-countdown');
+  timer.textContent = UNDO_SECONDS + ' с';
+  wtShowMessage(bar, UNDO_SECONDS * 1000, () => expireUndo(slot), seconds => {
+    timer.textContent = seconds + ' с';
+  });
+  syncUndoLocation();
+}
+
+function discardUndo(slot, refresh = true) {
+  if (!undoSlots.delete(slot)) return;
+  const { bar, date, kind, element } = slot;
+  bar.hidden = true;
+  bar.querySelector('button').onclick = null;
+  wtHideMessage(bar);
+  if (bar === undoBar) messageStack.append(bar);
+  else bar.remove();
+  if (!refresh) return;
+  for (const other of undoSlots) {
+    if (other.date === date && other.kind === kind && other.index > slot.index) other.index--;
+  }
+  if (date) renderJournalDays([date]);
+  if (kind) {
+    element?.remove();
+    renderedReportKey = '';
+    if (tracker.currentView === 'periods' && REPORTS[tracker.currentPeriod].kind === kind) wtRenderCurrentPeriod();
+  }
+}
+
+function hideUndoDelete() {
+  for (const slot of undoSlots) discardUndo(slot);
+}
+
+async function expireUndo(slot) {
+  slot.ids = [];
+  const el = slot.element;
+  if (!wtShouldReduceMotion() && el?.offsetHeight) {
+    const gap = getComputedStyle(el.parentElement).rowGap;
+    const exit = el.animate([
+      { height: el.offsetHeight + 'px', opacity: 1, marginBottom: '0px' },
+      { height: '0px', opacity: 0, marginBottom: '-' + gap }
+    ], { duration: 380, easing: 'cubic-bezier(.4,0,.2,1)', fill: 'both' });
+    await Promise.allSettled([exit.finished]);
+  }
+  discardUndo(slot);
+}
+
+function showDeletedRow(ids, date, row) {
+  showUndoDelete(ids, row, row?.offsetHeight ? { date } : {});
+  updateMonthFilterOptions();
+  renderMain(date);
+}
+
+function removePendingUndo(id) {
+  for (const slot of undoSlots) {
+    if (!slot.ids.includes(id)) continue;
+    slot.ids = slot.ids.filter(item => item !== id);
+    if (slot.ids.length) updateUndoText(slot);
+    else discardUndo(slot);
+  }
+}
+
+function animateRestoredRow(slot, ids) {
+  const day = slot.kind ? periodRow(slot.kind, slot.key)
+    : Array.from($('daysListContainer').children).find(el => el.dataset.date === slot.date);
+  if (!day) return;
+  const row = ids.length > 1 ? day : Array.from(day.querySelectorAll('.wt-day-subentry'))
+    .find(el => el.dataset.entryId === ids[0]) ?? day;
+  if (!row.offsetHeight) return;
+  const timing = { duration: 480, easing: 'cubic-bezier(.18,.76,.22,1)' };
+  row.animate([
+    { height: slot.height, backgroundColor: 'var(--wt-undo-bg)' },
+    { height: getComputedStyle(row).height, backgroundColor: getComputedStyle(row).backgroundColor }
+  ], timing);
+  row.querySelector('.day-card').animate([
+    { transform: 'translateX(-100%)' }, { transform: 'translateX(0)' }
+  ], timing);
+}
+
+async function undoDelete(slot) {
+  const { ids } = slot;
+  if (!ids.length) return;
+  const inline = slot.element === slot.bar.parentElement;
+  discardUndo(slot, false);
+  const restoring = new Set(ids);
+  const selected = tracker.entries.filter(entry => entry.deletedAt && restoring.has(entry.id));
+  if (!selected.length) { renderAll(); return; }
+  const now = Date.now();
+  for (const entry of selected) {
+    entry.deletedAt = null;
+    entry.updatedAt = now;
+  }
+  await persistEntries(selected);
+  updateMonthFilterOptions();
+  renderMain(...new Set(selected.map(entry => entry.date)));
+  if (inline && !wtShouldReduceMotion()) animateRestoredRow(slot, ids);
+}
