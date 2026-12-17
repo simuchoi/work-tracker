@@ -118,7 +118,7 @@ test('Trash actions remove restored and permanently deleted entries from pending
   await page.locator('[data-restore="night"]').click();
   await page.locator('[data-restore="night"]').waitFor({ state: 'detached' });
   assert.deepEqual(await page.evaluate(() => [...undoSlots].flatMap(slot => slot.ids)), ['trash']);
-  assert.equal(await page.locator('#undoText').textContent(), 'Запись в корзине');
+  assert.equal(await page.locator('#undoText').textContent(), 'Удалить запись?');
   await page.evaluate(() => hardDeleteFromTrash('trash'));
   await page.locator('#confirmYesBtn').click();
   await page.waitForFunction(() => !undoSlots.size);
@@ -329,10 +329,16 @@ test('Confirmed period removal offers in-place undo in every report', async t =>
   for (const period of ['weekly', 'monthly', 'yearly', 'alltime']) {
     await page.evaluate(period => switchPeriod(period), period);
     const card = page.locator('.wt-agg-swipe:visible');
+    const range = await card.locator('.wt-card-time-value').first().textContent();
+    const title = await card.locator('.day-date-text').first().textContent();
     await card.evaluate(row => wtConfirmAggregateDelete(row.dataset.aggKind, row.dataset.aggKey));
     await page.click('#confirmYesBtn');
     const slot = page.locator('.wt-period-list .wt-undo-slot:visible');
     assert.equal(await slot.locator('.undo-countdown').textContent(), '3 с');
+    assert.equal(await slot.locator('.undo-range').textContent(), range);
+    assert.equal(await slot.locator('.day-date-text').textContent(), title);
+    const target = { weekly: 'неделю', monthly: 'месяц', yearly: 'год', alltime: 'все записи' }[period];
+    assert.equal(await slot.locator('.undo-text').textContent(), 'Удалить ' + target + '?');
     await slot.locator('button').click();
     await card.waitFor();
     assert.equal(await page.evaluate(() => activeEntries().length), 1);

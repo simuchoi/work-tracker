@@ -1,5 +1,5 @@
 /* The stationary swipe row owns the border. Its moving card inherits the surface. */
-.stat-tile-salary[data-dominant-tier="gray"],
+:is(.stat-tile-salary, .wt-undo-slot)[data-dominant-tier="gray"],
 .wt-agg-swipe:has(> .wt-agg-swipe-card[data-dominant-tier="gray"]),
 .swipe-row:has(> .day-card.wt-earnings-gray),
 .date-stepper[data-day-tier="gray"],
@@ -8,7 +8,7 @@
   --wt-tier-edge: var(--wt-tier-gray-edge);
 }
 
-.stat-tile-salary[data-dominant-tier="green"],
+:is(.stat-tile-salary, .wt-undo-slot)[data-dominant-tier="green"],
 .wt-agg-swipe:has(> .wt-agg-swipe-card[data-dominant-tier="green"]),
 .swipe-row:has(> .day-card.wt-earnings-green),
 .date-stepper[data-day-tier="green"],
@@ -17,7 +17,7 @@
   --wt-tier-edge: var(--wt-tier-green-edge);
 }
 
-.stat-tile-salary[data-dominant-tier="blue"],
+:is(.stat-tile-salary, .wt-undo-slot)[data-dominant-tier="blue"],
 .wt-agg-swipe:has(> .wt-agg-swipe-card[data-dominant-tier="blue"]),
 .swipe-row:has(> .day-card.wt-earnings-blue),
 .date-stepper[data-day-tier="blue"],
@@ -26,7 +26,7 @@
   --wt-tier-edge: var(--wt-tier-blue-edge);
 }
 
-.stat-tile-salary[data-dominant-tier="purple"],
+:is(.stat-tile-salary, .wt-undo-slot)[data-dominant-tier="purple"],
 .wt-agg-swipe:has(> .wt-agg-swipe-card[data-dominant-tier="purple"]),
 .swipe-row:has(> .day-card.wt-earnings-purple),
 .date-stepper[data-day-tier="purple"],
@@ -35,7 +35,7 @@
   --wt-tier-edge: var(--wt-tier-purple-edge);
 }
 
-.stat-tile-salary[data-dominant-tier="orange"],
+:is(.stat-tile-salary, .wt-undo-slot)[data-dominant-tier="orange"],
 .wt-agg-swipe:has(> .wt-agg-swipe-card[data-dominant-tier="orange"]),
 .swipe-row:has(> .day-card.wt-earnings-orange),
 .date-stepper[data-day-tier="orange"],
@@ -44,7 +44,7 @@
   --wt-tier-edge: var(--wt-tier-orange-edge);
 }
 
-.stat-tile-salary[data-dominant-tier="mythic"],
+:is(.stat-tile-salary, .wt-undo-slot)[data-dominant-tier="mythic"],
 .wt-agg-swipe:has(> .wt-agg-swipe-card[data-dominant-tier="mythic"]),
 .swipe-row:has(> .day-card.wt-earnings-mythic),
 .date-stepper[data-day-tier="mythic"],

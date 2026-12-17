@@ -388,11 +388,33 @@ test('Swiping a day replaces it in place until undo expires, including reduced m
     const list = page.locator('#daysListContainer');
     const row = list.locator('[data-entry-id="14"]');
     const height = await row.evaluate(el => getComputedStyle(el).height);
+    const header = await row.locator('.entry-summary-date').innerText();
+    const surface = await row.locator('.day-card').evaluate(el => getComputedStyle(el).backgroundColor);
     await dragSummary(page, row, 160);
     await page.mouse.up();
     const slot = list.locator('.wt-undo-slot');
     await slot.waitFor();
-    assert.ok(await slot.locator('#undoDeleteBtn').isVisible());
+    const button = slot.locator('#undoDeleteBtn');
+    assert.ok(await button.isVisible());
+    assert.equal(await slot.locator('.entry-summary-date').innerText(), header);
+    assert.equal(await slot.locator('.undo-text').textContent(), 'Удалить запись?');
+    assert.equal(await slot.locator('.undo-bar').evaluate(el => getComputedStyle(el).backgroundColor), surface);
+    const geometry = await button.evaluate(el => {
+      el.classList.add('wt-pressed');
+      const box = el.getBoundingClientRect();
+      const card = el.parentElement.getBoundingClientRect();
+      const style = getComputedStyle(el);
+      const overlay = getComputedStyle(el, '::after');
+      const result = {
+        gaps: [box.top - card.top, card.right - box.right, card.bottom - box.bottom],
+        rounded: parseFloat(style.borderTopRightRadius) > parseFloat(style.borderTopLeftRadius) &&
+          parseFloat(style.borderTopLeftRadius) > 0 && overlay.borderRadius === style.borderRadius
+      };
+      el.classList.remove('wt-pressed');
+      return result;
+    });
+    assert.ok(geometry.rounded);
+    assert.ok(geometry.gaps.every(gap => gap > 0 && Math.abs(gap - geometry.gaps[0]) < 0.1));
     assert.deepEqual(await list.evaluate(el => [...el.children].map(c => c.dataset.entryId || 'undo')),
       ['15', 'undo', '13']);
     assert.equal(await page.locator('.wt-messages #undoBar').count(), 0);

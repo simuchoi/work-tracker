@@ -75,7 +75,7 @@
 
   <div class="wt-app-chrome">
     <header class="top-header">
-      <div class="app-brand"><div class="app-title" role="heading" aria-level="1">Work Tracker <span class="version-mark">6.98</span></div></div>
+      <div class="app-brand"><div class="app-title" role="heading" aria-level="1">Work Tracker <span class="version-mark">6.99</span></div></div>
       <div class="save-pill save-pill-ok" id="saveIndicator" role="status" aria-live="polite">Загрузка…</div>
     </header>
 
@@ -431,7 +431,7 @@
       <p class="wt-help-text"><b>Поэтому регулярно делайте экспорт JSON-бэкапа</b> — это единственный способ гарантированно не потерять данные при переустановке, смене телефона или сбросе.</p>
     </details>
 
-    <div class="footer-note">Версия 6.98 · Shortcuts · Локальный JSON</div>
+    <div class="footer-note">Версия 6.99 · Shortcuts · Локальный JSON</div>
   </div>
 
 </div>
@@ -448,7 +448,14 @@
 <div id="sheetRoot"></div>
   <div class="wt-messages">
     <div id="wtNotice" class="wt-notice" hidden role="status" aria-live="polite"></div>
-    <div id="undoBar" class="undo-bar" hidden role="status" aria-live="polite"><span class="undo-countdown" aria-hidden="true"></span><span class="undo-text" id="undoText">Запись перемещена в корзину</span><button type="button" id="undoDeleteBtn">Отменить</button></div>
+    <div id="undoBar" class="undo-bar" hidden role="status" aria-live="polite">
+      <div class="undo-copy">
+        <div class="undo-heading"></div>
+        <span class="undo-text" id="undoText"></span>
+        <span class="undo-deadline">В корзину через <span class="undo-countdown" role="timer" aria-live="off"></span></span>
+      </div>
+      <button type="button" id="undoDeleteBtn">Отменить</button>
+    </div>
   </div>
 
 <script src="js/domain/config.js"></script>

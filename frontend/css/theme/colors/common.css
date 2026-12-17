@@ -20,8 +20,6 @@
 
   /* Sheets and notifications */
   --wt-scrim: rgba(10,14,23,.38);
-  --wt-undo-bg: #252a33;
-  --wt-undo-action: #9bb9ff;
   --wt-message-text: #fff;
   --wt-notice-bg: #202a2b;
   --wt-notice-warning: #674213;

@@ -1,11 +1,11 @@
 # Карта JavaScript Work Tracker
 
-Карта приложения актуальна для 6.98. Файлы журнала собраны в js/journal/. Для повторного анализа из frontend выполните `npm.cmd run --silent audit:js > "$env:TEMP/wt-js.json"` в PowerShell. Команда использует установленный TypeScript и не запускает приложение. В JSON у каждого объявления есть номер строки, число ссылок и список файлов-потребителей.
+Карта приложения актуальна для 6.99. Файлы журнала собраны в js/journal/. Для повторного анализа из frontend выполните `npm.cmd run --silent audit:js > "$env:TEMP/wt-js.json"` в PowerShell. Команда использует установленный TypeScript и не запускает приложение. В JSON у каждого объявления есть номер строки, число ссылок и список файлов-потребителей.
 
 ## Что видно по коду
 
-- 36 классических скриптов, 5 240 строк, 218 направленных связей между файлами. 9 пар с прямыми ссылками в обе стороны.
-- 343 объявления верхнего уровня, из них 270 функций, 57 констант и 16 переменных. 188 имён используются из других файлов. Остальные 155 можно рассматривать для локализации при переносе. Каждый кандидат требует проверки страницы, автономной сборки и тестов.
+- 36 классических скриптов, 5 260 строк, 218 направленных связей между файлами. 9 пар с прямыми ссылками в обе стороны.
+- 344 объявления верхнего уровня, из них 271 функция, 57 констант и 16 переменных. 188 имён используются из других файлов. Остальные 156 можно рассматривать для локализации при переносе. Каждый кандидат требует проверки страницы, автономной сборки и тестов.
 - Восемь переменных используются за пределами своего файла. WT Open и WT SAVE делят `wtFileWasPassed`, `wtFileDirty`, `wtFileInitialized`, `wtFileSavingIntent`. Состояние диалога и анимаций передаётся через `wtSheetSession`, `wtSheetSerial`, `wtMotionReady`. Отчёт использует `renderedReportKey`. Набор активных отмен undoSlots хранится в journal/undo.js. Сам объект `tracker` объявлен через const, его содержимое изменяемо.
 - Объявлений без статических ссылок не обнаружено. Это не доказывает достижимость всех ветвей. Анализ учитывает прямые идентификаторы в загруженных скриптах, включая тела функций. Он не отслеживает имена в строках, обработчики через DOM, связи через события и зависимости тестов. Скрипт viewport запускается сам. Отсутствие входящих ссылок не повод его удалять.
 
@@ -15,14 +15,14 @@
 
 | Файл | Строк | Потребителей | Использует |
 |---|---:|---:|---|
-| [domain/config](js/domain/config.js) | 42 | 16 | — |
+| [domain/config](js/domain/config.js) | 42 | 17 | — |
 | [domain/time](js/domain/time.js) | 141 | 13 | domain/config |
 | [domain/entries](js/domain/entries.js) | 87 | 12 | domain/config, domain/time |
 | [domain/periods](js/domain/periods.js) | 57 | 2 | domain/entries, domain/time |
 | [domain/tiers](js/domain/tiers.js) | 102 | 4 | domain/config |
 | [state](js/state.js) | 27 | 22 | domain/config |
 | [shortcuts](js/shortcuts.js) | 131 | 1 | state, storage/backup, ui/dialogs, ui/messages |
-| [calculations](js/calculations.js) | 188 | 11 | domain/config, domain/entries, domain/time, state |
+| [calculations](js/calculations.js) | 188 | 10 | domain/config, domain/entries, domain/time, state |
 | [storage/backup](js/storage/backup.js) | 220 | 7 | domain/config, domain/entries, domain/tiers, domain/time, state |
 | [storage/database](js/storage/database.js) | 212 | 4 | state |
 | [storage/store](js/storage/store.js) | 162 | 11 | domain/config, state, storage/backup, storage/database |
@@ -42,7 +42,7 @@
 | [journal/form](js/journal/form.js) | 366 | 3 | app, calculations, domain/config, domain/entries, domain/time, earnings, journal/render, settings/view, state, storage/backup, storage/database, storage/store, ui/dialogs, ui/disclosure, ui/press, values |
 | [journal/editor](js/journal/editor.js) | 272 | 2 | calculations, domain/config, domain/time, earnings, journal/editor-markup, journal/render, navigation, periods, state, storage/store, ui/dialogs, ui/disclosure, ui/press, ui/sheets, values |
 | [journal/render](js/journal/render.js) | 227 | 8 | calculations, domain/entries, domain/time, earnings, journal/editor, journal/history, journal/undo, navigation, state, summary, ui/disclosure, values |
-| [journal/undo](js/journal/undo.js) | 137 | 5 | app, calculations, journal/render, navigation, periods, state, storage/store, ui/messages, values |
+| [journal/undo](js/journal/undo.js) | 157 | 5 | app, domain/config, journal/render, navigation, periods, state, storage/store, ui/messages, values |
 | [journal/trash](js/journal/trash.js) | 125 | 2 | app, calculations, domain/entries, domain/time, journal/render, journal/undo, state, storage/store, ui/dialogs, ui/messages, ui/sheets |
 | [periods](js/periods.js) | 256 | 4 | app, calculations, domain/entries, domain/periods, domain/tiers, domain/time, earnings, journal/editor, journal/history, journal/undo, state, storage/store, summary, ui/dialogs, ui/disclosure, ui/press, values |
 | [export](js/export.js) | 53 | 4 | calculations, domain/time, settings/view, state, storage/backup, storage/store |
@@ -88,7 +88,7 @@
 | [editor.js](js/journal/editor.js) | Подключение редактора, проверка конфликтов, сохранение изменений, сохранение позиции поля |
 | [render.js](js/journal/render.js) | Выбранная дата, фильтр месяца, карточки дня, обновление журнала и главного экрана |
 | [history.js](js/journal/history.js) | Пакетная загрузка, наблюдение за карточками и обновление изменённых дней. Используется и в отчётах |
-| [undo.js](js/journal/undo.js) | Отдельная отмена для каждой карточки журнала и периода. Таймеры приостанавливаются через ui/messages.js |
+| [undo.js](js/journal/undo.js) | Отмена для каждой карточки журнала и периода. prepareUndoCard сохраняет заголовок, цвет и высоту. Таймеры приостанавливаются через ui/messages.js |
 | [trash.js](js/journal/trash.js) | Корзина, удаление и восстановление. Жесты остаются в swipes.js |
 
 В 6.92 журнал занимал четыре файла (journal, entry-editor, journal-view, history-summaries). При сравнении с 6.93 можно считать их и новый каталог одной вершиной графа, отбросить внутренние связи и посчитать уникальные направленные пары во всём приложении. Тогда получится 116 → 114. При подсчёте каждого файла отдельно число пар выросло со 130 до 158. Оба показателя описывают структуру исходников, скорость работы они не измеряют.

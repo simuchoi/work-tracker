@@ -19,52 +19,96 @@
 }
 
 .undo-bar {
+  --undo-inset: 6px;
+  --undo-radius: calc(var(--radius) - var(--undo-inset) - var(--wt-stroke-width));
   pointer-events: auto;
   width: calc(100% - 2 * max(15px, var(--safe-side)));
   max-width: 510px;
   display: flex;
   align-items: center;
-  justify-content: space-between;
   gap: var(--wt-item-gap);
-  padding: 12px 13px;
-  border-radius: var(--wt-undo-radius);
-  background: var(--wt-undo-bg);
-  color: var(--wt-message-text);
+  padding: var(--undo-inset);
+  border: var(--wt-stroke-width) solid var(--wt-tier-edge, var(--border));
+  border-radius: var(--radius);
+  background: var(--wt-solid-tier, var(--card));
+  color: var(--wt-history-text);
   box-shadow: var(--wt-undo-shadow);
   font-size: var(--wt-text-secondary);
   font-weight: var(--wt-weight-strong);
+  line-height: var(--wt-leading-tight);
 }
 
-.undo-countdown {
-  flex: none;
-  font-variant-numeric: tabular-nums;
-  font-weight: var(--wt-weight-extra-bold);
+.undo-copy {
+  flex: 1;
+  min-width: 0;
+  padding-left: calc(var(--wt-card-inset) - var(--undo-inset));
+  display: grid;
+  gap: 4px;
 }
 
 .undo-text {
-  flex: 1;
+  font-size: var(--wt-text-body);
+}
+
+.undo-heading:empty {
+  display: none;
+}
+
+.undo-heading .entry-summary-date {
+  gap: 6px;
+}
+
+.undo-range {
+  margin-top: 4px;
+  font-size: var(--wt-text-label);
+  font-variant-numeric: tabular-nums;
+}
+
+.undo-deadline {
+  font-size: var(--wt-text-caption);
+  font-weight: var(--wt-weight-medium);
+}
+
+.undo-countdown {
+  display: inline-block;
+  padding: 2px 6px;
+  border-radius: var(--wt-chip-radius);
+  background: var(--wt-input-bg);
+  color: var(--primary);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--wt-weight-extra-bold);
+  white-space: nowrap;
 }
 
 .wt-undo-slot {
   overflow: hidden;
   border-radius: var(--radius);
-  background: var(--wt-undo-bg);
+}
+
+.wt-undo-slot.wt-day-off {
+  --wt-tier-edge: var(--wt-off-edge);
+}
+
+.wt-undo-slot:empty {
+  height: var(--undo-height, auto);
 }
 
 .wt-undo-slot .undo-bar {
-  height: 100%;
+  min-height: var(--undo-height, auto);
   width: 100%;
   max-width: none;
-  border-radius: inherit;
   box-shadow: none;
 }
 
 .undo-bar button {
-  flex-shrink: 0;
+  flex: none;
+  align-self: stretch;
   min-height: var(--wt-touch-size);
-  padding: 6px 10px;
-  color: var(--wt-undo-action);
-  background: transparent;
+  padding: 6px 12px;
+  border-radius: 6px var(--undo-radius) var(--undo-radius) 6px;
+  overflow: hidden;
+  color: var(--wt-on-action);
+  background: var(--wt-action-bg);
   border: 0;
   font: inherit;
   font-weight: var(--wt-weight-extra-bold);

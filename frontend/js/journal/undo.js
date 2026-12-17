@@ -16,9 +16,33 @@ function syncUndoLocation() {
   }
 }
 
-function updateUndoText({ bar, ids }) {
-  const count = ids.length;
-  bar.querySelector('.undo-text').textContent = count === 1 ? 'Запись в корзине' : `${count} ${wtEntryWord(count)} в корзине`;
+function updateUndoText({ bar, ids, kind, day }) {
+  const subject = { week: 'неделю', month: 'месяц', year: 'год', all: 'все записи' }[kind];
+  const target = subject || (day ? 'весь день' : ids.length > 1 ? 'записи' : 'запись');
+  bar.querySelector('.undo-text').textContent = 'Удалить ' + target + '?';
+}
+
+function prepareUndoCard(slot, row) {
+  const { bar, kind } = slot;
+  const card = row.querySelector(':scope > .day-card');
+  const heading = bar.querySelector('.undo-heading');
+  const date = card.querySelector('.entry-summary-date');
+  if (date) heading.append(date.cloneNode(true));
+  if (kind) {
+    const range = document.createElement('div');
+    range.className = 'undo-range';
+    range.textContent = card.querySelector('.wt-card-time-value').textContent;
+    heading.append(range);
+  }
+  slot.day = row.classList.contains('wt-day-group');
+  slot.index = Array.from(row.parentElement.children).indexOf(row);
+  slot.height = getComputedStyle(row).height;
+  slot.element = document.createElement('div');
+  slot.element.className = 'wt-undo-slot';
+  slot.element.style.setProperty('--undo-height', slot.height);
+  const tier = card.dataset.dominantTier || TIER_NAMES.find(name => card.classList.contains('wt-earnings-' + name));
+  if (tier) slot.element.dataset.dominantTier = tier;
+  else slot.element.classList.add('wt-day-off');
 }
 
 function showUndoDelete(id, row, location = {}) {
@@ -29,13 +53,8 @@ function showUndoDelete(id, row, location = {}) {
     bar.querySelectorAll('[id]').forEach(el => el.removeAttribute('id'));
   }
   const slot = { ...location, bar, ids: Array.isArray(id) ? [...id] : [id] };
-  if (row?.offsetHeight) {
-    slot.index = Array.from(row.parentElement.children).indexOf(row);
-    slot.height = getComputedStyle(row).height;
-    slot.element = document.createElement('div');
-    slot.element.className = 'wt-undo-slot';
-    slot.element.style.height = slot.height;
-  }
+  bar.querySelector('.undo-heading').replaceChildren();
+  if (row?.offsetHeight) prepareUndoCard(slot, row);
   undoSlots.add(slot);
   updateUndoText(slot);
   bar.querySelector('button').onclick = () => undoDelete(slot);
@@ -50,6 +69,7 @@ function showUndoDelete(id, row, location = {}) {
 function discardUndo(slot, refresh = true) {
   if (!undoSlots.delete(slot)) return;
   const { bar, date, kind, element } = slot;
+  if (!refresh && element?.offsetHeight) element.style.height = getComputedStyle(element).height;
   bar.hidden = true;
   bar.querySelector('button').onclick = null;
   wtHideMessage(bar);
@@ -109,7 +129,7 @@ function animateRestoredRow(slot, ids) {
   if (!row.offsetHeight) return;
   const timing = { duration: 480, easing: 'cubic-bezier(.18,.76,.22,1)' };
   row.animate([
-    { height: slot.height, backgroundColor: 'var(--wt-undo-bg)' },
+    { height: slot.height, backgroundColor: 'var(--wt-solid-tier, var(--card))' },
     { height: getComputedStyle(row).height, backgroundColor: getComputedStyle(row).backgroundColor }
   ], timing);
   row.querySelector('.day-card').animate([

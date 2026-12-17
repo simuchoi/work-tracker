@@ -140,7 +140,7 @@
   }
 
   .swipe-completing > .swipe-back {
-    background: var(--wt-undo-bg);
+    background: var(--wt-solid-tier, var(--card));
     color: transparent;
     transition: background-color 320ms ease, color 140ms ease;
   }

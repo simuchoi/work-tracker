@@ -43,8 +43,6 @@
 
   /* Sheets and notifications */
   --wt-scrim: rgba(10,14,23,.38);
-  --wt-undo-bg: #252a33;
-  --wt-undo-action: #9bb9ff;
   --wt-message-text: #fff;
   --wt-notice-bg: #202a2b;
   --wt-notice-warning: #674213;
@@ -370,7 +368,6 @@
   --wt-version-radius: 6px;
   --wt-banner-radius: 10px;
   --wt-banner-button-radius: 8px;
-  --wt-undo-radius: 14px;
   --wt-trash-item-radius: 15px;
   --wt-sheet-radius: 24px;
   --wt-trash-radius: 22px;
@@ -1326,7 +1323,7 @@ button:not(.segment-btn):is(.wt-pressed, :active) > :is(.wt-press-label, .wt-sav
 }
 </style>
 <style>/* The stationary swipe row owns the border. Its moving card inherits the surface. */
-.stat-tile-salary[data-dominant-tier="gray"],
+:is(.stat-tile-salary, .wt-undo-slot)[data-dominant-tier="gray"],
 .wt-agg-swipe:has(> .wt-agg-swipe-card[data-dominant-tier="gray"]),
 .swipe-row:has(> .day-card.wt-earnings-gray),
 .date-stepper[data-day-tier="gray"],
@@ -1335,7 +1332,7 @@ button:not(.segment-btn):is(.wt-pressed, :active) > :is(.wt-press-label, .wt-sav
   --wt-tier-edge: var(--wt-tier-gray-edge);
 }
 
-.stat-tile-salary[data-dominant-tier="green"],
+:is(.stat-tile-salary, .wt-undo-slot)[data-dominant-tier="green"],
 .wt-agg-swipe:has(> .wt-agg-swipe-card[data-dominant-tier="green"]),
 .swipe-row:has(> .day-card.wt-earnings-green),
 .date-stepper[data-day-tier="green"],
@@ -1344,7 +1341,7 @@ button:not(.segment-btn):is(.wt-pressed, :active) > :is(.wt-press-label, .wt-sav
   --wt-tier-edge: var(--wt-tier-green-edge);
 }
 
-.stat-tile-salary[data-dominant-tier="blue"],
+:is(.stat-tile-salary, .wt-undo-slot)[data-dominant-tier="blue"],
 .wt-agg-swipe:has(> .wt-agg-swipe-card[data-dominant-tier="blue"]),
 .swipe-row:has(> .day-card.wt-earnings-blue),
 .date-stepper[data-day-tier="blue"],
@@ -1353,7 +1350,7 @@ button:not(.segment-btn):is(.wt-pressed, :active) > :is(.wt-press-label, .wt-sav
   --wt-tier-edge: var(--wt-tier-blue-edge);
 }
 
-.stat-tile-salary[data-dominant-tier="purple"],
+:is(.stat-tile-salary, .wt-undo-slot)[data-dominant-tier="purple"],
 .wt-agg-swipe:has(> .wt-agg-swipe-card[data-dominant-tier="purple"]),
 .swipe-row:has(> .day-card.wt-earnings-purple),
 .date-stepper[data-day-tier="purple"],
@@ -1362,7 +1359,7 @@ button:not(.segment-btn):is(.wt-pressed, :active) > :is(.wt-press-label, .wt-sav
   --wt-tier-edge: var(--wt-tier-purple-edge);
 }
 
-.stat-tile-salary[data-dominant-tier="orange"],
+:is(.stat-tile-salary, .wt-undo-slot)[data-dominant-tier="orange"],
 .wt-agg-swipe:has(> .wt-agg-swipe-card[data-dominant-tier="orange"]),
 .swipe-row:has(> .day-card.wt-earnings-orange),
 .date-stepper[data-day-tier="orange"],
@@ -1371,7 +1368,7 @@ button:not(.segment-btn):is(.wt-pressed, :active) > :is(.wt-press-label, .wt-sav
   --wt-tier-edge: var(--wt-tier-orange-edge);
 }
 
-.stat-tile-salary[data-dominant-tier="mythic"],
+:is(.stat-tile-salary, .wt-undo-slot)[data-dominant-tier="mythic"],
 .wt-agg-swipe:has(> .wt-agg-swipe-card[data-dominant-tier="mythic"]),
 .swipe-row:has(> .day-card.wt-earnings-mythic),
 .date-stepper[data-day-tier="mythic"],
@@ -2679,7 +2676,7 @@ button:not(.segment-btn):is(.wt-pressed, :active) > :is(.wt-press-label, .wt-sav
   }
 
   .swipe-completing > .swipe-back {
-    background: var(--wt-undo-bg);
+    background: var(--wt-solid-tier, var(--card));
     color: transparent;
     transition: background-color 320ms ease, color 140ms ease;
   }
@@ -4144,52 +4141,96 @@ input.wt-confirm-input {
 }
 
 .undo-bar {
+  --undo-inset: 6px;
+  --undo-radius: calc(var(--radius) - var(--undo-inset) - var(--wt-stroke-width));
   pointer-events: auto;
   width: calc(100% - 2 * max(15px, var(--safe-side)));
   max-width: 510px;
   display: flex;
   align-items: center;
-  justify-content: space-between;
   gap: var(--wt-item-gap);
-  padding: 12px 13px;
-  border-radius: var(--wt-undo-radius);
-  background: var(--wt-undo-bg);
-  color: var(--wt-message-text);
+  padding: var(--undo-inset);
+  border: var(--wt-stroke-width) solid var(--wt-tier-edge, var(--border));
+  border-radius: var(--radius);
+  background: var(--wt-solid-tier, var(--card));
+  color: var(--wt-history-text);
   box-shadow: var(--wt-undo-shadow);
   font-size: var(--wt-text-secondary);
   font-weight: var(--wt-weight-strong);
+  line-height: var(--wt-leading-tight);
 }
 
-.undo-countdown {
-  flex: none;
-  font-variant-numeric: tabular-nums;
-  font-weight: var(--wt-weight-extra-bold);
+.undo-copy {
+  flex: 1;
+  min-width: 0;
+  padding-left: calc(var(--wt-card-inset) - var(--undo-inset));
+  display: grid;
+  gap: 4px;
 }
 
 .undo-text {
-  flex: 1;
+  font-size: var(--wt-text-body);
+}
+
+.undo-heading:empty {
+  display: none;
+}
+
+.undo-heading .entry-summary-date {
+  gap: 6px;
+}
+
+.undo-range {
+  margin-top: 4px;
+  font-size: var(--wt-text-label);
+  font-variant-numeric: tabular-nums;
+}
+
+.undo-deadline {
+  font-size: var(--wt-text-caption);
+  font-weight: var(--wt-weight-medium);
+}
+
+.undo-countdown {
+  display: inline-block;
+  padding: 2px 6px;
+  border-radius: var(--wt-chip-radius);
+  background: var(--wt-input-bg);
+  color: var(--primary);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--wt-weight-extra-bold);
+  white-space: nowrap;
 }
 
 .wt-undo-slot {
   overflow: hidden;
   border-radius: var(--radius);
-  background: var(--wt-undo-bg);
+}
+
+.wt-undo-slot.wt-day-off {
+  --wt-tier-edge: var(--wt-off-edge);
+}
+
+.wt-undo-slot:empty {
+  height: var(--undo-height, auto);
 }
 
 .wt-undo-slot .undo-bar {
-  height: 100%;
+  min-height: var(--undo-height, auto);
   width: 100%;
   max-width: none;
-  border-radius: inherit;
   box-shadow: none;
 }
 
 .undo-bar button {
-  flex-shrink: 0;
+  flex: none;
+  align-self: stretch;
   min-height: var(--wt-touch-size);
-  padding: 6px 10px;
-  color: var(--wt-undo-action);
-  background: transparent;
+  padding: 6px 12px;
+  border-radius: 6px var(--undo-radius) var(--undo-radius) 6px;
+  overflow: hidden;
+  color: var(--wt-on-action);
+  background: var(--wt-action-bg);
   border: 0;
   font: inherit;
   font-weight: var(--wt-weight-extra-bold);
@@ -4507,7 +4548,7 @@ input.wt-confirm-input {
 
   <div class="wt-app-chrome">
     <header class="top-header">
-      <div class="app-brand"><div class="app-title" role="heading" aria-level="1">Work Tracker <span class="version-mark">6.98</span></div></div>
+      <div class="app-brand"><div class="app-title" role="heading" aria-level="1">Work Tracker <span class="version-mark">6.99</span></div></div>
       <div class="save-pill save-pill-ok" id="saveIndicator" role="status" aria-live="polite">Загрузка…</div>
     </header>
 
@@ -4863,7 +4904,7 @@ input.wt-confirm-input {
       <p class="wt-help-text"><b>Поэтому регулярно делайте экспорт JSON-бэкапа</b> — это единственный способ гарантированно не потерять данные при переустановке, смене телефона или сбросе.</p>
     </details>
 
-    <div class="footer-note">Версия 6.98 · Shortcuts · Локальный JSON</div>
+    <div class="footer-note">Версия 6.99 · Shortcuts · Локальный JSON</div>
   </div>
 
 </div>
@@ -4880,7 +4921,14 @@ input.wt-confirm-input {
 <div id="sheetRoot"></div>
   <div class="wt-messages">
     <div id="wtNotice" class="wt-notice" hidden role="status" aria-live="polite"></div>
-    <div id="undoBar" class="undo-bar" hidden role="status" aria-live="polite"><span class="undo-countdown" aria-hidden="true"></span><span class="undo-text" id="undoText">Запись перемещена в корзину</span><button type="button" id="undoDeleteBtn">Отменить</button></div>
+    <div id="undoBar" class="undo-bar" hidden role="status" aria-live="polite">
+      <div class="undo-copy">
+        <div class="undo-heading"></div>
+        <span class="undo-text" id="undoText"></span>
+        <span class="undo-deadline">В корзину через <span class="undo-countdown" role="timer" aria-live="off"></span></span>
+      </div>
+      <button type="button" id="undoDeleteBtn">Отменить</button>
+    </div>
   </div>
 
 <script>"use strict";
@@ -8950,9 +8998,33 @@ function syncUndoLocation() {
   }
 }
 
-function updateUndoText({ bar, ids }) {
-  const count = ids.length;
-  bar.querySelector('.undo-text').textContent = count === 1 ? 'Запись в корзине' : `${count} ${wtEntryWord(count)} в корзине`;
+function updateUndoText({ bar, ids, kind, day }) {
+  const subject = { week: 'неделю', month: 'месяц', year: 'год', all: 'все записи' }[kind];
+  const target = subject || (day ? 'весь день' : ids.length > 1 ? 'записи' : 'запись');
+  bar.querySelector('.undo-text').textContent = 'Удалить ' + target + '?';
+}
+
+function prepareUndoCard(slot, row) {
+  const { bar, kind } = slot;
+  const card = row.querySelector(':scope > .day-card');
+  const heading = bar.querySelector('.undo-heading');
+  const date = card.querySelector('.entry-summary-date');
+  if (date) heading.append(date.cloneNode(true));
+  if (kind) {
+    const range = document.createElement('div');
+    range.className = 'undo-range';
+    range.textContent = card.querySelector('.wt-card-time-value').textContent;
+    heading.append(range);
+  }
+  slot.day = row.classList.contains('wt-day-group');
+  slot.index = Array.from(row.parentElement.children).indexOf(row);
+  slot.height = getComputedStyle(row).height;
+  slot.element = document.createElement('div');
+  slot.element.className = 'wt-undo-slot';
+  slot.element.style.setProperty('--undo-height', slot.height);
+  const tier = card.dataset.dominantTier || TIER_NAMES.find(name => card.classList.contains('wt-earnings-' + name));
+  if (tier) slot.element.dataset.dominantTier = tier;
+  else slot.element.classList.add('wt-day-off');
 }
 
 function showUndoDelete(id, row, location = {}) {
@@ -8963,13 +9035,8 @@ function showUndoDelete(id, row, location = {}) {
     bar.querySelectorAll('[id]').forEach(el => el.removeAttribute('id'));
   }
   const slot = { ...location, bar, ids: Array.isArray(id) ? [...id] : [id] };
-  if (row?.offsetHeight) {
-    slot.index = Array.from(row.parentElement.children).indexOf(row);
-    slot.height = getComputedStyle(row).height;
-    slot.element = document.createElement('div');
-    slot.element.className = 'wt-undo-slot';
-    slot.element.style.height = slot.height;
-  }
+  bar.querySelector('.undo-heading').replaceChildren();
+  if (row?.offsetHeight) prepareUndoCard(slot, row);
   undoSlots.add(slot);
   updateUndoText(slot);
   bar.querySelector('button').onclick = () => undoDelete(slot);
@@ -8984,6 +9051,7 @@ function showUndoDelete(id, row, location = {}) {
 function discardUndo(slot, refresh = true) {
   if (!undoSlots.delete(slot)) return;
   const { bar, date, kind, element } = slot;
+  if (!refresh && element?.offsetHeight) element.style.height = getComputedStyle(element).height;
   bar.hidden = true;
   bar.querySelector('button').onclick = null;
   wtHideMessage(bar);
@@ -9043,7 +9111,7 @@ function animateRestoredRow(slot, ids) {
   if (!row.offsetHeight) return;
   const timing = { duration: 480, easing: 'cubic-bezier(.18,.76,.22,1)' };
   row.animate([
-    { height: slot.height, backgroundColor: 'var(--wt-undo-bg)' },
+    { height: slot.height, backgroundColor: 'var(--wt-solid-tier, var(--card))' },
     { height: getComputedStyle(row).height, backgroundColor: getComputedStyle(row).backgroundColor }
   ], timing);
   row.querySelector('.day-card').animate([
