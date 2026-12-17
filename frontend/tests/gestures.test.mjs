@@ -432,3 +432,53 @@ test('Swiping a day replaces it in place until undo expires, including reduced m
     assert.deepEqual(await page.evaluate(() => trashEntries().map(e => e.id)), ['14']);
   }
 });
+
+test('Reversing a section swipe past its origin keeps the active tab and closes the preview', async t => {
+  const page = await openApp(t, { standalone: true, seed: example });
+  const header = page.locator('.top-header');
+  for (const reducedMotion of ['reduce', 'no-preference']) {
+    await page.emulateMedia({ reducedMotion });
+    const y = (await header.boundingBox()).y + 10;
+    await page.mouse.move(110, y);
+    await page.mouse.down();
+    await page.mouse.move(30, y, { steps: 3 });
+    await page.waitForSelector('.wt-section-dragging');
+    await page.mouse.move(355, y, { steps: 4 });
+    const offset = await page.locator('.wt-section-pane.is-active').evaluate(el =>
+      new DOMMatrixReadOnly(getComputedStyle(el).transform).e);
+    await page.mouse.up();
+    assert.equal(offset, 0);
+    await page.waitForSelector('.wt-section-dragging', { state: 'detached' });
+    assert.equal(await page.evaluate(() => tracker.currentView), 'main');
+    assert.equal(await page.locator('.wt-section-pane:visible').count(), 1);
+  }
+});
+
+test('A second touch outside the list cancels a ready swipe in both views', async t => {
+  const page = await openApp(t, { standalone: true, seed: example });
+  for (const view of ['main', 'periods']) {
+    await page.evaluate(view => switchView(view), view);
+    const row = page.locator('.swipe-row:visible').first();
+    const result = await row.evaluate(async row => {
+      const summary = row.querySelector('.entry-summary');
+      const first = { identifier: 1, clientX: 310, clientY: 100 };
+      const moved = { ...first, clientX: 80 };
+      const second = { ...first, identifier: 2 };
+      function send(target, type, touches, changedTouches) {
+        const event = new Event(type, { bubbles: true, cancelable: true });
+        target.dispatchEvent(Object.assign(event, { touches, changedTouches }));
+      }
+      const count = activeEntries().length;
+      send(summary, 'touchstart', [first], [first]);
+      send(summary, 'touchmove', [moved], [moved]);
+      await new Promise(requestAnimationFrame);
+      const ready = row.classList.contains('swipe-ready');
+      send(document.body, 'touchstart', [moved, second], [second]);
+      send(summary, 'touchend', [second], [moved]);
+      send(document.body, 'touchend', [], [second]);
+      return [ready, row.matches('.is-swiping,.swipe-ready'), activeEntries().length === count,
+        !!document.querySelector('.modal-overlay')];
+    });
+    assert.deepEqual(result, [true, false, true, false]);
+  }
+});

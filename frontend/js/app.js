@@ -17,11 +17,9 @@ function bindFileActions() {
 
 function bindEvents() {
   wtInstallNavigation();
-  wtInstallScreenTabSwipes();
+  installSwipeInput();
   wtInstallSmoothDetails();
   wtInstallTactileFeedback();
-  initSwipeGestures();
-  initAggregateSwipeGestures();
   bindEntryForm();
   bindFileActions();
   bindDataActions();

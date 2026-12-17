@@ -1,11 +1,11 @@
 # Карта JavaScript Work Tracker
 
-Карта приложения актуальна для 6.99. Файлы журнала собраны в js/journal/. Для повторного анализа из frontend выполните `npm.cmd run --silent audit:js > "$env:TEMP/wt-js.json"` в PowerShell. Команда использует установленный TypeScript и не запускает приложение. В JSON у каждого объявления есть номер строки, число ссылок и список файлов-потребителей.
+Карта приложения актуальна для 6.100. Файлы журнала собраны в js/journal/. Для повторного анализа из frontend выполните `npm.cmd run --silent audit:js > "$env:TEMP/wt-js.json"` в PowerShell. Команда использует установленный TypeScript и не запускает приложение. В JSON у каждого объявления есть номер строки, число ссылок и список файлов-потребителей.
 
 ## Что видно по коду
 
-- 36 классических скриптов, 5 260 строк, 218 направленных связей между файлами. 9 пар с прямыми ссылками в обе стороны.
-- 344 объявления верхнего уровня, из них 271 функция, 57 констант и 16 переменных. 188 имён используются из других файлов. Остальные 156 можно рассматривать для локализации при переносе. Каждый кандидат требует проверки страницы, автономной сборки и тестов.
+- 38 классических скриптов, 5 194 строки, 225 направленных связей между файлами. 9 пар с прямыми ссылками в обе стороны.
+- 344 объявления верхнего уровня, из них 271 функция, 57 констант и 16 переменных. 191 имя используется из других файлов. Остальные 153 можно рассматривать для локализации при переносе. Каждый кандидат требует проверки страницы, автономной сборки и тестов.
 - Восемь переменных используются за пределами своего файла. WT Open и WT SAVE делят `wtFileWasPassed`, `wtFileDirty`, `wtFileInitialized`, `wtFileSavingIntent`. Состояние диалога и анимаций передаётся через `wtSheetSession`, `wtSheetSerial`, `wtMotionReady`. Отчёт использует `renderedReportKey`. Набор активных отмен undoSlots хранится в journal/undo.js. Сам объект `tracker` объявлен через const, его содержимое изменяемо.
 - Объявлений без статических ссылок не обнаружено. Это не доказывает достижимость всех ветвей. Анализ учитывает прямые идентификаторы в загруженных скриптах, включая тела функций. Он не отслеживает имена в строках, обработчики через DOM, связи через события и зависимости тестов. Скрипт viewport запускается сам. Отсутствие входящих ссылок не повод его удалять.
 
@@ -20,44 +20,46 @@
 | [domain/entries](js/domain/entries.js) | 87 | 12 | domain/config, domain/time |
 | [domain/periods](js/domain/periods.js) | 57 | 2 | domain/entries, domain/time |
 | [domain/tiers](js/domain/tiers.js) | 102 | 4 | domain/config |
-| [state](js/state.js) | 27 | 22 | domain/config |
+| [state](js/state.js) | 27 | 23 | domain/config |
 | [shortcuts](js/shortcuts.js) | 131 | 1 | state, storage/backup, ui/dialogs, ui/messages |
 | [calculations](js/calculations.js) | 188 | 10 | domain/config, domain/entries, domain/time, state |
 | [storage/backup](js/storage/backup.js) | 220 | 7 | domain/config, domain/entries, domain/tiers, domain/time, state |
 | [storage/database](js/storage/database.js) | 212 | 4 | state |
 | [storage/store](js/storage/store.js) | 162 | 11 | domain/config, state, storage/backup, storage/database |
-| [values](js/values.js) | 110 | 19 | — |
+| [values](js/values.js) | 110 | 20 | — |
 | [viewport](js/viewport.js) | 57 | 0 | — |
 | [ui/press](js/ui/press.js) | 85 | 5 | values |
 | [ui/disclosure](js/ui/disclosure.js) | 170 | 6 | values |
 | [ui/messages](js/ui/messages.js) | 65 | 7 | ui/sheets, values |
-| [ui/sheets](js/ui/sheets.js) | 166 | 7 | ui/messages, ui/press, values |
-| [ui/dialogs](js/ui/dialogs.js) | 78 | 8 | calculations, export, navigation, ui/messages, ui/sheets, values |
-| [navigation](js/navigation.js) | 386 | 6 | journal/undo, periods, settings/view, state, ui/sheets, values |
+| [ui/sheets](js/ui/sheets.js) | 166 | 8 | ui/messages, ui/press, values |
+| [ui/dialogs](js/ui/dialogs.js) | 78 | 8 | calculations, export, navigation/tabs, ui/messages, ui/sheets, values |
+| [navigation/tabs](js/navigation/tabs.js) | 140 | 7 | journal/undo, periods, settings/view, state, ui/sheets, values |
 | [earnings](js/earnings.js) | 146 | 7 | calculations, domain/config, domain/entries, domain/periods, domain/tiers, state, values |
 | [journal/editor-markup](js/journal/editor-markup.js) | 71 | 1 | calculations, domain/config, domain/entries, domain/time, state |
-| [swipes](js/swipes.js) | 217 | 1 | journal/render, journal/trash, periods, values |
+| [navigation/sections](js/navigation/sections.js) | 215 | 1 | navigation/tabs, settings/view, state, ui/sheets, values |
+| [navigation/cards](js/navigation/cards.js) | 117 | 1 | journal/render, journal/trash, periods, values |
+| [navigation/input](js/navigation/input.js) | 67 | 1 | navigation/cards, navigation/sections |
 | [journal/history](js/journal/history.js) | 205 | 2 | domain/time, state, values |
 | [summary](js/summary.js) | 32 | 2 | calculations, domain/config, state |
 | [journal/form](js/journal/form.js) | 366 | 3 | app, calculations, domain/config, domain/entries, domain/time, earnings, journal/render, settings/view, state, storage/backup, storage/database, storage/store, ui/dialogs, ui/disclosure, ui/press, values |
-| [journal/editor](js/journal/editor.js) | 272 | 2 | calculations, domain/config, domain/time, earnings, journal/editor-markup, journal/render, navigation, periods, state, storage/store, ui/dialogs, ui/disclosure, ui/press, ui/sheets, values |
-| [journal/render](js/journal/render.js) | 227 | 8 | calculations, domain/entries, domain/time, earnings, journal/editor, journal/history, journal/undo, navigation, state, summary, ui/disclosure, values |
-| [journal/undo](js/journal/undo.js) | 157 | 5 | app, domain/config, journal/render, navigation, periods, state, storage/store, ui/messages, values |
+| [journal/editor](js/journal/editor.js) | 272 | 2 | calculations, domain/config, domain/time, earnings, journal/editor-markup, journal/render, navigation/tabs, periods, state, storage/store, ui/dialogs, ui/disclosure, ui/press, ui/sheets, values |
+| [journal/render](js/journal/render.js) | 227 | 8 | calculations, domain/entries, domain/time, earnings, journal/editor, journal/history, journal/undo, navigation/tabs, state, summary, ui/disclosure, values |
+| [journal/undo](js/journal/undo.js) | 157 | 5 | app, domain/config, journal/render, navigation/tabs, periods, state, storage/store, ui/messages, values |
 | [journal/trash](js/journal/trash.js) | 125 | 2 | app, calculations, domain/entries, domain/time, journal/render, journal/undo, state, storage/store, ui/dialogs, ui/messages, ui/sheets |
 | [periods](js/periods.js) | 256 | 4 | app, calculations, domain/entries, domain/periods, domain/tiers, domain/time, earnings, journal/editor, journal/history, journal/undo, state, storage/store, summary, ui/dialogs, ui/disclosure, ui/press, values |
 | [export](js/export.js) | 53 | 4 | calculations, domain/time, settings/view, state, storage/backup, storage/store |
-| [settings/view](js/settings/view.js) | 109 | 6 | domain/config, domain/entries, earnings, state, storage/database, storage/store, values |
+| [settings/view](js/settings/view.js) | 109 | 7 | domain/config, domain/entries, earnings, state, storage/database, storage/store, values |
 | [settings/actions](js/settings/actions.js) | 140 | 2 | app, domain/config, domain/entries, domain/time, export, journal/render, journal/trash, state, storage/backup, storage/store, ui/dialogs, ui/messages, ui/sheets, values |
-| [settings/controls](js/settings/controls.js) | 144 | 1 | domain/config, domain/entries, domain/tiers, earnings, journal/form, journal/render, navigation, settings/actions, settings/view, state, storage/store, ui/disclosure, values |
+| [settings/controls](js/settings/controls.js) | 144 | 1 | domain/config, domain/entries, domain/tiers, earnings, journal/form, journal/render, navigation/tabs, settings/actions, settings/view, state, storage/store, ui/disclosure, values |
 | [import](js/import.js) | 85 | 1 | app, export, journal/form, journal/undo, settings/view, state, storage/backup, storage/store, ui/dialogs, ui/sheets, values |
-| [app](js/app.js) | 169 | 6 | domain/config, earnings, export, import, journal/form, journal/render, navigation, settings/actions, settings/controls, settings/view, shortcuts, state, storage/backup, storage/database, storage/store, swipes, ui/dialogs, ui/disclosure, ui/messages, ui/press, values |
+| [app](js/app.js) | 167 | 6 | domain/config, earnings, export, import, journal/form, journal/render, navigation/input, navigation/tabs, settings/actions, settings/controls, settings/view, shortcuts, state, storage/backup, storage/database, storage/store, ui/dialogs, ui/disclosure, ui/messages, ui/press, values |
 
 ## Границы и последовательность переноса
 
 1. **Тесты разделены в 6.91.** Правила и хранилище без DOM проверяет tests/domain.test.mjs, стили — tests/css.test.mjs. Браузерные проверки описаны ниже.
 2. **Хранение собрано в js/storage в 6.92.** Порядок загрузки и зависимости сохранены. Подробности ниже.
 3. **Журнал разделён в 6.93.** В js/journal/history.js объединены загрузка истории и наблюдение за дальними карточками. Теперь они используют общую константу размера пакета внутри файла. Подробности ниже.
-4. **Остаётся группа из 14 взаимосвязанных файлов.** app, ui/dialogs, navigation, swipes, пять частей журнала (form, editor, render, trash, undo), periods, settings/actions, settings/controls, import и shortcuts достижимы друг из друга по цепочкам ссылок. Ссылки внутри обработчиков могут разрешаться после загрузки. Цикл сам по себе не означает ошибку запуска.
+4. **Остаётся группа из 16 взаимосвязанных файлов.** app, ui/dialogs, четыре части navigation (tabs, sections, cards, input), пять частей журнала (form, editor, render, trash, undo), periods, settings/actions, settings/controls, import и shortcuts достижимы друг из друга по цепочкам ссылок. Ссылки внутри обработчиков могут разрешаться после загрузки. Цикл сам по себе не означает ошибку запуска.
    - Сохранить общий редактор журнала и отчётов. Перед изменениями проверить связь mountEntryEditor и refreshPeriodMetrics. Тип цели удаления остаётся отдельной задачей.
    - Координацию renderAll оставить на уровне приложения. В 6.98 команды экспорта вынесены в export.js. Меню действий использует их напрямую.
    - Оставить переключение экранов владельцу навигации. Передавать сведения об активном отчёте при рендере вместо чтения REPORTS из periods. Отделить состояние диалога от кода перехода в настройки.
@@ -71,6 +73,12 @@
 - В settings/controls.js находятся изменения параметров и порогов. Проверки самих значений остаются в domain.
 - В settings/actions.js находятся заполнение месяца, примеры, очистка и переход в корзину.
 - В app.js функция bindFileActions подключает кнопки к export.js, import.js и shortcuts.js.
+
+## Навигация и жесты
+
+- navigation/input.js подписывается на события указателя и касания. Второй палец, потеря фокуса и смена ширины прерывают жест. Ввод с сенсорного экрана обрабатывается через touch, чтобы не учитывать его второй раз через pointer.
+- navigation/cards.js отслеживает сдвиг карточки влево, ограничивает его третью ширины и возвращает карточку. Журнал удаляет с возможностью отмены, период сначала требует подтверждения.
+- navigation/sections.js отвечает за перетаскивание разделов. После выбора соседа разворот жеста позволяет вернуться к началу. Переключение вкладок, фокус, прокрутка и показ отчёта находятся в navigation/tabs.js.
 
 ## Где менять интерфейс
 
@@ -89,7 +97,7 @@
 | [render.js](js/journal/render.js) | Выбранная дата, фильтр месяца, карточки дня, обновление журнала и главного экрана |
 | [history.js](js/journal/history.js) | Пакетная загрузка, наблюдение за карточками и обновление изменённых дней. Используется и в отчётах |
 | [undo.js](js/journal/undo.js) | Отмена для каждой карточки журнала и периода. prepareUndoCard сохраняет заголовок, цвет и высоту. Таймеры приостанавливаются через ui/messages.js |
-| [trash.js](js/journal/trash.js) | Корзина, удаление и восстановление. Жесты остаются в swipes.js |
+| [trash.js](js/journal/trash.js) | Корзина, удаление и восстановление. Жесты находятся в navigation/cards.js |
 
 В 6.92 журнал занимал четыре файла (journal, entry-editor, journal-view, history-summaries). При сравнении с 6.93 можно считать их и новый каталог одной вершиной графа, отбросить внутренние связи и посчитать уникальные направленные пары во всём приложении. Тогда получится 116 → 114. При подсчёте каждого файла отдельно число пар выросло со 130 до 158. Оба показателя описывают структуру исходников, скорость работы они не измеряют.
 
@@ -97,7 +105,6 @@
 
 | Где | Общая часть | Что нельзя потерять |
 |---|---|---|
-| swipes.js 48, 111, 168, 207 | Координаты, ограничение смещения, кадр отрисовки | Разные условия выбора оси и блокировки клика. Журнал удаляет с отменой, период запрашивает подтверждение |
 | journal/render.js (renderDay) и periods.js (wtBindPeriodEntryControls) | Подключение редактора, expandedEntries, aria-expanded | Сброс конфликта даты и обновление отчёта в журнале, пакетная загрузка в периодах |
 | journal/editor.js и journal/form.js | Числа и шаги счётчиков | Ручной ввод округляет, меняет флаги и показывает ошибку. Кнопки пропускают неизменившиеся значения. Черновик формы не записывается сразу |
 | backup.js 151 и domain/tiers.js 6–22 | Проверка возрастающего ряда | Импорт принимает четыре или пять чисел. Отображение достраивает прежний формат и допускает преобразование типов |
@@ -105,7 +112,6 @@
 | settings/actions.js и journal/form.js (createAndSaveEntry) | Создание новой записи | Заполнение месяца и демо различаются временем создания. Повторное использование выходного сохраняет ID и старые условия оплаты, вопрос ставки требует отдельного решения |
 | shortcuts.js 86, 108 | Два способа передачи большого JSON через буфер | Резервный путь нужен до проверки локального HTML и реального WT SAVE на iPhone. Не удалять как дубликат |
 
-Исторические комментарии с номерами версий есть в navigation.js. При переносе оставить объяснение ограничений жестов и фокуса, историю изменений хранить в Git.
 
 ## Где менять хранение данных
 

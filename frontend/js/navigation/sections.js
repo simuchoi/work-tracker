@@ -1,32 +1,8 @@
 "use strict";
 
-const VIEWS = {
-  main: { pane: 'viewMain', button: 'tabBtnMain' },
-  periods: { pane: 'viewPeriods', button: 'tabBtnPeriods' },
-  settings: { pane: 'viewSettings', button: 'tabBtnSettings' }
-};
-const REPORTS = {
-  weekly: { pane: 'viewWeekly', button: 'periodBtnWeekly', kind: 'week' },
-  monthly: { pane: 'viewMonthly', button: 'periodBtnMonthly', kind: 'month' },
-  yearly: { pane: 'viewYearly', button: 'periodBtnYearly', kind: 'year' },
-  alltime: { pane: 'viewAllTime', button: 'periodBtnAllTime', kind: 'all' }
-};
-
-// ---------- Навигация по вкладкам ----------
-
-
-
-const wtViewScroll=new Map();
-function wtRestoreViewScroll(view){
-  const top=wtViewScroll.get(view)||0;
-  if(wtSheetSession){
-    wtSheetSession.y=top;document.body.style.top=`-${top}px`;
-  }else window.scrollTo({top,behavior:'instant'});
-}
-// Work Tracker 6.18 — horizontal full-screen navigation between main tabs.
 // Card swipes to the left remain reserved for deleting Journal/Period entries.
 // A right swipe on a card can navigate backwards; controls retain native gestures.
-function wtInstallScreenTabSwipes(){
+function createSectionSwipes(){
   // The original panels remain mounted in a permanent three-pane track.
   // We never clone or remove the touched DOM during a gesture: this avoids
   // duplicate IDs, transient blank cards, iOS touch cancellation and layout
@@ -129,11 +105,12 @@ function wtInstallScreenTabSwipes(){
     document.documentElement.classList.add('wt-screen-swiping');
     draw(g);
   }
-  function start(x,y,target,kind,id){
+  function start(x,y,target){
+    clickBlock = null;
     if(settling||gesture)return;
     if(shouldIgnore(target))return;
     const row=target.closest('#daysListContainer .swipe-row,#viewPeriods .wt-agg-swipe');
-    gesture={x0:x,y0:y,x,y,axis:'pending',kind,id,row,origin:target,
+    gesture={x0:x,y0:y,x,y,axis:'pending',row,origin:target,
       view:tracker.currentView,dx:0,active:null,neighbor:null,measure:[{x,t:performance.now()}]};
   }
   function move(x,y,event){
@@ -158,7 +135,8 @@ function wtInstallScreenTabSwipes(){
     }
     if(g.axis==='horizontal'){
       if(event?.cancelable)event.preventDefault();
-      g.dx=Math.min(g.width,Math.max(-g.width,dx));
+      // A reversal can return to the origin, but cannot expose the opposite edge.
+      g.dx = -g.direction * Math.max(0, Math.min(g.width, -g.direction * dx));
       draw(g);
     }
     if(g.axis==='edge'&&event?.cancelable)event.preventDefault();
@@ -175,13 +153,15 @@ function wtInstallScreenTabSwipes(){
     if(g.axis!=='horizontal'||!g.active)return;
     const dx=(x??g.x)-g.x0,dy=(y??g.y)-g.y0;
     const alignedVelocity=Math.sign(dx)*velocity(g);
-    const complete=accept&&Math.abs(dx)>Math.abs(dy)*1.4&&
+    const complete=accept && -g.direction * dx > Math.abs(dy)*1.4 &&
       (Math.abs(dx)>=g.width*.48||(Math.abs(dx)>=g.width*.13&&alignedVelocity>.52));
     clickBlock=g.origin;clickBlockUntil=Date.now()+650;
     settling=true;
-    let finished=false;
+    let finished=false, timeout;
     const finish=()=>{
       if(finished)return;finished=true;
+      clearTimeout(timeout);
+      g.active.removeEventListener('transitionend', onTransitionEnd);
       if(complete){
         // Keep the exact finger-positioned next panel until the hand-off.
         // Match the already-visible neighbor preview, even when the source
@@ -219,168 +199,17 @@ function wtInstallScreenTabSwipes(){
     g.nav?.style.setProperty('--tab-index',String(complete?g.startIndex+g.direction:g.startIndex));
     g.active.style.transform=`translate3d(${targetX}px,0,0)`;
     g.neighbor.style.transform=`translate3d(${g.direction*g.width+targetX}px,${g.previewOffsetY||0}px,0)`;
-    g.active.addEventListener('transitionend',event=>{
+    function onTransitionEnd(event){
       if(event.target===g.active&&event.propertyName==='transform')finish();
-    },{once:true});
-    setTimeout(finish,duration+90);
+    }
+    g.active.addEventListener('transitionend', onTransitionEnd);
+    timeout = setTimeout(finish,duration+90);
   }
-  function cancelGesture(){if(gesture)end(false,gesture.x,gesture.y);}
-  // A rotation invalidates the pane width captured at the start of a swipe.
-  window.addEventListener('resize', () => {
-    if (gesture?.active && gesture.width !== window.innerWidth) cancelGesture();
-  });
-  document.addEventListener('touchstart',event=>{
-    if(event.touches.length!==1){cancelGesture();return;}
-    const touch=event.changedTouches[0];
-    start(touch.clientX,touch.clientY,event.target,'touch',touch.identifier);
-  },{passive:true});
-  document.addEventListener('touchmove',event=>{
-    const g=gesture;if(!g||g.kind!=='touch')return;
-    const touch=Array.from(event.touches).find(item=>item.identifier===g.id);
-    if(touch)move(touch.clientX,touch.clientY,event);
-  },{passive:false});
-  document.addEventListener('touchend',event=>{
-    const g=gesture;if(!g||g.kind!=='touch')return;
-    const touch=Array.from(event.changedTouches).find(item=>item.identifier===g.id);
-    if(touch)end(true,touch.clientX,touch.clientY);
-  },{passive:true});
-  document.addEventListener('touchcancel',cancelGesture,{passive:true});
-  document.addEventListener('pointerdown',event=>{
-    if(event.pointerType==='touch'||event.button!==0)return;
-    start(event.clientX,event.clientY,event.target,'pointer',event.pointerId);
-  },{passive:true});
-  document.addEventListener('pointermove',event=>{
-    if(gesture?.kind==='pointer'&&gesture.id===event.pointerId)move(event.clientX,event.clientY,null);
-  },{passive:true});
-  document.addEventListener('pointerup',event=>{
-    if(gesture?.kind==='pointer'&&gesture.id===event.pointerId)end(true,event.clientX,event.clientY);
-  },{passive:true});
-  document.addEventListener('pointercancel',()=>{if(gesture?.kind==='pointer')cancelGesture();},{passive:true});
   document.addEventListener('click',event=>{
-    if(Date.now()>=clickBlockUntil||!clickBlock)return;
+    if(!event.detail || Date.now()>=clickBlockUntil || !clickBlock)return;
     if(event.target===clickBlock||clickBlock.contains?.(event.target)||event.target.contains?.(clickBlock)){
       event.preventDefault();event.stopImmediatePropagation();clickBlock=null;clickBlockUntil=0;
     }
   },true);
-}
-
-function bindTabs(tabs, select) {
-  tabs.forEach((tab, index) => {
-    tab.addEventListener('click', () => select(index));
-    tab.addEventListener('keydown', event => {
-      let next;
-      switch (event.key) {
-        case 'ArrowRight': next = (index + 1) % tabs.length; break;
-        case 'ArrowLeft': next = (index + tabs.length - 1) % tabs.length; break;
-        case 'Home': next = 0; break;
-        case 'End': next = tabs.length - 1; break;
-        default: return;
-      }
-      event.preventDefault();
-      select(next);
-      tabs[next].focus({ preventScroll: true });
-    });
-  });
-}
-
-function wtInstallNavigation() {
-  for (const [panels, select] of [[VIEWS, switchView], [REPORTS, switchPeriod]]) {
-    const names = Object.keys(panels);
-    const tabs = names.map(name => $(panels[name].button));
-    tabs.forEach((tab, index) => {
-      const panel = $(panels[names[index]].pane);
-      tab.setAttribute('aria-controls', panel.id);
-      tab.tabIndex = index === 0 ? 0 : -1;
-      panel.setAttribute('aria-labelledby', tab.id);
-    });
-    bindTabs(tabs, index => select(names[index]));
-  }
-  $('newNotes').setAttribute('aria-label','Описание новой записи');
-}
-
-function selectPanel(panels, current, selector) {
-  const names = Object.keys(panels);
-  document.querySelector(selector).style.setProperty('--tab-index', String(names.indexOf(current)));
-  for (const name of names) {
-    const { pane, button } = panels[name];
-    const tab = $(button);
-    const selected = name === current;
-    $(pane).hidden = !selected;
-    tab.classList.remove('wt-pressed');
-    clearTimeout(tab._wtReleaseTimer);
-    tab._wtReleaseTimer = null;
-    tab.classList.toggle('active', selected);
-    tab.setAttribute('aria-selected', String(selected));
-    tab.tabIndex = selected ? 0 : -1;
-  }
-}
-
-let renderedReportKey = '';
-
-function currentReportKey() {
-  return [tracker.currentPeriod, tracker.renderRevision, tracker.settingsRevision].join(':');
-}
-
-function wtRenderCurrentPeriod() {
-  selectPanel(REPORTS, tracker.currentPeriod, '.wt-period-tabs');
-  const key = currentReportKey();
-  if (renderedReportKey === key) return;
-  renderReport(REPORTS[tracker.currentPeriod]);
-  renderedReportKey = key;
-}
-
-// Sections and reports share the visible area. Only the latest fade may run.
-let panelFade = null;
-
-function cancelPanelFade() {
-  panelFade?.cancel();
-  panelFade = null;
-}
-
-function fadePanel(pane, opacity, duration, easing) {
-  if (wtShouldReduceMotion() || !pane?.animate) return;
-  const animation = pane.animate([{ opacity }, { opacity: 1 }], { duration, easing });
-  panelFade = animation;
-  animation.onfinish = animation.oncancel = () => {
-    if (panelFade === animation) panelFade = null;
-  };
-}
-
-function switchPeriod(period){
-  if (!Object.hasOwn(REPORTS, period)) return;
-  if(tracker.currentPeriod===period)return;
-  cancelPanelFade();
-  tracker.currentPeriod=period;
-  wtRenderCurrentPeriod();
-  syncUndoLocation();
-  if(tracker.currentView==='periods'){
-    // Do not leave the user scrolled far down in the previous period list.
-    wtViewScroll.set('periods',0);
-    if(wtSheetSession){wtSheetSession.y=0;document.body.style.top='0px';}
-    else window.scrollTo({top:0,behavior:'instant'});
-    fadePanel($(REPORTS[period].pane), .8, 155, 'ease-out');
-  }
-}
-function switchView(view, {prepared=false}={}) {
-  if (!Object.hasOwn(VIEWS, view)) return;
-  if(tracker.currentView===view)return;
-  wtViewScroll.set(tracker.currentView,wtSheetSession?.y ?? window.scrollY);
-  cancelPanelFade();
-  tracker.currentView=view;
-  syncUndoLocation();
-  $('salarySummaryTile').hidden=tracker.settings.hourlyRateEnabled===false || view!=='main';
-  selectPanel(VIEWS, view, '.wt-primary-tabs');
-  const track=document.getElementById('wt-section-track');
-  if(track){
-    for(const pane of track.querySelectorAll(':scope > .wt-section-pane'))
-      pane.classList.toggle('is-active',pane.dataset.view===view);
-  }
-  $('summaryGrid').hidden=view!=='main';
-  if(!prepared){
-    if(view==='periods')wtRenderCurrentPeriod();
-    if(view==='settings')renderSettings();
-  }
-  wtRestoreViewScroll(view);
-  // A swipe has already brought the prepared pane into view.
-  if (!prepared) fadePanel($(VIEWS[view].pane), .84, 175, 'cubic-bezier(.22,.75,.3,1)');
+  return { start, move, end };
 }
