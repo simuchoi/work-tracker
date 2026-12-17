@@ -4167,6 +4167,7 @@ input.wt-confirm-input {
 }
 
 .wt-undo-slot .undo-bar {
+  height: 100%;
   width: 100%;
   max-width: none;
   border-radius: inherit;
@@ -4496,7 +4497,7 @@ input.wt-confirm-input {
 
   <div class="wt-app-chrome">
     <header class="top-header">
-      <div class="app-brand"><div class="app-title" role="heading" aria-level="1">Work Tracker <span class="version-mark">6.94</span></div></div>
+      <div class="app-brand"><div class="app-title" role="heading" aria-level="1">Work Tracker <span class="version-mark">6.95</span></div></div>
       <div class="save-pill save-pill-ok" id="saveIndicator" role="status" aria-live="polite">Загрузка…</div>
     </header>
 
@@ -4852,7 +4853,7 @@ input.wt-confirm-input {
       <p class="wt-help-text"><b>Поэтому регулярно делайте экспорт JSON-бэкапа</b> — это единственный способ гарантированно не потерять данные при переустановке, смене телефона или сбросе.</p>
     </details>
 
-    <div class="footer-note">Версия 6.94 · Shortcuts · Локальный JSON</div>
+    <div class="footer-note">Версия 6.95 · Shortcuts · Локальный JSON</div>
   </div>
 
 </div>
@@ -8739,6 +8740,7 @@ function renderDay(date, items) {
     // A rerender can turn a standalone placeholder into a nested one.
     slot.element = document.createElement('div');
     slot.element.className = 'wt-undo-slot';
+    slot.element.style.height = slot.height;
   }
   if (slot && !items.length) {
     slot.element.dataset.date = date;
@@ -8872,7 +8874,6 @@ function hideUndoDelete(refresh = true) {
   undoSlot = null;
   pendingUndoIds = [];
   if (slot) {
-    if (!refresh && slot.element?.offsetHeight) slot.element.style.height = slot.element.offsetHeight + 'px';
     undoBar.hidden = true;
   }
   wtHideMessage(undoBar);
@@ -8882,18 +8883,13 @@ function hideUndoDelete(refresh = true) {
 
 function showDeletedRow(ids, date, row) {
   const previous = undoSlot?.date;
-  const height = row?.offsetHeight;
+  const height = row?.offsetHeight && getComputedStyle(row).height;
   const index = row?.classList.contains('wt-day-subentry')
     ? Array.from(row.parentElement.children).indexOf(row) : 0;
-  undoSlot = height ? { date, index, element: null } : null;
+  undoSlot = height ? { date, index, height, element: null } : null;
   updateMonthFilterOptions();
   renderMain(...new Set([date, previous].filter(Boolean)));
   showUndoDelete(ids);
-  if (!undoSlot || wtShouldReduceMotion()) return;
-  const el = undoSlot.element;
-  if (!el?.offsetHeight) return;
-  el.animate([{ height: height + 'px' }, { height: el.offsetHeight + 'px' }],
-    { duration: 420, easing: 'cubic-bezier(.2,.8,.2,1)' });
 }
 
 function removePendingUndo(id) {
@@ -8903,9 +8899,27 @@ function removePendingUndo(id) {
   else hideUndoDelete();
 }
 
+function animateRestoredRow(slot, ids) {
+  const day = Array.from($('daysListContainer').children).find(el => el.dataset.date === slot.date);
+  if (!day) return;
+  const row = ids.length > 1 ? day : Array.from(day.querySelectorAll('.wt-day-subentry'))
+    .find(el => el.dataset.entryId === ids[0]) ?? day;
+  if (!row.offsetHeight) return;
+  const timing = { duration: 480, easing: 'cubic-bezier(.18,.76,.22,1)' };
+  row.animate([
+    { height: slot.height, backgroundColor: 'var(--wt-undo-bg)' },
+    { height: getComputedStyle(row).height, backgroundColor: getComputedStyle(row).backgroundColor }
+  ], timing);
+  row.querySelector('.day-card').animate([
+    { transform: 'translateX(-100%)' }, { transform: 'translateX(0)' }
+  ], timing);
+}
+
 async function undoDelete() {
   const ids = pendingUndoIds;
   if (!ids.length) return;
+  const slot = undoSlot;
+  const inline = slot?.element === undoBar.parentElement;
   hideUndoDelete(false);
   const selected = ids.map(id => tracker.entries.find(entry => entry.id === id)).filter(Boolean);
   if (!selected.length) return;
@@ -8917,6 +8931,7 @@ async function undoDelete() {
   await persistEntries(selected);
   updateMonthFilterOptions();
   renderMain(...selected.map(entry => entry.date));
+  if (inline && !wtShouldReduceMotion()) animateRestoredRow(slot, ids);
 }
 
 async function handleSoftDelete(id, row) {

@@ -143,6 +143,7 @@ function renderDay(date, items) {
     // A rerender can turn a standalone placeholder into a nested one.
     slot.element = document.createElement('div');
     slot.element.className = 'wt-undo-slot';
+    slot.element.style.height = slot.height;
   }
   if (slot && !items.length) {
     slot.element.dataset.date = date;

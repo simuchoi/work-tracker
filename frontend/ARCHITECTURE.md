@@ -1,11 +1,11 @@
 # Карта JavaScript Work Tracker
 
-Карта приложения актуальна для 6.94. Файлы журнала собраны в js/journal/. Для повторного анализа из frontend выполните `npm.cmd run --silent audit:js > "$env:TEMP/wt-js.json"` в PowerShell. Команда использует установленный TypeScript и не запускает приложение. В JSON у каждого объявления есть номер строки, число ссылок и список файлов-потребителей.
+Карта приложения актуальна для 6.95. Файлы журнала собраны в js/journal/. Для повторного анализа из frontend выполните `npm.cmd run --silent audit:js > "$env:TEMP/wt-js.json"` в PowerShell. Команда использует установленный TypeScript и не запускает приложение. В JSON у каждого объявления есть номер строки, число ссылок и список файлов-потребителей.
 
 ## Что видно по коду
 
-- 28 классических скриптов, 5 152 строки, 161 направленная связь между файлами. 10 пар с прямыми ссылками в обе стороны.
-- 334 объявления верхнего уровня, из них 260 функций, 55 констант и 19 переменных. 181 имя используется из других файлов. Остальные 153 можно рассматривать для локализации при переносе. Каждый кандидат требует проверки страницы, автономной сборки и тестов.
+- 28 классических скриптов, 5 166 строк, 161 направленная связь между файлами. 10 пар с прямыми ссылками в обе стороны.
+- 335 объявлений верхнего уровня, из них 261 функция, 55 констант и 19 переменных. 181 имя используется из других файлов. Остальные 154 можно рассматривать для локализации при переносе. Каждый кандидат требует проверки страницы, автономной сборки и тестов.
 - Девять переменных используются за пределами своего файла. WT Open и WT SAVE делят `wtFileWasPassed`, `wtFileDirty`, `wtFileInitialized`, `wtFileSavingIntent`. Состояние диалога и анимаций передаётся через `wtSheetSession`, `wtSheetSerial`, `wtMotionReady`. Отчёт использует `renderedReportKey`. Положение отмены (undoSlot) читается в journal/render.js. Отмена и её состояние `pendingUndoIds` теперь находятся вместе в journal/trash.js. Сам объект `tracker` объявлен через const, его содержимое изменяемо.
 - Объявлений без статических ссылок не обнаружено. Это не доказывает достижимость всех ветвей. Анализ учитывает прямые идентификаторы в загруженных скриптах, включая тела функций. Он не отслеживает имена в строках, обработчики через DOM, связи через события и зависимости тестов. Скрипт viewport запускается сам. Отсутствие входящих ссылок не повод его удалять.
 
@@ -37,8 +37,8 @@
 | [summary](js/summary.js) | 32 | 2 | calculations, domain/config, state |
 | [journal/form](js/journal/form.js) | 309 | 2 | app, calculations, domain/config, domain/entries, domain/time, earnings, interface, journal/render, settings, state, storage/backup, storage/database, storage/store, values |
 | [journal/editor](js/journal/editor.js) | 272 | 2 | app, calculations, domain/config, domain/time, earnings, interface, journal/editor-markup, journal/render, navigation, periods, state, storage/store, values |
-| [journal/render](js/journal/render.js) | 228 | 7 | calculations, domain/entries, domain/time, earnings, interface, journal/editor, journal/history, journal/trash, navigation, state, summary, values |
-| [journal/trash](js/journal/trash.js) | 221 | 5 | app, calculations, domain/entries, domain/time, interface, journal/render, state, storage/store, values |
+| [journal/render](js/journal/render.js) | 229 | 7 | calculations, domain/entries, domain/time, earnings, interface, journal/editor, journal/history, journal/trash, navigation, state, summary, values |
+| [journal/trash](js/journal/trash.js) | 234 | 5 | app, calculations, domain/entries, domain/time, interface, journal/render, state, storage/store, values |
 | [periods](js/periods.js) | 247 | 3 | app, calculations, domain/entries, domain/periods, domain/tiers, domain/time, earnings, interface, journal/editor, journal/history, journal/render, state, storage/store, summary, values |
 | [settings](js/settings.js) | 247 | 5 | app, calculations, domain/config, domain/entries, domain/time, earnings, interface, journal/render, state, storage/backup, storage/database, storage/store, values |
 | [import](js/import.js) | 87 | 1 | app, interface, journal/form, journal/trash, settings, state, storage/backup, storage/store, values |

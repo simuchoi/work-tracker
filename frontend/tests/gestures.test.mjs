@@ -203,6 +203,12 @@ test('A nested swipe keeps the parent still and deletes only the selected entry'
   assert.deepEqual(await page.evaluate(() => activeEntries().map(entry => entry.id)), ['late']);
   await page.locator('#undoDeleteBtn').click();
   await page.waitForFunction(() => activeEntries().length === 2);
+  await row.waitFor();
+  const motion = await row.locator('.day-card').evaluate(el => el.getAnimations().find(a =>
+    a.effect.getKeyframes().some(f => f.transform))?.effect.getTiming().duration);
+  assert.equal(motion, 480);
+  await row.evaluate(el => Promise.all(el.getAnimations({ subtree: true }).map(a => a.finished)));
+  assert.equal(await row.locator('.day-card').evaluate(el => getComputedStyle(el).transform), 'none');
   assert.deepEqual(await page.evaluate(() => activeEntries().map(entry => entry.id).sort()), ['early', 'late']);
 });
 
@@ -381,33 +387,18 @@ test('Swiping a day replaces it in place until undo expires, including reduced m
     await page.clock.install();
     const list = page.locator('#daysListContainer');
     const row = list.locator('[data-entry-id="14"]');
+    const height = await row.evaluate(el => getComputedStyle(el).height);
     await dragSummary(page, row, 160);
     await page.mouse.up();
     const slot = list.locator('.wt-undo-slot');
-    await page.waitForFunction(() => {
-      const slot = document.querySelector('.wt-undo-slot');
-      if (!slot) return false;
-      for (const animation of slot.getAnimations()) animation.pause();
-      return true;
-    });
+    await slot.waitFor();
     assert.ok(await slot.locator('#undoDeleteBtn').isVisible());
     assert.deepEqual(await list.evaluate(el => [...el.children].map(c => c.dataset.entryId || 'undo')),
       ['15', 'undo', '13']);
     assert.equal(await page.locator('.wt-messages #undoBar').count(), 0);
-    const sizes = await slot.evaluate(el => {
-      const resize = el.getAnimations().find(a => a.effect.getKeyframes().some(f => f.height));
-      if (!resize) return [];
-      resize.pause();
-      const heights = [0, .25, .5, .75, 1].map(t => {
-        resize.currentTime = resize.effect.getTiming().duration * t;
-        return el.getBoundingClientRect().height;
-      });
-      resize.finish();
-      return heights;
-    });
-    if (reducedMotion === 'reduce') assert.deepEqual(sizes, []);
-    else assert.ok(sizes.length && sizes.every((h, i) => h > 0 && (!i || h <= sizes[i - 1])));
+    assert.equal(await slot.evaluate(el => getComputedStyle(el).height), height);
     await page.clock.fastForward(7000);
+    assert.equal(await slot.locator('#undoBar').evaluate(el => getComputedStyle(el).height), height);
     assert.ok(await slot.isVisible());
     await page.clock.fastForward(2000);
     await slot.waitFor({ state: 'detached' });

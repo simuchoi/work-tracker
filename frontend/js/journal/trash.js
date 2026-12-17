@@ -47,7 +47,6 @@ function hideUndoDelete(refresh = true) {
   undoSlot = null;
   pendingUndoIds = [];
   if (slot) {
-    if (!refresh && slot.element?.offsetHeight) slot.element.style.height = slot.element.offsetHeight + 'px';
     undoBar.hidden = true;
   }
   wtHideMessage(undoBar);
@@ -57,18 +56,13 @@ function hideUndoDelete(refresh = true) {
 
 function showDeletedRow(ids, date, row) {
   const previous = undoSlot?.date;
-  const height = row?.offsetHeight;
+  const height = row?.offsetHeight && getComputedStyle(row).height;
   const index = row?.classList.contains('wt-day-subentry')
     ? Array.from(row.parentElement.children).indexOf(row) : 0;
-  undoSlot = height ? { date, index, element: null } : null;
+  undoSlot = height ? { date, index, height, element: null } : null;
   updateMonthFilterOptions();
   renderMain(...new Set([date, previous].filter(Boolean)));
   showUndoDelete(ids);
-  if (!undoSlot || wtShouldReduceMotion()) return;
-  const el = undoSlot.element;
-  if (!el?.offsetHeight) return;
-  el.animate([{ height: height + 'px' }, { height: el.offsetHeight + 'px' }],
-    { duration: 420, easing: 'cubic-bezier(.2,.8,.2,1)' });
 }
 
 function removePendingUndo(id) {
@@ -78,9 +72,27 @@ function removePendingUndo(id) {
   else hideUndoDelete();
 }
 
+function animateRestoredRow(slot, ids) {
+  const day = Array.from($('daysListContainer').children).find(el => el.dataset.date === slot.date);
+  if (!day) return;
+  const row = ids.length > 1 ? day : Array.from(day.querySelectorAll('.wt-day-subentry'))
+    .find(el => el.dataset.entryId === ids[0]) ?? day;
+  if (!row.offsetHeight) return;
+  const timing = { duration: 480, easing: 'cubic-bezier(.18,.76,.22,1)' };
+  row.animate([
+    { height: slot.height, backgroundColor: 'var(--wt-undo-bg)' },
+    { height: getComputedStyle(row).height, backgroundColor: getComputedStyle(row).backgroundColor }
+  ], timing);
+  row.querySelector('.day-card').animate([
+    { transform: 'translateX(-100%)' }, { transform: 'translateX(0)' }
+  ], timing);
+}
+
 async function undoDelete() {
   const ids = pendingUndoIds;
   if (!ids.length) return;
+  const slot = undoSlot;
+  const inline = slot?.element === undoBar.parentElement;
   hideUndoDelete(false);
   const selected = ids.map(id => tracker.entries.find(entry => entry.id === id)).filter(Boolean);
   if (!selected.length) return;
@@ -92,6 +104,7 @@ async function undoDelete() {
   await persistEntries(selected);
   updateMonthFilterOptions();
   renderMain(...selected.map(entry => entry.date));
+  if (inline && !wtShouldReduceMotion()) animateRestoredRow(slot, ids);
 }
 
 async function handleSoftDelete(id, row) {
