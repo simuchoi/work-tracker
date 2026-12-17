@@ -1,5 +1,27 @@
 "use strict";
 
+function applyTheme() {
+  const isDark = tracker.settings.theme === 'dark' ||
+    (tracker.settings.theme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+  document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+  $('themeColorMeta').setAttribute('content', getComputedStyle(document.documentElement).getPropertyValue('--bg').trim());
+  try { localStorage.setItem('work_tracker_theme', tracker.settings.theme); } catch (e) { /* ignore */ }
+
+  $('themeRadioSystem').checked = tracker.settings.theme === 'system';
+  $('themeRadioLight').checked = tracker.settings.theme === 'light';
+  $('themeRadioDark').checked = tracker.settings.theme === 'dark';
+}
+
+window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
+  if (tracker.settings.theme === 'system') applyTheme();
+});
+
+async function setTheme(theme) {
+  tracker.settings.theme = theme;
+  applyTheme();
+  await persistSettings();
+}
+
 // ---------- Заполнить месяц ----------
 
 async function fillCurrentMonth() {

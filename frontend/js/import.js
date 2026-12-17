@@ -53,8 +53,7 @@ async function applyBackup(backup, replace) {
 }
 
 function showImportPreviewSheet(backup) {
-  const overlay = document.createElement('div');
-  overlay.className = 'modal-overlay';
+  const overlay = createSheetOverlay();
   const changes = mergeBackup(tracker.entries, backup.entries);
   const deleted = backup.entries.filter(item => item.deletedAt).length;
   const scope = backup.settings ? 'записи, корзину и настройки' : 'записи и корзину';
@@ -83,5 +82,4 @@ function showImportPreviewSheet(backup) {
     });
   });
   overlay.querySelector('#importCancelBtn').addEventListener('click', closeSheet);
-  overlay.addEventListener('click', event => { if (event.target === overlay) closeSheet(); });
 }

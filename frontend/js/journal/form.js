@@ -307,3 +307,46 @@ async function createAndSaveEntry(dateVal, reuseId=null) {
   resetAddForm(dateVal,{keepMode:true});
   maybeShowBackupReminder();
 }
+
+// Do not open the description keyboard on the first
+// touch of a scrolling gesture. A true tap still focuses the native input.
+(function wtGuardDescriptionDuringScroll(){
+  const input=document.getElementById('newNotes');
+  const guard=input?.parentElement?.querySelector('.wt-description-touch-guard');
+  if(!input||!guard)return;
+  let gesture=null;
+  const movedTooFar=(x,y)=>gesture && (
+    Math.hypot(x-gesture.x,y-gesture.y)>9 ||
+    Math.abs(window.scrollY-gesture.scrollY)>4 ||
+    gesture.moved
+  );
+  guard.addEventListener('pointerdown',event=>{
+    if(event.pointerType!=='touch'&&event.pointerType!=='pen'){
+      input.focus({preventScroll:true});
+      return;
+    }
+    gesture={id:event.pointerId,x:event.clientX,y:event.clientY,
+      scrollY:window.scrollY,moved:false};
+  },{passive:true});
+  guard.addEventListener('pointermove',event=>{
+    if(gesture?.id===event.pointerId&&movedTooFar(event.clientX,event.clientY)){
+      gesture.moved=true;
+    }
+  },{passive:true});
+  guard.addEventListener('pointercancel',()=>{gesture=null;},{passive:true});
+  guard.addEventListener('pointerup',event=>{
+    if(!gesture||gesture.id!==event.pointerId)return;
+    const shouldFocus=!movedTooFar(event.clientX,event.clientY);
+    gesture=null;
+    if(shouldFocus){
+      try{input.focus({preventScroll:true});}
+      catch(_){input.focus();}
+    }
+  },{passive:true});
+  // The guard never owns an activation: keep synthetic click from bubbling
+  // into card gestures after a touch sequence.
+  guard.addEventListener('click',event=>{
+    event.preventDefault();
+    event.stopPropagation();
+  });
+})();

@@ -4497,7 +4497,7 @@ input.wt-confirm-input {
 
   <div class="wt-app-chrome">
     <header class="top-header">
-      <div class="app-brand"><div class="app-title" role="heading" aria-level="1">Work Tracker <span class="version-mark">6.95</span></div></div>
+      <div class="app-brand"><div class="app-title" role="heading" aria-level="1">Work Tracker <span class="version-mark">6.96</span></div></div>
       <div class="save-pill save-pill-ok" id="saveIndicator" role="status" aria-live="polite">Загрузка…</div>
     </header>
 
@@ -4853,7 +4853,7 @@ input.wt-confirm-input {
       <p class="wt-help-text"><b>Поэтому регулярно делайте экспорт JSON-бэкапа</b> — это единственный способ гарантированно не потерять данные при переустановке, смене телефона или сбросе.</p>
     </details>
 
-    <div class="footer-note">Версия 6.95 · Shortcuts · Локальный JSON</div>
+    <div class="footer-note">Версия 6.96 · Shortcuts · Локальный JSON</div>
   </div>
 
 </div>
@@ -6424,318 +6424,91 @@ function setText(id, text) {
 </script>
 <script>"use strict";
 
-// Work Tracker 4.65 — do not open the description keyboard on the first
-// touch of a scrolling gesture. A true tap still focuses the native input.
-(function wtGuardDescriptionDuringScroll(){
-  const input=document.getElementById('newNotes');
-  const guard=input?.parentElement?.querySelector('.wt-description-touch-guard');
-  if(!input||!guard)return;
-  let gesture=null;
-  const movedTooFar=(x,y)=>gesture && (
-    Math.hypot(x-gesture.x,y-gesture.y)>9 ||
-    Math.abs(window.scrollY-gesture.scrollY)>4 ||
-    gesture.moved
-  );
-  guard.addEventListener('pointerdown',event=>{
-    if(event.pointerType!=='touch'&&event.pointerType!=='pen'){
-      input.focus({preventScroll:true});
-      return;
+function wtEnsurePressLabel(button) {
+  if (!button || button.tagName !== 'BUTTON' || button.querySelector('.wt-press-label')) return;
+  const nodes=Array.from(button.childNodes);
+  const meaningful=nodes.filter(node=>node.nodeType===1 || (node.nodeType===3 && node.textContent.trim()));
+  // Never rebuild the content of buttons with icons/inputs or complex subtrees.
+  if (meaningful.length!==1 || meaningful[0].nodeType!==3) return;
+  const span=document.createElement('span');
+  span.className='wt-press-label';
+  span.textContent=meaningful[0].textContent.trim();
+  button.replaceChild(span,meaningful[0]);
+}
+
+function wtPrepareButtons(root=document){
+  root.querySelectorAll('button').forEach(wtEnsurePressLabel);
+}
+
+function wtInstallTactileFeedback(){
+  wtPrepareButtons();
+  const selector='button, .inline-toggle-row>label, .entry-edit-switches>label, .settings-switch-row, .settings-toggle-row, .wt-theme-choice, .date-stepper-center, .entry-summary';
+  let active=null;
+  const pick=target=>target instanceof Element?target.closest(selector):null;
+  function setPressed(el, pressed){
+    if(!el)return;
+    el.classList.toggle('wt-pressed',pressed);
+    if(el.matches('.entry-summary')){
+      const row=el.closest('.wt-full-card-swipe');
+      row?.classList.toggle('wt-card-pressed',pressed);
     }
-    gesture={id:event.pointerId,x:event.clientX,y:event.clientY,
-      scrollY:window.scrollY,moved:false};
+  }
+  function clear(immediate=false){
+    if(active?.el){
+      const el=active.el;
+      const held=performance.now()-active.since;
+      const delay=immediate?0:Math.max(0,75-held);
+      if(el._wtReleaseTimer)clearTimeout(el._wtReleaseTimer);
+      if(delay)el._wtReleaseTimer=setTimeout(()=>{
+        setPressed(el,false);el._wtReleaseTimer=null;
+      },delay);
+      else setPressed(el,false);
+    }
+    active=null;
+  }
+  document.addEventListener('pointerdown',e=>{
+    clear(true);
+    if(!e.isPrimary||(e.pointerType==='mouse'&&e.button!==0))return;
+    const el=pick(e.target);
+    if(!el||el.matches('.segment-btn,:disabled,[aria-disabled="true"]'))return;
+    if(el._wtReleaseTimer){clearTimeout(el._wtReleaseTimer);el._wtReleaseTimer=null;}
+    active={el,id:e.pointerId,x:e.clientX,y:e.clientY,since:performance.now()};
+    setPressed(el,true);
+  },{capture:true,passive:true});
+  document.addEventListener('pointermove',e=>{
+    if(active?.id!==e.pointerId)return;
+    const dx=e.clientX-active.x,dy=e.clientY-active.y;
+    if(dx*dx+dy*dy>100)clear(true);
+  },{capture:true,passive:true});
+  document.addEventListener('pointerup',e=>{
+    if(active?.id===e.pointerId)clear();
+  },{capture:true,passive:true});
+  for(const name of ['pointercancel','lostpointercapture']){
+    document.addEventListener(name,e=>{
+      if(active?.id===e.pointerId)clear(true);
+    },{capture:true,passive:true});
+  }
+  document.addEventListener('keydown',e=>{
+    if(e.repeat||!['Enter',' '].includes(e.key))return;
+    const el=pick(document.activeElement);
+    if(el&&!el.matches('.segment-btn,:disabled,[aria-disabled="true"]')){setPressed(el,true);}
+  });
+  document.addEventListener('keyup',e=>{
+    if(!['Enter',' '].includes(e.key))return;
+    setPressed(pick(document.activeElement),false);
+  });
+  window.addEventListener('blur',()=>{
+    clear(true);
+    document.querySelectorAll('.wt-pressed').forEach(el=>setPressed(el,false));
+  });
+  // Inputs keep their native editing and selection mechanics.
+  document.addEventListener('change',e=>{
+    const el=e.target;
+    if(el instanceof Element && el.matches('input[type="time"],input[type="number"]'))wtAnimateValue(el);
   },{passive:true});
-  guard.addEventListener('pointermove',event=>{
-    if(gesture?.id===event.pointerId&&movedTooFar(event.clientX,event.clientY)){
-      gesture.moved=true;
-    }
-  },{passive:true});
-  guard.addEventListener('pointercancel',()=>{gesture=null;},{passive:true});
-  guard.addEventListener('pointerup',event=>{
-    if(!gesture||gesture.id!==event.pointerId)return;
-    const shouldFocus=!movedTooFar(event.clientX,event.clientY);
-    gesture=null;
-    if(shouldFocus){
-      try{input.focus({preventScroll:true});}
-      catch(_){input.focus();}
-    }
-  },{passive:true});
-  // The guard never owns an activation: keep synthetic click from bubbling
-  // into card gestures after a touch sequence.
-  guard.addEventListener('click',event=>{
-    event.preventDefault();
-    event.stopPropagation();
-  });
-})();
-
-// ---------- Диалоги (bottom-sheet вместо alert/confirm/window.prompt) ----------
-
-const sheetRoot = $('sheetRoot');
-
-// Sheet lifecycle is shared by confirmation, actions, import and trash.
-let wtSheetSession=null;
-let wtSheetSerial=0;
-function wtLockSheetBackground(opener=document.activeElement){
-  if(wtSheetSession)return;
-  const body=document.body;
-  const surfaces=[document.querySelector('.container'),document.querySelector('.bottom-dock'),document.querySelector('.wt-messages')].filter(Boolean);
-  wtSheetSession={focus:opener,y:window.scrollY,previousTop:body.style.top,surfaces:surfaces.map(el=>[el,el.inert,el.getAttribute('aria-hidden')])};
-  wtPauseMessages();
-  for(const el of surfaces){
-    el.inert=true;
-    el.setAttribute('aria-hidden','true');
-  }
-  body.classList.add('wt-sheet-open');
-  body.style.top=`-${wtSheetSession.y}px`;
 }
-function wtUnlockSheetBackground(restoreFocus=true){
-  const session=wtSheetSession;
-  if(!session)return;
-  wtSheetSession=null;
-  document.body.classList.remove('wt-sheet-open');
-  document.body.style.top=session.previousTop;
-  for(const [el,inert,hidden] of session.surfaces){
-    if(hidden===null)el.removeAttribute('aria-hidden');
-    else el.setAttribute('aria-hidden',hidden);
-    el.inert=inert;
-  }
-  wtResumeMessages();
-  window.scrollTo({top:session.y,behavior:'instant'});
-  if(!restoreFocus)return;
-  const target=session.focus;
-  if(target?.isConnected && target!==document.body && target.getClientRects().length &&
-      !target.closest('[hidden],[inert],:disabled')){
-    target.focus({preventScroll:true});
-  }else{
-    document.querySelector('.wt-primary-tabs [aria-selected="true"]')?.focus({preventScroll:true});
-  }
-}
-function closeSheet(){
-  const overlay=sheetRoot.querySelector('.modal-overlay');
-  if(!overlay){wtUnlockSheetBackground();return;}
-  if(overlay.classList.contains('wt-sheet-closing'))return;
-  // Preserve the rendered frame when dismissal interrupts entry or snap-back.
-  const content=overlay.querySelector('.modal-content');
-  if(overlay.getAnimations().length)overlay.style.backgroundColor=getComputedStyle(overlay).backgroundColor;
-  for(const animation of content.getAnimations()){
-    if(animation.animationName==='wt-ui-sheet-in' || animation.id==='wt-sheet-return'){
-      const style=getComputedStyle(content);
-      content.style.transform=style.transform;
-      content.style.opacity=style.opacity;
-      animation.cancel();
-    }
-  }
-  overlay.classList.add('wt-sheet-closing');
-  overlay.inert=true;
-  const token=++wtSheetSerial;
-  const finish=()=>{
-    overlay.remove();
-    if(token===wtSheetSerial && !sheetRoot.firstElementChild)wtUnlockSheetBackground();
-  };
-  if(wtShouldReduceMotion()){finish();return;}
-  // A replacement sheet skips the dim animation. Wait for whichever exits exist.
-  const exits=overlay.getAnimations({subtree:true}).filter(animation=>
-    animation.animationName==='wt-ui-dim-out' || animation.animationName==='wt-ui-sheet-out'
-  );
-  if(!exits.length){finish();return;}
-  Promise.allSettled(exits.map(animation=>animation.finished)).then(finish);
-}
-function wtPresentSheet(overlay,opener){
-  const replacing=Boolean(wtSheetSession);
-  ++wtSheetSerial;
-  wtLockSheetBackground(opener);
-  const content=overlay.querySelector('.modal-content');
-  content.setAttribute('role','dialog');
-  content.setAttribute('aria-modal','true');
-  content.tabIndex=-1;
-  const title=content.querySelector('.sheet-title,.trash-heading');
-  if(title){title.id=`wt-dialog-title-${wtSheetSerial}`;content.setAttribute('aria-labelledby',title.id);}
-  const text=content.querySelector('.sheet-text');
-  if(text){text.id=text.id||`wt-dialog-text-${wtSheetSerial}`;content.setAttribute('aria-describedby',text.id);}
-  const grabber=document.createElement('button');
-  grabber.type='button';grabber.className='wt-sheet-grabber';grabber.setAttribute('aria-label','Закрыть окно');
-  content.prepend(grabber);
-  let drag=null,frame=0,blockClick=false,returning=null;
-  const reset=()=>{
-    if(frame)cancelAnimationFrame(frame);frame=0;
-    content.style.removeProperty('transform');
-    content.classList.remove('wt-sheet-dragging');
-    content.classList.add('wt-skip-intro');
-  };
-  grabber.addEventListener('pointerdown',event=>{
-    if(event.button!==0 || !event.isPrimary)return;
-    blockClick=false;
-    drag={id:event.pointerId,y:event.clientY,distance:0,offset:0};
-    grabber.setPointerCapture(event.pointerId);
-  });
-  grabber.addEventListener('pointermove',event=>{
-    if(drag?.id!==event.pointerId)return;
-    drag.distance=Math.min(160,Math.max(0,event.clientY-drag.y));
-    if((!blockClick && drag.distance<4) || wtShouldReduceMotion())return;
-    if(returning){
-      const transform=getComputedStyle(content).transform;
-      if(transform!=='none')drag.offset=new DOMMatrixReadOnly(transform).m42;
-      returning.cancel();
-      returning=null;
-    }
-    blockClick=true;
-    content.classList.add('wt-sheet-dragging','wt-skip-intro');
-    if(!frame)frame=requestAnimationFrame(()=>{
-      frame=0;if(drag)content.style.transform=`translate3d(0,${drag.distance+drag.offset}px,0)`;
-    });
-  });
-  const end=event=>{
-    if(drag?.id!==event.pointerId)return;
-    const dismiss=event.type==='pointerup' && drag.distance>=70;
-    const distance=drag.distance+drag.offset;drag=null;
-    if(frame)cancelAnimationFrame(frame);frame=0;
-    if(dismiss){
-      reset();
-      content.style.transform=`translate3d(0,${distance}px,0)`;
-      content.style.setProperty('--wt-sheet-offset',distance+'px');
-      closeSheet();
-    }else if(distance>4 && content.animate && !wtShouldReduceMotion()){
-      reset();
-      returning=content.animate([{transform:`translate3d(0,${distance}px,0)`},{transform:'translate3d(0,0,0)'}],
-        {id:'wt-sheet-return',duration:260,easing:'cubic-bezier(.22,1.16,.36,1)'});
-    }else reset();
-  };
-  grabber.addEventListener('pointerup',end);
-  grabber.addEventListener('pointercancel',end);
-  grabber.addEventListener('click',()=>{if(!blockClick)closeSheet();blockClick=false;});
-  overlay.addEventListener('keydown',event=>{
-    if(event.key==='Escape'){event.preventDefault();event.stopPropagation();closeSheet();return;}
-    if(event.key!=='Tab')return;
-    const focusable=Array.from(content.querySelectorAll('button:not(:disabled),input:not(:disabled),select:not(:disabled),[tabindex="0"]'))
-      .filter(el=>el.getClientRects().length && !el.closest('[hidden],[inert]'));
-    const first=focusable[0],last=focusable[focusable.length-1];
-    if(!first){event.preventDefault();content.focus();return;}
-    if(event.shiftKey && (document.activeElement===first || document.activeElement===content)){
-      event.preventDefault();last.focus();
-    }else if(!event.shiftKey && (document.activeElement===last || document.activeElement===content)){
-      event.preventDefault();first.focus();
-    }
-  });
-  if(replacing){
-    overlay.classList.add('wt-skip-intro');
-    content.classList.add('wt-skip-intro');
-  }
-  wtPrepareButtons(overlay);
-  sheetRoot.replaceChildren(overlay);
-  // Keep the keyboard closed until an editable field is explicitly selected.
-  content.focus({preventScroll:true});
-}
-
-
-/** Показ простого уведомления. */
-// Компактное автоматическое уведомление, не закрывает экран и не мешает работе.
-function showNotice(message,kind='success',duration=3200){
-  const el=document.getElementById('wtNotice');
-  if(!el)return;
-  el.textContent=message;
-  el.className='wt-notice '+kind;
-  wtShowMessage(el,duration);
-}
-
-// A late result must not replace a dialog opened during storage work.
-function wtReportSheetResult(session, message, kind){
-  if(session===wtSheetSerial)showToast(message,kind);
-  else showNotice(message,kind);
-}
-
-function showToast(message, kind = 'info', opener) {
-  const overlay = document.createElement('div');
-  overlay.className = 'modal-overlay';
-  overlay.innerHTML = `
-    <div class="modal-content">
-      <div class="sheet-title">${kind === 'error' ? '⚠ Ошибка' : 'Сообщение'}</div>
-      <p class="sheet-text" id="toastText"></p>
-      <button type="button" class="modal-item-btn" id="toastOkBtn">Понятно</button>
-    </div>`;
-  overlay.querySelector('#toastText').textContent = message;
-  wtPresentSheet(overlay, opener);
-  overlay.querySelector('#toastOkBtn').addEventListener('click', closeSheet);
-  overlay.addEventListener('click', (e) => { if (e.target === overlay) closeSheet(); });
-}
-
-/** Диалог подтверждения. onConfirm вызывается только по явному нажатию кнопки подтверждения. */
-function showConfirm({ opener, title, text, confirmLabel = 'Подтвердить', danger = false, requireTypedWord = null, compact = false, onConfirm }) {
-  const overlay = document.createElement('div');
-  overlay.className = 'modal-overlay';
-  overlay.innerHTML = `
-    <div class="modal-content${compact ? ' wt-compact-confirm' : ''}">
-      <div class="sheet-title">${escapeHtml(title)}</div>
-      <p class="sheet-text">${escapeHtml(text)}</p>
-      ${requireTypedWord ? `<input type="text" id="confirmTypedInput" class="wt-confirm-input" aria-label="Введите слово: ${escapeHtml(requireTypedWord)}" placeholder="Введите слово: ${escapeHtml(requireTypedWord)}">` : ''}
-      ${compact ? '<div class="wt-confirm-actions">' : ''}
-      <button type="button" class="modal-item-btn ${danger ? 'danger' : ''}" id="confirmYesBtn">${escapeHtml(confirmLabel)}</button>
-      <button type="button" class="modal-item-btn" id="confirmNoBtn">Отмена</button>
-      ${compact ? '</div>' : ''}
-    </div>`;
-  const yesBtn = overlay.querySelector('#confirmYesBtn');
-  const typedInput = overlay.querySelector('#confirmTypedInput');
-
-  if (requireTypedWord) {
-    yesBtn.disabled = true;
-    typedInput.addEventListener('input', () => {
-      const ok = typedInput.value.trim().toUpperCase() === requireTypedWord.toUpperCase();
-      yesBtn.disabled = !ok;
-    });
-  }
-
-  wtPresentSheet(overlay, opener);
-  yesBtn.addEventListener('click', () => {
-    if (requireTypedWord && typedInput.value.trim().toUpperCase() !== requireTypedWord.toUpperCase()) return;
-    closeSheet();
-    onConfirm();
-  });
-  overlay.querySelector('#confirmNoBtn').addEventListener('click', closeSheet);
-  overlay.addEventListener('click', (e) => { if (e.target === overlay) closeSheet(); });
-}
-
-function showActionsSheet(opener) {
-  const overlay = document.createElement('div');
-  overlay.className = 'modal-overlay';
-  overlay.innerHTML = `
-    <div class="modal-content">
-      <div class="sheet-title">Действия</div>
-      <button type="button" class="modal-item-btn" id="actSaveFiles" aria-label="Сохранить в «Файлы»">📁 Сохранить в «Файлы»</button>
-      <button type="button" class="modal-item-btn" id="actExportJson">Экспорт JSON</button>
-      <button type="button" class="modal-item-btn" id="actExportCsv" aria-label="Экспорт CSV (Excel)">📊 Экспорт CSV (Excel)</button>
-      <button type="button" class="modal-item-btn" id="actImport">Импорт JSON</button>
-      <button type="button" class="modal-item-btn" id="actSettings" aria-label="Открыть настройки">⚙️ Открыть настройки</button>
-      <button type="button" class="modal-item-btn wt-action-cancel" id="actCancel">Отмена</button>
-    </div>`;
-  wtPresentSheet(overlay, opener);
-  overlay.querySelector('#actSaveFiles').addEventListener('click', () => { closeSheet(); exportJson(); });
-  overlay.querySelector('#actExportJson').addEventListener('click', () => { closeSheet(); exportJson(); });
-  overlay.querySelector('#actExportCsv').addEventListener('click', () => { closeSheet(); exportCsv(); });
-  overlay.querySelector('#actImport').addEventListener('click', () => { closeSheet(); $('importFile').click(); });
-  overlay.querySelector('#actSettings').addEventListener('click', () => {
-    wtSheetSession.focus=$('tabBtnSettings');
-    switchView('settings');
-    closeSheet();
-  });
-  overlay.querySelector('#actCancel').addEventListener('click', closeSheet);
-  overlay.addEventListener('click', (e) => { if (e.target === overlay) closeSheet(); });
-}
-
-// ---------- Тема оформления ----------
-
-function applyTheme() {
-  const isDark = tracker.settings.theme === 'dark' ||
-    (tracker.settings.theme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
-  document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
-  $('themeColorMeta').setAttribute('content', getComputedStyle(document.documentElement).getPropertyValue('--bg').trim());
-  try { localStorage.setItem('work_tracker_theme', tracker.settings.theme); } catch (e) { /* ignore */ }
-
-  $('themeRadioSystem').checked = tracker.settings.theme === 'system';
-  $('themeRadioLight').checked = tracker.settings.theme === 'light';
-  $('themeRadioDark').checked = tracker.settings.theme === 'dark';
-}
-
-window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
-  if (tracker.settings.theme === 'system') applyTheme();
-});
+</script>
+<script>"use strict";
 
 // One synchronized motion system for optional journal fields, settings and card details.
 // Height and opacity share a clock/easing: text never disappears ahead of the panel.
@@ -6905,6 +6678,17 @@ function wtRevealStack(first, second, open, secondEnabled=open, duration=WT_SEQU
     return isCurrent();
   })();
 }
+</script>
+<script>"use strict";
+
+// Компактное автоматическое уведомление, не закрывает экран и не мешает работе.
+function showNotice(message,kind='success',duration=3200){
+  const el=document.getElementById('wtNotice');
+  if(!el)return;
+  el.textContent=message;
+  el.className='wt-notice '+kind;
+  wtShowMessage(el,duration);
+}
 
 // Count only the time a message is available outside a modal session.
 const wtActiveMessages=new Map();
@@ -6950,6 +6734,252 @@ function wtHideMessage(element){
   };
   if(exit)exit.finished.then(finish,finish);
   else finish();
+}
+</script>
+<script>"use strict";
+
+const sheetRoot = $('sheetRoot');
+
+// Sheet lifecycle is shared by confirmation, actions, import and trash.
+let wtSheetSession=null;
+let wtSheetSerial=0;
+function wtLockSheetBackground(opener=document.activeElement){
+  if(wtSheetSession)return;
+  const body=document.body;
+  const surfaces=[document.querySelector('.container'),document.querySelector('.bottom-dock'),document.querySelector('.wt-messages')].filter(Boolean);
+  wtSheetSession={focus:opener,y:window.scrollY,previousTop:body.style.top,surfaces:surfaces.map(el=>[el,el.inert,el.getAttribute('aria-hidden')])};
+  wtPauseMessages();
+  for(const el of surfaces){
+    el.inert=true;
+    el.setAttribute('aria-hidden','true');
+  }
+  body.classList.add('wt-sheet-open');
+  body.style.top=`-${wtSheetSession.y}px`;
+}
+function wtUnlockSheetBackground(restoreFocus=true){
+  const session=wtSheetSession;
+  if(!session)return;
+  wtSheetSession=null;
+  document.body.classList.remove('wt-sheet-open');
+  document.body.style.top=session.previousTop;
+  for(const [el,inert,hidden] of session.surfaces){
+    if(hidden===null)el.removeAttribute('aria-hidden');
+    else el.setAttribute('aria-hidden',hidden);
+    el.inert=inert;
+  }
+  wtResumeMessages();
+  window.scrollTo({top:session.y,behavior:'instant'});
+  if(!restoreFocus)return;
+  const target=session.focus;
+  if(target?.isConnected && target!==document.body && target.getClientRects().length &&
+      !target.closest('[hidden],[inert],:disabled')){
+    target.focus({preventScroll:true});
+  }else{
+    document.querySelector('.wt-primary-tabs [aria-selected="true"]')?.focus({preventScroll:true});
+  }
+}
+function closeSheet(){
+  const overlay=sheetRoot.querySelector('.modal-overlay');
+  if(!overlay){wtUnlockSheetBackground();return;}
+  if(overlay.classList.contains('wt-sheet-closing'))return;
+  // Preserve the rendered frame when dismissal interrupts entry or snap-back.
+  const content=overlay.querySelector('.modal-content');
+  if(overlay.getAnimations().length)overlay.style.backgroundColor=getComputedStyle(overlay).backgroundColor;
+  for(const animation of content.getAnimations()){
+    if(animation.animationName==='wt-ui-sheet-in' || animation.id==='wt-sheet-return'){
+      const style=getComputedStyle(content);
+      content.style.transform=style.transform;
+      content.style.opacity=style.opacity;
+      animation.cancel();
+    }
+  }
+  overlay.classList.add('wt-sheet-closing');
+  overlay.inert=true;
+  const token=++wtSheetSerial;
+  const finish=()=>{
+    overlay.remove();
+    if(token===wtSheetSerial && !sheetRoot.firstElementChild)wtUnlockSheetBackground();
+  };
+  if(wtShouldReduceMotion()){finish();return;}
+  // A replacement sheet skips the dim animation. Wait for whichever exits exist.
+  const exits=overlay.getAnimations({subtree:true}).filter(animation=>
+    animation.animationName==='wt-ui-dim-out' || animation.animationName==='wt-ui-sheet-out'
+  );
+  if(!exits.length){finish();return;}
+  Promise.allSettled(exits.map(animation=>animation.finished)).then(finish);
+}
+function createSheetOverlay() {
+  const overlay = document.createElement('div');
+  overlay.className = 'modal-overlay';
+  overlay.addEventListener('click', event => {
+    if (event.target === overlay && overlay.parentElement === sheetRoot) closeSheet();
+  });
+  return overlay;
+}
+
+function wtPresentSheet(overlay,opener){
+  const replacing=Boolean(wtSheetSession);
+  ++wtSheetSerial;
+  wtLockSheetBackground(opener);
+  const content=overlay.querySelector('.modal-content');
+  content.setAttribute('role','dialog');
+  content.setAttribute('aria-modal','true');
+  content.tabIndex=-1;
+  const title=content.querySelector('.sheet-title,.trash-heading');
+  if(title){title.id=`wt-dialog-title-${wtSheetSerial}`;content.setAttribute('aria-labelledby',title.id);}
+  const text=content.querySelector('.sheet-text');
+  if(text){text.id=text.id||`wt-dialog-text-${wtSheetSerial}`;content.setAttribute('aria-describedby',text.id);}
+  const grabber=document.createElement('button');
+  grabber.type='button';grabber.className='wt-sheet-grabber';grabber.setAttribute('aria-label','Закрыть окно');
+  content.prepend(grabber);
+  let drag=null,frame=0,blockClick=false,returning=null;
+  const reset=()=>{
+    if(frame)cancelAnimationFrame(frame);frame=0;
+    content.style.removeProperty('transform');
+    content.classList.remove('wt-sheet-dragging');
+    content.classList.add('wt-skip-intro');
+  };
+  grabber.addEventListener('pointerdown',event=>{
+    if(event.button!==0 || !event.isPrimary)return;
+    blockClick=false;
+    drag={id:event.pointerId,y:event.clientY,distance:0,offset:0};
+    grabber.setPointerCapture(event.pointerId);
+  });
+  grabber.addEventListener('pointermove',event=>{
+    if(drag?.id!==event.pointerId)return;
+    drag.distance=Math.min(160,Math.max(0,event.clientY-drag.y));
+    if((!blockClick && drag.distance<4) || wtShouldReduceMotion())return;
+    if(returning){
+      const transform=getComputedStyle(content).transform;
+      if(transform!=='none')drag.offset=new DOMMatrixReadOnly(transform).m42;
+      returning.cancel();
+      returning=null;
+    }
+    blockClick=true;
+    content.classList.add('wt-sheet-dragging','wt-skip-intro');
+    if(!frame)frame=requestAnimationFrame(()=>{
+      frame=0;if(drag)content.style.transform=`translate3d(0,${drag.distance+drag.offset}px,0)`;
+    });
+  });
+  const end=event=>{
+    if(drag?.id!==event.pointerId)return;
+    const dismiss=event.type==='pointerup' && drag.distance>=70;
+    const distance=drag.distance+drag.offset;drag=null;
+    if(frame)cancelAnimationFrame(frame);frame=0;
+    if(dismiss){
+      reset();
+      content.style.transform=`translate3d(0,${distance}px,0)`;
+      content.style.setProperty('--wt-sheet-offset',distance+'px');
+      closeSheet();
+    }else if(distance>4 && content.animate && !wtShouldReduceMotion()){
+      reset();
+      returning=content.animate([{transform:`translate3d(0,${distance}px,0)`},{transform:'translate3d(0,0,0)'}],
+        {id:'wt-sheet-return',duration:260,easing:'cubic-bezier(.22,1.16,.36,1)'});
+    }else reset();
+  };
+  grabber.addEventListener('pointerup',end);
+  grabber.addEventListener('pointercancel',end);
+  grabber.addEventListener('click',()=>{if(!blockClick)closeSheet();blockClick=false;});
+  overlay.addEventListener('keydown',event=>{
+    if(event.key==='Escape'){event.preventDefault();event.stopPropagation();closeSheet();return;}
+    if(event.key!=='Tab')return;
+    const focusable=Array.from(content.querySelectorAll('button:not(:disabled),input:not(:disabled),select:not(:disabled),[tabindex="0"]'))
+      .filter(el=>el.getClientRects().length && !el.closest('[hidden],[inert]'));
+    const first=focusable[0],last=focusable[focusable.length-1];
+    if(!first){event.preventDefault();content.focus();return;}
+    if(event.shiftKey && (document.activeElement===first || document.activeElement===content)){
+      event.preventDefault();last.focus();
+    }else if(!event.shiftKey && (document.activeElement===last || document.activeElement===content)){
+      event.preventDefault();first.focus();
+    }
+  });
+  if(replacing){
+    overlay.classList.add('wt-skip-intro');
+    content.classList.add('wt-skip-intro');
+  }
+  wtPrepareButtons(overlay);
+  sheetRoot.replaceChildren(overlay);
+  // Keep the keyboard closed until an editable field is explicitly selected.
+  content.focus({preventScroll:true});
+}
+</script>
+<script>"use strict";
+
+// A late result must not replace a dialog opened during storage work.
+function wtReportSheetResult(session, message, kind){
+  if(session===wtSheetSerial)showToast(message,kind);
+  else showNotice(message,kind);
+}
+
+function showToast(message, kind = 'info', opener) {
+  const overlay = createSheetOverlay();
+  overlay.innerHTML = `
+    <div class="modal-content">
+      <div class="sheet-title">${kind === 'error' ? '⚠ Ошибка' : 'Сообщение'}</div>
+      <p class="sheet-text" id="toastText"></p>
+      <button type="button" class="modal-item-btn" id="toastOkBtn">Понятно</button>
+    </div>`;
+  overlay.querySelector('#toastText').textContent = message;
+  wtPresentSheet(overlay, opener);
+  overlay.querySelector('#toastOkBtn').addEventListener('click', closeSheet);
+}
+
+/** Диалог подтверждения. onConfirm вызывается только по явному нажатию кнопки подтверждения. */
+function showConfirm({ opener, title, text, confirmLabel = 'Подтвердить', danger = false, requireTypedWord = null, compact = false, onConfirm }) {
+  const overlay = createSheetOverlay();
+  overlay.innerHTML = `
+    <div class="modal-content${compact ? ' wt-compact-confirm' : ''}">
+      <div class="sheet-title">${escapeHtml(title)}</div>
+      <p class="sheet-text">${escapeHtml(text)}</p>
+      ${requireTypedWord ? `<input type="text" id="confirmTypedInput" class="wt-confirm-input" aria-label="Введите слово: ${escapeHtml(requireTypedWord)}" placeholder="Введите слово: ${escapeHtml(requireTypedWord)}">` : ''}
+      ${compact ? '<div class="wt-confirm-actions">' : ''}
+      <button type="button" class="modal-item-btn ${danger ? 'danger' : ''}" id="confirmYesBtn">${escapeHtml(confirmLabel)}</button>
+      <button type="button" class="modal-item-btn" id="confirmNoBtn">Отмена</button>
+      ${compact ? '</div>' : ''}
+    </div>`;
+  const yesBtn = overlay.querySelector('#confirmYesBtn');
+  const typedInput = overlay.querySelector('#confirmTypedInput');
+
+  if (requireTypedWord) {
+    yesBtn.disabled = true;
+    typedInput.addEventListener('input', () => {
+      const ok = typedInput.value.trim().toUpperCase() === requireTypedWord.toUpperCase();
+      yesBtn.disabled = !ok;
+    });
+  }
+
+  wtPresentSheet(overlay, opener);
+  yesBtn.addEventListener('click', () => {
+    if (requireTypedWord && typedInput.value.trim().toUpperCase() !== requireTypedWord.toUpperCase()) return;
+    closeSheet();
+    onConfirm();
+  });
+  overlay.querySelector('#confirmNoBtn').addEventListener('click', closeSheet);
+}
+
+function showActionsSheet(opener) {
+  const overlay = createSheetOverlay();
+  overlay.innerHTML = `
+    <div class="modal-content">
+      <div class="sheet-title">Действия</div>
+      <button type="button" class="modal-item-btn" id="actSaveFiles" aria-label="Сохранить в «Файлы»">📁 Сохранить в «Файлы»</button>
+      <button type="button" class="modal-item-btn" id="actExportJson">Экспорт JSON</button>
+      <button type="button" class="modal-item-btn" id="actExportCsv" aria-label="Экспорт CSV (Excel)">📊 Экспорт CSV (Excel)</button>
+      <button type="button" class="modal-item-btn" id="actImport">Импорт JSON</button>
+      <button type="button" class="modal-item-btn" id="actSettings" aria-label="Открыть настройки">⚙️ Открыть настройки</button>
+      <button type="button" class="modal-item-btn wt-action-cancel" id="actCancel">Отмена</button>
+    </div>`;
+  wtPresentSheet(overlay, opener);
+  overlay.querySelector('#actSaveFiles').addEventListener('click', () => { closeSheet(); exportJson(); });
+  overlay.querySelector('#actExportJson').addEventListener('click', () => { closeSheet(); exportJson(); });
+  overlay.querySelector('#actExportCsv').addEventListener('click', () => { closeSheet(); exportCsv(); });
+  overlay.querySelector('#actImport').addEventListener('click', () => { closeSheet(); $('importFile').click(); });
+  overlay.querySelector('#actSettings').addEventListener('click', () => {
+    wtSheetSession.focus=$('tabBtnSettings');
+    switchView('settings');
+    closeSheet();
+  });
+  overlay.querySelector('#actCancel').addEventListener('click', closeSheet);
 }
 </script>
 <script>"use strict";
@@ -8321,6 +8351,49 @@ async function createAndSaveEntry(dateVal, reuseId=null) {
   resetAddForm(dateVal,{keepMode:true});
   maybeShowBackupReminder();
 }
+
+// Do not open the description keyboard on the first
+// touch of a scrolling gesture. A true tap still focuses the native input.
+(function wtGuardDescriptionDuringScroll(){
+  const input=document.getElementById('newNotes');
+  const guard=input?.parentElement?.querySelector('.wt-description-touch-guard');
+  if(!input||!guard)return;
+  let gesture=null;
+  const movedTooFar=(x,y)=>gesture && (
+    Math.hypot(x-gesture.x,y-gesture.y)>9 ||
+    Math.abs(window.scrollY-gesture.scrollY)>4 ||
+    gesture.moved
+  );
+  guard.addEventListener('pointerdown',event=>{
+    if(event.pointerType!=='touch'&&event.pointerType!=='pen'){
+      input.focus({preventScroll:true});
+      return;
+    }
+    gesture={id:event.pointerId,x:event.clientX,y:event.clientY,
+      scrollY:window.scrollY,moved:false};
+  },{passive:true});
+  guard.addEventListener('pointermove',event=>{
+    if(gesture?.id===event.pointerId&&movedTooFar(event.clientX,event.clientY)){
+      gesture.moved=true;
+    }
+  },{passive:true});
+  guard.addEventListener('pointercancel',()=>{gesture=null;},{passive:true});
+  guard.addEventListener('pointerup',event=>{
+    if(!gesture||gesture.id!==event.pointerId)return;
+    const shouldFocus=!movedTooFar(event.clientX,event.clientY);
+    gesture=null;
+    if(shouldFocus){
+      try{input.focus({preventScroll:true});}
+      catch(_){input.focus();}
+    }
+  },{passive:true});
+  // The guard never owns an activation: keep synthetic click from bubbling
+  // into card gestures after a touch sequence.
+  guard.addEventListener('click',event=>{
+    event.preventDefault();
+    event.stopPropagation();
+  });
+})();
 </script>
 <script>"use strict";
 
@@ -9021,8 +9094,7 @@ function emptyEntireTrash(){
 
 function showTrashSheet(opener) {
   const trash = trashEntries().sort((a, b) => (b.deletedAt || 0) - (a.deletedAt || 0));
-  const overlay = document.createElement('div');
-  overlay.className = 'modal-overlay';
+  const overlay = createSheetOverlay();
   const itemsHtml = trash.length === 0
     ? '<div class="trash-empty"><span class="trash-empty-icon">✓</span><strong>Корзина пуста</strong><span>Удалённых записей нет</span></div>'
     : trash.map((e, index) => {
@@ -9057,7 +9129,6 @@ function showTrashSheet(opener) {
   overlay.querySelectorAll('[data-hard-delete]').forEach(b=>b.addEventListener('click',()=>hardDeleteFromTrash(b.dataset.hardDelete)));
   overlay.querySelector('#trashClearAllBtn')?.addEventListener('click',emptyEntireTrash);
   overlay.querySelector('#trashCloseBtn').addEventListener('click',closeSheet);
-  overlay.addEventListener('click',e=>{if(e.target===overlay)closeSheet();});
 }
 </script>
 <script>"use strict";
@@ -9309,6 +9380,28 @@ function wtConfirmAggregateDelete(kind,key){
 }
 </script>
 <script>"use strict";
+
+function applyTheme() {
+  const isDark = tracker.settings.theme === 'dark' ||
+    (tracker.settings.theme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+  document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+  $('themeColorMeta').setAttribute('content', getComputedStyle(document.documentElement).getPropertyValue('--bg').trim());
+  try { localStorage.setItem('work_tracker_theme', tracker.settings.theme); } catch (e) { /* ignore */ }
+
+  $('themeRadioSystem').checked = tracker.settings.theme === 'system';
+  $('themeRadioLight').checked = tracker.settings.theme === 'light';
+  $('themeRadioDark').checked = tracker.settings.theme === 'dark';
+}
+
+window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
+  if (tracker.settings.theme === 'system') applyTheme();
+});
+
+async function setTheme(theme) {
+  tracker.settings.theme = theme;
+  applyTheme();
+  await persistSettings();
+}
 
 // ---------- Заполнить месяц ----------
 
@@ -9611,8 +9704,7 @@ async function applyBackup(backup, replace) {
 }
 
 function showImportPreviewSheet(backup) {
-  const overlay = document.createElement('div');
-  overlay.className = 'modal-overlay';
+  const overlay = createSheetOverlay();
   const changes = mergeBackup(tracker.entries, backup.entries);
   const deleted = backup.entries.filter(item => item.deletedAt).length;
   const scope = backup.settings ? 'записи, корзину и настройки' : 'записи и корзину';
@@ -9641,7 +9733,6 @@ function showImportPreviewSheet(backup) {
     });
   });
   overlay.querySelector('#importCancelBtn').addEventListener('click', closeSheet);
-  overlay.addEventListener('click', event => { if (event.target === overlay) closeSheet(); });
 }
 </script>
 <script>"use strict";
@@ -9664,93 +9755,6 @@ window.addEventListener('beforeinstallprompt', (e) => {
 });
 
 // ---------- Привязка обработчиков ----------
-
-
-// Work Tracker 2.9: delegated, scroll-safe touch / mouse / keyboard press feedback.
-// Delegation also covers buttons introduced later by journal renders, action sheets and trash dialogs.
-function wtEnsurePressLabel(button) {
-  if (!button || button.tagName !== 'BUTTON' || button.querySelector('.wt-press-label')) return;
-  const nodes=Array.from(button.childNodes);
-  const meaningful=nodes.filter(node=>node.nodeType===1 || (node.nodeType===3 && node.textContent.trim()));
-  // Never rebuild the content of buttons with icons/inputs or complex subtrees.
-  if (meaningful.length!==1 || meaningful[0].nodeType!==3) return;
-  const span=document.createElement('span');
-  span.className='wt-press-label';
-  span.textContent=meaningful[0].textContent.trim();
-  button.replaceChild(span,meaningful[0]);
-}
-
-function wtPrepareButtons(root=document){
-  root.querySelectorAll('button').forEach(wtEnsurePressLabel);
-}
-
-function wtInstallTactileFeedback(){
-  wtPrepareButtons();
-  const selector='button, .inline-toggle-row>label, .entry-edit-switches>label, .settings-switch-row, .settings-toggle-row, .wt-theme-choice, .date-stepper-center, .entry-summary';
-  let active=null;
-  const pick=target=>target instanceof Element?target.closest(selector):null;
-  function setPressed(el, pressed){
-    if(!el)return;
-    el.classList.toggle('wt-pressed',pressed);
-    if(el.matches('.entry-summary')){
-      const row=el.closest('.wt-full-card-swipe');
-      row?.classList.toggle('wt-card-pressed',pressed);
-    }
-  }
-  function clear(immediate=false){
-    if(active?.el){
-      const el=active.el;
-      const held=performance.now()-active.since;
-      const delay=immediate?0:Math.max(0,75-held);
-      if(el._wtReleaseTimer)clearTimeout(el._wtReleaseTimer);
-      if(delay)el._wtReleaseTimer=setTimeout(()=>{
-        setPressed(el,false);el._wtReleaseTimer=null;
-      },delay);
-      else setPressed(el,false);
-    }
-    active=null;
-  }
-  document.addEventListener('pointerdown',e=>{
-    clear(true);
-    if(!e.isPrimary||(e.pointerType==='mouse'&&e.button!==0))return;
-    const el=pick(e.target);
-    if(!el||el.matches('.segment-btn,:disabled,[aria-disabled="true"]'))return;
-    if(el._wtReleaseTimer){clearTimeout(el._wtReleaseTimer);el._wtReleaseTimer=null;}
-    active={el,id:e.pointerId,x:e.clientX,y:e.clientY,since:performance.now()};
-    setPressed(el,true);
-  },{capture:true,passive:true});
-  document.addEventListener('pointermove',e=>{
-    if(active?.id!==e.pointerId)return;
-    const dx=e.clientX-active.x,dy=e.clientY-active.y;
-    if(dx*dx+dy*dy>100)clear(true);
-  },{capture:true,passive:true});
-  document.addEventListener('pointerup',e=>{
-    if(active?.id===e.pointerId)clear();
-  },{capture:true,passive:true});
-  for(const name of ['pointercancel','lostpointercapture']){
-    document.addEventListener(name,e=>{
-      if(active?.id===e.pointerId)clear(true);
-    },{capture:true,passive:true});
-  }
-  document.addEventListener('keydown',e=>{
-    if(e.repeat||!['Enter',' '].includes(e.key))return;
-    const el=pick(document.activeElement);
-    if(el&&!el.matches('.segment-btn,:disabled,[aria-disabled="true"]')){setPressed(el,true);}
-  });
-  document.addEventListener('keyup',e=>{
-    if(!['Enter',' '].includes(e.key))return;
-    setPressed(pick(document.activeElement),false);
-  });
-  window.addEventListener('blur',()=>{
-    clear(true);
-    document.querySelectorAll('.wt-pressed').forEach(el=>setPressed(el,false));
-  });
-  // Inputs keep their native editing and selection mechanics.
-  document.addEventListener('change',e=>{
-    const el=e.target;
-    if(el instanceof Element && el.matches('input[type="time"],input[type="number"]'))wtAnimateValue(el);
-  },{passive:true});
-}
 
 function bindEvents() {
   for(const [id,delta] of [['salaryPrevBtn',-1],['salaryNextBtn',1]])$(id).addEventListener('click',()=>{tracker.salaryOffset+=delta;wtUpdateSalarySummary();});
@@ -9924,12 +9928,6 @@ function bindEvents() {
   });
   $('backupReminderSelect').addEventListener('change', async (e) => { tracker.settings.backupReminderDays = Number(e.target.value); await persistSettings(); maybeShowBackupReminder(); });
   $('autoCleanTrashSelect').addEventListener('change', async (e) => { tracker.settings.autoCleanTrashDays = Number(e.target.value); if (await persistSettings()) await autoCleanTrashIfNeeded(); renderSettings(); });
-}
-
-async function setTheme(theme) {
-  tracker.settings.theme = theme;
-  applyTheme();
-  await persistSettings();
 }
 
 // ---------- Инициализация ----------

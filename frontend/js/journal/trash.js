@@ -194,8 +194,7 @@ function emptyEntireTrash(){
 
 function showTrashSheet(opener) {
   const trash = trashEntries().sort((a, b) => (b.deletedAt || 0) - (a.deletedAt || 0));
-  const overlay = document.createElement('div');
-  overlay.className = 'modal-overlay';
+  const overlay = createSheetOverlay();
   const itemsHtml = trash.length === 0
     ? '<div class="trash-empty"><span class="trash-empty-icon">✓</span><strong>Корзина пуста</strong><span>Удалённых записей нет</span></div>'
     : trash.map((e, index) => {
@@ -230,5 +229,4 @@ function showTrashSheet(opener) {
   overlay.querySelectorAll('[data-hard-delete]').forEach(b=>b.addEventListener('click',()=>hardDeleteFromTrash(b.dataset.hardDelete)));
   overlay.querySelector('#trashClearAllBtn')?.addEventListener('click',emptyEntireTrash);
   overlay.querySelector('#trashCloseBtn').addEventListener('click',closeSheet);
-  overlay.addEventListener('click',e=>{if(e.target===overlay)closeSheet();});
 }

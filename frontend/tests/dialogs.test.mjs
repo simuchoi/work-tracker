@@ -283,3 +283,20 @@ test('Undo restores every shift in the deleted day and leaves older trash alone'
   await group.waitFor();
   assert.deepEqual(await page.evaluate(() => activeEntries().map(entry => entry.id)), ['early', 'late']);
 });
+
+test('Only the current backdrop dismisses a replacement sheet', async t => {
+  const page = await openApp(t, { standalone: true, seed: example });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.evaluate(() => {
+    showActionsSheet();
+    const previous = document.querySelector('.modal-overlay');
+    showToast('Replacement');
+    previous.click();
+  });
+  const overlay = page.locator('.modal-overlay');
+  await overlay.locator('.sheet-title').click();
+  assert.equal(await page.locator('#toastText').textContent(), 'Replacement');
+  await overlay.evaluate(el => el.click());
+  assert.equal(await overlay.count(), 0);
+  assert.equal(await page.locator('.container').evaluate(el => el.inert), false);
+});
