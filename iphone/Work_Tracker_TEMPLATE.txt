@@ -1566,7 +1566,11 @@ button:not(.segment-btn):is(.wt-pressed, :active) > :is(.wt-press-label, .wt-sav
   min-width: 0;
 }
 
-.inline-toggle-row,
+/* Include the space below the stroke in the row's paint bounds. */
+.inline-toggle-row {
+  padding-bottom: var(--wt-field-spacing);
+}
+
 .is-day-off .entry-edit-switches {
   margin-bottom: var(--wt-field-spacing);
 }
@@ -2132,6 +2136,8 @@ button:not(.segment-btn):is(.wt-pressed, :active) > :is(.wt-press-label, .wt-sav
 }
 
 .new-entry-card {
+  /* Keep the form on the page plane while date glyphs animate in WebKit. */
+  backface-visibility: visible;
   padding: var(--wt-card-inset);
   margin-bottom: var(--wt-section-gap);
 }
@@ -2649,7 +2655,7 @@ button:not(.segment-btn):is(.wt-pressed, :active) > :is(.wt-press-label, .wt-sav
     transition: opacity .21s ease;
   }
 
-  .wt-full-card-swipe.wt-just-added:not(.swipe-collapse) {
+  .wt-full-card-swipe.wt-just-added:not(.swipe-completing) {
     animation: wt-ui-entry 300ms var(--wt-decel) both;
   }
 
@@ -2667,18 +2673,16 @@ button:not(.segment-btn):is(.wt-pressed, :active) > :is(.wt-press-label, .wt-sav
     transition: transform var(--wt-press-out) var(--wt-decel);
   }
 
-  .swipe-completing > .day-card {
-    transition: transform 220ms cubic-bezier(.25,.75,.30,1);
-  }
-
   .wt-full-card-swipe.swipe-completing {
-    transition: height var(--wt-swipe-press-duration) var(--wt-decel), opacity var(--wt-swipe-press-duration) ease;
+    transform: scale(1);
+    transition: transform 360ms var(--wt-decel);
   }
-}
 
-.swipe-collapse {
-  pointer-events: none;
-  opacity: 0;
+  .swipe-completing > .swipe-back {
+    background: var(--wt-undo-bg);
+    color: transparent;
+    transition: background-color 320ms ease, color 140ms ease;
+  }
 }
 </style>
 <style>.wt-period-list {
@@ -3287,6 +3291,11 @@ html[data-theme="light"] .wt-work-fields .date-stepper-weekday.is-today {
 
   .wt-periods :is(.day-badge, .day-date-text, .entry-chip, .wt-card-time-value) {
     transition: transform 300ms var(--wt-spring), background-color 160ms ease;
+  }
+
+  /* All leading values share the same left edge throughout the press. */
+  .wt-period-summary :is(.day-badge, .wt-card-time-value, .entry-chip) {
+    transform-origin: left center;
   }
 
   .wt-periods :is(.entry-chip, .wt-card-time-value) {
@@ -4130,7 +4139,7 @@ input.wt-confirm-input {
   display: none;
 }
 
-.wt-messages:has(.undo-bar[hidden]) {
+.wt-messages:not(:has(.undo-bar:not([hidden]))) {
   bottom: calc(var(--wt-covered-bottom) + 54px);
 }
 
@@ -4149,6 +4158,19 @@ input.wt-confirm-input {
   box-shadow: var(--wt-undo-shadow);
   font-size: var(--wt-text-secondary);
   font-weight: var(--wt-weight-strong);
+}
+
+.wt-undo-slot {
+  overflow: hidden;
+  border-radius: var(--radius);
+  background: var(--wt-undo-bg);
+}
+
+.wt-undo-slot .undo-bar {
+  width: 100%;
+  max-width: none;
+  border-radius: inherit;
+  box-shadow: none;
 }
 
 .undo-bar button {
@@ -4474,7 +4496,7 @@ input.wt-confirm-input {
 
   <div class="wt-app-chrome">
     <header class="top-header">
-      <div class="app-brand"><div class="app-title" role="heading" aria-level="1">Work Tracker <span class="version-mark">6.93</span></div></div>
+      <div class="app-brand"><div class="app-title" role="heading" aria-level="1">Work Tracker <span class="version-mark">6.94</span></div></div>
       <div class="save-pill save-pill-ok" id="saveIndicator" role="status" aria-live="polite">Загрузка…</div>
     </header>
 
@@ -4830,7 +4852,7 @@ input.wt-confirm-input {
       <p class="wt-help-text"><b>Поэтому регулярно делайте экспорт JSON-бэкапа</b> — это единственный способ гарантированно не потерять данные при переустановке, смене телефона или сбросе.</p>
     </details>
 
-    <div class="footer-note">Версия 6.93 · Shortcuts · Локальный JSON</div>
+    <div class="footer-note">Версия 6.94 · Shortcuts · Локальный JSON</div>
   </div>
 
 </div>
@@ -7297,6 +7319,7 @@ function switchView(view, {prepared=false}={}) {
   wtViewScroll.set(tracker.currentView,wtSheetSession?.y ?? window.scrollY);
   cancelPanelFade();
   tracker.currentView=view;
+  syncUndoLocation();
   $('salarySummaryTile').hidden=tracker.settings.hourlyRateEnabled===false || view!=='main';
   selectPanel(VIEWS, view, '.wt-primary-tabs');
   const track=document.getElementById('wt-section-track');
@@ -7552,10 +7575,25 @@ function returnSwipeCard({ row, card }) {
   else Promise.allSettled(transitions.map(animation => animation.finished)).then(finish);
 }
 
+async function dismissJournalRow({ row, card, id, width, targetDx }) {
+  row.inert = true;
+  if (!wtShouldReduceMotion()) {
+    // Start at the final finger position, even if its RAF has not run yet.
+    const flight = card.animate([
+      { transform: 'translateX(' + targetDx + 'px)' },
+      { transform: 'translateX(' + (-width - 4) + 'px)' }
+    ], { duration: 360, easing: 'cubic-bezier(.22,.62,.32,1)', fill: 'forwards' });
+    await Promise.allSettled([flight.finished]);
+  }
+  await handleSoftDelete(id, row);
+  // A failed write or a stale gesture must not leave the original row inert.
+  if (row.isConnected) renderJournalDays([row.closest('[data-date]').dataset.date]);
+}
+
 function initSwipeGestures(){
   let journalGesture=null, swipeFrame=0, clickBlockUntil=0, clickBlockId=null;
   const root=$('daysListContainer');
-  const ignore='input,select,textarea,label,a,[contenteditable],button:not(.entry-summary),.date-stepper,.time-stepper,.counter-wrap,.wt-value-shell';
+  const ignore='.wt-undo-slot,input,select,textarea,label,a,[contenteditable],button:not(.entry-summary),.date-stepper,.time-stepper,.counter-wrap,.wt-value-shell';
   const findRow=target=>target instanceof Element?target.closest('.swipe-row'):null;
   const queueDraw=()=>{if(!swipeFrame)swipeFrame=requestAnimationFrame(draw);};
   function begin(x,y,target,kind,touchId){
@@ -7611,34 +7649,7 @@ function initSwipeGestures(){
       setSwipeOffset(g.card, g.targetDx);
       g.row.dataset.deleting='1';
       g.row.classList.add('is-swiping','swipe-ready','swipe-completing');
-      if(wtShouldReduceMotion()){void handleSoftDelete(g.id);return;}
-      const destination=-(g.width+36);
-      const flightMs=220;
-      let done=false;
-      const collapse=()=>{
-        if(done)return;done=true;
-        g.card.removeEventListener('transitionend',onFlightEnd);
-        clearTimeout(flightFallback);
-        if(!g.row.isConnected){void handleSoftDelete(g.id);return;}
-        const currentHeight=g.row.offsetHeight;
-        g.row.style.height=`${currentHeight}px`;
-        g.row.classList.add('swipe-collapse');
-        requestAnimationFrame(()=>{g.row.style.height='0px';});
-        let committed=false;
-        const commit=()=>{
-          if(committed)return;committed=true;
-          clearTimeout(collapseFallback);
-          g.row.removeEventListener('transitionend',onCollapseEnd);
-          void handleSoftDelete(g.id);
-        };
-        const onCollapseEnd=e=>{if(e.target===g.row&&e.propertyName==='height')commit();};
-        g.row.addEventListener('transitionend',onCollapseEnd);
-        const collapseFallback=setTimeout(commit,270);
-      };
-      const onFlightEnd=e=>{if(e.target===g.card&&e.propertyName==='transform')collapse();};
-      g.card.addEventListener('transitionend',onFlightEnd);
-      const flightFallback=setTimeout(collapse,flightMs+90);
-      requestAnimationFrame(() => setSwipeOffset(g.card, destination));
+      void dismissJournalRow(g);
     }else if(didSwipe){
       returnSwipeCard(g);
     }
@@ -7828,12 +7839,14 @@ function watchHistoryEnd(root, total, append) {
  * @param {string} month
  * @param {string[]} dates Empty for a full refresh (settings, import, filter).
  * @param {(date: string, items: WorkEntry[]) => HTMLElement} renderDay
+ * @param {string} [undoDate] Keep a deleted day in layout without including it in totals.
  */
-function updateJournalDays(root, entries, month, dates, renderDay) {
+function updateJournalDays(root, entries, month, dates, renderDay, undoDate) {
   const full = !dates.length || root.dataset.month !== month;
   const dirty = new Set(dates);
   /** @type {Map<string, WorkEntry[]>} */
   const groups = new Map();
+  if (undoDate && (month === 'all' || undoDate.startsWith(month))) groups.set(undoDate, []);
   for (const item of entries) {
     if (month !== 'all' && !item.date.startsWith(month)) continue;
     const group = groups.get(item.date);
@@ -8715,11 +8728,22 @@ function groupDayRows(date, items, rows) {
     head.setAttribute('aria-expanded',String(open));
     head.setAttribute('aria-label',`Записи за ${formatDisplayDate(date)}. ${items.length} ${wtEntryWord(items.length)}. ${open?'Свернуть':'Раскрыть'}.`);
     wtSetVisible(body,open,{duration:280});
+    if (undoSlot?.date === date) syncUndoLocation();
   });
   return group;
 }
 
 function renderDay(date, items) {
+  const slot = undoSlot?.date === date ? undoSlot : null;
+  if (slot) {
+    // A rerender can turn a standalone placeholder into a nested one.
+    slot.element = document.createElement('div');
+    slot.element.className = 'wt-undo-slot';
+  }
+  if (slot && !items.length) {
+    slot.element.dataset.date = date;
+    return slot.element;
+  }
   const dayOff = !items.some(wtHasWorkingContent);
   const weekend = isWeekend(date), dayName = getDayName(date);
   const rows = items.map((item, index) => {
@@ -8769,7 +8793,11 @@ function renderDay(date, items) {
     swipeRow.appendChild(card);
     return swipeRow;
   });
-  const row = rows.length === 1 ? rows[0] : groupDayRows(date, items, rows);
+  const row = rows.length === 1 && !slot ? rows[0] : groupDayRows(date, items, rows);
+  if (slot) {
+    const inner = row.querySelector('.wt-day-group-inner');
+    inner.insertBefore(slot.element, inner.children[slot.index] ?? null);
+  }
   row.dataset.date = date;
   return row;
 }
@@ -8777,7 +8805,8 @@ function renderDay(date, items) {
 function renderJournalDays(dates) {
   const root = $('daysListContainer');
   const month = $('monthFilterSelect').value;
-  const changed = updateJournalDays(root, activeEntries(), month, dates, renderDay);
+  const changed = updateJournalDays(root, activeEntries(), month, dates, renderDay, undoSlot?.date);
+  syncUndoLocation();
   for (const { row, previous } of changed) {
     if (tracker.expandedEntries.size) wtInitializeValueFields(row);
     if (previous && !wtShouldReduceMotion()) animateDayChanges(row, previous);
@@ -8797,6 +8826,19 @@ function renderMain(...dates) {
 <script>"use strict";
 
 let pendingUndoIds = [];
+let undoSlot = null;
+const undoBar = $('undoBar');
+const messageStack = undoBar.parentElement;
+
+// Keep one live region and one button. A filtered-out day falls back to the stack.
+function syncUndoLocation() {
+  const slot = undoSlot?.element;
+  const group = slot?.closest('.wt-day-group');
+  const inline = slot?.isConnected && tracker.currentView === 'main' &&
+    (!group || tracker.expandedDays.has(group.dataset.date));
+  const target = inline ? slot : messageStack;
+  if (undoBar.parentElement !== target) target.append(undoBar);
+}
 
 function updateUndoText() {
   const count = pendingUndoIds.length;
@@ -8806,12 +8848,52 @@ function updateUndoText() {
 function showUndoDelete(id) {
   pendingUndoIds = Array.isArray(id) ? [...id] : [id];
   updateUndoText();
-  wtShowMessage($('undoBar'), 8500, () => { pendingUndoIds = []; });
+  wtShowMessage(undoBar, 8500, expireUndo);
 }
 
-function hideUndoDelete() {
-  wtHideMessage($('undoBar'));
+async function expireUndo() {
   pendingUndoIds = [];
+  const slot = undoSlot;
+  if (!slot) return;
+  const el = slot.element;
+  if (!wtShouldReduceMotion() && el?.offsetHeight) {
+    const gap = getComputedStyle(el.parentElement).rowGap;
+    const exit = el.animate([
+      { height: el.offsetHeight + 'px', opacity: 1, marginBottom: '0px' },
+      { height: '0px', opacity: 0, marginBottom: '-' + gap }
+    ], { duration: 380, easing: 'cubic-bezier(.4,0,.2,1)', fill: 'both' });
+    await Promise.allSettled([exit.finished]);
+  }
+  if (slot === undoSlot) hideUndoDelete();
+}
+
+function hideUndoDelete(refresh = true) {
+  const slot = undoSlot;
+  undoSlot = null;
+  pendingUndoIds = [];
+  if (slot) {
+    if (!refresh && slot.element?.offsetHeight) slot.element.style.height = slot.element.offsetHeight + 'px';
+    undoBar.hidden = true;
+  }
+  wtHideMessage(undoBar);
+  syncUndoLocation();
+  if (slot && refresh) renderJournalDays([slot.date]);
+}
+
+function showDeletedRow(ids, date, row) {
+  const previous = undoSlot?.date;
+  const height = row?.offsetHeight;
+  const index = row?.classList.contains('wt-day-subentry')
+    ? Array.from(row.parentElement.children).indexOf(row) : 0;
+  undoSlot = height ? { date, index, element: null } : null;
+  updateMonthFilterOptions();
+  renderMain(...new Set([date, previous].filter(Boolean)));
+  showUndoDelete(ids);
+  if (!undoSlot || wtShouldReduceMotion()) return;
+  const el = undoSlot.element;
+  if (!el?.offsetHeight) return;
+  el.animate([{ height: height + 'px' }, { height: el.offsetHeight + 'px' }],
+    { duration: 420, easing: 'cubic-bezier(.2,.8,.2,1)' });
 }
 
 function removePendingUndo(id) {
@@ -8823,7 +8905,8 @@ function removePendingUndo(id) {
 
 async function undoDelete() {
   const ids = pendingUndoIds;
-  hideUndoDelete();
+  if (!ids.length) return;
+  hideUndoDelete(false);
   const selected = ids.map(id => tracker.entries.find(entry => entry.id === id)).filter(Boolean);
   if (!selected.length) return;
   const now = Date.now();
@@ -8836,7 +8919,7 @@ async function undoDelete() {
   renderMain(...selected.map(entry => entry.date));
 }
 
-async function handleSoftDelete(id) {
+async function handleSoftDelete(id, row) {
   if (typeof id==='string' && id.startsWith('day:')) {
     const date=id.slice(4);
     const toDelete=activeEntries().filter(e=>e.date===date);
@@ -8852,8 +8935,7 @@ async function handleSoftDelete(id) {
       return;
     }
     tracker.expandedDays.delete(date);
-    updateMonthFilterOptions();renderMain(date);
-    showUndoDelete(toDelete.map(e=>e.id));
+    showDeletedRow(toDelete.map(e=>e.id), date, row);
     return;
   }
   const entry=tracker.entries.find(e=>e.id===id);
@@ -8861,8 +8943,7 @@ async function handleSoftDelete(id) {
   entry.deletedAt=Date.now();entry.updatedAt=Date.now();
   tracker.expandedEntries.delete(id);
   if (!await persistEntry(entry)) return;
-  updateMonthFilterOptions();renderMain(entry.date);
-  showUndoDelete(id);
+  showDeletedRow(id, entry.date, row);
 }
 
 function restoreFromTrash(id) {

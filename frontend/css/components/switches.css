@@ -97,7 +97,11 @@
   min-width: 0;
 }
 
-.inline-toggle-row,
+/* Include the space below the stroke in the row's paint bounds. */
+.inline-toggle-row {
+  padding-bottom: var(--wt-field-spacing);
+}
+
 .is-day-off .entry-edit-switches {
   margin-bottom: var(--wt-field-spacing);
 }

@@ -366,6 +366,7 @@ function switchView(view, {prepared=false}={}) {
   wtViewScroll.set(tracker.currentView,wtSheetSession?.y ?? window.scrollY);
   cancelPanelFade();
   tracker.currentView=view;
+  syncUndoLocation();
   $('salarySummaryTile').hidden=tracker.settings.hourlyRateEnabled===false || view!=='main';
   selectPanel(VIEWS, view, '.wt-primary-tabs');
   const track=document.getElementById('wt-section-track');

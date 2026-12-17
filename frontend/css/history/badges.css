@@ -225,6 +225,11 @@
     transition: transform 300ms var(--wt-spring), background-color 160ms ease;
   }
 
+  /* All leading values share the same left edge throughout the press. */
+  .wt-period-summary :is(.day-badge, .wt-card-time-value, .entry-chip) {
+    transform-origin: left center;
+  }
+
   .wt-periods :is(.entry-chip, .wt-card-time-value) {
     transform: scale(1);
   }

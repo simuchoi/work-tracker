@@ -63,12 +63,14 @@ function watchHistoryEnd(root, total, append) {
  * @param {string} month
  * @param {string[]} dates Empty for a full refresh (settings, import, filter).
  * @param {(date: string, items: WorkEntry[]) => HTMLElement} renderDay
+ * @param {string} [undoDate] Keep a deleted day in layout without including it in totals.
  */
-function updateJournalDays(root, entries, month, dates, renderDay) {
+function updateJournalDays(root, entries, month, dates, renderDay, undoDate) {
   const full = !dates.length || root.dataset.month !== month;
   const dirty = new Set(dates);
   /** @type {Map<string, WorkEntry[]>} */
   const groups = new Map();
+  if (undoDate && (month === 'all' || undoDate.startsWith(month))) groups.set(undoDate, []);
   for (const item of entries) {
     if (month !== 'all' && !item.date.startsWith(month)) continue;
     const group = groups.get(item.date);

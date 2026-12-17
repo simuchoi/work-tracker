@@ -4,6 +4,8 @@
 }
 
 .new-entry-card {
+  /* Keep the form on the page plane while date glyphs animate in WebKit. */
+  backface-visibility: visible;
   padding: var(--wt-card-inset);
   margin-bottom: var(--wt-section-gap);
 }

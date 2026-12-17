@@ -1,6 +1,19 @@
 "use strict";
 
 let pendingUndoIds = [];
+let undoSlot = null;
+const undoBar = $('undoBar');
+const messageStack = undoBar.parentElement;
+
+// Keep one live region and one button. A filtered-out day falls back to the stack.
+function syncUndoLocation() {
+  const slot = undoSlot?.element;
+  const group = slot?.closest('.wt-day-group');
+  const inline = slot?.isConnected && tracker.currentView === 'main' &&
+    (!group || tracker.expandedDays.has(group.dataset.date));
+  const target = inline ? slot : messageStack;
+  if (undoBar.parentElement !== target) target.append(undoBar);
+}
 
 function updateUndoText() {
   const count = pendingUndoIds.length;
@@ -10,12 +23,52 @@ function updateUndoText() {
 function showUndoDelete(id) {
   pendingUndoIds = Array.isArray(id) ? [...id] : [id];
   updateUndoText();
-  wtShowMessage($('undoBar'), 8500, () => { pendingUndoIds = []; });
+  wtShowMessage(undoBar, 8500, expireUndo);
 }
 
-function hideUndoDelete() {
-  wtHideMessage($('undoBar'));
+async function expireUndo() {
   pendingUndoIds = [];
+  const slot = undoSlot;
+  if (!slot) return;
+  const el = slot.element;
+  if (!wtShouldReduceMotion() && el?.offsetHeight) {
+    const gap = getComputedStyle(el.parentElement).rowGap;
+    const exit = el.animate([
+      { height: el.offsetHeight + 'px', opacity: 1, marginBottom: '0px' },
+      { height: '0px', opacity: 0, marginBottom: '-' + gap }
+    ], { duration: 380, easing: 'cubic-bezier(.4,0,.2,1)', fill: 'both' });
+    await Promise.allSettled([exit.finished]);
+  }
+  if (slot === undoSlot) hideUndoDelete();
+}
+
+function hideUndoDelete(refresh = true) {
+  const slot = undoSlot;
+  undoSlot = null;
+  pendingUndoIds = [];
+  if (slot) {
+    if (!refresh && slot.element?.offsetHeight) slot.element.style.height = slot.element.offsetHeight + 'px';
+    undoBar.hidden = true;
+  }
+  wtHideMessage(undoBar);
+  syncUndoLocation();
+  if (slot && refresh) renderJournalDays([slot.date]);
+}
+
+function showDeletedRow(ids, date, row) {
+  const previous = undoSlot?.date;
+  const height = row?.offsetHeight;
+  const index = row?.classList.contains('wt-day-subentry')
+    ? Array.from(row.parentElement.children).indexOf(row) : 0;
+  undoSlot = height ? { date, index, element: null } : null;
+  updateMonthFilterOptions();
+  renderMain(...new Set([date, previous].filter(Boolean)));
+  showUndoDelete(ids);
+  if (!undoSlot || wtShouldReduceMotion()) return;
+  const el = undoSlot.element;
+  if (!el?.offsetHeight) return;
+  el.animate([{ height: height + 'px' }, { height: el.offsetHeight + 'px' }],
+    { duration: 420, easing: 'cubic-bezier(.2,.8,.2,1)' });
 }
 
 function removePendingUndo(id) {
@@ -27,7 +80,8 @@ function removePendingUndo(id) {
 
 async function undoDelete() {
   const ids = pendingUndoIds;
-  hideUndoDelete();
+  if (!ids.length) return;
+  hideUndoDelete(false);
   const selected = ids.map(id => tracker.entries.find(entry => entry.id === id)).filter(Boolean);
   if (!selected.length) return;
   const now = Date.now();
@@ -40,7 +94,7 @@ async function undoDelete() {
   renderMain(...selected.map(entry => entry.date));
 }
 
-async function handleSoftDelete(id) {
+async function handleSoftDelete(id, row) {
   if (typeof id==='string' && id.startsWith('day:')) {
     const date=id.slice(4);
     const toDelete=activeEntries().filter(e=>e.date===date);
@@ -56,8 +110,7 @@ async function handleSoftDelete(id) {
       return;
     }
     tracker.expandedDays.delete(date);
-    updateMonthFilterOptions();renderMain(date);
-    showUndoDelete(toDelete.map(e=>e.id));
+    showDeletedRow(toDelete.map(e=>e.id), date, row);
     return;
   }
   const entry=tracker.entries.find(e=>e.id===id);
@@ -65,8 +118,7 @@ async function handleSoftDelete(id) {
   entry.deletedAt=Date.now();entry.updatedAt=Date.now();
   tracker.expandedEntries.delete(id);
   if (!await persistEntry(entry)) return;
-  updateMonthFilterOptions();renderMain(entry.date);
-  showUndoDelete(id);
+  showDeletedRow(id, entry.date, row);
 }
 
 function restoreFromTrash(id) {

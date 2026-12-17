@@ -132,11 +132,22 @@ function groupDayRows(date, items, rows) {
     head.setAttribute('aria-expanded',String(open));
     head.setAttribute('aria-label',`Записи за ${formatDisplayDate(date)}. ${items.length} ${wtEntryWord(items.length)}. ${open?'Свернуть':'Раскрыть'}.`);
     wtSetVisible(body,open,{duration:280});
+    if (undoSlot?.date === date) syncUndoLocation();
   });
   return group;
 }
 
 function renderDay(date, items) {
+  const slot = undoSlot?.date === date ? undoSlot : null;
+  if (slot) {
+    // A rerender can turn a standalone placeholder into a nested one.
+    slot.element = document.createElement('div');
+    slot.element.className = 'wt-undo-slot';
+  }
+  if (slot && !items.length) {
+    slot.element.dataset.date = date;
+    return slot.element;
+  }
   const dayOff = !items.some(wtHasWorkingContent);
   const weekend = isWeekend(date), dayName = getDayName(date);
   const rows = items.map((item, index) => {
@@ -186,7 +197,11 @@ function renderDay(date, items) {
     swipeRow.appendChild(card);
     return swipeRow;
   });
-  const row = rows.length === 1 ? rows[0] : groupDayRows(date, items, rows);
+  const row = rows.length === 1 && !slot ? rows[0] : groupDayRows(date, items, rows);
+  if (slot) {
+    const inner = row.querySelector('.wt-day-group-inner');
+    inner.insertBefore(slot.element, inner.children[slot.index] ?? null);
+  }
   row.dataset.date = date;
   return row;
 }
@@ -194,7 +209,8 @@ function renderDay(date, items) {
 function renderJournalDays(dates) {
   const root = $('daysListContainer');
   const month = $('monthFilterSelect').value;
-  const changed = updateJournalDays(root, activeEntries(), month, dates, renderDay);
+  const changed = updateJournalDays(root, activeEntries(), month, dates, renderDay, undoSlot?.date);
+  syncUndoLocation();
   for (const { row, previous } of changed) {
     if (tracker.expandedEntries.size) wtInitializeValueFields(row);
     if (previous && !wtShouldReduceMotion()) animateDayChanges(row, previous);

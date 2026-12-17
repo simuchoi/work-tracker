@@ -204,7 +204,9 @@ test('Journal panels reverse without shrinking rows or leaving a gap above the A
 });
 
 test('Changing the date keeps both switch frames and their contents in place', async t => {
-  const page = await openApp(t, { standalone: true, seed: example });
+  const page = await openApp(t, { standalone: true, seed: {
+    ...example, settings: { ...example.settings, salaryPeriodUnit: 'week' }
+  } });
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   const row = page.locator('.inline-toggle-row');
   const measure = () => row.evaluate(el => [...el.children].map(label => {
@@ -225,10 +227,18 @@ test('Changing the date keeps both switch frames and their contents in place', a
       return [style.overflow, parseFloat(style.borderRadius) - parseFloat(tint.borderRadius)];
     }));
     assert.deepEqual(edges, [['visible', 1], ['visible', 1]]);
-    for (const button of ['#dateNextBtn', '#datePrevBtn']) {
+    // A clipped stroke can have an unchanged computed width. Sample actual pixels.
+    const bottom = await row.locator('label').first().boundingBox();
+    const box = await row.boundingBox();
+    const stroke = () => page.screenshot({ animations: 'allow', clip: {
+      x: box.x, y: Math.floor(bottom.y + bottom.height) - 2, width: box.width, height: 3
+    } });
+    const pixels = await stroke();
+    for (const button of ['#dateNextBtn', '#datePrevBtn', '#salaryNextBtn', '#salaryPrevBtn']) {
       await page.locator(button).evaluate(el => el.click());
       await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => resolve())));
       assert.deepEqual(await measure(), before, String(width));
+      assert.ok(pixels.equals(await stroke()), width + ' ' + button + ' bottom edges');
     }
   }
 });

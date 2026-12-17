@@ -116,7 +116,7 @@
     transition: opacity .21s ease;
   }
 
-  .wt-full-card-swipe.wt-just-added:not(.swipe-collapse) {
+  .wt-full-card-swipe.wt-just-added:not(.swipe-completing) {
     animation: wt-ui-entry 300ms var(--wt-decel) both;
   }
 
@@ -134,16 +134,14 @@
     transition: transform var(--wt-press-out) var(--wt-decel);
   }
 
-  .swipe-completing > .day-card {
-    transition: transform 220ms cubic-bezier(.25,.75,.30,1);
-  }
-
   .wt-full-card-swipe.swipe-completing {
-    transition: height var(--wt-swipe-press-duration) var(--wt-decel), opacity var(--wt-swipe-press-duration) ease;
+    transform: scale(1);
+    transition: transform 360ms var(--wt-decel);
   }
-}
 
-.swipe-collapse {
-  pointer-events: none;
-  opacity: 0;
+  .swipe-completing > .swipe-back {
+    background: var(--wt-undo-bg);
+    color: transparent;
+    transition: background-color 320ms ease, color 140ms ease;
+  }
 }

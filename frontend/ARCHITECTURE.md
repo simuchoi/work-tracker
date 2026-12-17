@@ -1,12 +1,12 @@
 # Карта JavaScript Work Tracker
 
-Карта приложения актуальна для 6.93. Файлы журнала собраны в js/journal/. Для повторного анализа из frontend выполните `npm.cmd run --silent audit:js > "$env:TEMP/wt-js.json"` в PowerShell. Команда использует установленный TypeScript и не запускает приложение. В JSON у каждого объявления есть номер строки, число ссылок и список файлов-потребителей.
+Карта приложения актуальна для 6.94. Файлы журнала собраны в js/journal/. Для повторного анализа из frontend выполните `npm.cmd run --silent audit:js > "$env:TEMP/wt-js.json"` в PowerShell. Команда использует установленный TypeScript и не запускает приложение. В JSON у каждого объявления есть номер строки, число ссылок и список файлов-потребителей.
 
 ## Что видно по коду
 
-- 28 классических скриптов, 5 093 строки, 158 направленных связей между файлами. 9 пар с прямыми ссылками в обе стороны.
-- 327 объявлений верхнего уровня, из них 256 функций, 53 константы и 18 переменных. 179 имён используются из других файлов. Остальные 148 можно рассматривать для локализации при переносе. Каждый кандидат требует проверки страницы, автономной сборки и тестов.
-- Восемь переменных используются за пределами своего файла. WT Open и WT SAVE делят `wtFileWasPassed`, `wtFileDirty`, `wtFileInitialized`, `wtFileSavingIntent`. Состояние диалога и анимаций передаётся через `wtSheetSession`, `wtSheetSerial`, `wtMotionReady`. Отчёт использует `renderedReportKey`. Отмена и её состояние `pendingUndoIds` теперь находятся вместе в journal/trash.js. Сам объект `tracker` объявлен через const, его содержимое изменяемо.
+- 28 классических скриптов, 5 152 строки, 161 направленная связь между файлами. 10 пар с прямыми ссылками в обе стороны.
+- 334 объявления верхнего уровня, из них 260 функций, 55 констант и 19 переменных. 181 имя используется из других файлов. Остальные 153 можно рассматривать для локализации при переносе. Каждый кандидат требует проверки страницы, автономной сборки и тестов.
+- Девять переменных используются за пределами своего файла. WT Open и WT SAVE делят `wtFileWasPassed`, `wtFileDirty`, `wtFileInitialized`, `wtFileSavingIntent`. Состояние диалога и анимаций передаётся через `wtSheetSession`, `wtSheetSerial`, `wtMotionReady`. Отчёт использует `renderedReportKey`. Положение отмены (undoSlot) читается в journal/render.js. Отмена и её состояние `pendingUndoIds` теперь находятся вместе в journal/trash.js. Сам объект `tracker` объявлен через const, его содержимое изменяемо.
 - Объявлений без статических ссылок не обнаружено. Это не доказывает достижимость всех ветвей. Анализ учитывает прямые идентификаторы в загруженных скриптах, включая тела функций. Он не отслеживает имена в строках, обработчики через DOM, связи через события и зависимости тестов. Скрипт viewport запускается сам. Отсутствие входящих ссылок не повод его удалять.
 
 ## Как читать карту
@@ -29,16 +29,16 @@
 | [values](js/values.js) | 110 | 13 | — |
 | [viewport](js/viewport.js) | 57 | 0 | — |
 | [interface](js/interface.js) | 529 | 10 | app, calculations, navigation, settings, state, values |
-| [navigation](js/navigation.js) | 384 | 4 | interface, periods, settings, state, values |
+| [navigation](js/navigation.js) | 385 | 4 | interface, journal/trash, periods, settings, state, values |
 | [earnings](js/earnings.js) | 146 | 6 | calculations, domain/config, domain/entries, domain/periods, domain/tiers, state, values |
 | [journal/editor-markup](js/journal/editor-markup.js) | 71 | 1 | calculations, domain/config, domain/entries, domain/time, state |
-| [swipes](js/swipes.js) | 229 | 1 | journal/trash, periods, values |
-| [journal/history](js/journal/history.js) | 201 | 2 | domain/time, state, values |
+| [swipes](js/swipes.js) | 217 | 1 | journal/render, journal/trash, periods, values |
+| [journal/history](js/journal/history.js) | 203 | 2 | domain/time, state, values |
 | [summary](js/summary.js) | 32 | 2 | calculations, domain/config, state |
 | [journal/form](js/journal/form.js) | 309 | 2 | app, calculations, domain/config, domain/entries, domain/time, earnings, interface, journal/render, settings, state, storage/backup, storage/database, storage/store, values |
 | [journal/editor](js/journal/editor.js) | 272 | 2 | app, calculations, domain/config, domain/time, earnings, interface, journal/editor-markup, journal/render, navigation, periods, state, storage/store, values |
-| [journal/render](js/journal/render.js) | 212 | 6 | calculations, domain/entries, domain/time, earnings, interface, journal/editor, journal/history, navigation, state, summary, values |
-| [journal/trash](js/journal/trash.js) | 169 | 3 | app, calculations, domain/entries, domain/time, interface, journal/render, state, storage/store, values |
+| [journal/render](js/journal/render.js) | 228 | 7 | calculations, domain/entries, domain/time, earnings, interface, journal/editor, journal/history, journal/trash, navigation, state, summary, values |
+| [journal/trash](js/journal/trash.js) | 221 | 5 | app, calculations, domain/entries, domain/time, interface, journal/render, state, storage/store, values |
 | [periods](js/periods.js) | 247 | 3 | app, calculations, domain/entries, domain/periods, domain/tiers, domain/time, earnings, interface, journal/editor, journal/history, journal/render, state, storage/store, summary, values |
 | [settings](js/settings.js) | 247 | 5 | app, calculations, domain/config, domain/entries, domain/time, earnings, interface, journal/render, state, storage/backup, storage/database, storage/store, values |
 | [import](js/import.js) | 87 | 1 | app, interface, journal/form, journal/trash, settings, state, storage/backup, storage/store, values |

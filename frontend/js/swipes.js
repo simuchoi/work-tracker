@@ -17,10 +17,25 @@ function returnSwipeCard({ row, card }) {
   else Promise.allSettled(transitions.map(animation => animation.finished)).then(finish);
 }
 
+async function dismissJournalRow({ row, card, id, width, targetDx }) {
+  row.inert = true;
+  if (!wtShouldReduceMotion()) {
+    // Start at the final finger position, even if its RAF has not run yet.
+    const flight = card.animate([
+      { transform: 'translateX(' + targetDx + 'px)' },
+      { transform: 'translateX(' + (-width - 4) + 'px)' }
+    ], { duration: 360, easing: 'cubic-bezier(.22,.62,.32,1)', fill: 'forwards' });
+    await Promise.allSettled([flight.finished]);
+  }
+  await handleSoftDelete(id, row);
+  // A failed write or a stale gesture must not leave the original row inert.
+  if (row.isConnected) renderJournalDays([row.closest('[data-date]').dataset.date]);
+}
+
 function initSwipeGestures(){
   let journalGesture=null, swipeFrame=0, clickBlockUntil=0, clickBlockId=null;
   const root=$('daysListContainer');
-  const ignore='input,select,textarea,label,a,[contenteditable],button:not(.entry-summary),.date-stepper,.time-stepper,.counter-wrap,.wt-value-shell';
+  const ignore='.wt-undo-slot,input,select,textarea,label,a,[contenteditable],button:not(.entry-summary),.date-stepper,.time-stepper,.counter-wrap,.wt-value-shell';
   const findRow=target=>target instanceof Element?target.closest('.swipe-row'):null;
   const queueDraw=()=>{if(!swipeFrame)swipeFrame=requestAnimationFrame(draw);};
   function begin(x,y,target,kind,touchId){
@@ -76,34 +91,7 @@ function initSwipeGestures(){
       setSwipeOffset(g.card, g.targetDx);
       g.row.dataset.deleting='1';
       g.row.classList.add('is-swiping','swipe-ready','swipe-completing');
-      if(wtShouldReduceMotion()){void handleSoftDelete(g.id);return;}
-      const destination=-(g.width+36);
-      const flightMs=220;
-      let done=false;
-      const collapse=()=>{
-        if(done)return;done=true;
-        g.card.removeEventListener('transitionend',onFlightEnd);
-        clearTimeout(flightFallback);
-        if(!g.row.isConnected){void handleSoftDelete(g.id);return;}
-        const currentHeight=g.row.offsetHeight;
-        g.row.style.height=`${currentHeight}px`;
-        g.row.classList.add('swipe-collapse');
-        requestAnimationFrame(()=>{g.row.style.height='0px';});
-        let committed=false;
-        const commit=()=>{
-          if(committed)return;committed=true;
-          clearTimeout(collapseFallback);
-          g.row.removeEventListener('transitionend',onCollapseEnd);
-          void handleSoftDelete(g.id);
-        };
-        const onCollapseEnd=e=>{if(e.target===g.row&&e.propertyName==='height')commit();};
-        g.row.addEventListener('transitionend',onCollapseEnd);
-        const collapseFallback=setTimeout(commit,270);
-      };
-      const onFlightEnd=e=>{if(e.target===g.card&&e.propertyName==='transform')collapse();};
-      g.card.addEventListener('transitionend',onFlightEnd);
-      const flightFallback=setTimeout(collapse,flightMs+90);
-      requestAnimationFrame(() => setSwipeOffset(g.card, destination));
+      void dismissJournalRow(g);
     }else if(didSwipe){
       returnSwipeCard(g);
     }

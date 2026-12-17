@@ -119,6 +119,22 @@ test('Only period summaries shrink individual values on press and respect reduce
   const summary = page.locator('#viewWeekly .wt-period-summary').first();
   const periods = await pressedScales(summary);
   assert.ok(periods.length >= 4 && periods.every(scale => Math.abs(scale - .9) < .001));
+  for (const tab of ['weekly', 'monthly', 'yearly', 'alltime']) {
+    const edges = await page.evaluate(tab => {
+      switchPeriod(tab);
+      const head = $(REPORTS[tab].pane).querySelector('.wt-period-summary');
+      const leading = ['.day-badge', '.wt-card-time-value', '.entry-chip'].map(sel => head.querySelector(sel));
+      const left = () => leading.map(el => el.getBoundingClientRect().left);
+      const before = left();
+      head.classList.add('wt-pressed');
+      for (const a of head.getAnimations({ subtree: true })) a.finish();
+      const during = left();
+      head.classList.remove('wt-pressed');
+      return { before, during };
+    }, tab);
+    assert.deepEqual(edges.during, edges.before, tab);
+  }
+  await page.evaluate(() => switchPeriod('weekly'));
   await page.emulateMedia({ reducedMotion: 'reduce' });
   assert.ok((await pressedScales(summary)).every(scale => scale === 1));
 });
@@ -171,8 +187,10 @@ test('A nested swipe keeps the parent still and deletes only the selected entry'
     const durations = {};
     const observer = new MutationObserver(() => {
       if (!el.classList.contains('swipe-completing')) return;
-      durations.dismiss = getComputedStyle(el.querySelector('.day-card')).transitionDuration;
-      durations.collapse = getComputedStyle(el).transitionDuration;
+      const flight = el.querySelector('.day-card').getAnimations().find(a =>
+        a.effect.getKeyframes().some(frame => frame.transform));
+      durations.dismiss = flight?.effect.getTiming().duration;
+      durations.frame = getComputedStyle(el).transitionDuration;
       observer.disconnect();
     });
     observer.observe(el, { attributes: true, attributeFilter: ['class'] });
@@ -180,7 +198,8 @@ test('A nested swipe keeps the parent still and deletes only the selected entry'
   });
   await page.mouse.up();
   await row.waitFor({ state: 'detached' });
-  assert.deepEqual(await timings.jsonValue(), { dismiss: '0.22s', collapse: '0.065s, 0.065s' });
+  assert.deepEqual(await timings.jsonValue(), { dismiss: 360, frame: '0.36s' });
+  assert.ok(await page.locator('.wt-day-group-inner > .wt-undo-slot #undoBar').isVisible());
   assert.deepEqual(await page.evaluate(() => activeEntries().map(entry => entry.id)), ['late']);
   await page.locator('#undoDeleteBtn').click();
   await page.waitForFunction(() => activeEntries().length === 2);
@@ -350,5 +369,50 @@ test('Section swipes track the drag and clean up both panes on cancel or commit'
     assert.equal(await tabs.locator('[aria-selected="true"]').getAttribute('id'), cancel ? 'tabBtnMain' : 'tabBtnPeriods');
     assert.equal(await page.locator('.wt-section-pane:visible').count(), 1);
     assert.equal(await page.locator('.wt-track-visible, .wt-screen-tab-settling').count(), 0);
+  }
+});
+
+test('Swiping a day replaces it in place until undo expires, including reduced motion', async t => {
+  for (const reducedMotion of ['reduce', 'no-preference']) {
+    const page = await openApp(t, { standalone: true, seed: { entries: [15, 14, 13].map(day => ({
+      id: String(day), date: '2026-03-' + day, start: '08:00', end: '12:00'
+    })) } });
+    await page.emulateMedia({ reducedMotion });
+    await page.clock.install();
+    const list = page.locator('#daysListContainer');
+    const row = list.locator('[data-entry-id="14"]');
+    await dragSummary(page, row, 160);
+    await page.mouse.up();
+    const slot = list.locator('.wt-undo-slot');
+    await page.waitForFunction(() => {
+      const slot = document.querySelector('.wt-undo-slot');
+      if (!slot) return false;
+      for (const animation of slot.getAnimations()) animation.pause();
+      return true;
+    });
+    assert.ok(await slot.locator('#undoDeleteBtn').isVisible());
+    assert.deepEqual(await list.evaluate(el => [...el.children].map(c => c.dataset.entryId || 'undo')),
+      ['15', 'undo', '13']);
+    assert.equal(await page.locator('.wt-messages #undoBar').count(), 0);
+    const sizes = await slot.evaluate(el => {
+      const resize = el.getAnimations().find(a => a.effect.getKeyframes().some(f => f.height));
+      if (!resize) return [];
+      resize.pause();
+      const heights = [0, .25, .5, .75, 1].map(t => {
+        resize.currentTime = resize.effect.getTiming().duration * t;
+        return el.getBoundingClientRect().height;
+      });
+      resize.finish();
+      return heights;
+    });
+    if (reducedMotion === 'reduce') assert.deepEqual(sizes, []);
+    else assert.ok(sizes.length && sizes.every((h, i) => h > 0 && (!i || h <= sizes[i - 1])));
+    await page.clock.fastForward(7000);
+    assert.ok(await slot.isVisible());
+    await page.clock.fastForward(2000);
+    await slot.waitFor({ state: 'detached' });
+    assert.equal(await list.locator(':scope > .swipe-row').count(), 2);
+    assert.ok(await page.locator('#undoBar').isHidden());
+    assert.deepEqual(await page.evaluate(() => trashEntries().map(e => e.id)), ['14']);
   }
 });

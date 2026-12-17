@@ -14,7 +14,7 @@
   display: none;
 }
 
-.wt-messages:has(.undo-bar[hidden]) {
+.wt-messages:not(:has(.undo-bar:not([hidden]))) {
   bottom: calc(var(--wt-covered-bottom) + 54px);
 }
 
@@ -33,6 +33,19 @@
   box-shadow: var(--wt-undo-shadow);
   font-size: var(--wt-text-secondary);
   font-weight: var(--wt-weight-strong);
+}
+
+.wt-undo-slot {
+  overflow: hidden;
+  border-radius: var(--radius);
+  background: var(--wt-undo-bg);
+}
+
+.wt-undo-slot .undo-bar {
+  width: 100%;
+  max-width: none;
+  border-radius: inherit;
+  box-shadow: none;
 }
 
 .undo-bar button {
