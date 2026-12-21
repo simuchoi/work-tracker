@@ -58,6 +58,9 @@ function setSaveIndicator(state) {
 }
 
 storageEvents.addEventListener('saving', () => setSaveIndicator('saving'));
+storageEvents.addEventListener('entries-saved', () => {
+  if (tracker.currentView === 'settings') renderTrashCount();
+});
 storageEvents.addEventListener('saved', () => {
   wtMarkFileDirty();
   setSaveIndicator('ok');

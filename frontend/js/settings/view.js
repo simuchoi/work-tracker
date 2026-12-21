@@ -22,6 +22,10 @@ async function setTheme(theme) {
   await persistSettings();
 }
 
+function renderTrashCount() {
+  setText('trashCountLabel', trashEntries().length);
+}
+
 function renderSettings() {
   const salaryEnabled=tracker.settings.hourlyRateEnabled!==false;
   $('hourlyRateEnabledCheckbox').checked=salaryEnabled;
@@ -42,7 +46,7 @@ function renderSettings() {
   wtRenderRarityEditor();
   $('backupReminderSelect').value = String(tracker.settings.backupReminderDays);
   $('autoCleanTrashSelect').value = String(tracker.settings.autoCleanTrashDays);
-  setText('trashCountLabel', String(trashEntries().length));
+  renderTrashCount();
 
   applyTheme();
   renderStorageStatus();

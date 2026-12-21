@@ -5,6 +5,7 @@ const storageEvents = new EventTarget();
 function notifySaved(entriesChanged = false) {
   if (entriesChanged && !wtFileWasPassed) mirrorSave([...committedEntries.values()]);
   tracker.storageHealthy = true;
+  if (entriesChanged) storageEvents.dispatchEvent(new Event('entries-saved'));
   storageEvents.dispatchEvent(new Event('saved'));
 }
 
