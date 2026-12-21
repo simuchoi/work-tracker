@@ -2936,36 +2936,26 @@ button:not(.segment-btn):is(.wt-pressed, :active) > :is(.wt-press-label, .wt-sav
   }
 }
 
-/* Time and order rows animate independently. The shared [hidden] rule
-   removes each row from layout once the reveal has finished. */
-.entry-edit-time-fields,
-.wt-entry-time-part,
-.entry-edit-order-row,
-.entry-edit-order-shift-row {
+/* Clip the group while its rows retain their full height. */
+.entry-edit-fields {
+  display: flex;
+  flex-direction: column;
+  row-gap: inherit;
+  min-width: 0;
   overflow-anchor: none;
+}
+
+.entry-edit-fields > .entry-edit-step-row {
+  flex: none;
   contain: layout;
 }
 
-.entry-edit-time-fields {
-  gap: 0;
-  min-width: 0;
-  min-height: 0;
+/* Compact editors already separate time rows with bottom margins. */
+:is(.is-day-off, .wt-period-entry-editor) .entry-edit-time-fields {
+  row-gap: 0;
 }
 
-.wt-entry-time-part {
-  display: flow-root;
-  min-height: 0;
-}
-
-/* Let each time row participate in the editor's spacing directly.
-   An empty wrapper must not leave a gap above the orders. */
-.wt-journal-list .wt-work-fields .entry-edit-time-fields {
-  display: contents;
-}
-
-:is(.is-day-off, .wt-period-entry-editor) :is(
-  .wt-entry-time-part, .entry-edit-order-row, .entry-edit-order-shift-row, .entry-edit-description
-):not([hidden]) {
+:is(.is-day-off, .wt-period-entry-editor) :is(.entry-edit-step-row, .entry-edit-description) {
   margin-bottom: var(--wt-field-spacing);
 }
 
@@ -3926,7 +3916,7 @@ html:has(.hourly-rate-row input:focus) {
   border-radius: var(--wt-chevron-radius);
   transform: rotate(-45deg);
   transform-origin: 50% 50%;
-  transition: transform .32s cubic-bezier(.2,.82,.25,1),border-color .2s ease;
+  transition: transform var(--wt-spring-duration) var(--wt-spring),border-color .2s ease;
 }
 
 .wt-settings > details > .box-title[aria-expanded="true"]::before {
@@ -4548,7 +4538,7 @@ input.wt-confirm-input {
 
   <div class="wt-app-chrome">
     <header class="top-header">
-      <div class="app-brand"><div class="app-title" role="heading" aria-level="1">Work Tracker <span class="version-mark">6.100</span></div></div>
+      <div class="app-brand"><div class="app-title" role="heading" aria-level="1">Work Tracker <span class="version-mark">6.101</span></div></div>
       <div class="save-pill save-pill-ok" id="saveIndicator" role="status" aria-live="polite">Загрузка…</div>
     </header>
 
@@ -4904,7 +4894,7 @@ input.wt-confirm-input {
       <p class="wt-help-text"><b>Поэтому регулярно делайте экспорт JSON-бэкапа</b> — это единственный способ гарантированно не потерять данные при переустановке, смене телефона или сбросе.</p>
     </details>
 
-    <div class="footer-note">Версия 6.100 · Shortcuts · Локальный JSON</div>
+    <div class="footer-note">Версия 6.101 · Shortcuts · Локальный JSON</div>
   </div>
 
 </div>
@@ -6572,21 +6562,23 @@ function wtInstallTactileFeedback(){
 // Height and opacity share a clock/easing: text never disappears ahead of the panel.
 let wtMotionReady = false;
 const wtVisibilityAnimations = new WeakMap();
-const WT_REVEAL_MS = 260;
+const WT_REVEAL_MS = 280;
 function wtRevealEase(t){
-  // Smooth acceleration and deceleration with no overshoot or last-frame jump.
+  // Decelerate with no overshoot or last-frame jump.
   return 1-Math.pow(1-t,4);
 }
-function wtSetVisible(node, show, {duration=WT_REVEAL_MS, after}={}){
+function wtSetVisible(node, show, {after}={}){
   if (!node) return Promise.resolve();
   const previous = wtVisibilityAnimations.get(node);
   if (previous && previous.target === show) return previous.finished;
   if (!previous && node.hidden === !show) {after?.();return Promise.resolve();}
 
+  // Measure layout before the card press transform scales it on screen.
+  const layoutHeight = () => parseFloat(getComputedStyle(node).height) || 0;
   // Capture the visible geometry before cancelling a live motion. This allows
   // toggling mid-flight without resetting to fully open or fully closed.
   const interrupted = previous && !node.hidden ? {
-    h:node.getBoundingClientRect().height,
+    h:layoutHeight(),
     margin:parseFloat(getComputedStyle(node).marginBottom)||0,
     opacity:parseFloat(getComputedStyle(node).opacity)||0
   }:null;
@@ -6600,12 +6592,11 @@ function wtSetVisible(node, show, {duration=WT_REVEAL_MS, after}={}){
     for(const property of [size,'margin-bottom','opacity'])node.style.removeProperty(property);
   };
   node.hidden=false;
-  const fullHeight=Math.max(0,node.getBoundingClientRect().height);
+  const fullHeight=layoutHeight();
   const fullMargin=Math.max(0,parseFloat(getComputedStyle(node).marginBottom)||0);
   // A flex gap appears as soon as a row leaves [hidden]. Include that
   // space in the reveal, even when the user reverses it halfway through.
-  let stack = node.parentElement;
-  if (stack && getComputedStyle(stack).display === 'contents') stack = stack.parentElement;
+  const stack = node.parentElement;
   const gap = stack?.matches('.entry-details-inner, .wt-form-reveal')
     ? parseFloat(getComputedStyle(stack).rowGap) || 0 : 0;
   const closed = { h: 0, margin: -gap, opacity: 0 };
@@ -6644,7 +6635,7 @@ function wtSetVisible(node, show, {duration=WT_REVEAL_MS, after}={}){
   const step=now=>{
     if(done)return;
     if(!node.isConnected){record.cancel();return;}
-    const t=Math.max(0, Math.min(1,(now-began)/Math.max(1,duration)));
+    const t=Math.max(0, Math.min(1,(now-began)/WT_REVEAL_MS));
     setFrame(t);
     if(t<1){frame=requestAnimationFrame(step);return;}
     done=true;
@@ -6658,7 +6649,7 @@ function wtSetVisible(node, show, {duration=WT_REVEAL_MS, after}={}){
 // Same reveal function for an expanded history card; only the moving content
 // is clipped, while its heading and swipe handle keep their geometry.
 function wtSetEntryDetailsVisible(node,show){
-  const motion=wtSetVisible(node,show,{duration:260});
+  const motion=wtSetVisible(node,show);
   if(show)wtInitializeValueFields(node);
   return motion;
 }
@@ -6684,7 +6675,7 @@ function wtInstallSmoothDetails(){
       wtNativeDetailsAnimations.set(parent,token);
       parent.open=true;
       summary.setAttribute('aria-expanded',String(show));
-      wtSetVisible(wrapper,show,{duration:260}).then(completed=>{
+      wtSetVisible(wrapper,show).then(completed=>{
         if(!completed || wtNativeDetailsAnimations.get(parent)!==token)return;
         wtNativeDetailsAnimations.delete(parent);
         if(!show)parent.open=false;
@@ -6708,33 +6699,6 @@ function wtInstallSmoothDetails(){
       });
     }
   });
-}
-
-// A single sequencer for stacked controls: first row, then second row.
-// Closing reverses order. A subsequent toggle invalidates old continuations;
-// wtSetVisible() reverses a currently running row from its actual height.
-const wtDisclosureSequences = new WeakMap();
-const WT_SEQUENCE_MS = 170;
-function wtRevealStack(first, second, open, secondEnabled=open, duration=WT_SEQUENCE_MS){
-  const anchor=first||second;
-  if(!anchor)return Promise.resolve(false);
-  const token=(wtDisclosureSequences.get(anchor)||0)+1;
-  wtDisclosureSequences.set(anchor,token);
-  const isCurrent=()=>wtDisclosureSequences.get(anchor)===token;
-  return (async()=>{
-    if(open){
-      await wtSetVisible(first,true,{duration});
-      if(!isCurrent())return false;
-      await wtSetVisible(second,Boolean(secondEnabled),{duration});
-    }else{
-      if(second && (!second.hidden || wtVisibilityAnimations.has(second))){
-        await wtSetVisible(second,false,{duration});
-        if(!isCurrent())return false;
-      }
-      await wtSetVisible(first,false,{duration});
-    }
-    return isCurrent();
-  })();
 }
 </script>
 <script>"use strict";
@@ -7354,14 +7318,14 @@ function entryEditorMarkup(item, editorId, { dayOff = false, period = false } = 
   const todayClass = !period && !dayOff && item.date===formatDateLocal(new Date()) ? ' is-today' : '';
   /** @param {"start"|"end"} field @param {string} label */
   const timeRow = (field, label) => `
-      <div class="wt-entry-time-part" ${hasTime?'':'hidden'}><div class="entry-edit-step-row">
+      <div class="entry-edit-step-row">
         <label class="field-label" for="${prefix}-${field}">${label}</label>
         <div class="time-stepper">
           <button type="button" class="time-stepper-btn" data-step-id="${id}" data-step-field="${field}" data-time-direction="-1" aria-label="${label} на ${TIME_STEP} минут раньше">−</button>
           <input type="time" id="${prefix}-${field}" value="${escapeHtml(item[field]||'')}" data-field="${field}" data-id="${id}" aria-label="${label} смены">
           <button type="button" class="time-stepper-btn" data-step-id="${id}" data-step-field="${field}" data-time-direction="1" aria-label="${label} на ${TIME_STEP} минут позже">+</button>
         </div>
-      </div></div>`;
+      </div>`;
   return `
     <div class="entry-details-inner${dayOff?'':' wt-work-fields'}">
     <div class="date-stepper date-stepper-entry journal-nav${todayClass}">
@@ -7383,27 +7347,29 @@ function entryEditorMarkup(item, editorId, { dayOff = false, period = false } = 
         <span>Заказ</span>
       </label>
     </div>
-    <div class="entry-edit-time-fields">
+    <div class="entry-edit-fields entry-edit-time-fields" ${hasTime?'':'hidden'}>
       ${timeRow('start', 'Начало')}
       ${timeRow('end', 'Конец')}
     </div>
-    <div class="entry-edit-order-row entry-edit-step-row" ${hasOrders?'':'hidden'}>
-      <label class="field-label" for="${prefix}-orderCount">Заказы</label>
-      <div class="counter-wrap">
-        <button type="button" class="counter-btn" data-entry-qty="${id}" data-qty-delta="-1" aria-label="На один заказ меньше">−</button>
-        <input type="number" class="counter-input" min="1" inputmode="numeric" id="${prefix}-orderCount" value="${ordCnt||1}" data-field="orderCount" data-id="${id}" aria-label="Количество заказов">
-        <button type="button" class="counter-btn" data-entry-qty="${id}" data-qty-delta="1" aria-label="На один заказ больше">+</button>
+    <div class="entry-edit-fields entry-edit-order-fields" ${hasOrders?'':'hidden'}>
+      <div class="entry-edit-order-row entry-edit-step-row">
+        <label class="field-label" for="${prefix}-orderCount">Заказы</label>
+        <div class="counter-wrap">
+          <button type="button" class="counter-btn" data-entry-qty="${id}" data-qty-delta="-1" aria-label="На один заказ меньше">−</button>
+          <input type="number" class="counter-input" min="1" inputmode="numeric" id="${prefix}-orderCount" value="${ordCnt||1}" data-field="orderCount" data-id="${id}" aria-label="Количество заказов">
+          <button type="button" class="counter-btn" data-entry-qty="${id}" data-qty-delta="1" aria-label="На один заказ больше">+</button>
+        </div>
       </div>
+      ${tracker.settings.orderShiftsEnabled!==false?`
+      <div class="entry-edit-order-shift-row entry-edit-step-row">
+        <label class="field-label" for="${prefix}-orderShiftCount">Смены</label>
+        <div class="counter-wrap">
+          <button type="button" class="counter-btn" data-entry-order-shifts-qty="${id}" data-shift-delta="-1" aria-label="На одну смену на заказ меньше">−</button>
+          <input type="number" class="counter-input" min="1" inputmode="numeric" id="${prefix}-orderShiftCount" value="${shiftsPerOrder}" data-field="orderShiftCount" data-id="${id}" aria-label="Количество смен на один заказ">
+          <button type="button" class="counter-btn" data-entry-order-shifts-qty="${id}" data-shift-delta="1" aria-label="На одну смену на заказ больше">+</button>
+        </div>
+      </div>`:''}
     </div>
-    ${tracker.settings.orderShiftsEnabled!==false?`
-    <div class="entry-edit-order-shift-row entry-edit-step-row" ${hasOrders?'':'hidden'}>
-      <label class="field-label" for="${prefix}-orderShiftCount">Смены</label>
-      <div class="counter-wrap">
-        <button type="button" class="counter-btn" data-entry-order-shifts-qty="${id}" data-shift-delta="-1" aria-label="На одну смену на заказ меньше">−</button>
-        <input type="number" class="counter-input" min="1" inputmode="numeric" id="${prefix}-orderShiftCount" value="${shiftsPerOrder}" data-field="orderShiftCount" data-id="${id}" aria-label="Количество смен на один заказ">
-        <button type="button" class="counter-btn" data-entry-order-shifts-qty="${id}" data-shift-delta="1" aria-label="На одну смену на заказ больше">+</button>
-      </div>
-    </div>`:''}
     <input type="text" class="entry-edit-description" placeholder="Описание" value="${escapeHtml(item.notes||'')}" data-field="notes" data-id="${id}" aria-label="Описание">
     </div>
     `;
@@ -8149,7 +8115,7 @@ function updateNewTimeUi() {
   const useTime = $('newTrackTime').checked;
   // Show both time fields as one panel, using the same height/opacity motion
   // as the salary configuration toggle in Settings (including rapid reversals).
-  wtSetVisible($('newTimeReveal'),useTime,{duration:345});
+  wtSetVisible($('newTimeReveal'),useTime);
   $('newStart').disabled = !useTime;
   $('newEnd').disabled = !useTime;
   if (!useTime) {
@@ -8202,16 +8168,16 @@ function updateOrderShiftsUi(){
       if(shiftMotion ? shiftMotion.target!==active : shiftsRow.hidden===active){
         // Optional Shifts setting changed while Orders remained open. Reverse
         // its own animation if needed, without simultaneously animating parent.
-        wtSetVisible(shiftsRow,active,{duration:260});
+        wtSetVisible(shiftsRow,active);
       }
     }
     layout.dataset.wtOrderOpen='1';
-    wtSetVisible(layout,true,{duration:345});
+    wtSetVisible(layout,true);
   }else{
     layout.dataset.wtOrderOpen='0';
     // Keep both existing rows in place until the outer panel reaches zero.
     // Removing Shifts early would change the measured height mid-animation.
-    wtSetVisible(layout,false,{duration:345,after:()=>{
+    wtSetVisible(layout,false,{after:()=>{
       if(!$('newHasOrder').checked)shiftsRow.hidden=true;
     }});
   }
@@ -8596,8 +8562,7 @@ async function handleFieldChange(id, field, rawValue) {
   refreshEditedField(entry, field);
 }
 
-// Both toggles share one editor. A superseded sequence must not replace
-// the controls while the other sequence is still measuring their heights.
+// Keep both panels mounted until their animations and writes finish.
 const pendingEditorToggles = new WeakMap();
 async function saveEditorToggle(entry, motion) {
   const pending = (pendingEditorToggles.get(entry) || 0) + 1;
@@ -8639,9 +8604,7 @@ async function toggleEntryTime(id,enabled) {
       syncValue(input);
     }
   }
-  const rows=field?.querySelectorAll(':scope > .wt-entry-time-part');
-  const motion=wtRevealStack(rows?.[0],rows?.[1],enabled);
-  await saveEditorToggle(entry, motion);
+  await saveEditorToggle(entry, wtSetVisible(field, enabled));
 }
 async function setEntryOrder(id,enabled) {
   const entry=tracker.entries.find(e=>e.id===id&&!e.deletedAt);
@@ -8655,18 +8618,15 @@ async function setEntryOrder(id,enabled) {
   }
   entry.hasOrder=enabled;
   entry.updatedAt=Date.now();
-  const details=wtFindActiveEntryEditor(id);
-  const orderRow=details?.querySelector('.entry-edit-order-row');
-  const shiftsRow=details?.querySelector('.entry-edit-order-shift-row');
+  const field=wtFindActiveEntryEditor(id)?.querySelector('.entry-edit-order-fields');
   if(enabled){
-    const qty=orderRow?.querySelector('[data-field="orderCount"]');
+    const qty=field?.querySelector('[data-field="orderCount"]');
     if(qty) {
       qty.value=entry.orderCount;
       syncValue(qty);
     }
   }
-  const motion=wtRevealStack(orderRow,shiftsRow,enabled,enabled&&tracker.settings.orderShiftsEnabled!==false);
-  await saveEditorToggle(entry, motion);
+  await saveEditorToggle(entry, wtSetVisible(field, enabled));
 }
 async function adjustEntryOrderShifts(id,delta){
   const entry=tracker.entries.find(e=>e.id===id&&!e.deletedAt);
@@ -8823,7 +8783,7 @@ function groupDayRows(date, items, rows) {
     if(open)tracker.expandedDays.add(date);else tracker.expandedDays.delete(date);
     head.setAttribute('aria-expanded',String(open));
     head.setAttribute('aria-label',`Записи за ${formatDisplayDate(date)}. ${items.length} ${wtEntryWord(items.length)}. ${open?'Свернуть':'Раскрыть'}.`);
-    wtSetVisible(body,open,{duration:280});
+    wtSetVisible(body,open);
     syncUndoLocation();
   });
   return group;
@@ -9347,7 +9307,7 @@ function wtSetupPeriodDisclosure(container, groups, loadedEntries){
       const id=wtPeriodKey(kind,key),open=!tracker.expandedPeriods.has(id);
       if(open){tracker.expandedPeriods.add(id);populate();}else tracker.expandedPeriods.delete(id);
       button.setAttribute('aria-expanded',String(open));
-      wtSetVisible(details,open,{duration:275});
+      wtSetVisible(details,open);
     });
   });
 }
@@ -9791,8 +9751,8 @@ function bindSettingsControls() {
     const enabled = event.target.checked;
     tracker.settings.hourlyRateEnabled = enabled;
     if (!enabled && $('hourlyRateReveal').contains(document.activeElement)) document.activeElement.blur();
-    wtSetVisible($('hourlyRateReveal'), enabled, { duration: 345 });
-    wtSetVisible($('salaryPeriodReveal'), enabled, { duration: 345 });
+    wtSetVisible($('hourlyRateReveal'), enabled);
+    wtSetVisible($('salaryPeriodReveal'), enabled);
     renderMain();
     await persistSettings();
   });

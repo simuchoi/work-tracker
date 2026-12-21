@@ -131,7 +131,7 @@ function groupDayRows(date, items, rows) {
     if(open)tracker.expandedDays.add(date);else tracker.expandedDays.delete(date);
     head.setAttribute('aria-expanded',String(open));
     head.setAttribute('aria-label',`Записи за ${formatDisplayDate(date)}. ${items.length} ${wtEntryWord(items.length)}. ${open?'Свернуть':'Раскрыть'}.`);
-    wtSetVisible(body,open,{duration:280});
+    wtSetVisible(body,open);
     syncUndoLocation();
   });
   return group;

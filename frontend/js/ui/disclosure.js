@@ -4,21 +4,23 @@
 // Height and opacity share a clock/easing: text never disappears ahead of the panel.
 let wtMotionReady = false;
 const wtVisibilityAnimations = new WeakMap();
-const WT_REVEAL_MS = 260;
+const WT_REVEAL_MS = 280;
 function wtRevealEase(t){
-  // Smooth acceleration and deceleration with no overshoot or last-frame jump.
+  // Decelerate with no overshoot or last-frame jump.
   return 1-Math.pow(1-t,4);
 }
-function wtSetVisible(node, show, {duration=WT_REVEAL_MS, after}={}){
+function wtSetVisible(node, show, {after}={}){
   if (!node) return Promise.resolve();
   const previous = wtVisibilityAnimations.get(node);
   if (previous && previous.target === show) return previous.finished;
   if (!previous && node.hidden === !show) {after?.();return Promise.resolve();}
 
+  // Measure layout before the card press transform scales it on screen.
+  const layoutHeight = () => parseFloat(getComputedStyle(node).height) || 0;
   // Capture the visible geometry before cancelling a live motion. This allows
   // toggling mid-flight without resetting to fully open or fully closed.
   const interrupted = previous && !node.hidden ? {
-    h:node.getBoundingClientRect().height,
+    h:layoutHeight(),
     margin:parseFloat(getComputedStyle(node).marginBottom)||0,
     opacity:parseFloat(getComputedStyle(node).opacity)||0
   }:null;
@@ -32,12 +34,11 @@ function wtSetVisible(node, show, {duration=WT_REVEAL_MS, after}={}){
     for(const property of [size,'margin-bottom','opacity'])node.style.removeProperty(property);
   };
   node.hidden=false;
-  const fullHeight=Math.max(0,node.getBoundingClientRect().height);
+  const fullHeight=layoutHeight();
   const fullMargin=Math.max(0,parseFloat(getComputedStyle(node).marginBottom)||0);
   // A flex gap appears as soon as a row leaves [hidden]. Include that
   // space in the reveal, even when the user reverses it halfway through.
-  let stack = node.parentElement;
-  if (stack && getComputedStyle(stack).display === 'contents') stack = stack.parentElement;
+  const stack = node.parentElement;
   const gap = stack?.matches('.entry-details-inner, .wt-form-reveal')
     ? parseFloat(getComputedStyle(stack).rowGap) || 0 : 0;
   const closed = { h: 0, margin: -gap, opacity: 0 };
@@ -76,7 +77,7 @@ function wtSetVisible(node, show, {duration=WT_REVEAL_MS, after}={}){
   const step=now=>{
     if(done)return;
     if(!node.isConnected){record.cancel();return;}
-    const t=Math.max(0, Math.min(1,(now-began)/Math.max(1,duration)));
+    const t=Math.max(0, Math.min(1,(now-began)/WT_REVEAL_MS));
     setFrame(t);
     if(t<1){frame=requestAnimationFrame(step);return;}
     done=true;
@@ -90,7 +91,7 @@ function wtSetVisible(node, show, {duration=WT_REVEAL_MS, after}={}){
 // Same reveal function for an expanded history card; only the moving content
 // is clipped, while its heading and swipe handle keep their geometry.
 function wtSetEntryDetailsVisible(node,show){
-  const motion=wtSetVisible(node,show,{duration:260});
+  const motion=wtSetVisible(node,show);
   if(show)wtInitializeValueFields(node);
   return motion;
 }
@@ -116,7 +117,7 @@ function wtInstallSmoothDetails(){
       wtNativeDetailsAnimations.set(parent,token);
       parent.open=true;
       summary.setAttribute('aria-expanded',String(show));
-      wtSetVisible(wrapper,show,{duration:260}).then(completed=>{
+      wtSetVisible(wrapper,show).then(completed=>{
         if(!completed || wtNativeDetailsAnimations.get(parent)!==token)return;
         wtNativeDetailsAnimations.delete(parent);
         if(!show)parent.open=false;
@@ -140,31 +141,4 @@ function wtInstallSmoothDetails(){
       });
     }
   });
-}
-
-// A single sequencer for stacked controls: first row, then second row.
-// Closing reverses order. A subsequent toggle invalidates old continuations;
-// wtSetVisible() reverses a currently running row from its actual height.
-const wtDisclosureSequences = new WeakMap();
-const WT_SEQUENCE_MS = 170;
-function wtRevealStack(first, second, open, secondEnabled=open, duration=WT_SEQUENCE_MS){
-  const anchor=first||second;
-  if(!anchor)return Promise.resolve(false);
-  const token=(wtDisclosureSequences.get(anchor)||0)+1;
-  wtDisclosureSequences.set(anchor,token);
-  const isCurrent=()=>wtDisclosureSequences.get(anchor)===token;
-  return (async()=>{
-    if(open){
-      await wtSetVisible(first,true,{duration});
-      if(!isCurrent())return false;
-      await wtSetVisible(second,Boolean(secondEnabled),{duration});
-    }else{
-      if(second && (!second.hidden || wtVisibilityAnimations.has(second))){
-        await wtSetVisible(second,false,{duration});
-        if(!isCurrent())return false;
-      }
-      await wtSetVisible(first,false,{duration});
-    }
-    return isCurrent();
-  })();
 }

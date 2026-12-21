@@ -280,6 +280,51 @@ test('Opening a period and its editor starts at zero and follows a collapsing ch
   assert.deepEqual(result, [0, 0, 0, 0, '', '']);
 });
 
+test('Form and editor reveal whole field groups on the same 280 ms curve', async t => {
+  const page = await openApp(t, { standalone: true, seed: {
+    settings: { orderShiftsEnabled: true, defaultHasOrder: true, defaultTrackTime: true },
+    entries: [{ id: 'one', date: '2026-03-15', start: '08:15', end: '16:30',
+      hasOrder: true, orderCount: 12, orderShiftCount: 2 }]
+  } });
+  await page.locator('#daysListContainer .entry-summary').first().click();
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  const result = await page.evaluate(() => {
+    document.querySelector('#daysListContainer .entry-details').style.transform = 'scale(.98)';
+    const groups = [$('newTimeReveal'), $('newOrderFieldsReveal'),
+      ...document.querySelectorAll('#daysListContainer .entry-details .entry-edit-fields')];
+    // Sample exact frame times without depending on the WebKit refresh rate.
+    const raf = window.requestAnimationFrame;
+    let next;
+    performance.now = () => 0;
+    window.requestAnimationFrame = callback => { next = callback; return 1; };
+    try {
+      return groups.map(group => {
+        const height = () => group.getBoundingClientRect().height;
+        const full = height();
+        const sample = show => {
+          wtSetVisible(group, show);
+          next(140);
+          const midpoint = Math.round(10000 * height() / full);
+          const rows = [...group.children].map(row => row.offsetHeight);
+          next(279);
+          const running = wtVisibilityAnimations.has(group);
+          next(280);
+          return [midpoint, rows, running, group.hidden, group.style.height, group.style.opacity];
+        };
+        return [sample(false), sample(true)];
+      });
+    } finally {
+      delete performance.now;
+      window.requestAnimationFrame = raf;
+    }
+  });
+  assert.equal(result.length, 4);
+  for (const group of result) assert.deepEqual(group, [
+    [625, [46, 46], true, true, '', ''],
+    [9375, [46, 46], true, false, '', '']
+  ]);
+});
+
 test('Reversing editor switches keeps the current editor until all rows settle', async t => {
   const page = await openApp(t, { standalone: true, seed: {
     settings: { orderShiftsEnabled: true },

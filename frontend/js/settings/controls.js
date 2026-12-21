@@ -25,8 +25,8 @@ function bindSettingsControls() {
     const enabled = event.target.checked;
     tracker.settings.hourlyRateEnabled = enabled;
     if (!enabled && $('hourlyRateReveal').contains(document.activeElement)) document.activeElement.blur();
-    wtSetVisible($('hourlyRateReveal'), enabled, { duration: 345 });
-    wtSetVisible($('salaryPeriodReveal'), enabled, { duration: 345 });
+    wtSetVisible($('hourlyRateReveal'), enabled);
+    wtSetVisible($('salaryPeriodReveal'), enabled);
     renderMain();
     await persistSettings();
   });

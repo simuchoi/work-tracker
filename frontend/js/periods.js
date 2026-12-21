@@ -143,7 +143,7 @@ function wtSetupPeriodDisclosure(container, groups, loadedEntries){
       const id=wtPeriodKey(kind,key),open=!tracker.expandedPeriods.has(id);
       if(open){tracker.expandedPeriods.add(id);populate();}else tracker.expandedPeriods.delete(id);
       button.setAttribute('aria-expanded',String(open));
-      wtSetVisible(details,open,{duration:275});
+      wtSetVisible(details,open);
     });
   });
 }

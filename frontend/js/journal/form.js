@@ -97,7 +97,7 @@ function updateNewTimeUi() {
   const useTime = $('newTrackTime').checked;
   // Show both time fields as one panel, using the same height/opacity motion
   // as the salary configuration toggle in Settings (including rapid reversals).
-  wtSetVisible($('newTimeReveal'),useTime,{duration:345});
+  wtSetVisible($('newTimeReveal'),useTime);
   $('newStart').disabled = !useTime;
   $('newEnd').disabled = !useTime;
   if (!useTime) {
@@ -150,16 +150,16 @@ function updateOrderShiftsUi(){
       if(shiftMotion ? shiftMotion.target!==active : shiftsRow.hidden===active){
         // Optional Shifts setting changed while Orders remained open. Reverse
         // its own animation if needed, without simultaneously animating parent.
-        wtSetVisible(shiftsRow,active,{duration:260});
+        wtSetVisible(shiftsRow,active);
       }
     }
     layout.dataset.wtOrderOpen='1';
-    wtSetVisible(layout,true,{duration:345});
+    wtSetVisible(layout,true);
   }else{
     layout.dataset.wtOrderOpen='0';
     // Keep both existing rows in place until the outer panel reaches zero.
     // Removing Shifts early would change the measured height mid-animation.
-    wtSetVisible(layout,false,{duration:345,after:()=>{
+    wtSetVisible(layout,false,{after:()=>{
       if(!$('newHasOrder').checked)shiftsRow.hidden=true;
     }});
   }

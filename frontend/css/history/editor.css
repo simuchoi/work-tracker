@@ -62,36 +62,26 @@
   }
 }
 
-/* Time and order rows animate independently. The shared [hidden] rule
-   removes each row from layout once the reveal has finished. */
-.entry-edit-time-fields,
-.wt-entry-time-part,
-.entry-edit-order-row,
-.entry-edit-order-shift-row {
+/* Clip the group while its rows retain their full height. */
+.entry-edit-fields {
+  display: flex;
+  flex-direction: column;
+  row-gap: inherit;
+  min-width: 0;
   overflow-anchor: none;
+}
+
+.entry-edit-fields > .entry-edit-step-row {
+  flex: none;
   contain: layout;
 }
 
-.entry-edit-time-fields {
-  gap: 0;
-  min-width: 0;
-  min-height: 0;
+/* Compact editors already separate time rows with bottom margins. */
+:is(.is-day-off, .wt-period-entry-editor) .entry-edit-time-fields {
+  row-gap: 0;
 }
 
-.wt-entry-time-part {
-  display: flow-root;
-  min-height: 0;
-}
-
-/* Let each time row participate in the editor's spacing directly.
-   An empty wrapper must not leave a gap above the orders. */
-.wt-journal-list .wt-work-fields .entry-edit-time-fields {
-  display: contents;
-}
-
-:is(.is-day-off, .wt-period-entry-editor) :is(
-  .wt-entry-time-part, .entry-edit-order-row, .entry-edit-order-shift-row, .entry-edit-description
-):not([hidden]) {
+:is(.is-day-off, .wt-period-entry-editor) :is(.entry-edit-step-row, .entry-edit-description) {
   margin-bottom: var(--wt-field-spacing);
 }
 
