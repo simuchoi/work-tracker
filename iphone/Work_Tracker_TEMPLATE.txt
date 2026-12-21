@@ -2397,6 +2397,7 @@ button:not(.segment-btn):is(.wt-pressed, :active) > :is(.wt-press-label, .wt-sav
 /* Shared journal and period headers. The moving face clips the press overlay. */
 .entry-summary {
   /* Card edges clip outside outlines, including those on nested entries. */
+  --wt-pressed-tint: var(--wt-history-press);
   --wt-focus-offset: var(--wt-inset-focus-offset);
   display: block;
   width: 100%;
@@ -2555,7 +2556,6 @@ button:not(.segment-btn):is(.wt-pressed, :active) > :is(.wt-press-label, .wt-sav
 }
 
 .wt-full-card-swipe {
-  --wt-swipe-press-duration: 65ms;
   z-index: 0;
   width: 100%;
   border: var(--wt-swipe-stroke) solid transparent;
@@ -2624,25 +2624,21 @@ button:not(.segment-btn):is(.wt-pressed, :active) > :is(.wt-press-label, .wt-sav
   background: var(--wt-delete-ready-bg);
 }
 
-/* Use the shared button overlay, clipped by the moving face at all four corners. */
-.wt-full-card-swipe > .day-card > .entry-summary::after {
-  background: var(--wt-history-press);
-}
-
-.wt-full-card-swipe.is-swiping > .day-card > .entry-summary::after {
+.swipe-row.is-swiping > .day-card > .entry-summary::after {
   opacity: 1;
 }
 
-.wt-full-card-swipe:is(.swipe-completing, .wt-swipe-returning) > .day-card > .entry-summary::after {
+.swipe-row:is(.swipe-completing, .wt-swipe-returning) > .day-card > .entry-summary::after {
   opacity: 0;
 }
 
-.wt-full-card-swipe:is(.is-swiping, .wt-swipe-returning) > .day-card {
+.swipe-row:is(.is-swiping, .wt-swipe-returning) > .day-card {
   will-change: transform;
 }
 
-.wt-full-card-swipe.wt-card-pressed:not(.wt-swipe-returning),
-.wt-full-card-swipe.is-swiping {
+/* Scale only the nearest card. Its labels keep their relative positions. */
+.wt-card-pressed:not(.wt-swipe-returning),
+.swipe-row.is-swiping {
   transform: scale(.98);
 }
 
@@ -2656,16 +2652,16 @@ button:not(.segment-btn):is(.wt-pressed, :active) > :is(.wt-press-label, .wt-sav
     animation: wt-ui-entry 300ms var(--wt-decel) both;
   }
 
-  .wt-full-card-swipe:not(.swipe-completing) {
-    transition: transform 230ms cubic-bezier(.2, 1.35, .35, 1);
+  :is(.swipe-row, .wt-period-entry):not(.swipe-completing) {
+    transition: transform var(--wt-press-out) cubic-bezier(.2, 1.35, .35, 1);
   }
 
-  .wt-full-card-swipe:is(.wt-card-pressed, .is-swiping) {
-    transition-duration: var(--wt-swipe-press-duration);
+  :is(.swipe-row, .wt-period-entry):is(.wt-card-pressed, .is-swiping) {
+    transition-duration: 65ms;
   }
 
   /* Return the frame and face together, without crossing their resting edges. */
-  .wt-full-card-swipe.wt-swipe-returning,
+  .swipe-row.wt-swipe-returning,
   .wt-swipe-returning > .day-card {
     transition: transform var(--wt-press-out) var(--wt-decel);
   }
@@ -2781,12 +2777,6 @@ button:not(.segment-btn):is(.wt-pressed, :active) > :is(.wt-press-label, .wt-sav
 .wt-period-entry-off {
   --wt-solid-tier: var(--wt-off-surface);
   --wt-tier-edge: var(--wt-off-period-edge);
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .wt-agg-swipe {
-    transition: height 200ms var(--wt-decel), margin-bottom 200ms var(--wt-decel), opacity 160ms ease;
-  }
 }
 </style>
 <style>.entry-summary-main {
@@ -3270,28 +3260,13 @@ html[data-theme="light"] .wt-work-fields .date-stepper-weekday.is-today {
   color: var(--wt-period-off-text);
 }
 
-/* Journal presses animate the card as a unit. Period values spring separately. */
 @media (prefers-reduced-motion:no-preference) {
   .wt-journal-list :is(.day-badge, .day-date-text, .entry-chip) {
-    transition: transform 150ms ease, background-color 150ms ease;
+    transition: background-color 150ms ease;
   }
 
   .wt-periods :is(.day-badge, .day-date-text, .entry-chip, .wt-card-time-value) {
-    transition: transform 300ms var(--wt-spring), background-color 160ms ease;
-  }
-
-  /* All leading values share the same left edge throughout the press. */
-  .wt-period-summary :is(.day-badge, .wt-card-time-value, .entry-chip) {
-    transform-origin: left center;
-  }
-
-  .wt-periods :is(.entry-chip, .wt-card-time-value) {
-    transform: scale(1);
-  }
-
-  .wt-periods .entry-summary:is(.wt-pressed, :active) :is(.day-badge, .day-date-text, .entry-chip, .wt-card-time-value) {
-    transform: scale(.9);
-    transition-duration: 100ms;
+    transition: background-color var(--wt-control-duration) ease;
   }
 }
 </style>
@@ -4538,7 +4513,7 @@ input.wt-confirm-input {
 
   <div class="wt-app-chrome">
     <header class="top-header">
-      <div class="app-brand"><div class="app-title" role="heading" aria-level="1">Work Tracker <span class="version-mark">6.101</span></div></div>
+      <div class="app-brand"><div class="app-title" role="heading" aria-level="1">Work Tracker <span class="version-mark">6.102</span></div></div>
       <div class="save-pill save-pill-ok" id="saveIndicator" role="status" aria-live="polite">Загрузка…</div>
     </header>
 
@@ -4894,7 +4869,7 @@ input.wt-confirm-input {
       <p class="wt-help-text"><b>Поэтому регулярно делайте экспорт JSON-бэкапа</b> — это единственный способ гарантированно не потерять данные при переустановке, смене телефона или сбросе.</p>
     </details>
 
-    <div class="footer-note">Версия 6.101 · Shortcuts · Локальный JSON</div>
+    <div class="footer-note">Версия 6.102 · Shortcuts · Локальный JSON</div>
   </div>
 
 </div>
@@ -6497,7 +6472,7 @@ function wtInstallTactileFeedback(){
     if(!el)return;
     el.classList.toggle('wt-pressed',pressed);
     if(el.matches('.entry-summary')){
-      const row=el.closest('.wt-full-card-swipe');
+      const row=el.closest('.swipe-row, .wt-period-entry');
       row?.classList.toggle('wt-card-pressed',pressed);
     }
   }

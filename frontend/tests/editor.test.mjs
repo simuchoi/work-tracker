@@ -92,6 +92,7 @@ test('Time and both counters keep equal tracks in the form, history and periods'
   }
   await page.locator('#tabBtnPeriods').click();
   await page.locator('#viewWeekly .wt-period-summary').click();
+  await page.locator('#viewWeekly .wt-card-pressed').waitFor({ state: 'detached' });
   for (const width of [320, 390]) {
     await page.setViewportSize({ width, height: 844 });
     await checkRows('#viewWeekly .entry-details', 44);
@@ -153,6 +154,7 @@ test('Switch hit areas cover the track and captions fit narrow journal and repor
   await checkSwitches('#daysListContainer .entry-edit-switches', 2, 48);
   await page.locator('#tabBtnPeriods').click();
   await page.locator('#viewWeekly .wt-period-summary').click();
+  await page.locator('#viewWeekly .wt-card-pressed').waitFor({ state: 'detached' });
   await checkSwitches('#viewWeekly .entry-edit-switches', 2, 46);
   await page.locator('#tabBtnSettings').click();
   await checkSwitches('.settings-toggle-row', 4, 50);

@@ -8,10 +8,10 @@ test('Period cards inherit the press tint of the selected theme', async t => {
   const page = await openApp(t, { standalone: true, seed: example });
   const tints = await page.evaluate(() => {
     switchView('periods');
-    const card = document.querySelector('#weeklyListContainer .swipe-row');
+    const card = document.querySelector('#weeklyListContainer .wt-period-summary');
     return ['dark', 'light', 'dark'].map(theme => {
       setTheme(theme);
-      return getComputedStyle(card).getPropertyValue('--wt-pressed-tint').replace(/\s/g, '');
+      return getComputedStyle(card, '::after').backgroundColor;
     });
   });
   assert.equal(tints[0], tints[2]);
@@ -97,46 +97,50 @@ test('Grouped journal entries preserve off-day colors and fit narrow time interv
   }
 });
 
-test('Only period summaries shrink individual values on press and respect reduced motion', async t => {
+test('Day, period and nested cards press and rebound as a single unit', async t => {
   const page = await openApp(t, { standalone: true, seed: example });
-  await page.emulateMedia({ reducedMotion: 'no-preference' });
-  const pressedScales = locator => locator.evaluate(async el => {
-    el.classList.add('wt-pressed');
-    const values = [...el.querySelectorAll('.day-badge, .day-date-text, .wt-card-time-value, .entry-chip')];
-    for (const value of values) {
-      for (const animation of value.getAnimations()) animation.finish();
-    }
-    const scales = values.map(value => {
-      const { transform } = getComputedStyle(value);
-      return transform === 'none' ? 1 : new DOMMatrixReadOnly(transform).a;
+  for (const reduced of [false, true]) {
+    await page.emulateMedia({ reducedMotion: reduced ? 'reduce' : 'no-preference' });
+    const samples = await page.evaluate(() => {
+      function press(head) {
+        const card = head.closest('.swipe-row, .wt-period-entry');
+        const outer = card.parentElement.closest('.swipe-row');
+        const values = [...head.querySelectorAll('.day-badge, .day-date-text, .wt-card-time-value, .entry-chip')];
+        function settledWidth() {
+          for (const animation of card.getAnimations({ subtree: true })) animation.finish();
+          return card.getBoundingClientRect().width;
+        }
+        const resting = settledWidth();
+        const pointer = { bubbles: true, pointerId: 7, pointerType: 'mouse', isPrimary: true };
+        head.dispatchEvent(new PointerEvent('pointerdown', pointer));
+        const pressed = settledWidth();
+        const duration = getComputedStyle(card).transitionDuration;
+        const tint = getComputedStyle(head, '::after').backgroundColor;
+        const stable = values.length >= 3 && values.every(value => getComputedStyle(value).transform === 'none');
+        const parentStill = !outer || getComputedStyle(outer).transform === 'none';
+        head.dispatchEvent(new PointerEvent('pointercancel', pointer));
+        const release = getComputedStyle(card).transitionDuration;
+        return { duration, release, tint, stable, parentStill,
+          scale: Math.round(100 * pressed / resting), restored: settledWidth() === resting };
+      }
+      switchView('main');
+      const results = [press(document.querySelector('#daysListContainer .entry-summary'))];
+      switchView('periods');
+      for (const tab of ['weekly', 'monthly', 'yearly', 'alltime']) {
+        switchPeriod(tab);
+        const pane = $(REPORTS[tab].pane);
+        const summary = pane.querySelector('.wt-period-summary');
+        results.push(press(summary));
+        if (summary.getAttribute('aria-expanded') !== 'true') summary.click();
+        results.push(press(pane.querySelector('.wt-period-entry-head')));
+      }
+      return results;
     });
-    el.classList.remove('wt-pressed');
-    return scales;
-  });
-  const journal = await pressedScales(page.locator('#daysListContainer .entry-summary').first());
-  assert.ok(journal.length >= 4 && journal.every(scale => scale === 1));
-  await page.evaluate(() => switchView('periods'));
-  const summary = page.locator('#viewWeekly .wt-period-summary').first();
-  const periods = await pressedScales(summary);
-  assert.ok(periods.length >= 4 && periods.every(scale => Math.abs(scale - .9) < .001));
-  for (const tab of ['weekly', 'monthly', 'yearly', 'alltime']) {
-    const edges = await page.evaluate(tab => {
-      switchPeriod(tab);
-      const head = $(REPORTS[tab].pane).querySelector('.wt-period-summary');
-      const leading = ['.day-badge', '.wt-card-time-value', '.entry-chip'].map(sel => head.querySelector(sel));
-      const left = () => leading.map(el => el.getBoundingClientRect().left);
-      const before = left();
-      head.classList.add('wt-pressed');
-      for (const a of head.getAnimations({ subtree: true })) a.finish();
-      const during = left();
-      head.classList.remove('wt-pressed');
-      return { before, during };
-    }, tab);
-    assert.deepEqual(edges.during, edges.before, tab);
+    for (const sample of samples) assert.deepEqual(sample, {
+      duration: reduced ? '0s' : '0.065s', release: reduced ? '0s' : '0.23s',
+      tint: samples[0].tint, stable: true, parentStill: true, scale: 98, restored: true
+    });
   }
-  await page.evaluate(() => switchPeriod('weekly'));
-  await page.emulateMedia({ reducedMotion: 'reduce' });
-  assert.ok((await pressedScales(summary)).every(scale => scale === 1));
 });
 
 async function dragSummary(page, row, distance) {
@@ -239,7 +243,7 @@ test('Cancelled swipes return the frame and face together without overshooting',
       return { frames, durations: transitions.map(a => a.effect.getTiming().duration) };
     });
     await page.mouse.up();
-    assert.equal(samples.durations.length, selector === '#daysListContainer' ? 2 : 1);
+    assert.equal(samples.durations.length, 2);
     assert.equal(new Set(samples.durations).size, 1);
     assert.ok(samples.frames[0][1] < -50);
     for (const [i, [width, offset]] of samples.frames.entries()) {

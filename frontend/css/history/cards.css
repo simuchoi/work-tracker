@@ -47,6 +47,7 @@
 /* Shared journal and period headers. The moving face clips the press overlay. */
 .entry-summary {
   /* Card edges clip outside outlines, including those on nested entries. */
+  --wt-pressed-tint: var(--wt-history-press);
   --wt-focus-offset: var(--wt-inset-focus-offset);
   display: block;
   width: 100%;

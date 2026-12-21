@@ -19,7 +19,6 @@
 }
 
 .wt-full-card-swipe {
-  --wt-swipe-press-duration: 65ms;
   z-index: 0;
   width: 100%;
   border: var(--wt-swipe-stroke) solid transparent;
@@ -88,25 +87,21 @@
   background: var(--wt-delete-ready-bg);
 }
 
-/* Use the shared button overlay, clipped by the moving face at all four corners. */
-.wt-full-card-swipe > .day-card > .entry-summary::after {
-  background: var(--wt-history-press);
-}
-
-.wt-full-card-swipe.is-swiping > .day-card > .entry-summary::after {
+.swipe-row.is-swiping > .day-card > .entry-summary::after {
   opacity: 1;
 }
 
-.wt-full-card-swipe:is(.swipe-completing, .wt-swipe-returning) > .day-card > .entry-summary::after {
+.swipe-row:is(.swipe-completing, .wt-swipe-returning) > .day-card > .entry-summary::after {
   opacity: 0;
 }
 
-.wt-full-card-swipe:is(.is-swiping, .wt-swipe-returning) > .day-card {
+.swipe-row:is(.is-swiping, .wt-swipe-returning) > .day-card {
   will-change: transform;
 }
 
-.wt-full-card-swipe.wt-card-pressed:not(.wt-swipe-returning),
-.wt-full-card-swipe.is-swiping {
+/* Scale only the nearest card. Its labels keep their relative positions. */
+.wt-card-pressed:not(.wt-swipe-returning),
+.swipe-row.is-swiping {
   transform: scale(.98);
 }
 
@@ -120,16 +115,16 @@
     animation: wt-ui-entry 300ms var(--wt-decel) both;
   }
 
-  .wt-full-card-swipe:not(.swipe-completing) {
-    transition: transform 230ms cubic-bezier(.2, 1.35, .35, 1);
+  :is(.swipe-row, .wt-period-entry):not(.swipe-completing) {
+    transition: transform var(--wt-press-out) cubic-bezier(.2, 1.35, .35, 1);
   }
 
-  .wt-full-card-swipe:is(.wt-card-pressed, .is-swiping) {
-    transition-duration: var(--wt-swipe-press-duration);
+  :is(.swipe-row, .wt-period-entry):is(.wt-card-pressed, .is-swiping) {
+    transition-duration: 65ms;
   }
 
   /* Return the frame and face together, without crossing their resting edges. */
-  .wt-full-card-swipe.wt-swipe-returning,
+  .swipe-row.wt-swipe-returning,
   .wt-swipe-returning > .day-card {
     transition: transform var(--wt-press-out) var(--wt-decel);
   }

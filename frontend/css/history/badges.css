@@ -215,27 +215,12 @@
   color: var(--wt-period-off-text);
 }
 
-/* Journal presses animate the card as a unit. Period values spring separately. */
 @media (prefers-reduced-motion:no-preference) {
   .wt-journal-list :is(.day-badge, .day-date-text, .entry-chip) {
-    transition: transform 150ms ease, background-color 150ms ease;
+    transition: background-color 150ms ease;
   }
 
   .wt-periods :is(.day-badge, .day-date-text, .entry-chip, .wt-card-time-value) {
-    transition: transform 300ms var(--wt-spring), background-color 160ms ease;
-  }
-
-  /* All leading values share the same left edge throughout the press. */
-  .wt-period-summary :is(.day-badge, .wt-card-time-value, .entry-chip) {
-    transform-origin: left center;
-  }
-
-  .wt-periods :is(.entry-chip, .wt-card-time-value) {
-    transform: scale(1);
-  }
-
-  .wt-periods .entry-summary:is(.wt-pressed, :active) :is(.day-badge, .day-date-text, .entry-chip, .wt-card-time-value) {
-    transform: scale(.9);
-    transition-duration: 100ms;
+    transition: background-color var(--wt-control-duration) ease;
   }
 }

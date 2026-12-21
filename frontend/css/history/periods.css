@@ -98,9 +98,3 @@
   --wt-solid-tier: var(--wt-off-surface);
   --wt-tier-edge: var(--wt-off-period-edge);
 }
-
-@media (prefers-reduced-motion: no-preference) {
-  .wt-agg-swipe {
-    transition: height 200ms var(--wt-decel), margin-bottom 200ms var(--wt-decel), opacity 160ms ease;
-  }
-}

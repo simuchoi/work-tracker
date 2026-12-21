@@ -25,7 +25,7 @@ function wtInstallTactileFeedback(){
     if(!el)return;
     el.classList.toggle('wt-pressed',pressed);
     if(el.matches('.entry-summary')){
-      const row=el.closest('.wt-full-card-swipe');
+      const row=el.closest('.swipe-row, .wt-period-entry');
       row?.classList.toggle('wt-card-pressed',pressed);
     }
   }
