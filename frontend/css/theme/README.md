@@ -11,7 +11,7 @@
 | Стрелки раскрытия карточек | Фон задаёт `--wt-rarity-control`. В светлой теме стрелка использует `--text`, рамка использует `--wt-caret-edge`. В тёмной теме [компонент](../history/disclosure.css) берёт оттенок рамки из записи или периода. |
 | Цвета уровней дохода | В [общей палитре](colors/common.css) задаются границы `--wt-tier-green-edge`, в каждой теме задаётся фон `--wt-tier-green-surface` |
 | Кнопка добавления, фон удаления, затемнение за диалогом | [Общая палитра](colors/common.css) — `--wt-action-bg`, `--wt-delete-bg`, `--wt-scrim` |
-| Тени и подсветка фокуса | [Тени](appearance/shadows.css) — `--panel-shadow`, `--wt-add-shadow`, `--wt-focus-shadow`. Цвета теней панелей, периодов и нижней панели заданы в палитре каждой темы, остальные — в [общей палитре](colors/common.css) |
+| Тени | [Тени](appearance/shadows.css) — `--panel-shadow`, `--wt-add-shadow`, `--wt-saved-shadow`. Цвета теней панелей, периодов и нижней панели заданы в палитре каждой темы, остальные — в [общей палитре](colors/common.css) |
 | Углы карточек, полей и кнопок | [Форма элементов](appearance/shape.css) — `--radius`, `--wt-control-radius`, `--wt-action-radius` |
 | Семейства шрифтов | [Типографика](appearance/typography.css) — `--wt-body-font`, `--wt-ui-font`, `--wt-metric-font` |
 | Размер текста и адаптивные заголовки | [Типографика](appearance/typography.css) — `--wt-text-body`, `--wt-text-action`, `--wt-text-brand` |

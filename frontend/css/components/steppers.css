@@ -55,18 +55,14 @@
 
 .new-entry-card {
   --step-radius: var(--wt-step-radius);
-  --step-padding: 4px;
 }
 
 .wt-shift-count {
   --step-radius: var(--wt-compact-step-radius);
-  --step-padding: 5px;
 }
 
 .entry-details {
   --step-radius: var(--wt-control-radius);
-  --step-padding: 8px;
-  --step-font-size: var(--wt-text-step-value);
 }
 
 .time-stepper-btn,
@@ -120,16 +116,11 @@
 .time-stepper input[type=time],
 .counter-wrap .counter-input {
   height: var(--wt-field-h);
-  padding: 0 var(--step-padding);
   border-radius: var(--step-radius);
-  font-size: var(--step-font-size, var(--wt-text-field));
-  font-weight: var(--wt-weight-strong);
   text-align: center;
 }
 
 .time-stepper input[type=time] {
-  --wt-focus-border: var(--wt-control-edge);
-  letter-spacing: var(--wt-tracking-number);
   line-height: var(--wt-field-h);
 }
 
@@ -144,7 +135,7 @@
 
 .time-stepper input[type=time]::-webkit-datetime-edit-hour-field,
 .time-stepper input[type=time]::-webkit-datetime-edit-minute-field {
-  padding: 0 1px;
+  padding: 0;
 }
 
 /* The editor already has step buttons. Native spin controls cover long values. */

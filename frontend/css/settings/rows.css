@@ -55,24 +55,10 @@
 }
 
 .settings-inline-row :is(input[type="time"], input[type="number"], select) {
-  --wt-focus-border: var(--wt-field-focus);
-  --wt-focus-transition: var(--wt-field-focus-transition);
-  --wt-focus-offset: 1px;
   background: var(--card);
   font-weight: var(--wt-weight-semibold);
   line-height: normal;
   text-align: center;
-  transition: var(--wt-focus-transition);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .wt-order-price-row input[type="number"] {
-    transition: none;
-  }
-}
-
-.settings-inline-row :is(input[type="time"], input[type="number"], select):focus {
-  box-shadow: var(--settings-focus-shadow, var(--wt-settings-focus-shadow));
 }
 
 .settings-inline-row :where(select, input[type="time"]) {
@@ -116,10 +102,15 @@
   padding: 0;
 }
 
+/* Leave room for a full rate and the currency picker, even while editing. */
+.settings-inline-row:has(.rate-entry-fields) {
+  --settings-field-column: minmax(150px, 48%);
+}
+
 .rate-entry-fields {
   container-type: inline-size;
   display: grid;
-  grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
   align-items: stretch;
   gap: 6px;
   border-radius: var(--wt-control-radius);
@@ -127,18 +118,9 @@
 }
 
 .rate-entry-fields input[type="number"] {
-  padding: 0 6px;
+  padding: 0 3px;
+  font-size: min(var(--wt-text-field), max(16px, 9.75cqi));
   -webkit-text-size-adjust: 100%;
-}
-
-.rate-entry-fields input[type="number"]:not(:focus) {
-  font-size: min(var(--wt-text-field), max(16px, 12cqi));
-}
-
-.rate-entry-fields input[data-long-rate]:not(:focus) {
-  font-family: var(--wt-metric-font);
-  font-size: min(var(--wt-text-field), 9.75cqi);
-  padding-inline: 3px;
 }
 
 .rate-entry-fields select {

@@ -96,6 +96,56 @@ test('Time and both counters keep equal tracks in the form, history and periods'
   }
 });
 
+test('Native editors match resting values and fit narrow screens on focus', async t => {
+  const page = await openApp(t, { standalone: true, seed: {
+    settings: { defaultHasOrder: true, orderShiftsEnabled: true, hourlyRateEnabled: true,
+      hourlyRate: 9999999.99, orderPrice: 9999999.99 },
+    entries: [{ id: 'one', date: '2026-03-15', start: '08:15', end: '16:30',
+      hasOrder: true, orderCount: 54321, orderShiftCount: 2 }]
+  } });
+  await page.evaluate(() => document.querySelector('#daysListContainer .entry-summary').click());
+  for (const width of [320, 355, 356, 365, 366, 390, 430]) {
+    await page.setViewportSize({ width, height: 900 });
+    const result = await page.evaluate(() => {
+      const failures = [];
+      function check(selector) {
+        const inputs = [...document.querySelectorAll(selector)].filter(el => el.clientWidth);
+        for (const input of inputs) {
+          const ghost = input.parentElement.querySelector('.wt-value-ghost');
+          const frame = ghost ? input.parentElement : input;
+          const type = el => {
+            const css = getComputedStyle(el);
+            return [css.fontFamily, css.fontSize, css.fontWeight, css.letterSpacing].join('/');
+          };
+          const before = type(ghost || input);
+          const width = frame.offsetWidth;
+          input.focus({ preventScroll: true });
+          const ring = getComputedStyle(frame);
+          if (document.activeElement !== input || before !== type(input) ||
+              getComputedStyle(input).fontSize !== '16px' || frame.offsetWidth !== width ||
+              ring.outlineWidth !== '2px' || ring.outlineOffset !== '1px' ||
+              input.scrollWidth > input.clientWidth || (ghost && ghost.scrollWidth > ghost.clientWidth)) {
+            failures.push([input.id, before, type(input), input.clientWidth, input.scrollWidth]);
+          }
+          input.blur();
+        }
+        return inputs.length;
+      }
+      switchView('main');
+      const form = check('.new-entry-card .wt-persistent input');
+      const day = check('#daysListContainer .wt-persistent input');
+      switchView('periods');
+      const head = document.querySelector('#viewWeekly .wt-period-summary');
+      if (head.getAttribute('aria-expanded') !== 'true') head.click();
+      const period = check('#viewWeekly .wt-persistent input');
+      switchView('settings');
+      const rates = check('.rate-entry-fields input');
+      return { form, day, period, rates, failures };
+    });
+    assert.deepEqual(result, { form: 4, day: 4, period: 4, rates: 2, failures: [] }, String(width));
+  }
+});
+
 test('Editing swaps the value overlay for the native field without moving its buttons', async t => {
   const page = await openApp(t);
   await page.locator('#newHasOrder').check({ force: true });

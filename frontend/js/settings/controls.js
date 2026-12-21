@@ -40,7 +40,7 @@ function bindSettingsControls() {
     input.addEventListener('change', async () => {
       const rate = parseRateInput(input.value);
       tracker.settings[key] = rate;
-      displayRate(input, rate ? String(rate) : input.value);
+      if (rate) input.value = String(rate);
       await persistSettings();
       renderMain();
     });

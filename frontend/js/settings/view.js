@@ -22,18 +22,12 @@ async function setTheme(theme) {
   await persistSettings();
 }
 
-/** @param {HTMLInputElement} input @param {string | number} value */
-function displayRate(input, value) {
-  input.value = String(value);
-  input.toggleAttribute('data-long-rate', input.value.length > 7);
-}
-
 function renderSettings() {
   const salaryEnabled=tracker.settings.hourlyRateEnabled!==false;
   $('hourlyRateEnabledCheckbox').checked=salaryEnabled;
   $('hourlyRateReveal').hidden=!salaryEnabled;
-  displayRate($('hourlyRateInput'), limitRate(tracker.settings.hourlyRate) || '');
-  displayRate($('orderPriceInput'), limitRate(tracker.settings.orderPrice) || '');
+  $('hourlyRateInput').value = String(limitRate(tracker.settings.hourlyRate) || '');
+  $('orderPriceInput').value = String(limitRate(tracker.settings.orderPrice) || '');
   $('orderCurrencySelect').value = WT_CURRENCY_SYMBOLS[tracker.settings.currency] ? tracker.settings.currency : 'RUB';
   $('rateCurrencySelect').value = WT_CURRENCY_SYMBOLS[tracker.settings.currency] ? tracker.settings.currency : 'RUB';
   $('salaryPeriodUnitSelect').value=SALARY_UNITS.includes(tracker.settings.salaryPeriodUnit)?tracker.settings.salaryPeriodUnit:'all';

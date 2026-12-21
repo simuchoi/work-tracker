@@ -148,11 +148,11 @@ test('Settings keep the amount and currency aligned and highlight only the focus
           inset: box.top - row.top,
           fits: box.right <= row.right - 5,
           size: style.fontSize,
-          glow: style.boxShadow !== 'none'
+          ring: style.outlineStyle, shadow: style.boxShadow
         };
       }));
       assert.deepEqual(state, [0, 1].map(index => ({
-        height: 50, inset: 5, fits: true, size: '16px', glow: active === index
+        height: 50, inset: 5, fits: true, size: '16px', ring: active === index ? 'solid' : 'none', shadow: 'none'
       })), selector);
     }
   }

@@ -45,26 +45,20 @@ select {
 @media (prefers-reduced-motion: no-preference) {
   input:is([type="date"], [type="time"], [type="number"], [type="text"]),
   select {
-    transition: border .15s ease;
+    transition: var(--wt-field-focus-transition);
   }
 }
 
-input:focus {
-  border-color: var(--primary);
+:is(input[type="time"], input[type="number"], input[type="text"], select, textarea) {
+  --wt-focus-offset: 1px;
 }
 
-input[type="time"]:focus,
-input[type="number"]:focus,
-input[type="text"]:focus,
-select:focus,
-textarea:focus {
-  border-color: var(--wt-focus-border, var(--primary));
-  box-shadow: var(--wt-focus-shadow);
-  transition: var(--wt-focus-transition, border-color .24s ease, box-shadow .28s ease);
+:is(input[type="time"], input[type="number"], input[type="text"], select, textarea):focus {
+  border-color: var(--wt-field-focus);
 }
 
 :is(button, input, select, summary):focus-visible,
-:is(input[type="time"], input[type="number"], input[type="text"], select):focus {
+:is(input[type="time"], input[type="number"], input[type="text"], select, textarea):focus {
   outline: var(--wt-focus-outline, var(--wt-focus-ring));
   outline-offset: var(--wt-focus-offset, 3px);
 }

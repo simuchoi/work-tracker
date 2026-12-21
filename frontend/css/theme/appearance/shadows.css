@@ -26,8 +26,6 @@
   --wt-thumb-shadow: 0 1px 3px var(--wt-thumb-shade);
   --wt-thumb-checked-shadow: 0 2px 6px var(--wt-thumb-checked-shade);
   --wt-thumb-active-shadow: 0 1px 9px var(--wt-thumb-active-shade);
-  --wt-focus-shadow: 0 0 0 3px var(--wt-focus-halo);
-  --wt-settings-focus-shadow: 0 0 0 2px var(--wt-field-focus-glow);
 }
 
 html[data-theme="dark"] {

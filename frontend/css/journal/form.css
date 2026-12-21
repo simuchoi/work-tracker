@@ -135,18 +135,10 @@
 }
 
 .description-field input {
-  --wt-focus-border: var(--wt-field-focus);
-  --wt-focus-offset: 1px;
-  --wt-focus-transition: var(--wt-field-focus-transition);
   height: var(--wt-field-h);
   padding: 0 var(--wt-note-text-padding);
   background: var(--wt-input-bg);
   text-align: left;
-  transition: var(--wt-focus-transition);
-}
-
-.description-field input:focus {
-  box-shadow: none;
 }
 
 .new-entry-card .btn-submit {

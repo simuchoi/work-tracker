@@ -52,7 +52,6 @@
   --wt-checked-field: color-mix(in srgb, var(--card) 94%, var(--success-light) 6%);
   --wt-dock-border: color-mix(in srgb, var(--border) 92%, transparent);
   --wt-error-border: color-mix(in srgb, var(--danger) 42%, transparent);
-  --wt-focus-halo: color-mix(in srgb, var(--primary) 13%, transparent);
 
   /* Shadow colors. Geometry lives in appearance/shadows.css. */
   --wt-pending-shade: rgba(170,45,68,.1);
@@ -97,7 +96,6 @@
   --wt-action-confirmed: #22855e;
   --wt-save-pending: #c33d52;
   --wt-field-focus: #3874bc;
-  --wt-field-focus-glow: color-mix(in srgb,var(--wt-field-focus) 22%,transparent);
   --wt-selection-bg: #cbd1d8;
   --wt-today-ink: #101820;
 
@@ -194,7 +192,6 @@
   --wt-action-confirmed: #258963;
   --wt-save-pending: #b83b53;
   --wt-field-focus: #78b8f4;
-  --wt-field-focus-glow: color-mix(in srgb,var(--wt-field-focus) 24%,transparent);
 
   /* History and reports */
   --wt-subentry-accent: #a2bfff;
@@ -414,8 +411,6 @@
   --wt-thumb-shadow: 0 1px 3px var(--wt-thumb-shade);
   --wt-thumb-checked-shadow: 0 2px 6px var(--wt-thumb-checked-shade);
   --wt-thumb-active-shadow: 0 1px 9px var(--wt-thumb-active-shade);
-  --wt-focus-shadow: 0 0 0 3px var(--wt-focus-halo);
-  --wt-settings-focus-shadow: 0 0 0 2px var(--wt-field-focus-glow);
 }
 
 html[data-theme="dark"] {
@@ -429,7 +424,7 @@ html[data-theme="dark"] {
   --wt-ease-out: var(--wt-decel);
   --wt-control-duration: 160ms;
   --wt-control-transition: background-color var(--wt-control-duration) ease, border-color var(--wt-control-duration) ease, color var(--wt-control-duration) ease;
-  --wt-field-focus-transition: border-color .2s ease, box-shadow .2s ease;
+  --wt-field-focus-transition: border-color .2s ease;
   --wt-spring-duration: 280ms;
   --wt-sheet-exit-duration: 180ms;
   --wt-press-in: 70ms;
@@ -1149,26 +1144,20 @@ select {
 @media (prefers-reduced-motion: no-preference) {
   input:is([type="date"], [type="time"], [type="number"], [type="text"]),
   select {
-    transition: border .15s ease;
+    transition: var(--wt-field-focus-transition);
   }
 }
 
-input:focus {
-  border-color: var(--primary);
+:is(input[type="time"], input[type="number"], input[type="text"], select, textarea) {
+  --wt-focus-offset: 1px;
 }
 
-input[type="time"]:focus,
-input[type="number"]:focus,
-input[type="text"]:focus,
-select:focus,
-textarea:focus {
-  border-color: var(--wt-focus-border, var(--primary));
-  box-shadow: var(--wt-focus-shadow);
-  transition: var(--wt-focus-transition, border-color .24s ease, box-shadow .28s ease);
+:is(input[type="time"], input[type="number"], input[type="text"], select, textarea):focus {
+  border-color: var(--wt-field-focus);
 }
 
 :is(button, input, select, summary):focus-visible,
-:is(input[type="time"], input[type="number"], input[type="text"], select):focus {
+:is(input[type="time"], input[type="number"], input[type="text"], select, textarea):focus {
   outline: var(--wt-focus-outline, var(--wt-focus-ring));
   outline-offset: var(--wt-focus-offset, 3px);
 }
@@ -1399,20 +1388,24 @@ button:not(:disabled)::after,
   height: 100%;
   align-items: center;
   justify-content: center;
-  padding: 0 6px;
   line-height: var(--wt-leading-dense);
   white-space: nowrap;
   user-select: none;
   opacity: 1;
   z-index: 1;
-  font-variant-numeric: tabular-nums;
   pointer-events: none;
   transform-origin: center;
   text-align: center;
-  letter-spacing: var(--wt-tracking-field);
   color: var(--text);
+}
+
+/* Both layers use the same type and reserve 4px padding plus a 1px border per side. */
+.wt-value-shell.wt-persistent > :is(input, .wt-value-ghost) {
+  padding: 0 4px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: var(--wt-tracking-field);
   font-family: var(--wt-ui-font);
-  font-size: min(var(--wt-text-field), max(11px, 160cqi / var(--wt-characters, 5)));
+  font-size: min(var(--wt-text-field), max(11px, (100cqi - 10px) * 1.6 / var(--wt-characters, 5)));
   font-weight: var(--wt-weight-strong);
 }
 
@@ -1698,18 +1691,14 @@ button:not(:disabled)::after,
 
 .new-entry-card {
   --step-radius: var(--wt-step-radius);
-  --step-padding: 4px;
 }
 
 .wt-shift-count {
   --step-radius: var(--wt-compact-step-radius);
-  --step-padding: 5px;
 }
 
 .entry-details {
   --step-radius: var(--wt-control-radius);
-  --step-padding: 8px;
-  --step-font-size: var(--wt-text-step-value);
 }
 
 .time-stepper-btn,
@@ -1763,16 +1752,11 @@ button:not(:disabled)::after,
 .time-stepper input[type=time],
 .counter-wrap .counter-input {
   height: var(--wt-field-h);
-  padding: 0 var(--step-padding);
   border-radius: var(--step-radius);
-  font-size: var(--step-font-size, var(--wt-text-field));
-  font-weight: var(--wt-weight-strong);
   text-align: center;
 }
 
 .time-stepper input[type=time] {
-  --wt-focus-border: var(--wt-control-edge);
-  letter-spacing: var(--wt-tracking-number);
   line-height: var(--wt-field-h);
 }
 
@@ -1787,7 +1771,7 @@ button:not(:disabled)::after,
 
 .time-stepper input[type=time]::-webkit-datetime-edit-hour-field,
 .time-stepper input[type=time]::-webkit-datetime-edit-minute-field {
-  padding: 0 1px;
+  padding: 0;
 }
 
 /* The editor already has step buttons. Native spin controls cover long values. */
@@ -2235,18 +2219,10 @@ button:not(:disabled)::after,
 }
 
 .description-field input {
-  --wt-focus-border: var(--wt-field-focus);
-  --wt-focus-offset: 1px;
-  --wt-focus-transition: var(--wt-field-focus-transition);
   height: var(--wt-field-h);
   padding: 0 var(--wt-note-text-padding);
   background: var(--wt-input-bg);
   text-align: left;
-  transition: var(--wt-focus-transition);
-}
-
-.description-field input:focus {
-  box-shadow: none;
 }
 
 .new-entry-card .btn-submit {
@@ -2880,7 +2856,8 @@ button:not(:disabled)::after,
 
 @media (max-width:355px) {
   .wt-period-entry-editor .entry-details-inner {
-    padding: 12px;
+    /* At 320px keep 66px for time without narrowing the 44px buttons. */
+    padding: 12px clamp(4px, 4px + (100vw - 320px) / 2, 12px);
   }
 }
 
@@ -2919,11 +2896,6 @@ button:not(:disabled)::after,
   line-height: normal;
   -webkit-text-size-adjust: 100%;
   background: var(--wt-input-bg);
-}
-
-.wt-journal-list .wt-work-fields .entry-edit-description {
-  --wt-focus-transition: var(--wt-field-focus-transition);
-  box-shadow: none;
 }
 
 :where(.wt-earnings-mythic, .wt-period-entry-mythic) > .entry-details .field-label {
@@ -2993,12 +2965,6 @@ button:not(:disabled)::after,
 
 html[data-theme="light"] .wt-work-fields .date-stepper-weekday.is-today {
   color: color-mix(in srgb, var(--wt-control-border) 30%, var(--wt-today-ink));
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .wt-journal-list .wt-work-fields .entry-edit-description {
-    transition: var(--wt-focus-transition);
-  }
 }
 </style>
 <style>/* Shared structure for journal and period summaries. */
@@ -3467,24 +3433,10 @@ html:has(.hourly-rate-row input:focus) {
 }
 
 .settings-inline-row :is(input[type="time"], input[type="number"], select) {
-  --wt-focus-border: var(--wt-field-focus);
-  --wt-focus-transition: var(--wt-field-focus-transition);
-  --wt-focus-offset: 1px;
   background: var(--card);
   font-weight: var(--wt-weight-semibold);
   line-height: normal;
   text-align: center;
-  transition: var(--wt-focus-transition);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .wt-order-price-row input[type="number"] {
-    transition: none;
-  }
-}
-
-.settings-inline-row :is(input[type="time"], input[type="number"], select):focus {
-  box-shadow: var(--settings-focus-shadow, var(--wt-settings-focus-shadow));
 }
 
 .settings-inline-row :where(select, input[type="time"]) {
@@ -3528,10 +3480,15 @@ html:has(.hourly-rate-row input:focus) {
   padding: 0;
 }
 
+/* Leave room for a full rate and the currency picker, even while editing. */
+.settings-inline-row:has(.rate-entry-fields) {
+  --settings-field-column: minmax(150px, 48%);
+}
+
 .rate-entry-fields {
   container-type: inline-size;
   display: grid;
-  grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
   align-items: stretch;
   gap: 6px;
   border-radius: var(--wt-control-radius);
@@ -3539,18 +3496,9 @@ html:has(.hourly-rate-row input:focus) {
 }
 
 .rate-entry-fields input[type="number"] {
-  padding: 0 6px;
+  padding: 0 3px;
+  font-size: min(var(--wt-text-field), max(16px, 9.75cqi));
   -webkit-text-size-adjust: 100%;
-}
-
-.rate-entry-fields input[type="number"]:not(:focus) {
-  font-size: min(var(--wt-text-field), max(16px, 12cqi));
-}
-
-.rate-entry-fields input[data-long-rate]:not(:focus) {
-  font-family: var(--wt-metric-font);
-  font-size: min(var(--wt-text-field), 9.75cqi);
-  padding-inline: 3px;
 }
 
 .rate-entry-fields select {
@@ -3698,10 +3646,6 @@ html:has(.hourly-rate-row input:focus) {
   margin-bottom: 6px;
 }
 
-.wt-earnings-colors-settings {
-  --settings-focus-shadow: none;
-}
-
 .wt-earnings-colors-list .settings-inline-row {
   --settings-field-column: minmax(112px, 46%);
 }
@@ -3733,16 +3677,14 @@ html:has(.hourly-rate-row input:focus) {
 }
 
 .wt-earnings-colors-list .settings-inline-row input[type="number"] {
-  --wt-focus-border: var(--wt-control-edge);
   display: block;
   flex: none;
   font-variant-numeric: tabular-nums;
   appearance: textfield;
-  border-color: var(--wt-focus-border);
 }
 
-.wt-earnings-colors-list .settings-inline-row input[data-rarity-manual="true"] {
-  --wt-focus-border: var(--primary);
+.wt-earnings-colors-list .settings-inline-row input[data-rarity-manual="true"]:not(:focus) {
+  border-color: var(--primary);
 }
 
 .wt-earnings-colors-list .wt-value-shell {
@@ -4461,7 +4403,7 @@ input.wt-confirm-input {
 
   <div class="wt-app-chrome">
     <header class="top-header">
-      <div class="app-brand"><div class="app-title" role="heading" aria-level="1">Work Tracker <span class="version-mark">6.103</span></div></div>
+      <div class="app-brand"><div class="app-title" role="heading" aria-level="1">Work Tracker <span class="version-mark">6.104</span></div></div>
       <div class="save-pill save-pill-ok" id="saveIndicator" role="status" aria-live="polite">Загрузка…</div>
     </header>
 
@@ -4817,7 +4759,7 @@ input.wt-confirm-input {
       <p class="wt-help-text"><b>Поэтому регулярно делайте экспорт JSON-бэкапа</b> — это единственный способ гарантированно не потерять данные при переустановке, смене телефона или сбросе.</p>
     </details>
 
-    <div class="footer-note">Версия 6.103 · Shortcuts · Локальный JSON</div>
+    <div class="footer-note">Версия 6.104 · Shortcuts · Локальный JSON</div>
   </div>
 
 </div>
@@ -6253,7 +6195,7 @@ function syncValue(input) {
   const ghost = valueGhosts.get(input);
   if (!ghost) return;
   ghost.textContent = input.value;
-  ghost.style.setProperty('--wt-characters', String(Math.max(5, input.value.length)));
+  ghost.parentElement?.style.setProperty('--wt-characters', String(Math.max(5, input.value.length)));
 }
 
 /** @param {Element} input */
@@ -9419,18 +9361,12 @@ async function setTheme(theme) {
   await persistSettings();
 }
 
-/** @param {HTMLInputElement} input @param {string | number} value */
-function displayRate(input, value) {
-  input.value = String(value);
-  input.toggleAttribute('data-long-rate', input.value.length > 7);
-}
-
 function renderSettings() {
   const salaryEnabled=tracker.settings.hourlyRateEnabled!==false;
   $('hourlyRateEnabledCheckbox').checked=salaryEnabled;
   $('hourlyRateReveal').hidden=!salaryEnabled;
-  displayRate($('hourlyRateInput'), limitRate(tracker.settings.hourlyRate) || '');
-  displayRate($('orderPriceInput'), limitRate(tracker.settings.orderPrice) || '');
+  $('hourlyRateInput').value = String(limitRate(tracker.settings.hourlyRate) || '');
+  $('orderPriceInput').value = String(limitRate(tracker.settings.orderPrice) || '');
   $('orderCurrencySelect').value = WT_CURRENCY_SYMBOLS[tracker.settings.currency] ? tracker.settings.currency : 'RUB';
   $('rateCurrencySelect').value = WT_CURRENCY_SYMBOLS[tracker.settings.currency] ? tracker.settings.currency : 'RUB';
   $('salaryPeriodUnitSelect').value=SALARY_UNITS.includes(tracker.settings.salaryPeriodUnit)?tracker.settings.salaryPeriodUnit:'all';
@@ -9688,7 +9624,7 @@ function bindSettingsControls() {
     input.addEventListener('change', async () => {
       const rate = parseRateInput(input.value);
       tracker.settings[key] = rate;
-      displayRate(input, rate ? String(rate) : input.value);
+      if (rate) input.value = String(rate);
       await persistSettings();
       renderMain();
     });

@@ -70,10 +70,6 @@
   margin-bottom: 6px;
 }
 
-.wt-earnings-colors-settings {
-  --settings-focus-shadow: none;
-}
-
 .wt-earnings-colors-list .settings-inline-row {
   --settings-field-column: minmax(112px, 46%);
 }
@@ -105,16 +101,14 @@
 }
 
 .wt-earnings-colors-list .settings-inline-row input[type="number"] {
-  --wt-focus-border: var(--wt-control-edge);
   display: block;
   flex: none;
   font-variant-numeric: tabular-nums;
   appearance: textfield;
-  border-color: var(--wt-focus-border);
 }
 
-.wt-earnings-colors-list .settings-inline-row input[data-rarity-manual="true"] {
-  --wt-focus-border: var(--primary);
+.wt-earnings-colors-list .settings-inline-row input[data-rarity-manual="true"]:not(:focus) {
+  border-color: var(--primary);
 }
 
 .wt-earnings-colors-list .wt-value-shell {

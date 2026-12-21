@@ -40,20 +40,24 @@
   height: 100%;
   align-items: center;
   justify-content: center;
-  padding: 0 6px;
   line-height: var(--wt-leading-dense);
   white-space: nowrap;
   user-select: none;
   opacity: 1;
   z-index: 1;
-  font-variant-numeric: tabular-nums;
   pointer-events: none;
   transform-origin: center;
   text-align: center;
-  letter-spacing: var(--wt-tracking-field);
   color: var(--text);
+}
+
+/* Both layers use the same type and reserve 4px padding plus a 1px border per side. */
+.wt-value-shell.wt-persistent > :is(input, .wt-value-ghost) {
+  padding: 0 4px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: var(--wt-tracking-field);
   font-family: var(--wt-ui-font);
-  font-size: min(var(--wt-text-field), max(11px, 160cqi / var(--wt-characters, 5)));
+  font-size: min(var(--wt-text-field), max(11px, (100cqi - 10px) * 1.6 / var(--wt-characters, 5)));
   font-weight: var(--wt-weight-strong);
 }
 

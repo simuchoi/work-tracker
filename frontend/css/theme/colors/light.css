@@ -26,7 +26,6 @@
   --wt-action-confirmed: #22855e;
   --wt-save-pending: #c33d52;
   --wt-field-focus: #3874bc;
-  --wt-field-focus-glow: color-mix(in srgb,var(--wt-field-focus) 22%,transparent);
   --wt-selection-bg: #cbd1d8;
   --wt-today-ink: #101820;
 

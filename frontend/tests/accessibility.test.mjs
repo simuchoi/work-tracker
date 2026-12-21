@@ -106,9 +106,9 @@ test('Editing notes keeps the focus ring and field size in journal and period ca
     await note.fill(text);
     const focus = await note.evaluate(el => {
       const style = getComputedStyle(el);
-      return [style.height, style.fontSize, style.outlineWidth, style.boxShadow === 'none'];
+      return [style.height, style.fontSize, style.outlineWidth, style.outlineOffset, style.boxShadow];
     });
-    assert.deepEqual(focus, ['46px', '16px', '2px', root === '#daysListContainer']);
+    assert.deepEqual(focus, ['46px', '16px', '2px', '1px', 'none']);
     assert.equal((await note.boundingBox()).width, before.width);
     await note.blur();
     await page.waitForFunction(text => activeEntries()[0].notes === text, text);

@@ -58,7 +58,8 @@
 
 @media (max-width:355px) {
   .wt-period-entry-editor .entry-details-inner {
-    padding: 12px;
+    /* At 320px keep 66px for time without narrowing the 44px buttons. */
+    padding: 12px clamp(4px, 4px + (100vw - 320px) / 2, 12px);
   }
 }
 
@@ -97,11 +98,6 @@
   line-height: normal;
   -webkit-text-size-adjust: 100%;
   background: var(--wt-input-bg);
-}
-
-.wt-journal-list .wt-work-fields .entry-edit-description {
-  --wt-focus-transition: var(--wt-field-focus-transition);
-  box-shadow: none;
 }
 
 :where(.wt-earnings-mythic, .wt-period-entry-mythic) > .entry-details .field-label {
@@ -171,10 +167,4 @@
 
 html[data-theme="light"] .wt-work-fields .date-stepper-weekday.is-today {
   color: color-mix(in srgb, var(--wt-control-border) 30%, var(--wt-today-ink));
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .wt-journal-list .wt-work-fields .entry-edit-description {
-    transition: var(--wt-focus-transition);
-  }
 }

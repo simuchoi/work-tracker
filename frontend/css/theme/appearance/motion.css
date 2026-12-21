@@ -4,7 +4,7 @@
   --wt-ease-out: var(--wt-decel);
   --wt-control-duration: 160ms;
   --wt-control-transition: background-color var(--wt-control-duration) ease, border-color var(--wt-control-duration) ease, color var(--wt-control-duration) ease;
-  --wt-field-focus-transition: border-color .2s ease, box-shadow .2s ease;
+  --wt-field-focus-transition: border-color .2s ease;
   --wt-spring-duration: 280ms;
   --wt-sheet-exit-duration: 180ms;
   --wt-press-in: 70ms;

@@ -29,7 +29,6 @@ html[data-theme="dark"] {
   --wt-action-confirmed: #258963;
   --wt-save-pending: #b83b53;
   --wt-field-focus: #78b8f4;
-  --wt-field-focus-glow: color-mix(in srgb,var(--wt-field-focus) 24%,transparent);
 
   /* History and reports */
   --wt-subentry-accent: #a2bfff;

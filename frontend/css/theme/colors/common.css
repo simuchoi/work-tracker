@@ -29,7 +29,6 @@
   --wt-checked-field: color-mix(in srgb, var(--card) 94%, var(--success-light) 6%);
   --wt-dock-border: color-mix(in srgb, var(--border) 92%, transparent);
   --wt-error-border: color-mix(in srgb, var(--danger) 42%, transparent);
-  --wt-focus-halo: color-mix(in srgb, var(--primary) 13%, transparent);
 
   /* Shadow colors. Geometry lives in appearance/shadows.css. */
   --wt-pending-shade: rgba(170,45,68,.1);
