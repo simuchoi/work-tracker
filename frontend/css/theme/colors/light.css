@@ -23,7 +23,6 @@
   --wt-tab-active: #dae6f7;
   --wt-dock-bg: var(--card);
   --wt-pressed-tint: rgba(44,48,54,.11);
-  --wt-neutral-button-active: #d5dbe1;
   --wt-action-confirmed: #22855e;
   --wt-save-pending: #c33d52;
   --wt-field-focus: #3874bc;
@@ -44,7 +43,6 @@
   --wt-period-chip-bg: var(--wt-input-bg);
   --wt-period-order-bg: var(--wt-input-bg);
   --wt-period-off-text: #be2536;
-  --wt-editor-step-active: var(--wt-input-bg);
   --wt-journal-today: #05683e;
   --wt-mythic-secondary: var(--text-sec);
   --wt-editor-today-bg: var(--wt-input-bg);

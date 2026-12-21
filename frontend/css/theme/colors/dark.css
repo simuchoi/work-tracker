@@ -26,7 +26,6 @@ html[data-theme="dark"] {
   --wt-tab-active: var(--card);
   --wt-dock-bg: rgba(25,28,34,.93);
   --wt-pressed-tint: rgba(118,160,255,.17);
-  --wt-neutral-button-active: color-mix(in srgb, var(--bg) 85%, var(--text) 15%);
   --wt-action-confirmed: #258963;
   --wt-save-pending: #b83b53;
   --wt-field-focus: #78b8f4;
@@ -40,7 +39,6 @@ html[data-theme="dark"] {
   --wt-period-chip-bg: var(--primary-light);
   --wt-period-order-bg: var(--success-light);
   --wt-period-off-text: var(--primary);
-  --wt-editor-step-active: var(--wt-neutral-button-active);
   --wt-journal-today: var(--success);
   --wt-mythic-secondary: #b3bcc9;
   --wt-editor-today-bg: var(--wt-rarity-card);

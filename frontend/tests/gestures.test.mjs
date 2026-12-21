@@ -41,7 +41,54 @@ test('Button, date and switch overlays share press timing and respect reduced mo
   }
 });
 
-test('Add feedback keeps the journal press overlay and a stable button size', async t => {
+test('Button labels and highlights move together without resizing the hit area', async t => {
+  const page = await openApp(t, { standalone: true, seed: example });
+  for (const reduced of [false, true]) {
+    await page.emulateMedia({ reducedMotion: reduced ? 'reduce' : 'no-preference' });
+    const check = async selector => {
+      const result = await page.locator(selector).first().evaluate(button => {
+        const label = button.querySelector('.wt-press-label, .wt-save-label, .wt-theme-choice > span');
+        const pointer = { bubbles: true, pointerId: 7, isPrimary: true, pointerType: 'mouse' };
+        const frame = () => {
+          const text = getComputedStyle(label);
+          const light = getComputedStyle(button, '::after');
+          for (const animation of button.getAnimations({ subtree: true })) animation.finish();
+          const scale = text.transform === 'none' ? 1 : new DOMMatrixReadOnly(text.transform).a;
+          return [text.transitionDuration, light.transitionDuration, light.opacity, scale];
+        };
+        const width = button.offsetWidth;
+        button.dispatchEvent(new PointerEvent('pointerdown', pointer));
+        const down = frame();
+        const stable = width > 0 && button.offsetWidth === width;
+        button.dispatchEvent(new PointerEvent('pointercancel', pointer));
+        return [down, frame(), stable];
+      });
+      const down = reduced ? '0s' : '0.07s';
+      const up = reduced ? '0s' : '0.23s';
+      assert.deepEqual(result, [[down, down, '1', reduced ? 1 : .96], [up, up, '0', 1], true], selector);
+    };
+    await page.evaluate(() => switchView('main'));
+    for (const target of ['#tabBtnPeriods', '#dateNextBtn', '#addEntryBtn', '#wtSaveShortcutBtn', '#dockActions']) {
+      await check(target);
+    }
+    await page.evaluate(() => switchView('settings'));
+    await check('.wt-theme-choice');
+    await check('#openTrashBtn');
+  }
+});
+
+test('Keyboard release clears the original button when a dialog takes focus', async t => {
+  const page = await openApp(t, { standalone: true, seed: example });
+  const button = page.locator('#dockActions');
+  await button.focus();
+  await page.keyboard.down('Enter');
+  await page.locator('#actCancel').waitFor();
+  await page.keyboard.up('Enter');
+  await page.locator('#dockActions.wt-pressed').waitFor({ state: 'detached' });
+  assert.equal(await button.evaluate(el => getComputedStyle(el, '::after').opacity), '0');
+});
+
+test('Add feedback stays inside the button and preserves its size', async t => {
   const page = await openApp(t, { standalone: true, seed: example });
   await page.setViewportSize({ width: 320, height: 844 });
   const button = page.locator('#addEntryBtn');
@@ -51,9 +98,9 @@ test('Add feedback keeps the journal press overlay and a stable button size', as
   await page.mouse.down();
   const overlay = await button.evaluate(el => {
     const style = getComputedStyle(el, '::after');
-    return [parseFloat(style.width) > el.offsetWidth, parseFloat(style.height) > el.offsetHeight];
+    return [parseFloat(style.width), parseFloat(style.height), style.borderRadius];
   });
-  assert.deepEqual(overlay, [true, true]);
+  assert.deepEqual(overlay, [box.width, box.height, '14px']);
   await page.mouse.move(1, 1);
   await page.mouse.up();
   for (const error of [false, true]) {

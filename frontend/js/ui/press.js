@@ -42,14 +42,17 @@ function wtInstallTactileFeedback(){
     }
     active=null;
   }
-  document.addEventListener('pointerdown',e=>{
+  function press(target, input){
     clear(true);
-    if(!e.isPrimary||(e.pointerType==='mouse'&&e.button!==0))return;
-    const el=pick(e.target);
-    if(!el||el.matches('.segment-btn,:disabled,[aria-disabled="true"]'))return;
+    const el=pick(target);
+    if(!el||el.matches(':disabled,[aria-disabled="true"]'))return;
     if(el._wtReleaseTimer){clearTimeout(el._wtReleaseTimer);el._wtReleaseTimer=null;}
-    active={el,id:e.pointerId,x:e.clientX,y:e.clientY,since:performance.now()};
+    active={el,...input,since:performance.now()};
     setPressed(el,true);
+  }
+  document.addEventListener('pointerdown',e=>{
+    if(!e.isPrimary||(e.pointerType==='mouse'&&e.button!==0))return clear(true);
+    press(e.target,{id:e.pointerId,x:e.clientX,y:e.clientY});
   },{capture:true,passive:true});
   document.addEventListener('pointermove',e=>{
     if(active?.id!==e.pointerId)return;
@@ -66,12 +69,11 @@ function wtInstallTactileFeedback(){
   }
   document.addEventListener('keydown',e=>{
     if(e.repeat||!['Enter',' '].includes(e.key))return;
-    const el=pick(document.activeElement);
-    if(el&&!el.matches('.segment-btn,:disabled,[aria-disabled="true"]')){setPressed(el,true);}
+    press(document.activeElement,{key:e.key});
   });
   document.addEventListener('keyup',e=>{
-    if(!['Enter',' '].includes(e.key))return;
-    setPressed(pick(document.activeElement),false);
+    // Enter may have moved focus to a dialog before the key is released.
+    if(active?.key===e.key)clear();
   });
   window.addEventListener('blur',()=>{
     clear(true);

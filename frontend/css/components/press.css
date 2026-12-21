@@ -1,10 +1,12 @@
-/* Tabs use a sliding indicator. Switch tints follow the inner edge of the border. */
-button:not(:disabled, .segment-btn)::after,
+/* Keep feedback inside the control. Switches have a separate inner radius. */
+button:not(:disabled)::after,
+.wt-theme-choice::after,
 .date-stepper-center::after,
 :is(.inline-toggle-row, .entry-edit-switches) > label::after {
   content: "";
   position: absolute;
   inset: 0;
+  border-radius: inherit;
   background-color: var(--wt-pressed-tint);
   opacity: 0;
   pointer-events: none;
@@ -12,44 +14,35 @@ button:not(:disabled, .segment-btn)::after,
   transition: opacity var(--wt-press-out) ease;
 }
 
-button:not(:disabled, .segment-btn)::after,
-.date-stepper-center::after {
-  border-radius: inherit;
-}
-
 :is(.inline-toggle-row, .entry-edit-switches) > label::after {
   border-radius: calc(var(--wt-control-radius) - var(--wt-stroke-width));
 }
 
-button:not(:disabled, .segment-btn):is(.wt-pressed, :active)::after,
+:is(button:not(:disabled), .wt-theme-choice).wt-pressed::after,
 .date-stepper-center:is(.wt-pressed, :active)::after,
 :is(.inline-toggle-row, .entry-edit-switches) > label:is(.wt-pressed, :active)::after {
   opacity: 1;
   transition-duration: var(--wt-press-in);
 }
 
-/* Button labels use the exact same easing and rebound as field values.
-   Unlike transform on a button, this cannot change touch target geometry. */
 .wt-press-label {
   display: inline-block;
-  will-change: auto;
-  transform-origin: 50% 50%;
   backface-visibility: hidden;
   pointer-events: none;
 }
 
-:where(button:not(.segment-btn)) > :is(.wt-press-label, .wt-save-label) {
-  transform: scale(1);
-  transition: var(--wt-label-transition, transform var(--wt-label-duration) cubic-bezier(.18,1.35,.3,1));
-}
+/* Scale only the label or handle, never the hit area. */
+@media (prefers-reduced-motion: no-preference) {
+  button > :is(.wt-press-label, .wt-save-label),
+  .wt-theme-choice > span,
+  .wt-sheet-grabber::before {
+    transition: transform var(--wt-press-out) cubic-bezier(.18,1.35,.3,1);
+  }
 
-button:not(.segment-btn):is(.wt-pressed, :active) > :is(.wt-press-label, .wt-save-label) {
-  transform: scale(.96);
-  transition-duration: var(--wt-press-in);
-}
-
-@media (prefers-reduced-motion:reduce) {
-  button:not(.segment-btn):is(.wt-pressed, :active) > :is(.wt-press-label, .wt-save-label) {
-    transform: none;
+  button.wt-pressed:not(:disabled) > :is(.wt-press-label, .wt-save-label),
+  .wt-theme-choice.wt-pressed > span,
+  .wt-sheet-grabber.wt-pressed::before {
+    transform: scale(.96);
+    transition: transform var(--wt-press-in) var(--wt-decel);
   }
 }

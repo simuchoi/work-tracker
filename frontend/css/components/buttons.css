@@ -23,12 +23,6 @@ button:disabled {
   opacity: .45;
 }
 
-button:active:not(:disabled, .segment-btn, .btn-submit) {
-  transition-duration: var(--wt-motion-fast),.24s,.24s,.24s,.24s,.24s;
-  transition-timing-function: cubic-bezier(.2,.75,.3,1);
-}
-
-button:active:not(:disabled),
 button.wt-pressed:not(:disabled) {
   filter: none;
 }

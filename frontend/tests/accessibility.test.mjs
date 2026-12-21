@@ -93,12 +93,12 @@ test('Editing notes keeps the focus ring and field size in journal and period ca
   const page = await openApp(t, { standalone: true, seed: example });
   await page.setViewportSize({ width: 355, height: 844 });
   await page.locator('#daysListContainer .entry-summary').click();
-  await page.locator('#daysListContainer .wt-card-pressed').waitFor({ state: 'detached' });
   for (const root of ['#daysListContainer', '#viewWeekly']) {
     if (root === '#viewWeekly') {
       await page.locator('#tabBtnPeriods').click();
       await page.locator('#viewWeekly .wt-period-summary').first().click();
     }
+    await page.locator(root + ' .wt-card-pressed').waitFor({ state: 'detached' });
     const note = page.locator(root + ' .entry-details .entry-edit-description').first();
     await note.waitFor();
     const before = await note.boundingBox();

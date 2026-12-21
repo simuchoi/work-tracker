@@ -61,9 +61,6 @@ function selectPanel(panels, current, selector) {
     const tab = $(button);
     const selected = name === current;
     $(pane).hidden = !selected;
-    tab.classList.remove('wt-pressed');
-    clearTimeout(tab._wtReleaseTimer);
-    tab._wtReleaseTimer = null;
     tab.classList.toggle('active', selected);
     tab.setAttribute('aria-selected', String(selected));
     tab.tabIndex = selected ? 0 : -1;

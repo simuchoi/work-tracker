@@ -150,10 +150,7 @@
 }
 
 .new-entry-card .btn-submit {
-  /* Keep the press overlay relative to the journal pane. */
-  position: static;
   --wt-button-transition: background-color .38s cubic-bezier(.2,.75,.24,1), box-shadow .38s ease;
-  --wt-label-transition: opacity .26s ease;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -173,10 +170,6 @@
 
 .btn-submit:hover {
   filter: var(--wt-add-hover-filter);
-}
-
-.btn-submit:active {
-  opacity: .8;
 }
 
 .btn-submit.wt-add-confirmed {
@@ -203,12 +196,6 @@
   .wt-add-error > .wt-press-label {
     font-size: var(--wt-text-action-error-compact);
     letter-spacing: var(--wt-tracking-date);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .new-entry-card {
-    --wt-label-transition: none;
   }
 }
 

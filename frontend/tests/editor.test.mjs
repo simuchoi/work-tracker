@@ -41,18 +41,15 @@ test('Editor date and quantity buttons follow the active theme while held', asyn
       await button.hover();
       await page.mouse.down();
       const state = await button.evaluate(el => {
-        for (const animation of el.getAnimations()) animation.finish();
-        const reference = document.createElement('span');
-        reference.style.backgroundColor = document.documentElement.dataset.theme === 'dark'
-          ? 'var(--wt-neutral-button-active)' : 'var(--wt-input-bg)';
-        document.body.append(reference);
-        const expected = getComputedStyle(reference).backgroundColor;
-        reference.remove();
-        return { pressed: el.matches(':active'), color: getComputedStyle(el).backgroundColor, expected };
+        const tint = getComputedStyle(el, '::after');
+        const reference = getComputedStyle($('datePrevBtn'), '::after');
+        return { pressed: el.matches(':active'), opacity: tint.opacity,
+          color: tint.backgroundColor, expected: reference.backgroundColor };
       });
       await page.mouse.move(1, 1);
       await page.mouse.up();
       assert.ok(state.pressed, theme + ' ' + selector);
+      assert.equal(state.opacity, '1');
       assert.equal(state.color, state.expected, theme + ' ' + selector);
     }
   }

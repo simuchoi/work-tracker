@@ -1,14 +1,11 @@
 :root {
-  --wt-motion-fast: 120ms;
   --wt-spring: cubic-bezier(.22,1.16,.36,1);
   --wt-decel: cubic-bezier(.2,.8,.2,1);
-  --wt-text-spring: var(--wt-spring);
   --wt-ease-out: var(--wt-decel);
   --wt-control-duration: 160ms;
   --wt-control-transition: background-color var(--wt-control-duration) ease, border-color var(--wt-control-duration) ease, color var(--wt-control-duration) ease;
   --wt-field-focus-transition: border-color .2s ease, box-shadow .2s ease;
   --wt-spring-duration: 280ms;
-  --wt-label-duration: 560ms;
   --wt-sheet-exit-duration: 180ms;
   --wt-press-in: 70ms;
   --wt-press-out: 230ms;

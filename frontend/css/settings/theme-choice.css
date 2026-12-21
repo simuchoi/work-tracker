@@ -42,7 +42,6 @@
   min-width: 0;
   font-size: var(--wt-text-body);
   font-weight: var(--wt-weight-bold);
-  transition: transform var(--wt-label-duration) var(--wt-text-spring), color .4s ease;
 }
 
 .wt-theme-choice:has(input:checked) {
@@ -67,10 +66,6 @@
   outline-offset: var(--wt-inset-focus-offset);
 }
 
-.wt-theme-choice:active > span {
-  transform: scale(.93);
-}
-
 @media (max-width: 355px) {
   .wt-theme-choice > span {
     font-size: var(--wt-text-secondary);
@@ -78,12 +73,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .wt-theme-choice,
-  .wt-theme-choice > span {
+  .wt-theme-choice {
     transition: none;
-  }
-
-  .wt-theme-choice:active > span {
-    transform: none;
   }
 }

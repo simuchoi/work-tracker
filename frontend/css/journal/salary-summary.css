@@ -23,10 +23,6 @@
   overflow: hidden;
 }
 
-.wt-salary-arrow:active:not(:disabled) {
-  background: var(--wt-neutral-button-active);
-}
-
 .wt-salary-arrow:disabled {
   opacity: var(--wt-disabled-arrow-opacity);
   cursor: default;

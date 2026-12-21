@@ -95,15 +95,10 @@
 
 .entry-details :is(.counter-btn, .date-stepper-btn) {
   background: var(--wt-input-bg);
-  --step-active: var(--wt-editor-step-active);
 }
 
 .entry-details .date-stepper-btn {
   font-weight: var(--wt-weight-medium);
-}
-
-:is(.time-stepper-btn, .counter-btn, .date-stepper-btn):active {
-  background: var(--step-active, var(--wt-neutral-button-active));
 }
 
 @media (hover:hover) {
