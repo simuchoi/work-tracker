@@ -48,7 +48,6 @@
   --wt-text-metric-compact: clamp(1.1875rem, 5.5vw, 1.5rem);
 
   /* Weight */
-  --wt-weight-medium: 550;
   --wt-weight-semibold: 600;
   --wt-weight-strong: 650;
   --wt-weight-bold: 700;

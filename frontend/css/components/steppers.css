@@ -18,19 +18,14 @@
   font-size: min(var(--wt-text-step-label), var(--wt-label-w) / 4.2);
   font-weight: var(--wt-weight-semibold);
   line-height: var(--wt-leading-compact);
+  letter-spacing: 0;
 }
 
 .compact-step-row > .field-label {
   padding-inline-start: clamp(0px, var(--wt-label-w) - 3.6em, 1px + var(--wt-note-text-padding));
-  letter-spacing: 0;
-}
-
-.wt-time-part .field-label {
-  line-height: var(--wt-leading-tight);
 }
 
 .entry-edit-step-row > .field-label {
-  letter-spacing: var(--wt-tracking-subtle);
   white-space: nowrap;
 }
 
@@ -51,18 +46,6 @@
 
 .wt-journal .time-stepper {
   align-items: stretch;
-}
-
-.new-entry-card {
-  --step-radius: var(--wt-step-radius);
-}
-
-.wt-shift-count {
-  --step-radius: var(--wt-compact-step-radius);
-}
-
-.entry-details {
-  --step-radius: var(--wt-control-radius);
 }
 
 .time-stepper-btn,
@@ -86,15 +69,11 @@
 
 .time-stepper-btn,
 .counter-btn {
-  border-radius: var(--step-radius);
+  border-radius: var(--wt-control-radius);
 }
 
 .entry-details :is(.counter-btn, .date-stepper-btn) {
   background: var(--wt-input-bg);
-}
-
-.entry-details .date-stepper-btn {
-  font-weight: var(--wt-weight-medium);
 }
 
 @media (hover:hover) {
@@ -116,17 +95,12 @@
 .time-stepper input[type=time],
 .counter-wrap .counter-input {
   height: var(--wt-field-h);
-  border-radius: var(--step-radius);
+  border-radius: var(--wt-control-radius);
   text-align: center;
 }
 
 .time-stepper input[type=time] {
   line-height: var(--wt-field-h);
-}
-
-/* Match the clipping shell to the input without changing the side buttons. */
-.entry-details .time-stepper > .wt-value-shell {
-  --step-radius: var(--wt-compact-step-radius);
 }
 
 .time-stepper input[type=time]::-webkit-calendar-picker-indicator {

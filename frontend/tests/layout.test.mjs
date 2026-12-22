@@ -455,3 +455,36 @@ test('Repeated install offers only trigger the newest browser prompt once', asyn
   });
   assert.deepEqual(calls, { prompts: [2, 3], hidden: true });
 });
+
+test('Time and order controls share field corners, label typography and step signs', async t => {
+  const page = await openApp(t, { standalone: true, seed: {
+    settings: { orderShiftsEnabled: true },
+    entries: [{ id: 'one', date: '2026-03-15', start: '08:15', end: '16:30',
+      hasOrder: true, orderCount: 12, orderShiftCount: 2 }]
+  } });
+  await page.locator('#newHasOrder').evaluate(el => { if (!el.checked) el.click(); });
+  await page.locator('#daysListContainer .entry-summary').click();
+  async function checkControls(selector) {
+    const form = page.locator(selector);
+    await form.locator('.counter-wrap').first().waitFor();
+    const styles = await form.evaluate(root => {
+      const unique = (selector, property) => [...new Set(Array.from(root.querySelectorAll(selector),
+        el => getComputedStyle(el)[property]))];
+      return {
+        corners: unique('.counter-btn, .time-stepper-btn, .wt-persistent, .wt-persistent input', 'borderRadius'),
+        signs: unique('.date-stepper-btn, .counter-btn, .time-stepper-btn', 'fontWeight'),
+        spacing: unique('.field-label', 'letterSpacing'),
+        lines: unique('.field-label', 'lineHeight')
+      };
+    });
+    assert.deepEqual(styles.corners, ['12px']);
+    assert.deepEqual(styles.signs, ['600']);
+    assert.deepEqual(styles.spacing, ['normal']);
+    assert.equal(styles.lines.length, 1);
+  }
+  await checkControls('.new-entry-card');
+  await checkControls('#daysListContainer .entry-details');
+  await page.locator('#tabBtnPeriods').click();
+  await page.locator('#viewWeekly .wt-period-summary').click();
+  await checkControls('#viewWeekly .entry-details');
+});

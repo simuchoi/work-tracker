@@ -20,7 +20,7 @@
   container-type: inline-size;
   height: var(--wt-field-h);
   overflow: hidden;
-  border-radius: var(--step-radius, var(--wt-step-radius));
+  border-radius: var(--wt-control-radius);
 }
 
 .wt-value-shell.wt-persistent>input {
