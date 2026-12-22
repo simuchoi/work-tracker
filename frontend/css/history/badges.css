@@ -52,18 +52,18 @@
   -webkit-backface-visibility: hidden;
 }
 
-/* Journal value badges use semantic colors independently of the earnings tier. */
-.wt-journal-list :is(.day-badge, .entry-chip, .wt-card-time-value, .wt-subentry-heading) {
+/* Day and report summaries use the same colors regardless of earnings tier. */
+:is(.wt-journal-list, .wt-period-summary) :is(.day-badge, .entry-chip, .wt-card-time-value, .wt-subentry-heading) {
   font: var(--wt-weight-strong) var(--wt-text-caption)/var(--wt-leading-tight) var(--wt-ui-font);
   font-variant-numeric: tabular-nums;
 }
 
-.wt-journal-list :is(.day-badge, .entry-chip, .wt-card-time-value) {
+:is(.wt-journal-list, .wt-period-summary) :is(.day-badge, .entry-chip, .wt-card-time-value) {
   border: 1px solid;
   border-radius: var(--wt-history-chip-r);
 }
 
-.wt-journal-list .day-badge {
+:is(.wt-journal-list, .wt-period-summary) .day-badge {
   background: var(--wt-weekday-bg);
   border-color: var(--wt-weekday-edge);
   color: var(--wt-weekday-ink);
@@ -72,7 +72,7 @@
   justify-content: center;
 }
 
-.wt-journal-list .day-badge:not(.wt-subentry-badge) {
+:is(.wt-journal-list, .wt-period-summary) .day-badge:not(.wt-subentry-badge) {
   text-align: center;
   flex: 0 0 44px;
 }
@@ -84,16 +84,16 @@
   padding: 0 6px;
 }
 
-.wt-journal-list .wt-card-time-top .wt-card-time-value {
+:is(.wt-journal-list, .wt-period-summary) .wt-card-time-top .wt-card-time-value {
   flex: none;
 }
 
-.wt-journal-list .wt-card-time-top {
+:is(.wt-journal-list, .wt-period-summary) .wt-card-time-top {
   justify-content: flex-start;
   align-self: stretch;
 }
 
-.wt-journal-list .wt-card-time-value {
+:is(.wt-journal-list, .wt-period-summary) .wt-card-time-value {
   background: var(--wt-interval-bg);
   border-color: var(--wt-interval-edge);
   color: var(--wt-interval-ink);
@@ -102,7 +102,7 @@
 }
 
 @media (max-width:355px) {
-  .wt-journal-list .wt-card-time-value {
+  :is(.wt-journal-list, .wt-period-summary) .wt-card-time-value {
     padding: 4px 6px;
   }
 }
@@ -112,19 +112,19 @@
   max-width: 100%;
 }
 
-.wt-journal-list .entry-chip.hours {
+:is(.wt-journal-list, .wt-period-summary) .entry-chip.hours {
   background: var(--wt-hours-bg);
   border-color: var(--wt-hours-edge);
   color: var(--wt-hours-ink);
 }
 
-.wt-journal-list .entry-chip.orders {
+:is(.wt-journal-list, .wt-period-summary) .entry-chip.orders {
   background: var(--wt-orders-bg);
   border-color: var(--wt-orders-edge);
   color: var(--wt-orders-ink);
 }
 
-.wt-journal-list .entry-chip.order-shifts {
+:is(.wt-journal-list, .wt-period-summary) .entry-chip.order-shifts {
   background: var(--wt-shifts-bg);
   border-color: var(--wt-shifts-edge);
   color: var(--wt-shifts-ink);
@@ -136,7 +136,7 @@
   color: var(--wt-count-ink);
 }
 
-.wt-journal-list .entry-chip.earnings,
+:is(.wt-journal-list, .wt-period-summary) .entry-chip.earnings,
 .wt-journal-list .is-day-off .weekend-day {
   background: var(--wt-mini-bg);
   border-color: var(--wt-mini-border);
@@ -167,18 +167,18 @@
   border-radius: var(--wt-chip-radius);
 }
 
-/* Period totals and individual entries use a more compact layout. */
-.wt-periods :is(.entry-summary-metrics, .wt-card-time-top) {
+.wt-period-summary :is(.wt-card-time-value, .entry-chip) {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+/* Only the individual entries inside an expanded report use compact badges. */
+.wt-period-entry-head :is(.entry-summary-metrics, .wt-card-time-top) {
   gap: 6px;
   margin-top: 7px;
 }
 
-.wt-periods .wt-period-summary :is(.entry-summary-metrics, .wt-card-time-top) {
-  justify-content: flex-start;
-  margin-top: 8px;
-}
-
-.wt-periods .day-badge {
+.wt-period-entry-head .day-badge {
   font-size: var(--wt-text-micro);
   font-weight: var(--wt-weight-bold);
   border-radius: var(--wt-badge-radius);
@@ -186,12 +186,12 @@
   color: var(--text-sec);
 }
 
-.wt-periods .weekend-day {
+.wt-period-entry-head .weekend-day {
   background: var(--danger-light);
   color: var(--danger);
 }
 
-.wt-periods :is(.wt-card-time-value, .entry-chip) {
+.wt-period-entry-head :is(.wt-card-time-value, .entry-chip) {
   padding: 5px 8px;
   border-radius: var(--wt-chip-radius);
   font-size: var(--wt-text-badge);
@@ -201,26 +201,21 @@
   color: var(--primary);
 }
 
-.wt-periods .wt-period-summary :is(.wt-card-time-value, .entry-chip) {
-  font-size: var(--wt-text-label);
-  white-space: normal;
-}
-
-.wt-periods .orders {
+.wt-period-entry-head .orders {
   background: var(--wt-period-order-bg);
   color: var(--success);
 }
 
-.wt-periods .wt-period-entry-off .wt-day-off-label {
+.wt-period-entry-off .wt-day-off-label {
   color: var(--wt-period-off-text);
 }
 
 @media (prefers-reduced-motion:no-preference) {
-  .wt-journal-list :is(.day-badge, .day-date-text, .entry-chip) {
+  :is(.wt-journal-list, .wt-period-summary) :is(.day-badge, .day-date-text, .entry-chip) {
     transition: background-color 150ms ease;
   }
 
-  .wt-periods :is(.day-badge, .day-date-text, .entry-chip, .wt-card-time-value) {
+  .wt-period-entry-head :is(.day-badge, .day-date-text, .entry-chip, .wt-card-time-value) {
     transition: background-color var(--wt-control-duration) ease;
   }
 }

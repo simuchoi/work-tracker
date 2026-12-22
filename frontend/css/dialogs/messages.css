@@ -20,7 +20,6 @@
 
 .undo-bar {
   --wt-edge-hue: var(--wt-tier-edge, var(--border));
-  --wt-period-outline: var(--wt-edge-hue);
   pointer-events: auto;
   width: calc(100% - 2 * max(15px, var(--safe-side)));
   max-width: 510px;
@@ -70,7 +69,7 @@
   --wt-delete-ready-bg: var(--wt-action-bg);
 }
 
-.wt-journal-list .undo-text {
+.undo-copy .undo-text {
   color: var(--text);
   background: var(--wt-mini-bg);
   border-color: var(--wt-mini-border);

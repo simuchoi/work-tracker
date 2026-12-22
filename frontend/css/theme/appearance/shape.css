@@ -41,7 +41,8 @@
   --wt-chip-radius: 9px;
 }
 
-.wt-journal-list {
+.wt-journal-list,
+.wt-period-summary {
   --wt-history-caret-r: var(--wt-control-radius);
   --wt-history-chip-r: var(--wt-control-radius);
 }

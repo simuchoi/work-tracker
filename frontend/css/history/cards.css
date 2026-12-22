@@ -70,7 +70,8 @@
   }
 }
 
-.wt-journal-list :is(.entry-summary, .undo-copy) {
+.wt-journal-list :is(.entry-summary, .undo-copy),
+.wt-period-summary {
   color: var(--wt-history-text);
 }
 

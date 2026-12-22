@@ -488,3 +488,43 @@ test('Time and order controls share field corners, label typography and step sig
   await page.locator('#viewWeekly .wt-period-summary').click();
   await checkControls('#viewWeekly .entry-details');
 });
+
+test('All four report summaries match the day card at narrow and regular widths', async t => {
+  const page = await openApp(t, { standalone: true, seed: {
+    settings: { orderShiftsEnabled: true, hourlyRateEnabled: true, hourlyRate: 1, orderPrice: 0 },
+    entries: [{ id: 'one', date: '2026-09-15', start: '08:15', end: '16:30',
+      hasOrder: true, orderCount: 12345, orderShiftCount: 2 }]
+  } });
+  for (const width of [320, 390]) {
+    await page.setViewportSize({ width, height: 900 });
+    for (const theme of ['dark', 'light']) {
+      const differences = await page.evaluate(theme => {
+        setTheme(theme);
+        switchView('main');
+        const selectors = ['.day-badge', '.day-date-text', '.wt-history-disclosure', '.entry-summary-caret',
+          '.wt-card-time-value', '.entry-summary-metrics', '.earnings', '.hours', '.orders', '.order-shifts'];
+        const sample = root => [root, ...selectors.map(selector => root.querySelector(selector))].map(el => {
+          const s = getComputedStyle(el);
+          const size = el.matches('.day-badge, .entry-summary-caret') ? [s.width, s.height] : [];
+          return [...size, s.padding, s.gap, s.marginTop, s.borderRadius, s.fontSize, s.fontWeight,
+            s.lineHeight, s.color, s.backgroundColor, s.borderColor].join(' ');
+        });
+        const day = sample(document.querySelector('#daysListContainer .entry-summary'));
+        const failures = [];
+        switchView('periods');
+        for (const period of ['weekly', 'monthly', 'yearly', 'alltime']) {
+          switchPeriod(period);
+          const root = $(REPORTS[period].pane).querySelector('.wt-period-summary');
+          sample(root).forEach((value, i) => {
+            if (value !== day[i]) failures.push([period, selectors[i - 1] || 'card']);
+          });
+          for (const el of root.querySelectorAll('.entry-chip, .day-date-text, .wt-card-time-value')) {
+            if (el.scrollWidth > el.clientWidth + 1) failures.push([period, el.textContent]);
+          }
+        }
+        return failures;
+      }, theme);
+      assert.deepEqual(differences, [], theme + ' ' + width);
+    }
+  }
+});

@@ -11,10 +11,10 @@
 /* The period outline stays on the stationary row throughout the gesture. */
 .wt-agg-swipe {
   /* Nested entries change their own tier, but their carets keep the period color. */
-  --wt-period-outline: var(--wt-tier-edge, var(--border));
+  --wt-edge-hue: var(--wt-tier-edge, var(--border));
   width: 100%;
   min-width: 0;
-  border: var(--wt-swipe-stroke) solid var(--wt-period-outline);
+  border: var(--wt-swipe-stroke) solid var(--wt-edge-hue);
   border-radius: var(--radius);
   background: var(--wt-rarity-card);
   box-shadow: var(--wt-period-shadow);
@@ -76,17 +76,11 @@
 }
 
 .wt-period-summary {
-  padding: 12px 11px;
   touch-action: pan-y pinch-zoom;
-}
-
-.wt-period-summary :is(.entry-summary-main, .entry-summary-date) {
-  gap: 8px;
 }
 
 /* Keep the month and week readable beside the tier, wrapping at word boundaries. */
 .wt-period-summary .day-date-text {
-  font-size: min(var(--wt-text-body), max(12px, (100cqi - 36px) / 10));
   text-wrap: balance;
 }
 

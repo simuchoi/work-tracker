@@ -17,7 +17,7 @@
   min-width: 0;
 }
 
-.wt-journal-list .wt-history-disclosure {
+:is(.wt-journal-list, .wt-period-summary) .wt-history-disclosure {
   gap: var(--wt-item-gap);
 }
 
@@ -48,12 +48,11 @@
   color: var(--wt-edge-hue, var(--text-sec));
 }
 
-:where(html[data-theme="dark"]) .wt-periods .entry-summary-caret {
-  --wt-caret-edge: var(--wt-period-outline, var(--border));
+:where(html[data-theme="dark"]) .wt-period-entry-head .entry-summary-caret {
   color: var(--text);
 }
 
-.wt-periods [aria-expanded="true"] .entry-summary-caret {
+.wt-period-entry-head[aria-expanded="true"] .entry-summary-caret {
   box-shadow: var(--wt-caret-shadow);
 }
 
