@@ -91,7 +91,7 @@ const periodGroups = new WeakMap();
 
 function refreshPeriodMetrics(entry, field, input) {
   const row = input.closest('.wt-period-entry');
-  const group = periodGroups.get(row.parentElement);
+  const group = periodGroups.get(row.closest('.wt-agg-swipe'));
   if (!group || !group.earningEntries.includes(entry) || !wtHasWorkingContent(entry)) return false;
   // Changing the start can reorder multiple shifts on the same day.
   if (field === 'start' && group.earningEntries.some(other =>
@@ -124,9 +124,9 @@ function wtSetupPeriodDisclosure(container, groups, loadedEntries){
     if(!button||!details)return;
     const {wtExpandKind:kind,wtExpandKey:key}=button.dataset;
     const inner=details.querySelector('.wt-period-days-inner');
+    periodGroups.set(row, groups[index]);
     const populate=()=>{
       if(inner.dataset.loaded==='true')return;
-      periodGroups.set(inner, groups[index]);
       const matches = groups[index].earningEntries.filter(wtHasWorkingContent)
         .sort((a,b)=>b.date.localeCompare(a.date)||((a.start||'').localeCompare(b.start||'')));
       const scope = wtPeriodKey(kind,key);
@@ -227,11 +227,27 @@ function renderReport({ pane, kind }) {
   syncUndoLocation();
 }
 
-async function wtDeleteAggregate(row) {
-  if (!row.isConnected) return;
+// A previous swipe can replace every report row while this gesture is in flight.
+function capturePeriodDeletion(row) {
   const { aggKind: kind, aggKey: key } = row.dataset;
-  const affected = activeEntries().filter(entry => wtAggregateMatches(entry, kind, key));
-  if (!affected.length) return renderAll();
+  return { kind, key, entries: periodGroups.get(row).earningEntries };
+}
+
+// Include the redraw in the queue so each undo card gets its own current position.
+let periodDeletion = Promise.resolve();
+
+function deletePeriod(deletion) {
+  const result = periodDeletion.then(() => commitPeriodDeletion(deletion));
+  periodDeletion = result.catch(() => {});
+  return result;
+}
+
+async function commitPeriodDeletion({ kind, key, entries }) {
+  const affected = tracker.entries.filter(entry => wtAggregateMatches(entry, kind, key));
+  const original = new Set(entries);
+  if (!affected.length || affected.length !== original.size || affected.some(entry => !original.has(entry))) {
+    return renderAll();
+  }
 
   const before = affected.map(entry => ({ entry, deletedAt: entry.deletedAt, updatedAt: entry.updatedAt }));
   const now = Date.now();
@@ -247,6 +263,7 @@ async function wtDeleteAggregate(row) {
   }
   tracker.expandedPeriods.delete(wtPeriodKey(kind, key));
   for (const entry of affected) tracker.expandedEntries.delete(entry.id);
-  showUndoDelete(affected.map(entry => entry.id), row, row.offsetHeight ? { kind, key } : {});
+  const row = periodRow(kind, key);
+  showUndoDelete(affected.map(entry => entry.id), row, row?.offsetHeight ? { kind, key } : {});
   renderAll();
 }

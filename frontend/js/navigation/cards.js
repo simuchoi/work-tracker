@@ -32,7 +32,7 @@ async function completeCardSwipe({ row, card, width, targetDx, undo, period }) {
     if (undo) flight.cancel();
   }
   if (undo) return undoDelete(undo);
-  if (period) return wtDeleteAggregate(row);
+  if (period) return deletePeriod(period);
   if (row.classList.contains('wt-day-group')) await deleteJournalDay(row.dataset.date, row);
   else await deleteJournalEntry(row.dataset.entryId, row);
   // A failed write or a stale gesture must not leave the original row inert.
@@ -53,7 +53,7 @@ function createCardSwipes() {
     suppressed.delete(row);
     if (row.matches('.wt-swipe-returning,.swipe-completing,[data-deleting]')) return;
     let undo;
-    const period = row.classList.contains('wt-agg-swipe');
+    const period = row.classList.contains('wt-agg-swipe') && capturePeriodDeletion(row);
     if (row.matches('.undo-bar')) {
       undo = [...undoSlots].find(slot => slot.bar === row);
       if (!undo?.ids.length) return;
@@ -105,7 +105,8 @@ function createCardSwipes() {
     if (!g) return;
     cancelAnimationFrame(frame);
     frame = 0;
-    const ready = commit && g.ready && g.row.isConnected;
+    const ready = commit && g.ready && (g.row.isConnected ||
+      (g.period && periodRow(g.period.kind, g.period.key)?.offsetHeight));
     if (g.undo) {
       // The same bar can be reused for a different deletion during a gesture.
       if (!undoSlots.has(g.undo)) return;

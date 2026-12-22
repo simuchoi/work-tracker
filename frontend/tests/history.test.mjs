@@ -420,3 +420,91 @@ test('A shift ID matching its own day cannot turn a nested swipe into a group de
   await group.waitFor();
   assert.deepEqual(await page.evaluate(() => trashEntries().map(e => e.id)), ['older']);
 });
+
+const weeks = [
+  { id: 'later', date: '2026-03-15', start: '08:00', end: '10:00' },
+  { id: 'earlier', date: '2026-03-02', start: '08:00', end: '10:00' }
+];
+
+test('Overlapping weekly swipes retain independent inline undo cards after a redraw', async t => {
+  const page = await openApp(t, { standalone: true, seed: { entries: weeks } });
+  await page.locator('#tabBtnPeriods').click();
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  const rows = page.locator('#viewWeekly .wt-agg-swipe');
+  const bars = page.locator('#viewWeekly .wt-undo-slot .undo-bar');
+  // Control the order of the two animation completions independently of machine speed.
+  const flights = [];
+  for (const row of [rows.first(), rows.last()]) {
+    await swipeLeft(page, row);
+    flights.push(await row.evaluateHandle(el => {
+      const flight = el.querySelector('.day-card').getAnimations().find(a => a.effect.getTiming().fill === 'forwards');
+      flight.pause();
+      return flight;
+    }));
+  }
+  await flights[0].evaluate(a => a.finish());
+  await bars.first().waitFor();
+  await flights[1].evaluate(a => a.finish());
+  await page.waitForFunction(() => trashEntries().length === 2, null, { timeout: 1500 });
+  await bars.nth(1).waitFor();
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await swipeLeft(page, bars.last());
+  await rows.first().waitFor();
+  assert.deepEqual(await page.evaluate(() => trashEntries().map(e => e.id)), ['later']);
+  await swipeLeft(page, bars.first());
+  await rows.nth(1).waitFor();
+  assert.equal(await page.evaluate(() => trashEntries().length), 0);
+});
+
+test('Failed undo keeps the deleted entry and allows a second swipe with IndexedDB', async t => {
+  const page = await openApp(t);
+  await page.clock.install();
+  await page.evaluate(async entries => {
+    await storeBackup(readBackup({ entries }), true);
+    renderAll();
+  }, weeks);
+  const entry = page.locator('#daysListContainer [data-entry-id="later"]');
+  const bar = page.locator('.wt-undo-slot .undo-bar');
+  await swipeLeft(page, entry);
+  await bar.waitFor();
+  await page.evaluate(() => {
+    const original = writeChanges;
+    writeChanges = async () => {
+      writeChanges = original;
+      await new Promise(resolve => { window.rejectUndo = resolve; });
+      throw new Error('Injected undo failure');
+    };
+  });
+  await swipeLeft(page, bar);
+  await page.waitForFunction(() => window.rejectUndo);
+  await page.clock.fastForward(11000);
+  assert.equal(await bar.evaluate(el => el.inert), true);
+  await page.evaluate(() => window.rejectUndo());
+  await page.waitForFunction(() => !tracker.storageHealthy);
+  assert.deepEqual(await page.evaluate(() => trashEntries().map(e => e.id)), ['later']);
+  assert.equal(await bar.locator('.undo-countdown').textContent(), '5 с');
+  assert.equal(await bar.isVisible(), true);
+  assert.equal(await bar.evaluate(el => el.inert), false);
+  assert.match(await page.locator('#wtNotice').textContent(), /отменить удаление/i);
+  await swipeLeft(page, bar);
+  await entry.waitFor();
+  await page.evaluate(() => flushWrites());
+  await reload(page);
+  await entry.waitFor();
+  assert.equal(await page.evaluate(() => trashEntries().length), 0);
+});
+
+test('A swipe cannot delete replacement entries with the same week and IDs', async t => {
+  const page = await openApp(t, { standalone: true, seed: { entries: weeks } });
+  await page.locator('#tabBtnPeriods').click();
+  const rows = page.locator('#viewWeekly .wt-agg-swipe');
+  await dragSummary(page, rows.first(), 160);
+  await page.evaluate(() => {
+    tracker.entries = structuredClone(tracker.entries);
+    renderAll();
+  });
+  await page.mouse.up();
+  await page.evaluate(() => flushWrites());
+  assert.equal(await page.evaluate(() => trashEntries().length), 0);
+  assert.equal(await rows.count(), 2);
+});

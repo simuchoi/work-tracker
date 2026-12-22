@@ -4368,7 +4368,7 @@ input.wt-confirm-input {
 
   <div class="wt-app-chrome">
     <header class="top-header">
-      <div class="app-brand"><div class="app-title" role="heading" aria-level="1">Work Tracker <span class="version-mark">6.111</span></div></div>
+      <div class="app-brand"><div class="app-title" role="heading" aria-level="1">Work Tracker <span class="version-mark">6.112</span></div></div>
       <div class="save-pill save-pill-ok" id="saveIndicator" role="status" aria-live="polite">Загрузка…</div>
     </header>
 
@@ -4733,7 +4733,7 @@ input.wt-confirm-input {
       <p class="wt-help-text"><b>Поэтому регулярно делайте экспорт JSON-бэкапа</b> — это единственный способ гарантированно не потерять данные при переустановке, смене телефона или сбросе.</p>
     </details>
 
-    <div class="footer-note">Версия 6.111 · Shortcuts · Локальный JSON</div>
+    <div class="footer-note">Версия 6.112 · Shortcuts · Локальный JSON</div>
   </div>
 
 </div>
@@ -7535,7 +7535,7 @@ async function completeCardSwipe({ row, card, width, targetDx, undo, period }) {
     if (undo) flight.cancel();
   }
   if (undo) return undoDelete(undo);
-  if (period) return wtDeleteAggregate(row);
+  if (period) return deletePeriod(period);
   if (row.classList.contains('wt-day-group')) await deleteJournalDay(row.dataset.date, row);
   else await deleteJournalEntry(row.dataset.entryId, row);
   // A failed write or a stale gesture must not leave the original row inert.
@@ -7556,7 +7556,7 @@ function createCardSwipes() {
     suppressed.delete(row);
     if (row.matches('.wt-swipe-returning,.swipe-completing,[data-deleting]')) return;
     let undo;
-    const period = row.classList.contains('wt-agg-swipe');
+    const period = row.classList.contains('wt-agg-swipe') && capturePeriodDeletion(row);
     if (row.matches('.undo-bar')) {
       undo = [...undoSlots].find(slot => slot.bar === row);
       if (!undo?.ids.length) return;
@@ -7608,7 +7608,8 @@ function createCardSwipes() {
     if (!g) return;
     cancelAnimationFrame(frame);
     frame = 0;
-    const ready = commit && g.ready && g.row.isConnected;
+    const ready = commit && g.ready && (g.row.isConnected ||
+      (g.period && periodRow(g.period.kind, g.period.key)?.offsetHeight));
     if (g.undo) {
       // The same bar can be reused for a different deletion during a gesture.
       if (!undoSlots.has(g.undo)) return;
@@ -8874,7 +8875,6 @@ function resetUndoSwipe(bar) {
   const surface = bar.querySelector('.undo-copy');
   surface.classList.remove('wt-pressed');
   surface.style.removeProperty('transform');
-  surface.onclick = null;
 }
 
 function showUndoDelete(id, row, location = {}) {
@@ -8887,7 +8887,7 @@ function showUndoDelete(id, row, location = {}) {
     bar.removeAttribute('id');
     bar.querySelectorAll('[id]').forEach(el => el.removeAttribute('id'));
   }
-  const slot = { ...location, bar, ids: Array.isArray(id) ? [...id] : [id] };
+  const slot = { ...location, bar, undoSeconds, ids: Array.isArray(id) ? [...id] : [id] };
   const surface = bar.querySelector('.undo-copy');
   surface.classList.toggle('wt-period-summary', Boolean(slot.kind));
   surface.prepend(bar.querySelector('.undo-countdown'));
@@ -8902,12 +8902,17 @@ function showUndoDelete(id, row, location = {}) {
   surface.onclick = event => {
     if (event.detail === 0) void undoDelete(slot);
   };
+  startUndoTimer(slot);
+  syncUndoLocation();
+}
+
+function startUndoTimer(slot) {
+  const { bar, undoSeconds } = slot;
   const timer = bar.querySelector('.undo-countdown');
   timer.textContent = undoSeconds + ' с';
   wtShowMessage(bar, undoSeconds * 1000, () => expireUndo(slot), seconds => {
     timer.textContent = seconds + ' с';
   });
-  syncUndoLocation();
 }
 
 function discardUndo(slot, refresh = true) {
@@ -8915,6 +8920,7 @@ function discardUndo(slot, refresh = true) {
   const { bar, date, kind, element } = slot;
   if (!refresh && element?.offsetHeight) element.style.height = getComputedStyle(element).height;
   bar.hidden = true;
+  bar.querySelector('.undo-copy').onclick = null;
   resetUndoSwipe(bar);
   wtHideMessage(bar);
   if (bar === undoBar) messageStack.append(bar);
@@ -8981,19 +8987,32 @@ function animateRestoredRow(slot, ids) {
 }
 
 async function undoDelete(slot) {
-  const { ids } = slot;
-  if (!ids.length || !undoSlots.has(slot)) return;
-  const inline = slot.element === slot.bar.parentElement;
-  discardUndo(slot, false);
+  const { ids, bar } = slot;
+  if (!ids.length || !undoSlots.has(slot) || slot.restoring) return;
   const restoring = new Set(ids);
   const selected = tracker.entries.filter(entry => entry.deletedAt && restoring.has(entry.id));
-  if (!selected.length) { renderAll(); return; }
+  if (!selected.length) return discardUndo(slot);
+
+  slot.restoring = true;
+  bar.inert = true;
+  wtHoldMessage(bar, true);
+  // Keep the entries in the trash until the write succeeds, even during a redraw.
   const now = Date.now();
+  const saved = await persistEntries(selected.map(entry => ({ ...entry, deletedAt: null, updatedAt: now })));
+  if (!saved) {
+    if (!undoSlots.has(slot)) return;
+    slot.restoring = false;
+    resetUndoSwipe(bar);
+    startUndoTimer(slot);
+    showNotice('Не удалось отменить удаление. Повторите свайп.', 'error');
+    return;
+  }
   for (const entry of selected) {
     entry.deletedAt = null;
     entry.updatedAt = now;
   }
-  await persistEntries(selected);
+  const inline = undoSlots.has(slot) && slot.element === bar.parentElement;
+  discardUndo(slot, false);
   updateMonthFilterOptions();
   renderMain(...new Set(selected.map(entry => entry.date)));
   if (inline && !wtShouldReduceMotion()) animateRestoredRow(slot, ids);
@@ -9215,7 +9234,7 @@ const periodGroups = new WeakMap();
 
 function refreshPeriodMetrics(entry, field, input) {
   const row = input.closest('.wt-period-entry');
-  const group = periodGroups.get(row.parentElement);
+  const group = periodGroups.get(row.closest('.wt-agg-swipe'));
   if (!group || !group.earningEntries.includes(entry) || !wtHasWorkingContent(entry)) return false;
   // Changing the start can reorder multiple shifts on the same day.
   if (field === 'start' && group.earningEntries.some(other =>
@@ -9248,9 +9267,9 @@ function wtSetupPeriodDisclosure(container, groups, loadedEntries){
     if(!button||!details)return;
     const {wtExpandKind:kind,wtExpandKey:key}=button.dataset;
     const inner=details.querySelector('.wt-period-days-inner');
+    periodGroups.set(row, groups[index]);
     const populate=()=>{
       if(inner.dataset.loaded==='true')return;
-      periodGroups.set(inner, groups[index]);
       const matches = groups[index].earningEntries.filter(wtHasWorkingContent)
         .sort((a,b)=>b.date.localeCompare(a.date)||((a.start||'').localeCompare(b.start||'')));
       const scope = wtPeriodKey(kind,key);
@@ -9351,11 +9370,27 @@ function renderReport({ pane, kind }) {
   syncUndoLocation();
 }
 
-async function wtDeleteAggregate(row) {
-  if (!row.isConnected) return;
+// A previous swipe can replace every report row while this gesture is in flight.
+function capturePeriodDeletion(row) {
   const { aggKind: kind, aggKey: key } = row.dataset;
-  const affected = activeEntries().filter(entry => wtAggregateMatches(entry, kind, key));
-  if (!affected.length) return renderAll();
+  return { kind, key, entries: periodGroups.get(row).earningEntries };
+}
+
+// Include the redraw in the queue so each undo card gets its own current position.
+let periodDeletion = Promise.resolve();
+
+function deletePeriod(deletion) {
+  const result = periodDeletion.then(() => commitPeriodDeletion(deletion));
+  periodDeletion = result.catch(() => {});
+  return result;
+}
+
+async function commitPeriodDeletion({ kind, key, entries }) {
+  const affected = tracker.entries.filter(entry => wtAggregateMatches(entry, kind, key));
+  const original = new Set(entries);
+  if (!affected.length || affected.length !== original.size || affected.some(entry => !original.has(entry))) {
+    return renderAll();
+  }
 
   const before = affected.map(entry => ({ entry, deletedAt: entry.deletedAt, updatedAt: entry.updatedAt }));
   const now = Date.now();
@@ -9371,7 +9406,8 @@ async function wtDeleteAggregate(row) {
   }
   tracker.expandedPeriods.delete(wtPeriodKey(kind, key));
   for (const entry of affected) tracker.expandedEntries.delete(entry.id);
-  showUndoDelete(affected.map(entry => entry.id), row, row.offsetHeight ? { kind, key } : {});
+  const row = periodRow(kind, key);
+  showUndoDelete(affected.map(entry => entry.id), row, row?.offsetHeight ? { kind, key } : {});
   renderAll();
 }
 </script>

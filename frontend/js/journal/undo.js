@@ -67,7 +67,6 @@ function resetUndoSwipe(bar) {
   const surface = bar.querySelector('.undo-copy');
   surface.classList.remove('wt-pressed');
   surface.style.removeProperty('transform');
-  surface.onclick = null;
 }
 
 function showUndoDelete(id, row, location = {}) {
@@ -80,7 +79,7 @@ function showUndoDelete(id, row, location = {}) {
     bar.removeAttribute('id');
     bar.querySelectorAll('[id]').forEach(el => el.removeAttribute('id'));
   }
-  const slot = { ...location, bar, ids: Array.isArray(id) ? [...id] : [id] };
+  const slot = { ...location, bar, undoSeconds, ids: Array.isArray(id) ? [...id] : [id] };
   const surface = bar.querySelector('.undo-copy');
   surface.classList.toggle('wt-period-summary', Boolean(slot.kind));
   surface.prepend(bar.querySelector('.undo-countdown'));
@@ -95,12 +94,17 @@ function showUndoDelete(id, row, location = {}) {
   surface.onclick = event => {
     if (event.detail === 0) void undoDelete(slot);
   };
+  startUndoTimer(slot);
+  syncUndoLocation();
+}
+
+function startUndoTimer(slot) {
+  const { bar, undoSeconds } = slot;
   const timer = bar.querySelector('.undo-countdown');
   timer.textContent = undoSeconds + ' с';
   wtShowMessage(bar, undoSeconds * 1000, () => expireUndo(slot), seconds => {
     timer.textContent = seconds + ' с';
   });
-  syncUndoLocation();
 }
 
 function discardUndo(slot, refresh = true) {
@@ -108,6 +112,7 @@ function discardUndo(slot, refresh = true) {
   const { bar, date, kind, element } = slot;
   if (!refresh && element?.offsetHeight) element.style.height = getComputedStyle(element).height;
   bar.hidden = true;
+  bar.querySelector('.undo-copy').onclick = null;
   resetUndoSwipe(bar);
   wtHideMessage(bar);
   if (bar === undoBar) messageStack.append(bar);
@@ -174,19 +179,32 @@ function animateRestoredRow(slot, ids) {
 }
 
 async function undoDelete(slot) {
-  const { ids } = slot;
-  if (!ids.length || !undoSlots.has(slot)) return;
-  const inline = slot.element === slot.bar.parentElement;
-  discardUndo(slot, false);
+  const { ids, bar } = slot;
+  if (!ids.length || !undoSlots.has(slot) || slot.restoring) return;
   const restoring = new Set(ids);
   const selected = tracker.entries.filter(entry => entry.deletedAt && restoring.has(entry.id));
-  if (!selected.length) { renderAll(); return; }
+  if (!selected.length) return discardUndo(slot);
+
+  slot.restoring = true;
+  bar.inert = true;
+  wtHoldMessage(bar, true);
+  // Keep the entries in the trash until the write succeeds, even during a redraw.
   const now = Date.now();
+  const saved = await persistEntries(selected.map(entry => ({ ...entry, deletedAt: null, updatedAt: now })));
+  if (!saved) {
+    if (!undoSlots.has(slot)) return;
+    slot.restoring = false;
+    resetUndoSwipe(bar);
+    startUndoTimer(slot);
+    showNotice('Не удалось отменить удаление. Повторите свайп.', 'error');
+    return;
+  }
   for (const entry of selected) {
     entry.deletedAt = null;
     entry.updatedAt = now;
   }
-  await persistEntries(selected);
+  const inline = undoSlots.has(slot) && slot.element === bar.parentElement;
+  discardUndo(slot, false);
   updateMonthFilterOptions();
   renderMain(...new Set(selected.map(entry => entry.date)));
   if (inline && !wtShouldReduceMotion()) animateRestoredRow(slot, ids);
