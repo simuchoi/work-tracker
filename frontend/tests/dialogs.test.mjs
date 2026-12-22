@@ -329,13 +329,18 @@ test('Confirmed period removal offers in-place undo in every report', async t =>
   for (const period of ['weekly', 'monthly', 'yearly', 'alltime']) {
     await page.evaluate(period => switchPeriod(period), period);
     const card = page.locator('.wt-agg-swipe:visible');
+    const height = await card.evaluate(el => getComputedStyle(el).height);
+    const tier = await card.locator('.wt-period-tier-name').textContent();
+    await card.locator('.wt-period-summary').click();
     const range = await card.locator('.wt-card-time-value').first().textContent();
     const title = await card.locator('.day-date-text').first().textContent();
     await card.evaluate(row => wtConfirmAggregateDelete(row.dataset.aggKind, row.dataset.aggKey));
     await page.click('#confirmYesBtn');
     const slot = page.locator('.wt-period-list .wt-undo-slot:visible');
     assert.equal(await slot.locator('.undo-countdown').textContent(), '3 с');
-    assert.equal(await slot.locator('.undo-range').textContent(), range);
+    assert.equal(await slot.evaluate(el => getComputedStyle(el).height), height);
+    assert.equal(await slot.locator('.wt-period-tier-name').textContent(), tier);
+    assert.equal(await slot.locator('.wt-card-time-value').textContent(), range);
     assert.equal(await slot.locator('.day-date-text').textContent(), title);
     const target = { weekly: 'неделю', monthly: 'месяц', yearly: 'год', alltime: 'все записи' }[period];
     assert.equal(await slot.locator('.undo-text').textContent(), 'Удалить ' + target + '?');

@@ -6,13 +6,23 @@ const undoBar = $('undoBar');
 const messageStack = undoBar.parentElement;
 
 function syncUndoLocation() {
-  for (const { element, bar, kind } of undoSlots) {
+  for (const slot of undoSlots) {
+    const { element, bar, kind } = slot;
     const group = element?.closest('.wt-day-group');
     const visible = kind
       ? tracker.currentView === 'periods' && REPORTS[tracker.currentPeriod].kind === kind
       : tracker.currentView === 'main' && (!group || tracker.expandedDays.has(group.dataset.date));
     const target = visible && element?.isConnected ? element : messageStack;
     if (bar.parentElement !== target) target.append(bar);
+    if (target === element && slot.expandedHeight) {
+      if (!wtShouldReduceMotion()) {
+        const style = getComputedStyle(bar);
+        bar.animate([{ height: slot.expandedHeight }, { height: style.height }], {
+          duration: WT_REVEAL_MS, easing: style.getPropertyValue('--wt-decel').trim()
+        });
+      }
+      slot.expandedHeight = null;
+    }
   }
 }
 
@@ -23,22 +33,29 @@ function updateUndoText({ bar, ids, kind, day }) {
 }
 
 function prepareUndoCard(slot, row) {
-  const { bar, kind } = slot;
+  const { bar } = slot;
   const card = row.querySelector(':scope > .day-card');
+  const summary = card.querySelector(':scope > .entry-summary');
   const heading = bar.querySelector('.undo-heading');
-  const date = card.querySelector('.entry-summary-date');
-  if (date) heading.append(date.cloneNode(true));
-  if (kind) {
-    const range = document.createElement('div');
-    range.className = 'undo-range';
-    range.textContent = card.querySelector('.wt-card-time-value').textContent;
-    heading.append(range);
-  }
+  const main = summary.querySelector('.entry-summary-main').cloneNode(true);
+  main.querySelector('.entry-summary-caret').replaceWith(bar.querySelector('.undo-countdown'));
+  heading.append(main);
+  const interval = summary.querySelector('.wt-card-time-top');
+  if (interval) heading.append(interval.cloneNode(true));
+  const note = summary.querySelector('.entry-summary-note');
+  if (note) bar.querySelector('.undo-copy').append(note.cloneNode(true));
+
   slot.day = row.classList.contains('wt-day-group');
   slot.index = Array.from(row.parentElement.children).indexOf(row);
-  slot.height = getComputedStyle(row).height;
+  // The summary excludes the editor, grouped entries and expanded period details.
+  const frame = getComputedStyle(row);
+  const collapsed = parseFloat(getComputedStyle(summary).height) +
+    parseFloat(frame.borderTopWidth) + parseFloat(frame.borderBottomWidth);
+  slot.height = collapsed + 'px';
+  if (parseFloat(frame.height) > collapsed + .5) slot.expandedHeight = frame.height;
   slot.element = document.createElement('div');
   slot.element.className = 'wt-undo-slot';
+  slot.element.classList.toggle('is-day-off', card.classList.contains('is-day-off'));
   slot.element.style.setProperty('--undo-height', slot.height);
   const tier = card.dataset.dominantTier || TIER_NAMES.find(name => card.classList.contains('wt-earnings-' + name));
   if (tier) slot.element.dataset.dominantTier = tier;
@@ -63,12 +80,16 @@ function showUndoDelete(id, row, location = {}) {
     bar.querySelectorAll('[id]').forEach(el => el.removeAttribute('id'));
   }
   const slot = { ...location, bar, ids: Array.isArray(id) ? [...id] : [id] };
-  bar.querySelector('.undo-heading').replaceChildren();
+  const surface = bar.querySelector('.undo-copy');
+  surface.classList.toggle('wt-period-summary', Boolean(slot.kind));
+  surface.prepend(bar.querySelector('.undo-countdown'));
+  surface.querySelector('.entry-summary-note')?.remove();
+  surface.querySelector('.undo-heading').replaceChildren();
   if (row?.offsetHeight) prepareUndoCard(slot, row);
   undoSlots.add(slot);
   updateUndoText(slot);
-  const surface = bar.querySelector('.undo-copy');
-  surface.setAttribute('aria-label', 'Отменить удаление. ' + bar.querySelector('.undo-heading').textContent.trim());
+  const label = surface.querySelector('.entry-summary-date')?.textContent.trim() || '';
+  surface.setAttribute('aria-label', 'Отменить удаление. ' + label);
   // Native keyboard and assistive activation have no pointer click count.
   surface.onclick = event => {
     if (event.detail === 0) void undoDelete(slot);

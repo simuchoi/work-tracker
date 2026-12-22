@@ -1,5 +1,6 @@
 /* The row owns the stationary frame. Only its direct face follows the finger. */
-.swipe-row {
+.swipe-row,
+.undo-bar {
   --wt-swipe-stroke: var(--wt-stroke-width);
   --wt-swipe-inner-radius: calc(var(--radius) - var(--wt-swipe-stroke));
   position: relative;
@@ -27,7 +28,8 @@
 }
 
 /* Draw the outline inside the clip so it covers the face and the delete action. */
-.wt-full-card-swipe::after {
+.wt-full-card-swipe::after,
+.wt-journal-list .undo-bar::after {
   content: "";
   position: absolute;
   inset: 0;

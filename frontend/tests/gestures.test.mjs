@@ -345,6 +345,34 @@ test('Section swipes track the drag and clean up both panes on cancel or commit'
   }
 });
 
+test('Undo keeps the collapsed summary geometry when swiping an expanded entry', async t => {
+  const page = await openApp(t, { standalone: true, seed: example });
+  await page.setViewportSize({ width: 320, height: 844 });
+  const row = page.locator('[data-entry-id="night"]');
+  const geometry = el => {
+    const frame = el.getBoundingClientRect();
+    const parts = ['.day-badge', '.day-date-text', '.wt-history-tier-name', '.entry-summary-caret', '.wt-card-time-value'];
+    return [frame.height, ...parts.map(selector => {
+      const part = el.querySelector(selector);
+      const rect = part.getBoundingClientRect();
+      return [rect.x - frame.x, rect.y - frame.y, rect.width, rect.height, getComputedStyle(part).fontSize];
+    })];
+  };
+  const collapsed = await row.evaluate(geometry);
+  await row.locator('.entry-summary').click();
+  await page.waitForFunction(() => !document.querySelector('.wt-card-pressed'));
+  const expanded = (await row.boundingBox()).height;
+  assert.ok(expanded > collapsed[0]);
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await dragSummary(page, row, 160);
+  await page.mouse.up();
+  const bar = page.locator('.wt-undo-slot .undo-bar');
+  await bar.waitFor();
+  await bar.evaluate(el => Promise.all(el.getAnimations({ subtree: true }).map(a => a.finished)));
+  assert.deepEqual(await bar.evaluate(geometry), collapsed);
+  assert.equal(await bar.locator('.entry-details').count(), 0);
+});
+
 test('Swiping a day replaces it in place until undo expires, including reduced motion', async t => {
   for (const reducedMotion of ['reduce', 'no-preference']) {
     const page = await openApp(t, { standalone: true, seed: { entries: [15, 14, 13].map(day => ({

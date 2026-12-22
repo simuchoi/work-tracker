@@ -50,9 +50,6 @@
   /* Card edges clip outside outlines, including those on nested entries. */
   --wt-pressed-tint: var(--wt-history-press);
   --wt-focus-offset: var(--wt-inset-focus-offset);
-}
-
-.entry-summary {
   display: block;
   width: 100%;
   min-width: 0;
@@ -73,7 +70,7 @@
   }
 }
 
-.wt-journal-list .entry-summary {
+.wt-journal-list :is(.entry-summary, .undo-copy) {
   color: var(--wt-history-text);
 }
 

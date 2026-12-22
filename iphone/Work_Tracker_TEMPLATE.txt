@@ -2334,9 +2334,6 @@ button:not(:disabled)::after,
   /* Card edges clip outside outlines, including those on nested entries. */
   --wt-pressed-tint: var(--wt-history-press);
   --wt-focus-offset: var(--wt-inset-focus-offset);
-}
-
-.entry-summary {
   display: block;
   width: 100%;
   min-width: 0;
@@ -2357,7 +2354,7 @@ button:not(:disabled)::after,
   }
 }
 
-.wt-journal-list .entry-summary {
+.wt-journal-list :is(.entry-summary, .undo-copy) {
   color: var(--wt-history-text);
 }
 
@@ -2474,7 +2471,8 @@ button:not(:disabled)::after,
 }
 </style>
 <style>/* The row owns the stationary frame. Only its direct face follows the finger. */
-.swipe-row {
+.swipe-row,
+.undo-bar {
   --wt-swipe-stroke: var(--wt-stroke-width);
   --wt-swipe-inner-radius: calc(var(--radius) - var(--wt-swipe-stroke));
   position: relative;
@@ -2502,7 +2500,8 @@ button:not(:disabled)::after,
 }
 
 /* Draw the outline inside the clip so it covers the face and the delete action. */
-.wt-full-card-swipe::after {
+.wt-full-card-swipe::after,
+.wt-journal-list .undo-bar::after {
   content: "";
   position: absolute;
   inset: 0;
@@ -4012,17 +4011,14 @@ input.wt-confirm-input {
 }
 
 .undo-bar {
-  --wt-swipe-inner-radius: calc(var(--radius) - var(--wt-stroke-width));
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  touch-action: pan-y pinch-zoom;
+  --wt-edge-hue: var(--wt-tier-edge, var(--border));
+  --wt-period-outline: var(--wt-edge-hue);
   pointer-events: auto;
   width: calc(100% - 2 * max(15px, var(--safe-side)));
   max-width: 510px;
   display: flex;
   align-items: stretch;
-  border: var(--wt-stroke-width) solid var(--wt-tier-edge, var(--border));
+  border: var(--wt-stroke-width) solid var(--wt-edge-hue);
   border-radius: var(--radius);
   background: var(--wt-solid-tier, var(--card));
   color: var(--wt-history-text);
@@ -4036,29 +4032,29 @@ input.wt-confirm-input {
   position: relative;
   z-index: 2;
   flex: 1;
-  min-width: 0;
   min-height: var(--wt-touch-size);
-  padding: 6px var(--wt-card-inset);
-  border: 0;
-  border-radius: var(--wt-swipe-inner-radius);
   background: inherit;
-  color: inherit;
-  font: inherit;
-  text-align: left;
-  display: grid;
-  align-content: center;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 4px var(--wt-item-gap);
+  display: flex;
+  flex-direction: column;
   cursor: grab;
   touch-action: pan-y pinch-zoom;
   user-select: none;
   -webkit-touch-callout: none;
 }
 
-.undo-hint {
-  grid-column: 1 / -1;
-  font-size: var(--wt-text-caption);
-  color: var(--primary);
+.undo-copy > .undo-countdown {
+  position: absolute;
+  top: var(--wt-card-inset);
+  right: var(--wt-card-inset);
+}
+
+.undo-heading:empty {
+  display: none;
+}
+
+.undo-heading:empty + .entry-summary-metrics {
+  margin: 0 var(--wt-caret-size) 0 0;
+  min-height: var(--wt-caret-size);
 }
 
 .undo-action {
@@ -4066,41 +4062,32 @@ input.wt-confirm-input {
   --wt-delete-ready-bg: var(--wt-action-confirmed);
 }
 
-.undo-text {
-  font-size: var(--wt-text-body);
+.wt-journal-list .undo-text {
+  color: var(--text);
+  background: var(--wt-mini-bg);
+  border-color: var(--wt-mini-border);
 }
 
-.undo-heading:empty {
-  display: none;
-}
-
-.undo-heading .entry-summary-date {
-  gap: 6px;
-}
-
-.undo-range {
-  margin-top: 4px;
-  font-size: var(--wt-text-label);
-  font-variant-numeric: tabular-nums;
+.wt-journal-list .undo-hint {
+  color: var(--wt-hours-ink);
+  background: var(--wt-hours-bg);
+  border-color: var(--wt-hours-edge);
 }
 
 .undo-countdown {
-  grid-column: 2;
-  grid-row: 1;
-  align-self: start;
-  font-size: var(--wt-text-secondary);
-  padding: 2px 6px;
-  border-radius: var(--wt-chip-radius);
-  background: var(--wt-input-bg);
-  color: var(--primary);
+  font-weight: var(--wt-weight-bold);
+  line-height: 1;
   font-variant-numeric: tabular-nums;
-  font-weight: var(--wt-weight-extra-bold);
   white-space: nowrap;
 }
 
 .wt-undo-slot {
   overflow: hidden;
   border-radius: var(--radius);
+}
+
+.wt-journal-list .undo-bar {
+  border-color: transparent;
 }
 
 .wt-undo-slot.wt-day-off {
@@ -4428,7 +4415,7 @@ input.wt-confirm-input {
 
   <div class="wt-app-chrome">
     <header class="top-header">
-      <div class="app-brand"><div class="app-title" role="heading" aria-level="1">Work Tracker <span class="version-mark">6.107</span></div></div>
+      <div class="app-brand"><div class="app-title" role="heading" aria-level="1">Work Tracker <span class="version-mark">6.108</span></div></div>
       <div class="save-pill save-pill-ok" id="saveIndicator" role="status" aria-live="polite">Загрузка…</div>
     </header>
 
@@ -4784,7 +4771,7 @@ input.wt-confirm-input {
       <p class="wt-help-text"><b>Поэтому регулярно делайте экспорт JSON-бэкапа</b> — это единственный способ гарантированно не потерять данные при переустановке, смене телефона или сбросе.</p>
     </details>
 
-    <div class="footer-note">Версия 6.107 · Shortcuts · Локальный JSON</div>
+    <div class="footer-note">Версия 6.108 · Shortcuts · Локальный JSON</div>
   </div>
 
 </div>
@@ -4804,10 +4791,12 @@ input.wt-confirm-input {
     <div id="undoBar" class="undo-bar" hidden role="status" aria-live="polite">
       <span class="swipe-back undo-action" aria-hidden="true">Отменить</span>
       <button type="button" class="undo-copy" id="undoSurface">
+        <span class="entry-summary-caret undo-countdown" role="timer" aria-label="До перемещения в корзину" aria-live="off"></span>
         <span class="undo-heading"></span>
-        <span class="undo-text" id="undoText"></span>
-        <span class="undo-countdown" role="timer" aria-label="До перемещения в корзину" aria-live="off"></span>
-        <span class="undo-hint">← Смахните влево для отмены</span>
+        <span class="entry-summary-metrics">
+          <span class="entry-chip undo-text" id="undoText"></span>
+          <span class="entry-chip undo-hint">← Отмена свайпом</span>
+        </span>
       </button>
     </div>
   </div>
@@ -8805,13 +8794,23 @@ const undoBar = $('undoBar');
 const messageStack = undoBar.parentElement;
 
 function syncUndoLocation() {
-  for (const { element, bar, kind } of undoSlots) {
+  for (const slot of undoSlots) {
+    const { element, bar, kind } = slot;
     const group = element?.closest('.wt-day-group');
     const visible = kind
       ? tracker.currentView === 'periods' && REPORTS[tracker.currentPeriod].kind === kind
       : tracker.currentView === 'main' && (!group || tracker.expandedDays.has(group.dataset.date));
     const target = visible && element?.isConnected ? element : messageStack;
     if (bar.parentElement !== target) target.append(bar);
+    if (target === element && slot.expandedHeight) {
+      if (!wtShouldReduceMotion()) {
+        const style = getComputedStyle(bar);
+        bar.animate([{ height: slot.expandedHeight }, { height: style.height }], {
+          duration: WT_REVEAL_MS, easing: style.getPropertyValue('--wt-decel').trim()
+        });
+      }
+      slot.expandedHeight = null;
+    }
   }
 }
 
@@ -8822,22 +8821,29 @@ function updateUndoText({ bar, ids, kind, day }) {
 }
 
 function prepareUndoCard(slot, row) {
-  const { bar, kind } = slot;
+  const { bar } = slot;
   const card = row.querySelector(':scope > .day-card');
+  const summary = card.querySelector(':scope > .entry-summary');
   const heading = bar.querySelector('.undo-heading');
-  const date = card.querySelector('.entry-summary-date');
-  if (date) heading.append(date.cloneNode(true));
-  if (kind) {
-    const range = document.createElement('div');
-    range.className = 'undo-range';
-    range.textContent = card.querySelector('.wt-card-time-value').textContent;
-    heading.append(range);
-  }
+  const main = summary.querySelector('.entry-summary-main').cloneNode(true);
+  main.querySelector('.entry-summary-caret').replaceWith(bar.querySelector('.undo-countdown'));
+  heading.append(main);
+  const interval = summary.querySelector('.wt-card-time-top');
+  if (interval) heading.append(interval.cloneNode(true));
+  const note = summary.querySelector('.entry-summary-note');
+  if (note) bar.querySelector('.undo-copy').append(note.cloneNode(true));
+
   slot.day = row.classList.contains('wt-day-group');
   slot.index = Array.from(row.parentElement.children).indexOf(row);
-  slot.height = getComputedStyle(row).height;
+  // The summary excludes the editor, grouped entries and expanded period details.
+  const frame = getComputedStyle(row);
+  const collapsed = parseFloat(getComputedStyle(summary).height) +
+    parseFloat(frame.borderTopWidth) + parseFloat(frame.borderBottomWidth);
+  slot.height = collapsed + 'px';
+  if (parseFloat(frame.height) > collapsed + .5) slot.expandedHeight = frame.height;
   slot.element = document.createElement('div');
   slot.element.className = 'wt-undo-slot';
+  slot.element.classList.toggle('is-day-off', card.classList.contains('is-day-off'));
   slot.element.style.setProperty('--undo-height', slot.height);
   const tier = card.dataset.dominantTier || TIER_NAMES.find(name => card.classList.contains('wt-earnings-' + name));
   if (tier) slot.element.dataset.dominantTier = tier;
@@ -8862,12 +8868,16 @@ function showUndoDelete(id, row, location = {}) {
     bar.querySelectorAll('[id]').forEach(el => el.removeAttribute('id'));
   }
   const slot = { ...location, bar, ids: Array.isArray(id) ? [...id] : [id] };
-  bar.querySelector('.undo-heading').replaceChildren();
+  const surface = bar.querySelector('.undo-copy');
+  surface.classList.toggle('wt-period-summary', Boolean(slot.kind));
+  surface.prepend(bar.querySelector('.undo-countdown'));
+  surface.querySelector('.entry-summary-note')?.remove();
+  surface.querySelector('.undo-heading').replaceChildren();
   if (row?.offsetHeight) prepareUndoCard(slot, row);
   undoSlots.add(slot);
   updateUndoText(slot);
-  const surface = bar.querySelector('.undo-copy');
-  surface.setAttribute('aria-label', 'Отменить удаление. ' + bar.querySelector('.undo-heading').textContent.trim());
+  const label = surface.querySelector('.entry-summary-date')?.textContent.trim() || '';
+  surface.setAttribute('aria-label', 'Отменить удаление. ' + label);
   // Native keyboard and assistive activation have no pointer click count.
   surface.onclick = event => {
     if (event.detail === 0) void undoDelete(slot);
