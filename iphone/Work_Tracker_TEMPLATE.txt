@@ -2329,10 +2329,14 @@ button:not(:disabled)::after,
 }
 
 /* Shared journal and period headers. The moving face clips the press overlay. */
-.entry-summary {
+.entry-summary,
+.undo-copy {
   /* Card edges clip outside outlines, including those on nested entries. */
   --wt-pressed-tint: var(--wt-history-press);
   --wt-focus-offset: var(--wt-inset-focus-offset);
+}
+
+.entry-summary {
   display: block;
   width: 100%;
   min-width: 0;
@@ -2558,21 +2562,23 @@ button:not(:disabled)::after,
   background: var(--wt-delete-ready-bg);
 }
 
-.swipe-row.is-swiping > .day-card > .entry-summary::after {
+.swipe-row.is-swiping > .day-card > .entry-summary::after,
+.undo-bar.is-swiping > .undo-copy::after {
   opacity: 1;
 }
 
-.swipe-row:is(.swipe-completing, .wt-swipe-returning) > .day-card > .entry-summary::after {
+.swipe-row:is(.swipe-completing, .wt-swipe-returning) > .day-card > .entry-summary::after,
+.undo-bar:is(.swipe-completing, .wt-swipe-returning) > .undo-copy::after {
   opacity: 0;
 }
 
-.swipe-row:is(.is-swiping, .wt-swipe-returning) > .day-card {
+:is(.swipe-row, .undo-bar):is(.is-swiping, .wt-swipe-returning) > :is(.day-card, .undo-copy) {
   will-change: transform;
 }
 
 /* Scale only the nearest card. Its labels keep their relative positions. */
 .wt-card-pressed:not(.wt-swipe-returning),
-.swipe-row.is-swiping {
+:is(.swipe-row, .undo-bar).is-swiping {
   transform: scale(.98);
 }
 
@@ -2586,23 +2592,33 @@ button:not(:disabled)::after,
     animation: wt-ui-entry 300ms var(--wt-decel) both;
   }
 
-  :is(.swipe-row, .wt-period-entry):not(.swipe-completing) {
+  :is(.swipe-row, .wt-period-entry, .undo-bar):not(.swipe-completing) {
     transition: transform var(--wt-press-out) cubic-bezier(.2, 1.35, .35, 1);
   }
 
-  :is(.swipe-row, .wt-period-entry):is(.wt-card-pressed, .is-swiping) {
+  :is(.swipe-row, .wt-period-entry, .undo-bar):is(.wt-card-pressed, .is-swiping) {
     transition-duration: 65ms;
   }
 
   /* Return the frame and face together, without crossing their resting edges. */
-  .swipe-row.wt-swipe-returning,
+  :is(.swipe-row, .undo-bar).wt-swipe-returning,
   .wt-swipe-returning > :is(.day-card, .undo-copy) {
     transition: transform var(--wt-press-out) var(--wt-decel);
   }
 
-  .wt-full-card-swipe.swipe-completing {
+  :is(.wt-full-card-swipe, .undo-bar).swipe-completing {
     transform: scale(1);
     transition: transform 360ms var(--wt-decel);
+  }
+
+  @keyframes wt-swipe-reveal {
+    from { opacity: 0; translate: 0 6px; }
+    to { opacity: 1; translate: 0 0; }
+  }
+
+  .wt-restored > .day-card,
+  .undo-bar > .undo-copy {
+    animation: wt-swipe-reveal 240ms var(--wt-decel);
   }
 
   .swipe-completing > .swipe-back {
@@ -3996,6 +4012,7 @@ input.wt-confirm-input {
 }
 
 .undo-bar {
+  --wt-swipe-inner-radius: calc(var(--radius) - var(--wt-stroke-width));
   position: relative;
   isolation: isolate;
   overflow: hidden;
@@ -4016,47 +4033,37 @@ input.wt-confirm-input {
 }
 
 .undo-copy {
+  position: relative;
+  z-index: 2;
   flex: 1;
   min-width: 0;
   min-height: var(--wt-touch-size);
   padding: 6px var(--wt-card-inset);
   border: 0;
-  border-radius: calc(var(--radius) - var(--wt-stroke-width));
+  border-radius: var(--wt-swipe-inner-radius);
   background: inherit;
   color: inherit;
   font: inherit;
   text-align: left;
   display: grid;
   align-content: center;
-  gap: 4px;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 4px var(--wt-item-gap);
   cursor: grab;
   touch-action: pan-y pinch-zoom;
   user-select: none;
   -webkit-touch-callout: none;
-  --wt-focus-offset: var(--wt-inset-focus-offset);
-}
-
-.undo-status {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 2px var(--wt-item-gap);
 }
 
 .undo-hint {
+  grid-column: 1 / -1;
   font-size: var(--wt-text-caption);
   color: var(--primary);
 }
 
-.undo-bar > .undo-action {
-  padding-right: var(--wt-card-inset);
-  background: var(--wt-action-confirmed);
-  font-size: var(--wt-text-caption);
-  opacity: .7;
-}
-
-.undo-bar.swipe-ready > .undo-action {
-  opacity: 1;
+.undo-action {
+  --wt-delete-bg: color-mix(in srgb, var(--wt-action-confirmed) 88%, white);
+  --wt-delete-ready-bg: var(--wt-action-confirmed);
 }
 
 .undo-text {
@@ -4077,13 +4084,11 @@ input.wt-confirm-input {
   font-variant-numeric: tabular-nums;
 }
 
-.undo-deadline {
-  font-size: var(--wt-text-caption);
-  font-weight: var(--wt-weight-medium);
-}
-
 .undo-countdown {
-  display: inline-block;
+  grid-column: 2;
+  grid-row: 1;
+  align-self: start;
+  font-size: var(--wt-text-secondary);
   padding: 2px 6px;
   border-radius: var(--wt-chip-radius);
   background: var(--wt-input-bg);
@@ -4137,12 +4142,12 @@ input.wt-confirm-input {
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  :is(.wt-notice, .undo-bar):not([hidden]) {
+  .wt-notice:not([hidden]) {
     transition: opacity 240ms var(--wt-decel), translate 240ms var(--wt-decel);
   }
 
   @starting-style {
-    :is(.wt-notice, .undo-bar):not([hidden]) {
+    .wt-notice:not([hidden]) {
       opacity: 0;
       translate: 0 6px;
     }
@@ -4151,8 +4156,7 @@ input.wt-confirm-input {
   :is(.wt-notice, .undo-bar).wt-ui-leaving {
     opacity: 0;
     translate: 0 4px;
-    transition-duration: 160ms;
-    transition-timing-function: ease;
+    transition: opacity 160ms ease, translate 160ms ease;
     pointer-events: none;
   }
 }
@@ -4424,7 +4428,7 @@ input.wt-confirm-input {
 
   <div class="wt-app-chrome">
     <header class="top-header">
-      <div class="app-brand"><div class="app-title" role="heading" aria-level="1">Work Tracker <span class="version-mark">6.106</span></div></div>
+      <div class="app-brand"><div class="app-title" role="heading" aria-level="1">Work Tracker <span class="version-mark">6.107</span></div></div>
       <div class="save-pill save-pill-ok" id="saveIndicator" role="status" aria-live="polite">Загрузка…</div>
     </header>
 
@@ -4780,7 +4784,7 @@ input.wt-confirm-input {
       <p class="wt-help-text"><b>Поэтому регулярно делайте экспорт JSON-бэкапа</b> — это единственный способ гарантированно не потерять данные при переустановке, смене телефона или сбросе.</p>
     </details>
 
-    <div class="footer-note">Версия 6.106 · Shortcuts · Локальный JSON</div>
+    <div class="footer-note">Версия 6.107 · Shortcuts · Локальный JSON</div>
   </div>
 
 </div>
@@ -4801,10 +4805,8 @@ input.wt-confirm-input {
       <span class="swipe-back undo-action" aria-hidden="true">Отменить</span>
       <button type="button" class="undo-copy" id="undoSurface">
         <span class="undo-heading"></span>
-        <span class="undo-status">
-          <span class="undo-text" id="undoText"></span>
-          <span class="undo-deadline">В корзину через <span class="undo-countdown" role="timer" aria-live="off"></span></span>
-        </span>
+        <span class="undo-text" id="undoText"></span>
+        <span class="undo-countdown" role="timer" aria-label="До перемещения в корзину" aria-live="off"></span>
         <span class="undo-hint">← Смахните влево для отмены</span>
       </button>
     </div>
@@ -6386,8 +6388,8 @@ function wtInstallTactileFeedback(){
   function setPressed(el, pressed){
     if(!el)return;
     el.classList.toggle('wt-pressed',pressed);
-    if(el.matches('.entry-summary')){
-      const row=el.closest('.swipe-row, .wt-period-entry');
+    if(el.matches('.entry-summary, .undo-copy')){
+      const row=el.closest('.swipe-row, .wt-period-entry, .undo-bar');
       row?.classList.toggle('wt-card-pressed',pressed);
     }
   }
@@ -7509,7 +7511,10 @@ function returnSwipeCard({ row, card }) {
   else Promise.allSettled(transitions.map(animation => animation.finished)).then(finish);
 }
 
-async function dismissJournalRow({ row, card, id, width, targetDx }) {
+async function completeCardSwipe({ row, card, id, width, targetDx, undo }) {
+  setSwipeOffset(card, targetDx);
+  if (!undo) row.dataset.deleting = '1';
+  row.classList.add('swipe-ready', 'swipe-completing');
   row.inert = true;
   if (!wtShouldReduceMotion()) {
     // Start at the final finger position, even if its RAF has not run yet.
@@ -7518,7 +7523,9 @@ async function dismissJournalRow({ row, card, id, width, targetDx }) {
       { transform: 'translateX(' + (-width - 4) + 'px)' }
     ], { duration: 360, easing: 'cubic-bezier(.22,.62,.32,1)', fill: 'forwards' });
     await Promise.allSettled([flight.finished]);
+    if (undo) flight.cancel();
   }
+  if (undo) return undoDelete(undo);
   await handleSoftDelete(id, row);
   // A failed write or a stale gesture must not leave the original row inert.
   if (row.isConnected) renderJournalDays([row.closest('[data-date]').dataset.date]);
@@ -7594,20 +7601,13 @@ function createCardSwipes() {
     if (g.undo) {
       // The same bar can be reused for a different deletion during a gesture.
       if (!undoSlots.has(g.undo)) return;
-      if (ready) void undoDelete(g.undo);
-      else {
-        if (g.dragging) returnSwipeCard(g);
-        wtHoldMessage(g.row, false);
-      }
-      return;
+      if (!ready) wtHoldMessage(g.row, false);
+    } else if (g.dragging) {
+      suppressed.set(g.row, Date.now() + (g.period ? 600 : 800));
     }
     if (!g.dragging) return;
-    suppressed.set(g.row, Date.now() + (g.period ? 600 : 800));
     if (ready && !g.period) {
-      setSwipeOffset(g.card, g.targetDx);
-      g.row.dataset.deleting = '1';
-      g.row.classList.add('swipe-ready', 'swipe-completing');
-      void dismissJournalRow(g);
+      void completeCardSwipe(g);
     } else {
       returnSwipeCard(g);
       if (ready) wtConfirmAggregateDelete(g.row.dataset.aggKind, g.row.dataset.aggKey);
@@ -8844,10 +8844,20 @@ function prepareUndoCard(slot, row) {
   else slot.element.classList.add('wt-day-off');
 }
 
+function resetUndoSwipe(bar) {
+  bar.inert = false;
+  bar.classList.remove('is-swiping', 'swipe-ready', 'wt-swipe-returning', 'swipe-completing', 'wt-card-pressed');
+  const surface = bar.querySelector('.undo-copy');
+  surface.classList.remove('wt-pressed');
+  surface.style.removeProperty('transform');
+  surface.onclick = null;
+}
+
 function showUndoDelete(id, row, location = {}) {
   const busy = [...undoSlots].some(slot => slot.bar === undoBar);
   const bar = busy ? undoBar.cloneNode(true) : undoBar;
   if (bar !== undoBar) {
+    resetUndoSwipe(bar);
     bar.removeAttribute('id');
     bar.querySelectorAll('[id]').forEach(el => el.removeAttribute('id'));
   }
@@ -8875,10 +8885,7 @@ function discardUndo(slot, refresh = true) {
   const { bar, date, kind, element } = slot;
   if (!refresh && element?.offsetHeight) element.style.height = getComputedStyle(element).height;
   bar.hidden = true;
-  const surface = bar.querySelector('.undo-copy');
-  surface.onclick = null;
-  surface.style.removeProperty('transform');
-  bar.classList.remove('is-swiping', 'swipe-ready', 'wt-swipe-returning');
+  resetUndoSwipe(bar);
   wtHideMessage(bar);
   if (bar === undoBar) messageStack.append(bar);
   else bar.remove();
@@ -8934,14 +8941,13 @@ function animateRestoredRow(slot, ids) {
   const row = ids.length > 1 ? day : Array.from(day.querySelectorAll('.wt-day-subentry'))
     .find(el => el.dataset.entryId === ids[0]) ?? day;
   if (!row.offsetHeight) return;
-  const timing = { duration: 480, easing: 'cubic-bezier(.18,.76,.22,1)' };
-  row.animate([
-    { height: slot.height, backgroundColor: 'var(--wt-solid-tier, var(--card))' },
-    { height: getComputedStyle(row).height, backgroundColor: getComputedStyle(row).backgroundColor }
-  ], timing);
-  row.querySelector('.day-card').animate([
-    { transform: 'translateX(-100%)' }, { transform: 'translateX(0)' }
-  ], timing);
+  row.classList.add('wt-restored');
+  const height = getComputedStyle(row).height;
+  if (height !== slot.height) {
+    row.animate([{ height: slot.height }, { height }], {
+      duration: 240, easing: getComputedStyle(row).getPropertyValue('--wt-decel').trim()
+    });
+  }
 }
 
 async function undoDelete(slot) {

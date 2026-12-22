@@ -138,31 +138,42 @@ test('A nested swipe keeps the parent still and deletes only the selected entry'
     parent: 'none', parentAction: 'hidden', action: 'visible',
     outline: ['1px', '1px', '19px'], aboveCard: true, capped: true
   });
-  const timings = await row.evaluateHandle(el => {
-    const durations = {};
+  const observeFlight = target => target.evaluateHandle(el => {
+    const surface = el.querySelector('.entry-summary, .undo-copy');
+    const durations = { tint: getComputedStyle(surface, '::after').backgroundColor };
     const observer = new MutationObserver(() => {
       if (!el.classList.contains('swipe-completing')) return;
-      const flight = el.querySelector('.day-card').getAnimations().find(a =>
+      const flight = el.querySelector(':scope > .day-card, :scope > .undo-copy').getAnimations().find(a =>
         a.effect.getKeyframes().some(frame => frame.transform));
       durations.dismiss = flight?.effect.getTiming().duration;
+      durations.easing = flight?.effect.getTiming().easing;
+      durations.path = flight?.effect.getKeyframes().map(frame => frame.transform);
       durations.frame = getComputedStyle(el).transitionDuration;
       observer.disconnect();
     });
     observer.observe(el, { attributes: true, attributeFilter: ['class'] });
     return durations;
   });
+  const timings = await observeFlight(row);
   await page.mouse.up();
   await row.waitFor({ state: 'detached' });
-  assert.deepEqual(await timings.jsonValue(), { dismiss: 360, frame: '0.36s' });
+  const deletion = await timings.jsonValue();
+  assert.equal(deletion.dismiss, 360);
+  assert.equal(deletion.frame, '0.36s');
   assert.ok(await page.locator('.wt-day-group-inner > .wt-undo-slot #undoBar').isVisible());
   assert.deepEqual(await page.evaluate(() => activeEntries().map(entry => entry.id)), ['late']);
-  await dragSummary(page, page.locator('#undoBar'), 160);
+  const undo = page.locator('#undoBar');
+  const restoration = await observeFlight(undo);
+  await dragSummary(page, undo, 160);
+  await page.waitForFunction(() => {
+    const bar = document.querySelector('#undoBar.swipe-ready');
+    return bar && Math.abs(new DOMMatrixReadOnly(getComputedStyle(bar).transform).a - .98) < .001;
+  });
   await page.mouse.up();
   await page.waitForFunction(() => activeEntries().length === 2);
   await row.waitFor();
-  const motion = await row.locator('.day-card').evaluate(el => el.getAnimations().find(a =>
-    a.effect.getKeyframes().some(f => f.transform))?.effect.getTiming().duration);
-  assert.equal(motion, 480);
+  assert.deepEqual(await restoration.jsonValue(), deletion);
+  assert.equal(await row.locator('.day-card').evaluate(el => getComputedStyle(el).animationName), 'wt-swipe-reveal');
   await row.evaluate(el => Promise.all(el.getAnimations({ subtree: true }).map(a => a.finished)));
   assert.equal(await row.locator('.day-card').evaluate(el => getComputedStyle(el).transform), 'none');
   assert.deepEqual(await page.evaluate(() => activeEntries().map(entry => entry.id).sort()), ['early', 'late']);
@@ -395,6 +406,32 @@ test('Reversing a section swipe past its origin keeps the active tab and closes 
     assert.equal(await page.evaluate(() => tracker.currentView), 'main');
     assert.equal(await page.locator('.wt-section-pane:visible').count(), 1);
   }
+});
+
+test('A short undo swipe returns the frame and a second deletion reuses a clean surface', async t => {
+  const page = await openApp(t, { standalone: true, seed: example });
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  const row = page.locator('[data-entry-id="night"]');
+  const bar = page.locator('#undoBar');
+  await row.evaluate(el => handleSoftDelete('night', el));
+  await dragSummary(page, bar, 50);
+  await page.waitForFunction(() => document.querySelector('#undoBar.is-swiping .undo-copy')?.style.transform);
+  await page.mouse.up();
+  await page.waitForFunction(() => {
+    const el = document.querySelector('#undoBar');
+    return !el.matches('.is-swiping, .wt-swipe-returning') &&
+      getComputedStyle(el.querySelector('.undo-copy')).transform === 'none';
+  });
+  assert.ok(await bar.locator('.undo-action').isHidden());
+  assert.ok(await page.evaluate(() => trashEntries().some(entry => entry.id === 'night')));
+
+  await dragSummary(page, bar, 160);
+  await page.mouse.up();
+  await row.waitFor();
+  await row.evaluate(el => handleSoftDelete('night', el));
+  await bar.waitFor();
+  assert.ok(await bar.evaluate(el => !el.inert && !el.matches('.swipe-completing, .swipe-ready') &&
+    getComputedStyle(el.querySelector('.undo-copy')).transform === 'none'));
 });
 
 test('Undo needs a second left swipe and only pauses the touched countdown', async t => {

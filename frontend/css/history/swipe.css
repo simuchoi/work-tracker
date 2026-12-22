@@ -87,21 +87,23 @@
   background: var(--wt-delete-ready-bg);
 }
 
-.swipe-row.is-swiping > .day-card > .entry-summary::after {
+.swipe-row.is-swiping > .day-card > .entry-summary::after,
+.undo-bar.is-swiping > .undo-copy::after {
   opacity: 1;
 }
 
-.swipe-row:is(.swipe-completing, .wt-swipe-returning) > .day-card > .entry-summary::after {
+.swipe-row:is(.swipe-completing, .wt-swipe-returning) > .day-card > .entry-summary::after,
+.undo-bar:is(.swipe-completing, .wt-swipe-returning) > .undo-copy::after {
   opacity: 0;
 }
 
-.swipe-row:is(.is-swiping, .wt-swipe-returning) > .day-card {
+:is(.swipe-row, .undo-bar):is(.is-swiping, .wt-swipe-returning) > :is(.day-card, .undo-copy) {
   will-change: transform;
 }
 
 /* Scale only the nearest card. Its labels keep their relative positions. */
 .wt-card-pressed:not(.wt-swipe-returning),
-.swipe-row.is-swiping {
+:is(.swipe-row, .undo-bar).is-swiping {
   transform: scale(.98);
 }
 
@@ -115,23 +117,33 @@
     animation: wt-ui-entry 300ms var(--wt-decel) both;
   }
 
-  :is(.swipe-row, .wt-period-entry):not(.swipe-completing) {
+  :is(.swipe-row, .wt-period-entry, .undo-bar):not(.swipe-completing) {
     transition: transform var(--wt-press-out) cubic-bezier(.2, 1.35, .35, 1);
   }
 
-  :is(.swipe-row, .wt-period-entry):is(.wt-card-pressed, .is-swiping) {
+  :is(.swipe-row, .wt-period-entry, .undo-bar):is(.wt-card-pressed, .is-swiping) {
     transition-duration: 65ms;
   }
 
   /* Return the frame and face together, without crossing their resting edges. */
-  .swipe-row.wt-swipe-returning,
+  :is(.swipe-row, .undo-bar).wt-swipe-returning,
   .wt-swipe-returning > :is(.day-card, .undo-copy) {
     transition: transform var(--wt-press-out) var(--wt-decel);
   }
 
-  .wt-full-card-swipe.swipe-completing {
+  :is(.wt-full-card-swipe, .undo-bar).swipe-completing {
     transform: scale(1);
     transition: transform 360ms var(--wt-decel);
+  }
+
+  @keyframes wt-swipe-reveal {
+    from { opacity: 0; translate: 0 6px; }
+    to { opacity: 1; translate: 0 0; }
+  }
+
+  .wt-restored > .day-card,
+  .undo-bar > .undo-copy {
+    animation: wt-swipe-reveal 240ms var(--wt-decel);
   }
 
   .swipe-completing > .swipe-back {

@@ -45,10 +45,20 @@ function prepareUndoCard(slot, row) {
   else slot.element.classList.add('wt-day-off');
 }
 
+function resetUndoSwipe(bar) {
+  bar.inert = false;
+  bar.classList.remove('is-swiping', 'swipe-ready', 'wt-swipe-returning', 'swipe-completing', 'wt-card-pressed');
+  const surface = bar.querySelector('.undo-copy');
+  surface.classList.remove('wt-pressed');
+  surface.style.removeProperty('transform');
+  surface.onclick = null;
+}
+
 function showUndoDelete(id, row, location = {}) {
   const busy = [...undoSlots].some(slot => slot.bar === undoBar);
   const bar = busy ? undoBar.cloneNode(true) : undoBar;
   if (bar !== undoBar) {
+    resetUndoSwipe(bar);
     bar.removeAttribute('id');
     bar.querySelectorAll('[id]').forEach(el => el.removeAttribute('id'));
   }
@@ -76,10 +86,7 @@ function discardUndo(slot, refresh = true) {
   const { bar, date, kind, element } = slot;
   if (!refresh && element?.offsetHeight) element.style.height = getComputedStyle(element).height;
   bar.hidden = true;
-  const surface = bar.querySelector('.undo-copy');
-  surface.onclick = null;
-  surface.style.removeProperty('transform');
-  bar.classList.remove('is-swiping', 'swipe-ready', 'wt-swipe-returning');
+  resetUndoSwipe(bar);
   wtHideMessage(bar);
   if (bar === undoBar) messageStack.append(bar);
   else bar.remove();
@@ -135,14 +142,13 @@ function animateRestoredRow(slot, ids) {
   const row = ids.length > 1 ? day : Array.from(day.querySelectorAll('.wt-day-subentry'))
     .find(el => el.dataset.entryId === ids[0]) ?? day;
   if (!row.offsetHeight) return;
-  const timing = { duration: 480, easing: 'cubic-bezier(.18,.76,.22,1)' };
-  row.animate([
-    { height: slot.height, backgroundColor: 'var(--wt-solid-tier, var(--card))' },
-    { height: getComputedStyle(row).height, backgroundColor: getComputedStyle(row).backgroundColor }
-  ], timing);
-  row.querySelector('.day-card').animate([
-    { transform: 'translateX(-100%)' }, { transform: 'translateX(0)' }
-  ], timing);
+  row.classList.add('wt-restored');
+  const height = getComputedStyle(row).height;
+  if (height !== slot.height) {
+    row.animate([{ height: slot.height }, { height }], {
+      duration: 240, easing: getComputedStyle(row).getPropertyValue('--wt-decel').trim()
+    });
+  }
 }
 
 async function undoDelete(slot) {

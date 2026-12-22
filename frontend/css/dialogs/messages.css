@@ -19,6 +19,7 @@
 }
 
 .undo-bar {
+  --wt-swipe-inner-radius: calc(var(--radius) - var(--wt-stroke-width));
   position: relative;
   isolation: isolate;
   overflow: hidden;
@@ -39,47 +40,37 @@
 }
 
 .undo-copy {
+  position: relative;
+  z-index: 2;
   flex: 1;
   min-width: 0;
   min-height: var(--wt-touch-size);
   padding: 6px var(--wt-card-inset);
   border: 0;
-  border-radius: calc(var(--radius) - var(--wt-stroke-width));
+  border-radius: var(--wt-swipe-inner-radius);
   background: inherit;
   color: inherit;
   font: inherit;
   text-align: left;
   display: grid;
   align-content: center;
-  gap: 4px;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 4px var(--wt-item-gap);
   cursor: grab;
   touch-action: pan-y pinch-zoom;
   user-select: none;
   -webkit-touch-callout: none;
-  --wt-focus-offset: var(--wt-inset-focus-offset);
-}
-
-.undo-status {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 2px var(--wt-item-gap);
 }
 
 .undo-hint {
+  grid-column: 1 / -1;
   font-size: var(--wt-text-caption);
   color: var(--primary);
 }
 
-.undo-bar > .undo-action {
-  padding-right: var(--wt-card-inset);
-  background: var(--wt-action-confirmed);
-  font-size: var(--wt-text-caption);
-  opacity: .7;
-}
-
-.undo-bar.swipe-ready > .undo-action {
-  opacity: 1;
+.undo-action {
+  --wt-delete-bg: color-mix(in srgb, var(--wt-action-confirmed) 88%, white);
+  --wt-delete-ready-bg: var(--wt-action-confirmed);
 }
 
 .undo-text {
@@ -100,13 +91,11 @@
   font-variant-numeric: tabular-nums;
 }
 
-.undo-deadline {
-  font-size: var(--wt-text-caption);
-  font-weight: var(--wt-weight-medium);
-}
-
 .undo-countdown {
-  display: inline-block;
+  grid-column: 2;
+  grid-row: 1;
+  align-self: start;
+  font-size: var(--wt-text-secondary);
   padding: 2px 6px;
   border-radius: var(--wt-chip-radius);
   background: var(--wt-input-bg);
@@ -160,12 +149,12 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  :is(.wt-notice, .undo-bar):not([hidden]) {
+  .wt-notice:not([hidden]) {
     transition: opacity 240ms var(--wt-decel), translate 240ms var(--wt-decel);
   }
 
   @starting-style {
-    :is(.wt-notice, .undo-bar):not([hidden]) {
+    .wt-notice:not([hidden]) {
       opacity: 0;
       translate: 0 6px;
     }
@@ -174,8 +163,7 @@
   :is(.wt-notice, .undo-bar).wt-ui-leaving {
     opacity: 0;
     translate: 0 4px;
-    transition-duration: 160ms;
-    transition-timing-function: ease;
+    transition: opacity 160ms ease, translate 160ms ease;
     pointer-events: none;
   }
 }

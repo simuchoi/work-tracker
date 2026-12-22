@@ -24,8 +24,8 @@ function wtInstallTactileFeedback(){
   function setPressed(el, pressed){
     if(!el)return;
     el.classList.toggle('wt-pressed',pressed);
-    if(el.matches('.entry-summary')){
-      const row=el.closest('.swipe-row, .wt-period-entry');
+    if(el.matches('.entry-summary, .undo-copy')){
+      const row=el.closest('.swipe-row, .wt-period-entry, .undo-bar');
       row?.classList.toggle('wt-card-pressed',pressed);
     }
   }

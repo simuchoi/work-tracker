@@ -17,7 +17,10 @@ function returnSwipeCard({ row, card }) {
   else Promise.allSettled(transitions.map(animation => animation.finished)).then(finish);
 }
 
-async function dismissJournalRow({ row, card, id, width, targetDx }) {
+async function completeCardSwipe({ row, card, id, width, targetDx, undo }) {
+  setSwipeOffset(card, targetDx);
+  if (!undo) row.dataset.deleting = '1';
+  row.classList.add('swipe-ready', 'swipe-completing');
   row.inert = true;
   if (!wtShouldReduceMotion()) {
     // Start at the final finger position, even if its RAF has not run yet.
@@ -26,7 +29,9 @@ async function dismissJournalRow({ row, card, id, width, targetDx }) {
       { transform: 'translateX(' + (-width - 4) + 'px)' }
     ], { duration: 360, easing: 'cubic-bezier(.22,.62,.32,1)', fill: 'forwards' });
     await Promise.allSettled([flight.finished]);
+    if (undo) flight.cancel();
   }
+  if (undo) return undoDelete(undo);
   await handleSoftDelete(id, row);
   // A failed write or a stale gesture must not leave the original row inert.
   if (row.isConnected) renderJournalDays([row.closest('[data-date]').dataset.date]);
@@ -102,20 +107,13 @@ function createCardSwipes() {
     if (g.undo) {
       // The same bar can be reused for a different deletion during a gesture.
       if (!undoSlots.has(g.undo)) return;
-      if (ready) void undoDelete(g.undo);
-      else {
-        if (g.dragging) returnSwipeCard(g);
-        wtHoldMessage(g.row, false);
-      }
-      return;
+      if (!ready) wtHoldMessage(g.row, false);
+    } else if (g.dragging) {
+      suppressed.set(g.row, Date.now() + (g.period ? 600 : 800));
     }
     if (!g.dragging) return;
-    suppressed.set(g.row, Date.now() + (g.period ? 600 : 800));
     if (ready && !g.period) {
-      setSwipeOffset(g.card, g.targetDx);
-      g.row.dataset.deleting = '1';
-      g.row.classList.add('swipe-ready', 'swipe-completing');
-      void dismissJournalRow(g);
+      void completeCardSwipe(g);
     } else {
       returnSwipeCard(g);
       if (ready) wtConfirmAggregateDelete(g.row.dataset.aggKind, g.row.dataset.aggKey);
