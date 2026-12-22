@@ -30,17 +30,9 @@
 }
 
 .wt-rarity-tabs {
-  --tab-inset: 4px;
-  --tab-height: 50px;
   min-width: 0;
   width: 100%;
   margin: 12px 0 0;
-}
-
-.wt-rarity-tab {
-  --wt-button-transition: color .24s ease;
-  font-variant-numeric: normal;
-  line-height: var(--wt-leading-heading);
 }
 
 .wt-rarity-tab-captions {

@@ -1,8 +1,8 @@
 "use strict";
 
 function bindSettingsControls() {
-  for (const theme of ['System', 'Light', 'Dark']) {
-    $('themeRadio' + theme).addEventListener('change', () => setTheme(theme.toLowerCase()));
+  for (const radio of document.querySelectorAll('.wt-theme-choice input')) {
+    radio.addEventListener('change', () => setTheme(radio.value));
   }
   for (const key of ['defaultStart', 'defaultEnd']) {
     $(key + 'Input').addEventListener('change', event => {

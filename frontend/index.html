@@ -75,7 +75,7 @@
 
   <div class="wt-app-chrome">
     <header class="top-header">
-      <div class="app-brand"><div class="app-title" role="heading" aria-level="1">Work Tracker <span class="version-mark">6.109</span></div></div>
+      <div class="app-brand"><div class="app-title" role="heading" aria-level="1">Work Tracker <span class="version-mark">6.110</span></div></div>
       <div class="save-pill save-pill-ok" id="saveIndicator" role="status" aria-live="polite">Загрузка…</div>
     </header>
 
@@ -232,13 +232,11 @@
   <!-- ВКЛАДКА: Настройки -->
   <div id="viewSettings" class="wt-settings" role="tabpanel" hidden>
 
-    <div class="card-box">
-      <div class="box-title" role="heading" aria-level="2">Тема оформления</div>
-      <div class="wt-theme-choices" role="radiogroup" aria-label="Тема оформления">
-        <label class="wt-theme-choice"><input type="radio" name="theme" id="themeRadioSystem"><span>Система</span></label>
-        <label class="wt-theme-choice"><input type="radio" name="theme" id="themeRadioLight"><span>Светлая</span></label>
-        <label class="wt-theme-choice"><input type="radio" name="theme" id="themeRadioDark"><span>Тёмная</span></label>
-      </div>
+    <h2 class="wt-theme-heading" id="themeHeading">Тема оформления</h2>
+    <div class="segmented-control wt-theme-choices" role="radiogroup" aria-labelledby="themeHeading">
+      <label class="segment-btn wt-theme-choice"><input type="radio" name="theme" value="system" id="themeRadioSystem"><span>Система</span></label>
+      <label class="segment-btn wt-theme-choice"><input type="radio" name="theme" value="light" id="themeRadioLight"><span>Светлая</span></label>
+      <label class="segment-btn wt-theme-choice"><input type="radio" name="theme" value="dark" id="themeRadioDark"><span>Тёмная</span></label>
     </div>
 
     <div class="card-box">
@@ -442,7 +440,7 @@
       <p class="wt-help-text"><b>Поэтому регулярно делайте экспорт JSON-бэкапа</b> — это единственный способ гарантированно не потерять данные при переустановке, смене телефона или сбросе.</p>
     </details>
 
-    <div class="footer-note">Версия 6.109 · Shortcuts · Локальный JSON</div>
+    <div class="footer-note">Версия 6.110 · Shortcuts · Локальный JSON</div>
   </div>
 
 </div>

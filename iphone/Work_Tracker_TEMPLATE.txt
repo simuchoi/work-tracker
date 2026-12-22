@@ -25,9 +25,6 @@
 :root {
   --wt-action-bg: #365fbd;
   --wt-on-action: #fff;
-  --wt-undo-bg: #a9d8ff;
-  --wt-undo-ready-bg: #83c5ff;
-  --wt-undo-ink: #123759;
   --wt-delete-bg: #d72e45;
   --wt-delete-ready-bg: #bf2630;
   --wt-switch-thumb: #fff;
@@ -847,7 +844,9 @@ summary {
   --tab-gap: 2px;
   --tab-inset: 3px;
   --tab-height: 40px;
-  --tab-indicator: var(--card);
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+  -webkit-touch-callout: none;
   position: relative;
   z-index: 1;
   display: grid;
@@ -856,15 +855,11 @@ summary {
   align-items: stretch;
   isolation: isolate;
   overflow: hidden;
-  padding: var(--tab-inset);
+  padding: 2px;
   margin-bottom: var(--wt-section-gap);
   border: var(--wt-card-border);
   border-radius: var(--wt-tabs-radius);
   background: var(--bg);
-}
-
-:is(.wt-primary-tabs, .wt-period-tabs) {
-  --tab-indicator: var(--wt-tab-active);
 }
 
 .segmented-control::before {
@@ -875,14 +870,13 @@ summary {
   inset: var(--tab-inset) auto var(--tab-inset) var(--tab-inset);
   width: calc((100% - 2 * var(--tab-inset) - (var(--tab-count) - 1) * var(--tab-gap)) / var(--tab-count));
   border-radius: var(--wt-tab-radius);
-  background: var(--tab-indicator);
+  background: var(--wt-tab-active);
   box-shadow: var(--wt-tab-shadow);
-  transform: translate3d(calc(var(--tab-index) * (100% + var(--tab-gap))), 0, 0);
+  transform: translate3d(calc(var(--tab-preview, var(--tab-index)) * (100% + var(--tab-gap))), 0, 0);
 }
 
-.wt-primary-tabs {
+:is(.wt-primary-tabs, .wt-theme-choices) {
   --tab-count: 3;
-  padding: 2px;
 }
 
 .segment-btn {
@@ -910,31 +904,40 @@ summary {
 
 .segmented-control > .segment-btn {
   outline-offset: -2px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .wt-period-tabs .segment-btn {
   white-space: normal;
 }
 
-.segment-btn.active {
+.segment-btn.active,
+.wt-theme-choice:has(input:checked) {
   color: var(--text);
 }
 
-.wt-primary-tabs .segment-btn {
+:is(.wt-primary-tabs, .wt-theme-choices) .segment-btn {
   font-size: var(--wt-text-primary-tab);
   letter-spacing: var(--wt-tracking-number);
 }
 
 @media (max-width:355px) {
+  .wt-primary-tabs {
+    width: calc(100vw - 2 * var(--wt-pane-inset));
+    margin-inline: auto;
+  }
+
   .segmented-control {
     --tab-height: 38px;
   }
 
-  .wt-primary-tabs .segment-btn {
+  :is(.wt-primary-tabs, .wt-theme-choices) .segment-btn {
     font-size: var(--wt-text-badge);
   }
 }
 
+.segmented-control.wt-tab-dragging::before,
 .wt-screen-swiping .wt-primary-tabs::before {
   transition: none;
 }
@@ -2521,8 +2524,9 @@ button:not(:disabled)::after,
   background: var(--wt-solid-tier, var(--wt-rarity-card));
 }
 
-.swipe-back,
-.wt-period-delete {
+.swipe-back {
+  z-index: 0;
+  padding: 0 19px;
   position: absolute;
   inset: 0;
   border-radius: var(--wt-swipe-inner-radius);
@@ -2540,27 +2544,17 @@ button:not(:disabled)::after,
   visibility: hidden;
 }
 
-.swipe-back {
-  z-index: 0;
-  padding: 0 19px;
-}
-
-.wt-period-delete {
-  z-index: 1;
-  padding-right: 20px;
-}
-
-:is(.is-swiping, .swipe-ready, .swipe-completing, .wt-swipe-returning) > :is(.swipe-back, .wt-period-delete) {
+:is(.is-swiping, .swipe-ready, .swipe-completing, .wt-swipe-returning) > .swipe-back {
   visibility: visible;
 }
 
 /* Drag travel is capped at one third. Keep red out of the opposite
    rounded corners until a committed delete exposes the entire row. */
-:is(.is-swiping, .wt-swipe-returning):not(.swipe-completing) > :is(.swipe-back, .wt-period-delete) {
+:is(.is-swiping, .wt-swipe-returning):not(.swipe-completing) > .swipe-back {
   inset-inline-start: 50%;
 }
 
-.swipe-ready > :is(.swipe-back, .wt-period-delete) {
+.swipe-ready > .swipe-back {
   background: var(--wt-delete-ready-bg);
 }
 
@@ -2585,8 +2579,7 @@ button:not(:disabled)::after,
 }
 
 @media (prefers-reduced-motion:no-preference) {
-  .swipe-back,
-  .wt-period-delete {
+  .swipe-back {
     transition: opacity .21s ease;
   }
 
@@ -2608,7 +2601,7 @@ button:not(:disabled)::after,
     transition: transform var(--wt-press-out) var(--wt-decel);
   }
 
-  :is(.wt-full-card-swipe, .undo-bar).swipe-completing {
+  :is(.swipe-row, .undo-bar).swipe-completing {
     transform: scale(1);
     transition: transform 360ms var(--wt-decel);
   }
@@ -3314,32 +3307,15 @@ html:has(.hourly-rate-row input:focus) {
   color: var(--text-sec);
 }
 </style>
-<style>.wt-theme-choices {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 7px;
-  min-width: 0;
-}
-
-.wt-theme-choice {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 0;
-  height: var(--wt-control-height);
-  min-height: var(--wt-control-height);
-  max-height: var(--wt-control-height);
+<style>/* Retain heading navigation for screen readers without a second visible title. */
+.wt-theme-heading {
+  position: absolute;
+  width: 1px;
+  height: 1px;
   overflow: hidden;
-  border: var(--wt-control-stroke);
-  border-radius: var(--wt-control-radius);
-  background: var(--bg);
-  outline: none;
-  cursor: pointer;
-  font-size: var(--wt-text-field);
-  font-weight: var(--wt-weight-semibold);
-  -webkit-tap-highlight-color: transparent;
-  transition: var(--wt-control-transition);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  margin: 0;
 }
 
 .wt-theme-choice input {
@@ -3353,45 +3329,14 @@ html:has(.hourly-rate-row input:focus) {
   cursor: pointer;
 }
 
-.wt-theme-choice > span {
-  display: block;
-  min-width: 0;
-  font-size: var(--wt-text-body);
-  font-weight: var(--wt-weight-bold);
-}
-
-.wt-theme-choice:has(input:checked) {
-  border-color: var(--primary);
-  background: var(--primary-light);
-  color: var(--primary);
-}
-
-.wt-theme-choice:focus-within {
-  outline-offset: 2px;
-  border-color: var(--primary);
-}
-
 /* The visible focus ring belongs to the label around the transparent radio. */
 .wt-theme-choice input:focus-visible {
   --wt-focus-outline: none;
 }
 
 .wt-theme-choice:has(input:focus-visible) {
-  border-color: var(--wt-field-focus);
   outline: 2px solid var(--text);
   outline-offset: var(--wt-inset-focus-offset);
-}
-
-@media (max-width: 355px) {
-  .wt-theme-choice > span {
-    font-size: var(--wt-text-secondary);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .wt-theme-choice {
-    transition: none;
-  }
 }
 </style>
 <style>.settings-inline-row {
@@ -3624,17 +3569,9 @@ html:has(.hourly-rate-row input:focus) {
 }
 
 .wt-rarity-tabs {
-  --tab-inset: 4px;
-  --tab-height: 50px;
   min-width: 0;
   width: 100%;
   margin: 12px 0 0;
-}
-
-.wt-rarity-tab {
-  --wt-button-transition: color .24s ease;
-  font-variant-numeric: normal;
-  line-height: var(--wt-leading-heading);
 }
 
 .wt-rarity-tab-captions {
@@ -4061,9 +3998,8 @@ input.wt-confirm-input {
 }
 
 .undo-action {
-  --wt-delete-bg: var(--wt-undo-bg);
-  --wt-delete-ready-bg: var(--wt-undo-ready-bg);
-  --wt-on-action: var(--wt-undo-ink);
+  --wt-delete-bg: var(--wt-action-bg);
+  --wt-delete-ready-bg: var(--wt-action-bg);
 }
 
 .wt-journal-list .undo-text {
@@ -4432,7 +4368,7 @@ input.wt-confirm-input {
 
   <div class="wt-app-chrome">
     <header class="top-header">
-      <div class="app-brand"><div class="app-title" role="heading" aria-level="1">Work Tracker <span class="version-mark">6.109</span></div></div>
+      <div class="app-brand"><div class="app-title" role="heading" aria-level="1">Work Tracker <span class="version-mark">6.110</span></div></div>
       <div class="save-pill save-pill-ok" id="saveIndicator" role="status" aria-live="polite">Загрузка…</div>
     </header>
 
@@ -4589,13 +4525,11 @@ input.wt-confirm-input {
   <!-- ВКЛАДКА: Настройки -->
   <div id="viewSettings" class="wt-settings" role="tabpanel" hidden>
 
-    <div class="card-box">
-      <div class="box-title" role="heading" aria-level="2">Тема оформления</div>
-      <div class="wt-theme-choices" role="radiogroup" aria-label="Тема оформления">
-        <label class="wt-theme-choice"><input type="radio" name="theme" id="themeRadioSystem"><span>Система</span></label>
-        <label class="wt-theme-choice"><input type="radio" name="theme" id="themeRadioLight"><span>Светлая</span></label>
-        <label class="wt-theme-choice"><input type="radio" name="theme" id="themeRadioDark"><span>Тёмная</span></label>
-      </div>
+    <h2 class="wt-theme-heading" id="themeHeading">Тема оформления</h2>
+    <div class="segmented-control wt-theme-choices" role="radiogroup" aria-labelledby="themeHeading">
+      <label class="segment-btn wt-theme-choice"><input type="radio" name="theme" value="system" id="themeRadioSystem"><span>Система</span></label>
+      <label class="segment-btn wt-theme-choice"><input type="radio" name="theme" value="light" id="themeRadioLight"><span>Светлая</span></label>
+      <label class="segment-btn wt-theme-choice"><input type="radio" name="theme" value="dark" id="themeRadioDark"><span>Тёмная</span></label>
     </div>
 
     <div class="card-box">
@@ -4799,7 +4733,7 @@ input.wt-confirm-input {
       <p class="wt-help-text"><b>Поэтому регулярно делайте экспорт JSON-бэкапа</b> — это единственный способ гарантированно не потерять данные при переустановке, смене телефона или сбросе.</p>
     </details>
 
-    <div class="footer-note">Версия 6.109 · Shortcuts · Локальный JSON</div>
+    <div class="footer-note">Версия 6.110 · Shortcuts · Локальный JSON</div>
   </div>
 
 </div>
@@ -6977,6 +6911,62 @@ function bindTabs(tabs, select) {
   });
 }
 
+// Preview a fractional position without switching panels or saving intermediate themes.
+function createTabDrag() {
+  let drag = null;
+  let suppressClick = null;
+
+  function start(x, y, target) {
+    suppressClick = null;
+    const bar = target.closest('.segmented-control');
+    if (!bar || wtSheetSession) return;
+    const items = bar.querySelectorAll('.segment-btn');
+    const first = items[0].getBoundingClientRect();
+    const step = items[1].getBoundingClientRect().left - first.left;
+    const center = first.left + first.width / 2;
+    const positionAt = clientX => Math.max(0, Math.min(items.length - 1, (clientX - center) / step));
+    drag = { bar, items, x, y, positionAt, dragging: false };
+  }
+
+  function move(x, y, event) {
+    if (!drag) return;
+    const { bar } = drag;
+    if (!drag.dragging) {
+      const dx = Math.abs(x - drag.x), dy = Math.abs(y - drag.y);
+      if (Math.max(dx, dy) < 8) return;
+      if (dy >= dx) return end(false);
+      drag.dragging = true;
+      bar.classList.add('wt-tab-dragging');
+    }
+    if (event.cancelable) event.preventDefault();
+    bar.style.setProperty('--tab-preview', String(drag.positionAt(x)));
+  }
+
+  function end(commit, x) {
+    if (!drag) return;
+    const { bar, items, dragging, positionAt } = drag;
+    drag = null;
+    if (!dragging && commit) return;
+    suppressClick = bar;
+    bar.classList.remove('wt-tab-dragging');
+    bar.style.removeProperty('--tab-preview');
+    if (!commit || !dragging) return;
+    const item = items[Math.round(positionAt(x))];
+    const control = item.querySelector('input') || item;
+    control.click();
+    control.focus({ preventScroll: true });
+  }
+
+  // Ignore the browser click after a drag. A fresh press clears the guard.
+  document.addEventListener('click', event => {
+    if (!event.detail || !suppressClick?.contains(event.target)) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    suppressClick = null;
+  }, true);
+  return { start, move, end };
+}
+
 function wtInstallNavigation() {
   for (const [panels, select] of [[VIEWS, switchView], [REPORTS, switchPeriod]]) {
     const names = Object.keys(panels);
@@ -7327,7 +7317,7 @@ function createSectionSwipes(){
   let preparedSettingsRevision='';
   const isControl=el=>Boolean(el.closest(
     'input,textarea,select,a,label,[contenteditable],[role="slider"],'+
-    '.date-stepper,.time-stepper,.counter-wrap,.wt-primary-tabs,.wt-period-tabs,'+
+    '.date-stepper,.time-stepper,.counter-wrap,.segmented-control,'+
     '.wt-period-expand,.wt-period-entry-editor'
   ));
   function shouldIgnore(target){
@@ -7530,7 +7520,7 @@ function returnSwipeCard({ row, card }) {
   else Promise.allSettled(transitions.map(animation => animation.finished)).then(finish);
 }
 
-async function completeCardSwipe({ row, card, id, width, targetDx, undo }) {
+async function completeCardSwipe({ row, card, id, width, targetDx, undo, period }) {
   setSwipeOffset(card, targetDx);
   if (!undo) row.dataset.deleting = '1';
   row.classList.add('swipe-ready', 'swipe-completing');
@@ -7545,6 +7535,7 @@ async function completeCardSwipe({ row, card, id, width, targetDx, undo }) {
     if (undo) flight.cancel();
   }
   if (undo) return undoDelete(undo);
+  if (period) return wtDeleteAggregate(row);
   await handleSoftDelete(id, row);
   // A failed write or a stale gesture must not leave the original row inert.
   if (row.isConnected) renderJournalDays([row.closest('[data-date]').dataset.date]);
@@ -7622,15 +7613,11 @@ function createCardSwipes() {
       if (!undoSlots.has(g.undo)) return;
       if (!ready) wtHoldMessage(g.row, false);
     } else if (g.dragging) {
-      suppressed.set(g.row, Date.now() + (g.period ? 600 : 800));
+      suppressed.set(g.row, Date.now() + 800);
     }
     if (!g.dragging) return;
-    if (ready && !g.period) {
-      void completeCardSwipe(g);
-    } else {
-      returnSwipeCard(g);
-      if (ready) wtConfirmAggregateDelete(g.row.dataset.aggKind, g.row.dataset.aggKey);
-    }
+    if (ready) void completeCardSwipe(g);
+    else returnSwipeCard(g);
   }
 
   journal.addEventListener('contextmenu', event => {
@@ -7649,25 +7636,26 @@ function createCardSwipes() {
 </script>
 <script>"use strict";
 
-"use strict";
-
 // Only one contact owns the drag. The browser still handles vertical scrolling
 // and pinch zoom; a second finger cancels even if it lands outside the list.
 function installSwipeInput() {
   const sections = createSectionSwipes();
   const cards = createCardSwipes();
+  const tabs = createTabDrag();
   let active = null;
 
   function begin(point, target, touch) {
     if (active || !(target instanceof Element)) return;
     const { clientX: x, clientY: y } = point;
     active = { width: window.innerWidth, touch, id: touch ? point.identifier : point.pointerId };
+    tabs.start(x, y, target);
     sections.start(x, y, target);
     cards.start(x, y, target, touch);
   }
 
   function move(point, event) {
     const { clientX: x, clientY: y } = point;
+    tabs.move(x, y, event);
     sections.move(x, y, event);
     cards.move(x, y, event);
   }
@@ -7675,6 +7663,7 @@ function installSwipeInput() {
   function finish(commit, point) {
     if (!active) return;
     active = null;
+    tabs.end(commit, point?.clientX);
     sections.end(commit, point?.clientX, point?.clientY);
     cards.end(commit);
   }
@@ -9155,7 +9144,7 @@ function wtPeriodSummaryMarkup(kind,key,group,heading,dateRange,tier){
 function wtPeriodCard(kind,key,group,heading,dateRange){
   const tier=salaryRarity(group, kind, tracker.settings).tier||'gray';
   return `<div class="swipe-row wt-agg-swipe" data-agg-kind="${escapeHtml(kind)}" data-agg-key="${escapeHtml(key)}">
-    <div class="wt-period-delete" aria-hidden="true">Удалить</div>
+    <div class="swipe-back" aria-hidden="true">Удалить</div>
     <div class="day-card agg-card wt-agg-swipe-card" data-dominant-tier="${tier}">
       ${wtPeriodSummaryMarkup(kind,key,group,heading,dateRange,tier)}
       ${wtPeriodDetailsMarkup(kind,key)}
@@ -9365,32 +9354,28 @@ function renderReport({ pane, kind }) {
   syncUndoLocation();
 }
 
-// Compact confirm-before-delete gestures for all period summary cards.
-// They move the matching records to the existing Trash; originals are not erased.
-async function wtDeleteAggregate(kind,key){
-  const affected=activeEntries().filter(e=>wtAggregateMatches(e,kind,key));
-  if(!affected.length)return;
-  const removedAt=Date.now();
-  const before=affected.map(e=>({entry:e,deletedAt:e.deletedAt,updatedAt:e.updatedAt}));
-  for(const e of affected){e.deletedAt=removedAt;e.updatedAt=removedAt;tracker.expandedEntries.delete(e.id);}
-  const ok=await persistEntries(affected);
-  if(!ok){
-    for(const old of before){old.entry.deletedAt=old.deletedAt;old.entry.updatedAt=old.updatedAt;}
-    showToast('Не удалось переместить записи в корзину.','error');return;
+async function wtDeleteAggregate(row) {
+  if (!row.isConnected) return;
+  const { aggKind: kind, aggKey: key } = row.dataset;
+  const affected = activeEntries().filter(entry => wtAggregateMatches(entry, kind, key));
+  if (!affected.length) return renderAll();
+
+  const before = affected.map(entry => ({ entry, deletedAt: entry.deletedAt, updatedAt: entry.updatedAt }));
+  const now = Date.now();
+  for (const entry of affected) entry.deletedAt = entry.updatedAt = now;
+  if (!await persistEntries(affected)) {
+    for (const { entry, deletedAt, updatedAt } of before) {
+      entry.deletedAt = deletedAt;
+      entry.updatedAt = updatedAt;
+    }
+    renderAll();
+    showToast('Не удалось переместить записи в корзину.', 'error');
+    return;
   }
-  const row = periodRow(kind, key);
-  showUndoDelete(affected.map(entry => entry.id), row, row?.offsetHeight ? { kind, key } : {});
+  tracker.expandedPeriods.delete(wtPeriodKey(kind, key));
+  for (const entry of affected) tracker.expandedEntries.delete(entry.id);
+  showUndoDelete(affected.map(entry => entry.id), row, row.offsetHeight ? { kind, key } : {});
   renderAll();
-}
-function wtConfirmAggregateDelete(kind,key){
-  const count=activeEntries().filter(e=>wtAggregateMatches(e,kind,key)).length;
-  if(!count)return;
-  showConfirm({
-    title:kind==='all'?'Удалить все записи?':kind==='week'?'Удалить неделю?':kind==='month'?'Удалить месяц?':'Удалить год?',
-    text:kind==='all'?`Все ${count} ${wtEntryWord(count)} будут перемещены в корзину. Это действие затронет весь журнал.`:`В корзину: ${count} ${wtEntryWord(count)}`,
-    confirmLabel:'Удалить',danger:true,compact:true,
-    onConfirm:()=>{void wtDeleteAggregate(kind,key);}
-  });
 }
 </script>
 <script>"use strict";
@@ -9456,9 +9441,11 @@ function applyTheme() {
   $('themeColorMeta').setAttribute('content', getComputedStyle(document.documentElement).getPropertyValue('--bg').trim());
   try { localStorage.setItem('work_tracker_theme', tracker.settings.theme); } catch (e) { /* ignore */ }
 
-  $('themeRadioSystem').checked = tracker.settings.theme === 'system';
-  $('themeRadioLight').checked = tracker.settings.theme === 'light';
-  $('themeRadioDark').checked = tracker.settings.theme === 'dark';
+  const themes = document.querySelector('.wt-theme-choices');
+  themes.querySelectorAll('input').forEach((radio, index) => {
+    radio.checked = radio.value === tracker.settings.theme;
+    if (radio.checked) themes.style.setProperty('--tab-index', String(index));
+  });
 }
 
 window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
@@ -9700,8 +9687,8 @@ async function autoCleanTrashIfNeeded() {
 <script>"use strict";
 
 function bindSettingsControls() {
-  for (const theme of ['System', 'Light', 'Dark']) {
-    $('themeRadio' + theme).addEventListener('change', () => setTheme(theme.toLowerCase()));
+  for (const radio of document.querySelectorAll('.wt-theme-choice input')) {
+    radio.addEventListener('change', () => setTheme(radio.value));
   }
   for (const key of ['defaultStart', 'defaultEnd']) {
     $(key + 'Input').addEventListener('change', event => {

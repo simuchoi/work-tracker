@@ -6,7 +6,9 @@
   --tab-gap: 2px;
   --tab-inset: 3px;
   --tab-height: 40px;
-  --tab-indicator: var(--card);
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+  -webkit-touch-callout: none;
   position: relative;
   z-index: 1;
   display: grid;
@@ -15,15 +17,11 @@
   align-items: stretch;
   isolation: isolate;
   overflow: hidden;
-  padding: var(--tab-inset);
+  padding: 2px;
   margin-bottom: var(--wt-section-gap);
   border: var(--wt-card-border);
   border-radius: var(--wt-tabs-radius);
   background: var(--bg);
-}
-
-:is(.wt-primary-tabs, .wt-period-tabs) {
-  --tab-indicator: var(--wt-tab-active);
 }
 
 .segmented-control::before {
@@ -34,14 +32,13 @@
   inset: var(--tab-inset) auto var(--tab-inset) var(--tab-inset);
   width: calc((100% - 2 * var(--tab-inset) - (var(--tab-count) - 1) * var(--tab-gap)) / var(--tab-count));
   border-radius: var(--wt-tab-radius);
-  background: var(--tab-indicator);
+  background: var(--wt-tab-active);
   box-shadow: var(--wt-tab-shadow);
-  transform: translate3d(calc(var(--tab-index) * (100% + var(--tab-gap))), 0, 0);
+  transform: translate3d(calc(var(--tab-preview, var(--tab-index)) * (100% + var(--tab-gap))), 0, 0);
 }
 
-.wt-primary-tabs {
+:is(.wt-primary-tabs, .wt-theme-choices) {
   --tab-count: 3;
-  padding: 2px;
 }
 
 .segment-btn {
@@ -69,31 +66,40 @@
 
 .segmented-control > .segment-btn {
   outline-offset: -2px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .wt-period-tabs .segment-btn {
   white-space: normal;
 }
 
-.segment-btn.active {
+.segment-btn.active,
+.wt-theme-choice:has(input:checked) {
   color: var(--text);
 }
 
-.wt-primary-tabs .segment-btn {
+:is(.wt-primary-tabs, .wt-theme-choices) .segment-btn {
   font-size: var(--wt-text-primary-tab);
   letter-spacing: var(--wt-tracking-number);
 }
 
 @media (max-width:355px) {
+  .wt-primary-tabs {
+    width: calc(100vw - 2 * var(--wt-pane-inset));
+    margin-inline: auto;
+  }
+
   .segmented-control {
     --tab-height: 38px;
   }
 
-  .wt-primary-tabs .segment-btn {
+  :is(.wt-primary-tabs, .wt-theme-choices) .segment-btn {
     font-size: var(--wt-text-badge);
   }
 }
 
+.segmented-control.wt-tab-dragging::before,
 .wt-screen-swiping .wt-primary-tabs::before {
   transition: none;
 }

@@ -17,7 +17,7 @@ function wtPeriodSummaryMarkup(kind,key,group,heading,dateRange,tier){
 function wtPeriodCard(kind,key,group,heading,dateRange){
   const tier=salaryRarity(group, kind, tracker.settings).tier||'gray';
   return `<div class="swipe-row wt-agg-swipe" data-agg-kind="${escapeHtml(kind)}" data-agg-key="${escapeHtml(key)}">
-    <div class="wt-period-delete" aria-hidden="true">Удалить</div>
+    <div class="swipe-back" aria-hidden="true">Удалить</div>
     <div class="day-card agg-card wt-agg-swipe-card" data-dominant-tier="${tier}">
       ${wtPeriodSummaryMarkup(kind,key,group,heading,dateRange,tier)}
       ${wtPeriodDetailsMarkup(kind,key)}
@@ -227,30 +227,26 @@ function renderReport({ pane, kind }) {
   syncUndoLocation();
 }
 
-// Compact confirm-before-delete gestures for all period summary cards.
-// They move the matching records to the existing Trash; originals are not erased.
-async function wtDeleteAggregate(kind,key){
-  const affected=activeEntries().filter(e=>wtAggregateMatches(e,kind,key));
-  if(!affected.length)return;
-  const removedAt=Date.now();
-  const before=affected.map(e=>({entry:e,deletedAt:e.deletedAt,updatedAt:e.updatedAt}));
-  for(const e of affected){e.deletedAt=removedAt;e.updatedAt=removedAt;tracker.expandedEntries.delete(e.id);}
-  const ok=await persistEntries(affected);
-  if(!ok){
-    for(const old of before){old.entry.deletedAt=old.deletedAt;old.entry.updatedAt=old.updatedAt;}
-    showToast('Не удалось переместить записи в корзину.','error');return;
+async function wtDeleteAggregate(row) {
+  if (!row.isConnected) return;
+  const { aggKind: kind, aggKey: key } = row.dataset;
+  const affected = activeEntries().filter(entry => wtAggregateMatches(entry, kind, key));
+  if (!affected.length) return renderAll();
+
+  const before = affected.map(entry => ({ entry, deletedAt: entry.deletedAt, updatedAt: entry.updatedAt }));
+  const now = Date.now();
+  for (const entry of affected) entry.deletedAt = entry.updatedAt = now;
+  if (!await persistEntries(affected)) {
+    for (const { entry, deletedAt, updatedAt } of before) {
+      entry.deletedAt = deletedAt;
+      entry.updatedAt = updatedAt;
+    }
+    renderAll();
+    showToast('Не удалось переместить записи в корзину.', 'error');
+    return;
   }
-  const row = periodRow(kind, key);
-  showUndoDelete(affected.map(entry => entry.id), row, row?.offsetHeight ? { kind, key } : {});
+  tracker.expandedPeriods.delete(wtPeriodKey(kind, key));
+  for (const entry of affected) tracker.expandedEntries.delete(entry.id);
+  showUndoDelete(affected.map(entry => entry.id), row, row.offsetHeight ? { kind, key } : {});
   renderAll();
-}
-function wtConfirmAggregateDelete(kind,key){
-  const count=activeEntries().filter(e=>wtAggregateMatches(e,kind,key)).length;
-  if(!count)return;
-  showConfirm({
-    title:kind==='all'?'Удалить все записи?':kind==='week'?'Удалить неделю?':kind==='month'?'Удалить месяц?':'Удалить год?',
-    text:kind==='all'?`Все ${count} ${wtEntryWord(count)} будут перемещены в корзину. Это действие затронет весь журнал.`:`В корзину: ${count} ${wtEntryWord(count)}`,
-    confirmLabel:'Удалить',danger:true,compact:true,
-    onConfirm:()=>{void wtDeleteAggregate(kind,key);}
-  });
 }

@@ -46,8 +46,9 @@
   background: var(--wt-solid-tier, var(--wt-rarity-card));
 }
 
-.swipe-back,
-.wt-period-delete {
+.swipe-back {
+  z-index: 0;
+  padding: 0 19px;
   position: absolute;
   inset: 0;
   border-radius: var(--wt-swipe-inner-radius);
@@ -65,27 +66,17 @@
   visibility: hidden;
 }
 
-.swipe-back {
-  z-index: 0;
-  padding: 0 19px;
-}
-
-.wt-period-delete {
-  z-index: 1;
-  padding-right: 20px;
-}
-
-:is(.is-swiping, .swipe-ready, .swipe-completing, .wt-swipe-returning) > :is(.swipe-back, .wt-period-delete) {
+:is(.is-swiping, .swipe-ready, .swipe-completing, .wt-swipe-returning) > .swipe-back {
   visibility: visible;
 }
 
 /* Drag travel is capped at one third. Keep red out of the opposite
    rounded corners until a committed delete exposes the entire row. */
-:is(.is-swiping, .wt-swipe-returning):not(.swipe-completing) > :is(.swipe-back, .wt-period-delete) {
+:is(.is-swiping, .wt-swipe-returning):not(.swipe-completing) > .swipe-back {
   inset-inline-start: 50%;
 }
 
-.swipe-ready > :is(.swipe-back, .wt-period-delete) {
+.swipe-ready > .swipe-back {
   background: var(--wt-delete-ready-bg);
 }
 
@@ -110,8 +101,7 @@
 }
 
 @media (prefers-reduced-motion:no-preference) {
-  .swipe-back,
-  .wt-period-delete {
+  .swipe-back {
     transition: opacity .21s ease;
   }
 
@@ -133,7 +123,7 @@
     transition: transform var(--wt-press-out) var(--wt-decel);
   }
 
-  :is(.wt-full-card-swipe, .undo-bar).swipe-completing {
+  :is(.swipe-row, .undo-bar).swipe-completing {
     transform: scale(1);
     transition: transform 360ms var(--wt-decel);
   }

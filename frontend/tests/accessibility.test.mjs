@@ -121,6 +121,9 @@ test('Landmarks follow reading order and settings expose the selected threshold 
   assert.match(tree, /- banner:[\s\S]*heading "Work Tracker[\s\S]*tablist "Разделы приложения"[\s\S]*- main "Содержимое разделов"[\s\S]*heading "История"[\s\S]*contentinfo "Сохранение и действия"/);
   await page.locator('#tabBtnSettings').click();
   assert.equal(await page.getByRole('heading', { level: 2 }).count(), 4);
+  const themes = page.getByRole('radiogroup', { name: 'Тема оформления' });
+  assert.equal(await themes.getByRole('radio').count(), 3);
+  assert.ok(await themes.getByRole('radio', { name: 'Тёмная', checked: true }).isVisible());
   const tabs = page.locator('#wtRarityPeriodTabs');
   await tabs.getByRole('tab', { selected: true }).focus();
   for (const name of ['День', 'Неделя', 'Месяц', 'Год']) {
@@ -260,6 +263,6 @@ test('Tab indicators stay inside each bar and keyboard focus follows selection',
     await page.locator('#tabBtnPeriods').click();
     await checkBar('.wt-period-tabs', height);
     await page.locator('#tabBtnSettings').click();
-    await checkBar('.wt-rarity-tabs', 50);
+    await checkBar('.wt-rarity-tabs', height);
   }
 });

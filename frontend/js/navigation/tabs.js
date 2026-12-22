@@ -39,6 +39,62 @@ function bindTabs(tabs, select) {
   });
 }
 
+// Preview a fractional position without switching panels or saving intermediate themes.
+function createTabDrag() {
+  let drag = null;
+  let suppressClick = null;
+
+  function start(x, y, target) {
+    suppressClick = null;
+    const bar = target.closest('.segmented-control');
+    if (!bar || wtSheetSession) return;
+    const items = bar.querySelectorAll('.segment-btn');
+    const first = items[0].getBoundingClientRect();
+    const step = items[1].getBoundingClientRect().left - first.left;
+    const center = first.left + first.width / 2;
+    const positionAt = clientX => Math.max(0, Math.min(items.length - 1, (clientX - center) / step));
+    drag = { bar, items, x, y, positionAt, dragging: false };
+  }
+
+  function move(x, y, event) {
+    if (!drag) return;
+    const { bar } = drag;
+    if (!drag.dragging) {
+      const dx = Math.abs(x - drag.x), dy = Math.abs(y - drag.y);
+      if (Math.max(dx, dy) < 8) return;
+      if (dy >= dx) return end(false);
+      drag.dragging = true;
+      bar.classList.add('wt-tab-dragging');
+    }
+    if (event.cancelable) event.preventDefault();
+    bar.style.setProperty('--tab-preview', String(drag.positionAt(x)));
+  }
+
+  function end(commit, x) {
+    if (!drag) return;
+    const { bar, items, dragging, positionAt } = drag;
+    drag = null;
+    if (!dragging && commit) return;
+    suppressClick = bar;
+    bar.classList.remove('wt-tab-dragging');
+    bar.style.removeProperty('--tab-preview');
+    if (!commit || !dragging) return;
+    const item = items[Math.round(positionAt(x))];
+    const control = item.querySelector('input') || item;
+    control.click();
+    control.focus({ preventScroll: true });
+  }
+
+  // Ignore the browser click after a drag. A fresh press clears the guard.
+  document.addEventListener('click', event => {
+    if (!event.detail || !suppressClick?.contains(event.target)) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    suppressClick = null;
+  }, true);
+  return { start, move, end };
+}
+
 function wtInstallNavigation() {
   for (const [panels, select] of [[VIEWS, switchView], [REPORTS, switchPeriod]]) {
     const names = Object.keys(panels);

@@ -66,9 +66,8 @@
 }
 
 .undo-action {
-  --wt-delete-bg: var(--wt-undo-bg);
-  --wt-delete-ready-bg: var(--wt-undo-ready-bg);
-  --wt-on-action: var(--wt-undo-ink);
+  --wt-delete-bg: var(--wt-action-bg);
+  --wt-delete-ready-bg: var(--wt-action-bg);
 }
 
 .wt-journal-list .undo-text {

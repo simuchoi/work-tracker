@@ -17,7 +17,7 @@ function returnSwipeCard({ row, card }) {
   else Promise.allSettled(transitions.map(animation => animation.finished)).then(finish);
 }
 
-async function completeCardSwipe({ row, card, id, width, targetDx, undo }) {
+async function completeCardSwipe({ row, card, id, width, targetDx, undo, period }) {
   setSwipeOffset(card, targetDx);
   if (!undo) row.dataset.deleting = '1';
   row.classList.add('swipe-ready', 'swipe-completing');
@@ -32,6 +32,7 @@ async function completeCardSwipe({ row, card, id, width, targetDx, undo }) {
     if (undo) flight.cancel();
   }
   if (undo) return undoDelete(undo);
+  if (period) return wtDeleteAggregate(row);
   await handleSoftDelete(id, row);
   // A failed write or a stale gesture must not leave the original row inert.
   if (row.isConnected) renderJournalDays([row.closest('[data-date]').dataset.date]);
@@ -109,15 +110,11 @@ function createCardSwipes() {
       if (!undoSlots.has(g.undo)) return;
       if (!ready) wtHoldMessage(g.row, false);
     } else if (g.dragging) {
-      suppressed.set(g.row, Date.now() + (g.period ? 600 : 800));
+      suppressed.set(g.row, Date.now() + 800);
     }
     if (!g.dragging) return;
-    if (ready && !g.period) {
-      void completeCardSwipe(g);
-    } else {
-      returnSwipeCard(g);
-      if (ready) wtConfirmAggregateDelete(g.row.dataset.aggKind, g.row.dataset.aggKey);
-    }
+    if (ready) void completeCardSwipe(g);
+    else returnSwipeCard(g);
   }
 
   journal.addEventListener('contextmenu', event => {

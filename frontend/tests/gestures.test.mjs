@@ -238,7 +238,7 @@ test('Cancelling a ready swipe resets journal and period cards without deleting 
     await dragSummary(page, row, 160);
     await row.locator(':scope.swipe-ready').waitFor();
     assert.ok(await row.evaluate(el => {
-      const action = el.querySelector('.swipe-back, .wt-period-delete').getBoundingClientRect();
+      const action = el.querySelector('.swipe-back').getBoundingClientRect();
       const face = el.querySelector('.day-card').getBoundingClientRect();
       return action.left > el.getBoundingClientRect().left && action.left < face.right;
     }), selector);
@@ -248,7 +248,7 @@ test('Cancelling a ready swipe resets journal and period cards without deleting 
       const row = document.querySelector(selector + ' .swipe-row');
       return !row.matches('.is-swiping, .swipe-ready, .wt-swipe-returning') &&
         getComputedStyle(row.querySelector('.day-card')).transform === 'none' &&
-        getComputedStyle(row.querySelector('.swipe-back, .wt-period-delete')).visibility === 'hidden';
+        getComputedStyle(row.querySelector('.swipe-back')).visibility === 'hidden';
     }, selector);
     assert.deepEqual(await page.evaluate(() => activeEntries().map(entry => entry.id)), ['night']);
   }
@@ -541,5 +541,123 @@ test('A second touch outside the list cancels a ready swipe in both views', asyn
         !!document.querySelector('.modal-overlay')];
     });
     assert.deepEqual(result, [true, false, true, false]);
+  }
+});
+
+test('A left swipe deletes and restores every report in place without a dialog', async t => {
+  const page = await openApp(t, { standalone: true, seed: { entries: [
+    { id: 'shift', date: '2026-03-15', start: '08:00', end: '10:00' }
+  ] } });
+  await page.evaluate(() => switchView('periods'));
+  for (const period of ['weekly', 'monthly', 'yearly', 'alltime']) {
+    await page.evaluate(period => switchPeriod(period), period);
+    const card = page.locator('.wt-agg-swipe:visible');
+    const height = await card.evaluate(el => getComputedStyle(el).height);
+    const tier = await card.locator('.wt-period-tier-name').textContent();
+    await card.locator('.wt-period-summary').click();
+    const range = await card.locator('.wt-card-time-value').first().textContent();
+    const title = await card.locator('.day-date-text').first().textContent();
+    await dragSummary(page, card, 160);
+    await page.mouse.up();
+    assert.equal(await page.locator('.modal-overlay').count(), 0);
+    const slot = page.locator('.wt-period-list .wt-undo-slot:visible');
+    assert.equal(await slot.locator('.undo-countdown').textContent(), '5 с');
+    assert.equal(await slot.evaluate(el => getComputedStyle(el).height), height);
+    assert.equal(await slot.locator('.wt-period-tier-name').textContent(), tier);
+    assert.equal(await slot.locator('.wt-card-time-value').textContent(), range);
+    assert.equal(await slot.locator('.day-date-text').textContent(), title);
+    const target = { weekly: 'неделю', monthly: 'месяц', yearly: 'год', alltime: 'все записи' }[period];
+    assert.equal(await slot.locator('.undo-text').textContent(), 'Удалить ' + target + '?');
+    await dragSummary(page, slot.locator('.undo-bar'), 160);
+    await page.mouse.up();
+    await card.waitFor();
+    assert.equal(await page.evaluate(() => activeEntries().length), 1);
+  }
+});
+
+test('Dragging any segmented control previews a position and commits only on release', async t => {
+  const page = await openApp(t, { standalone: true, seed: example });
+  await page.setViewportSize({ width: 320, height: 844 });
+  async function drag(selector, from, to, cancel = false) {
+    const bar = page.locator(selector);
+    await bar.evaluate(el => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+    const buttons = bar.locator('.segment-btn');
+    const start = await buttons.nth(from).boundingBox();
+    const end = await buttons.nth(to).boundingBox();
+    const x = start.x + start.width / 2, y = start.y + start.height / 2;
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await page.mouse.move(x + (end.x - start.x) * .45, y, { steps: 4 });
+    const [active, preview] = await bar.evaluate(el => ['--tab-index', '--tab-preview']
+      .map(key => Number(getComputedStyle(el).getPropertyValue(key))));
+    assert.equal(active, from);
+    assert.ok(Math.abs(preview - (from + .45 * (to - from))) < .05);
+    assert.equal(await page.locator('.wt-section-dragging').count(), 0);
+    await page.mouse.move(end.x + end.width / 2, y);
+    if (cancel) await bar.dispatchEvent('pointercancel', { isPrimary: true, pointerType: 'mouse' });
+    await page.mouse.up();
+    assert.equal(await bar.evaluate(el => el.style.getPropertyValue('--tab-preview')), '');
+    assert.equal(await bar.evaluate(el => Number(getComputedStyle(el).getPropertyValue('--tab-index'))), cancel ? from : to);
+  }
+  await drag('.wt-primary-tabs', 0, 1);
+  await drag('.wt-period-tabs', 0, 3);
+  assert.equal(await page.evaluate(() => tracker.currentPeriod), 'alltime');
+  await drag('.wt-primary-tabs', 1, 2);
+  await drag('.wt-theme-choices', 2, 0, true);
+  assert.equal(await page.evaluate(() => tracker.settings.theme), 'dark');
+  await drag('.wt-theme-choices', 2, 1);
+  assert.equal(await page.evaluate(() => tracker.settings.theme), 'light');
+  await page.locator('#themeRadioSystem').tap();
+  assert.equal(await page.evaluate(() => tracker.settings.theme), 'system');
+  await drag('.wt-rarity-tabs', 0, 3);
+  assert.equal(await page.evaluate(() => tracker.rarityUnit), 'year');
+  assert.equal(await page.evaluate(() => tracker.currentView), 'settings');
+});
+
+test('Swiping a week only affects its entries and undo restores the entire batch', async t => {
+  const page = await openApp(t, { standalone: true, seed: { settings: { undoSeconds: 10 },
+    entries: ['02', '11', '12'].map(id => ({ id, date: '2026-03-' + id, start: '08:00', end: '10:00' }))
+  } });
+  await page.evaluate(() => switchView('periods'));
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  const week = page.locator('.wt-agg-swipe').first();
+  await dragSummary(page, week, 160);
+  await page.mouse.up();
+  const bar = page.locator('.wt-period-list .undo-bar');
+  await bar.waitFor();
+  assert.equal(await bar.locator('.undo-countdown').textContent(), '10 с');
+  assert.deepEqual(await page.evaluate(() => activeEntries().map(e => e.id)), ['02']);
+  await dragSummary(page, bar, 160);
+  await bar.locator(':scope.swipe-ready').waitFor();
+  assert.deepEqual(await bar.locator('.undo-action').evaluate(el => {
+    const action = getComputedStyle(el), add = getComputedStyle(document.getElementById('addEntryBtn'));
+    return [action.backgroundColor === add.backgroundColor, action.color];
+  }), [true, 'rgb(255, 255, 255)']);
+  await page.mouse.up();
+  await bar.waitFor({ state: 'hidden' });
+  assert.equal(await page.evaluate(() => activeEntries().length), 3);
+});
+
+test('Touch drag changes the theme once and a second contact cancels the preview', async t => {
+  const page = await openApp(t, { standalone: true, seed: example });
+  await page.evaluate(() => switchView('settings'));
+  const bar = page.locator('.wt-theme-choices');
+  for (const cancel of [true, false]) {
+    const result = await bar.evaluate((el, cancel) => {
+      const input = el.querySelector('input:checked');
+      const { x, y, width } = el.getBoundingClientRect();
+      const start = { identifier: 1, clientX: x + width * .85, clientY: y + 20 };
+      const end = { ...start, clientX: x + width * .18 };
+      const send = (type, touches, point) => input.dispatchEvent(Object.assign(
+        new Event(type, { bubbles: true, cancelable: true }), { touches, changedTouches: [point] }));
+      const revision = tracker.settingsRevision;
+      send('touchstart', [start], start);
+      send('touchmove', [end], end);
+      const during = tracker.settings.theme;
+      if (cancel) send('touchstart', [end, { ...start, identifier: 2 }], start);
+      send('touchend', [], end);
+      return [during, tracker.settings.theme, tracker.settingsRevision - revision, el.style.getPropertyValue('--tab-preview')];
+    }, cancel);
+    assert.deepEqual(result, ['dark', cancel ? 'dark' : 'system', cancel ? 0 : 1, '']);
   }
 });

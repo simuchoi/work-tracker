@@ -7,9 +7,11 @@ function applyTheme() {
   $('themeColorMeta').setAttribute('content', getComputedStyle(document.documentElement).getPropertyValue('--bg').trim());
   try { localStorage.setItem('work_tracker_theme', tracker.settings.theme); } catch (e) { /* ignore */ }
 
-  $('themeRadioSystem').checked = tracker.settings.theme === 'system';
-  $('themeRadioLight').checked = tracker.settings.theme === 'light';
-  $('themeRadioDark').checked = tracker.settings.theme === 'dark';
+  const themes = document.querySelector('.wt-theme-choices');
+  themes.querySelectorAll('input').forEach((radio, index) => {
+    radio.checked = radio.value === tracker.settings.theme;
+    if (radio.checked) themes.style.setProperty('--tab-index', String(index));
+  });
 }
 
 window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {

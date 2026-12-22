@@ -1,29 +1,12 @@
-.wt-theme-choices {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 7px;
-  min-width: 0;
-}
-
-.wt-theme-choice {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 0;
-  height: var(--wt-control-height);
-  min-height: var(--wt-control-height);
-  max-height: var(--wt-control-height);
+/* Retain heading navigation for screen readers without a second visible title. */
+.wt-theme-heading {
+  position: absolute;
+  width: 1px;
+  height: 1px;
   overflow: hidden;
-  border: var(--wt-control-stroke);
-  border-radius: var(--wt-control-radius);
-  background: var(--bg);
-  outline: none;
-  cursor: pointer;
-  font-size: var(--wt-text-field);
-  font-weight: var(--wt-weight-semibold);
-  -webkit-tap-highlight-color: transparent;
-  transition: var(--wt-control-transition);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  margin: 0;
 }
 
 .wt-theme-choice input {
@@ -37,43 +20,12 @@
   cursor: pointer;
 }
 
-.wt-theme-choice > span {
-  display: block;
-  min-width: 0;
-  font-size: var(--wt-text-body);
-  font-weight: var(--wt-weight-bold);
-}
-
-.wt-theme-choice:has(input:checked) {
-  border-color: var(--primary);
-  background: var(--primary-light);
-  color: var(--primary);
-}
-
-.wt-theme-choice:focus-within {
-  outline-offset: 2px;
-  border-color: var(--primary);
-}
-
 /* The visible focus ring belongs to the label around the transparent radio. */
 .wt-theme-choice input:focus-visible {
   --wt-focus-outline: none;
 }
 
 .wt-theme-choice:has(input:focus-visible) {
-  border-color: var(--wt-field-focus);
   outline: 2px solid var(--text);
   outline-offset: var(--wt-inset-focus-offset);
-}
-
-@media (max-width: 355px) {
-  .wt-theme-choice > span {
-    font-size: var(--wt-text-secondary);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .wt-theme-choice {
-    transition: none;
-  }
 }

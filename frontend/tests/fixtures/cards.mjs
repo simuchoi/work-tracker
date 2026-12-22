@@ -41,7 +41,7 @@ export function cardText(root) {
   }
   // Check the exposed delete action on both sides of the swipe threshold.
   const row = root.querySelector('.swipe-row');
-  const action = row.querySelector(':scope > :is(.swipe-back, .wt-period-delete)');
+  const action = row.querySelector(':scope > .swipe-back');
   row.classList.add('is-swiping');
   for (const ready of [false, true]) {
     row.classList.toggle('swipe-ready', ready);

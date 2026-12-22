@@ -30,7 +30,7 @@ function createSectionSwipes(){
   let preparedSettingsRevision='';
   const isControl=el=>Boolean(el.closest(
     'input,textarea,select,a,label,[contenteditable],[role="slider"],'+
-    '.date-stepper,.time-stepper,.counter-wrap,.wt-primary-tabs,.wt-period-tabs,'+
+    '.date-stepper,.time-stepper,.counter-wrap,.segmented-control,'+
     '.wt-period-expand,.wt-period-entry-editor'
   ));
   function shouldIgnore(target){
