@@ -274,7 +274,7 @@ test('Undo restores every shift in the deleted day and leaves older trash alone'
     { id: 'older', date: '2026-03-14', deletedAt: 123 }
   ] } });
   const group = page.locator('#daysListContainer .wt-day-group');
-  await group.evaluate(row => handleSoftDelete(row.dataset.entryId));
+  await group.evaluate(row => deleteJournalDay(row.dataset.date));
   assert.equal(await group.count(), 0);
   await page.locator('#undoSurface').press('Enter');
   await group.waitFor();
@@ -306,7 +306,7 @@ test('Changing deletion time affects only new cards and zero still uses the tras
     entries: [13, 14, 15].map(day => ({ id: String(day), date: '2026-03-' + day }))
   } });
   await page.clock.install();
-  const remove = id => page.locator('[data-entry-id="' + id + '"]').evaluate(el => handleSoftDelete(el.dataset.entryId, el));
+  const remove = id => page.locator('[data-entry-id="' + id + '"]').evaluate(el => deleteJournalEntry(el.dataset.entryId, el));
   const select = async seconds => {
     await page.evaluate(() => switchView('settings'));
     await page.locator('#undoSecondsSelect').selectOption(seconds);
@@ -336,7 +336,7 @@ test('Two shifts keep independent undo clocks even when the last shift is delete
   await page.clock.install();
   await page.locator('.wt-day-group-head').click();
   for (const id of ['early', 'late']) {
-    await page.locator('[data-entry-id="' + id + '"]').evaluate(row => handleSoftDelete(row.dataset.entryId, row));
+    await page.locator('[data-entry-id="' + id + '"]').evaluate(row => deleteJournalEntry(row.dataset.entryId, row));
     if (id === 'early') await page.clock.fastForward(1100);
   }
   const slots = page.locator('#daysListContainer .wt-undo-slot');

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { openApp } from './helpers/webkit.mjs';
+import { dragSummary, openApp } from './helpers/webkit.mjs';
 import { example } from './fixtures/backup.mjs';
 import { cardSeed } from './fixtures/cards.mjs';
 
@@ -93,17 +93,6 @@ test('Day, period and nested cards press and rebound as a single unit', async t 
     });
   }
 });
-
-async function dragSummary(page, row, distance) {
-  const summary = row.locator(':scope > .day-card > .entry-summary, :scope > .undo-copy');
-  await summary.evaluate(el => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
-  const rect = await summary.boundingBox();
-  const x = rect.x + rect.width * .75;
-  const y = rect.y + rect.height / 2;
-  await page.mouse.move(x, y);
-  await page.mouse.down();
-  await page.mouse.move(x - distance, y, { steps: 5 });
-}
 
 test('A nested swipe keeps the parent still and deletes only the selected entry', async t => {
   const page = await openApp(t, { standalone: true, seed: { entries: [
@@ -441,7 +430,7 @@ test('A short undo swipe returns the frame and a second deletion reuses a clean 
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   const row = page.locator('[data-entry-id="night"]');
   const bar = page.locator('#undoBar');
-  await row.evaluate(el => handleSoftDelete('night', el));
+  await row.evaluate(el => deleteJournalEntry('night', el));
   await dragSummary(page, bar, 50);
   await page.waitForFunction(() => document.querySelector('#undoBar.is-swiping .undo-copy')?.style.transform);
   await page.mouse.up();
@@ -456,7 +445,7 @@ test('A short undo swipe returns the frame and a second deletion reuses a clean 
   await dragSummary(page, bar, 160);
   await page.mouse.up();
   await row.waitFor();
-  await row.evaluate(el => handleSoftDelete('night', el));
+  await row.evaluate(el => deleteJournalEntry('night', el));
   await bar.waitFor();
   assert.ok(await bar.evaluate(el => !el.inert && !el.matches('.swipe-completing, .swipe-ready') &&
     getComputedStyle(el.querySelector('.undo-copy')).transform === 'none'));
@@ -469,7 +458,7 @@ test('Undo needs a second left swipe and only pauses the touched countdown', asy
   await page.setViewportSize({ width: 320, height: 844 });
   await page.clock.install();
   for (const id of ['15', '14']) {
-    await page.locator('[data-entry-id="' + id + '"]').evaluate(row => handleSoftDelete(row.dataset.entryId, row));
+    await page.locator('[data-entry-id="' + id + '"]').evaluate(row => deleteJournalEntry(row.dataset.entryId, row));
   }
   const cards = page.locator('.wt-undo-slot .undo-bar');
   const current = cards.last();
@@ -498,7 +487,7 @@ test('Undo needs a second left swipe and only pauses the touched countdown', asy
 test('Cancelling a touch resumes the remaining undo time above the dock', async t => {
   const page = await openApp(t, { standalone: true, seed: example });
   await page.clock.install();
-  await page.evaluate(() => handleSoftDelete('night'));
+  await page.evaluate(() => deleteJournalEntry('night'));
   await page.clock.fastForward(1100);
   const surface = page.locator('.wt-messages .undo-copy');
   await surface.evaluate(el => {

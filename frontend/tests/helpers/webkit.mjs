@@ -61,3 +61,14 @@ export async function snapshot(page) {
     return { entries, settings, trash };
   });
 }
+
+export async function dragSummary(page, row, distance) {
+  const summary = row.locator(':scope > .day-card > .entry-summary, :scope > .undo-copy');
+  await summary.evaluate(el => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+  const rect = await summary.boundingBox();
+  const x = rect.x + rect.width * .75;
+  const y = rect.y + rect.height / 2;
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x - distance, y, { steps: 5 });
+}

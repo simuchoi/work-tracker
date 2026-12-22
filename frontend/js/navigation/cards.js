@@ -17,7 +17,7 @@ function returnSwipeCard({ row, card }) {
   else Promise.allSettled(transitions.map(animation => animation.finished)).then(finish);
 }
 
-async function completeCardSwipe({ row, card, id, width, targetDx, undo, period }) {
+async function completeCardSwipe({ row, card, width, targetDx, undo, period }) {
   setSwipeOffset(card, targetDx);
   if (!undo) row.dataset.deleting = '1';
   row.classList.add('swipe-ready', 'swipe-completing');
@@ -33,7 +33,8 @@ async function completeCardSwipe({ row, card, id, width, targetDx, undo, period 
   }
   if (undo) return undoDelete(undo);
   if (period) return wtDeleteAggregate(row);
-  await handleSoftDelete(id, row);
+  if (row.classList.contains('wt-day-group')) await deleteJournalDay(row.dataset.date, row);
+  else await deleteJournalEntry(row.dataset.entryId, row);
   // A failed write or a stale gesture must not leave the original row inert.
   if (row.isConnected) renderJournalDays([row.closest('[data-date]').dataset.date]);
 }
@@ -66,7 +67,7 @@ function createCardSwipes() {
     if (!card) return;
     if (undo) wtHoldMessage(row, true);
     const width = row.getBoundingClientRect().width;
-    gesture = { row, card, period, undo, touch, id: row.dataset.entryId, x, y, width,
+    gesture = { row, card, period, undo, touch, x, y, width,
       threshold: width / 3, targetDx: 0, dragging: false, ready: false };
   }
 

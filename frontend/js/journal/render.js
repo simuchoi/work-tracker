@@ -79,7 +79,6 @@ function groupDayRows(date, items, rows) {
   const group=document.createElement('div');
   group.className='swipe-row wt-full-card-swipe wt-day-group'+(!dayHasWork?' wt-day-group-off':'');
   group.dataset.date=date;
-  group.dataset.entryId='day:'+date;
   group.insertAdjacentHTML('afterbegin','<div class="swipe-back" aria-hidden="true">Удалить</div>');
   const card=document.createElement('div');
   card.className='day-card'+(weekend?' is-weekend':'')+(!dayHasWork?' is-day-off':'');

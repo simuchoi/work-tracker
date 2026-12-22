@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { openApp } from './helpers/webkit.mjs';
+import { dragSummary, openApp, reload } from './helpers/webkit.mjs';
 import { example } from './fixtures/backup.mjs';
 
 test('Journal and all report tabs share a single editor state in the iPhone build', async t => {
@@ -266,7 +266,7 @@ test('Moving, grouping, deleting and restoring entries preserves date order and 
     const merged = [dates(), root.querySelector('.wt-day-group-head .hours').textContent];
     await move('2026-03-01');
     const split = [dates(), other.isConnected, !!root.querySelector('.wt-day-group')];
-    await handleSoftDelete('a');
+    await deleteJournalEntry('a');
     const afterDelete = dates();
     $('undoSurface').click();
     await writeQueue;
@@ -371,4 +371,52 @@ test('Order shift steppers update the visible period and value mirror on every t
     return checks;
   });
   assert.deepEqual(result, ['2', '3', '4', '5'].map(value => [true, value, value, true]));
+});
+
+async function swipeLeft(page, row) {
+  await dragSummary(page, row, 160);
+  await page.mouse.up();
+}
+
+test('An imported day-like ID deletes only its own entry and survives undo', async t => {
+  const page = await openApp(t, { standalone: true, seed: { entries: [
+    { id: 'day:2026-03-02', date: '2026-03-15', start: '08:00', end: '10:00' },
+    { id: 'other', date: '2026-03-02', start: '08:00', end: '10:00' }
+  ] } });
+  const entry = page.locator('[data-entry-id="day:2026-03-02"]');
+  await swipeLeft(page, entry);
+  const bar = page.locator('.wt-undo-slot .undo-bar');
+  await bar.waitFor();
+  assert.deepEqual(await page.evaluate(() => trashEntries().map(e => e.id)), ['day:2026-03-02']);
+  assert.deepEqual(await page.evaluate(() => activeEntries().map(e => e.id)), ['other']);
+  await swipeLeft(page, bar);
+  await entry.waitFor();
+  assert.deepEqual(await page.evaluate(() => wtMakeSnapshot().trash), []);
+  await reload(page);
+  await entry.waitFor();
+  assert.deepEqual(await page.evaluate(() => activeEntries().map(e => e.id).sort()), ['day:2026-03-02', 'other']);
+});
+
+test('A shift ID matching its own day cannot turn a nested swipe into a group deletion', async t => {
+  const page = await openApp(t, { standalone: true, seed: { entries: [
+    { id: 'day:2026-03-15', date: '2026-03-15', start: '08:00', end: '10:00' },
+    { id: 'late', date: '2026-03-15', start: '11:00', end: '13:00' },
+    { id: 'older', date: '2026-03-15', deletedAt: 123 }
+  ] } });
+  const group = page.locator('.wt-day-group');
+  const shift = group.locator('.wt-day-subentry[data-entry-id="day:2026-03-15"]');
+  const bar = page.locator('.wt-undo-slot .undo-bar');
+  await page.locator('.wt-day-group-head').click();
+  await swipeLeft(page, shift);
+  await bar.waitFor();
+  assert.deepEqual(await page.evaluate(() => activeEntries().map(e => e.id)), ['late']);
+  await swipeLeft(page, bar);
+  await shift.waitFor();
+  assert.equal(await page.locator('[data-entry-id="day:2026-03-15"]').count(), 1);
+  await swipeLeft(page, group);
+  await bar.waitFor();
+  assert.equal(await page.evaluate(() => activeEntries().length), 0);
+  await swipeLeft(page, bar);
+  await group.waitFor();
+  assert.deepEqual(await page.evaluate(() => trashEntries().map(e => e.id)), ['older']);
 });

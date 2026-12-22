@@ -114,7 +114,7 @@ test('Save errors roll back edits, settings and failed deletion', async t => {
   const page = await openApp(t);
   await page.evaluate(async () => {
     await handleAddEntry();
-    await handleSoftDelete(tracker.entries[0].id);
+    await deleteJournalEntry(tracker.entries[0].id);
   });
   const before = await snapshot(page);
   await page.evaluate(async () => {

@@ -4368,7 +4368,7 @@ input.wt-confirm-input {
 
   <div class="wt-app-chrome">
     <header class="top-header">
-      <div class="app-brand"><div class="app-title" role="heading" aria-level="1">Work Tracker <span class="version-mark">6.110</span></div></div>
+      <div class="app-brand"><div class="app-title" role="heading" aria-level="1">Work Tracker <span class="version-mark">6.111</span></div></div>
       <div class="save-pill save-pill-ok" id="saveIndicator" role="status" aria-live="polite">Загрузка…</div>
     </header>
 
@@ -4733,7 +4733,7 @@ input.wt-confirm-input {
       <p class="wt-help-text"><b>Поэтому регулярно делайте экспорт JSON-бэкапа</b> — это единственный способ гарантированно не потерять данные при переустановке, смене телефона или сбросе.</p>
     </details>
 
-    <div class="footer-note">Версия 6.110 · Shortcuts · Локальный JSON</div>
+    <div class="footer-note">Версия 6.111 · Shortcuts · Локальный JSON</div>
   </div>
 
 </div>
@@ -7520,7 +7520,7 @@ function returnSwipeCard({ row, card }) {
   else Promise.allSettled(transitions.map(animation => animation.finished)).then(finish);
 }
 
-async function completeCardSwipe({ row, card, id, width, targetDx, undo, period }) {
+async function completeCardSwipe({ row, card, width, targetDx, undo, period }) {
   setSwipeOffset(card, targetDx);
   if (!undo) row.dataset.deleting = '1';
   row.classList.add('swipe-ready', 'swipe-completing');
@@ -7536,7 +7536,8 @@ async function completeCardSwipe({ row, card, id, width, targetDx, undo, period 
   }
   if (undo) return undoDelete(undo);
   if (period) return wtDeleteAggregate(row);
-  await handleSoftDelete(id, row);
+  if (row.classList.contains('wt-day-group')) await deleteJournalDay(row.dataset.date, row);
+  else await deleteJournalEntry(row.dataset.entryId, row);
   // A failed write or a stale gesture must not leave the original row inert.
   if (row.isConnected) renderJournalDays([row.closest('[data-date]').dataset.date]);
 }
@@ -7569,7 +7570,7 @@ function createCardSwipes() {
     if (!card) return;
     if (undo) wtHoldMessage(row, true);
     const width = row.getBoundingClientRect().width;
-    gesture = { row, card, period, undo, touch, id: row.dataset.entryId, x, y, width,
+    gesture = { row, card, period, undo, touch, x, y, width,
       threshold: width / 3, targetDx: 0, dragging: false, ready: false };
   }
 
@@ -8658,7 +8659,6 @@ function groupDayRows(date, items, rows) {
   const group=document.createElement('div');
   group.className='swipe-row wt-full-card-swipe wt-day-group'+(!dayHasWork?' wt-day-group-off':'');
   group.dataset.date=date;
-  group.dataset.entryId='day:'+date;
   group.insertAdjacentHTML('afterbegin','<div class="swipe-back" aria-hidden="true">Удалить</div>');
   const card=document.createElement('div');
   card.className='day-card'+(weekend?' is-weekend':'')+(!dayHasWork?' is-day-off':'');
@@ -9001,31 +9001,28 @@ async function undoDelete(slot) {
 </script>
 <script>"use strict";
 
-async function handleSoftDelete(id, row) {
-  if (typeof id==='string' && id.startsWith('day:')) {
-    const date=id.slice(4);
-    const toDelete=activeEntries().filter(e=>e.date===date);
-    if(!toDelete.length)return;
-    const now=Date.now();
-    for(const entry of toDelete){
-      entry.deletedAt=now;
-      entry.updatedAt=now;
-      tracker.expandedEntries.delete(entry.id);
-    }
-    if (!await persistEntries(toDelete)) {
-      showToast('Не удалось сохранить удаление.', 'error');
-      return;
-    }
-    tracker.expandedDays.delete(date);
-    showDeletedRow(toDelete.map(e=>e.id), date, row);
+// Imported entry IDs are opaque and can look like dates or former group keys.
+async function deleteJournalEntry(id, row) {
+  const entry = tracker.entries.find(item => item.id === id);
+  if (!entry || entry.deletedAt) return;
+  entry.deletedAt = entry.updatedAt = Date.now();
+  if (!await persistEntry(entry)) return;
+  tracker.expandedEntries.delete(id);
+  showDeletedRow(id, entry.date, row);
+}
+
+async function deleteJournalDay(date, row) {
+  const entries = activeEntries().filter(entry => entry.date === date);
+  if (!entries.length) return;
+  const now = Date.now();
+  for (const entry of entries) entry.deletedAt = entry.updatedAt = now;
+  if (!await persistEntries(entries)) {
+    showToast('Не удалось сохранить удаление.', 'error');
     return;
   }
-  const entry=tracker.entries.find(e=>e.id===id);
-  if(!entry||entry.deletedAt)return;
-  entry.deletedAt=Date.now();entry.updatedAt=Date.now();
-  tracker.expandedEntries.delete(id);
-  if (!await persistEntry(entry)) return;
-  showDeletedRow(id, entry.date, row);
+  for (const entry of entries) tracker.expandedEntries.delete(entry.id);
+  tracker.expandedDays.delete(date);
+  showDeletedRow(entries.map(entry => entry.id), date, row);
 }
 
 function restoreFromTrash(id) {

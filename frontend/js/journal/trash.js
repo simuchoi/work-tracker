@@ -1,30 +1,27 @@
 "use strict";
 
-async function handleSoftDelete(id, row) {
-  if (typeof id==='string' && id.startsWith('day:')) {
-    const date=id.slice(4);
-    const toDelete=activeEntries().filter(e=>e.date===date);
-    if(!toDelete.length)return;
-    const now=Date.now();
-    for(const entry of toDelete){
-      entry.deletedAt=now;
-      entry.updatedAt=now;
-      tracker.expandedEntries.delete(entry.id);
-    }
-    if (!await persistEntries(toDelete)) {
-      showToast('Не удалось сохранить удаление.', 'error');
-      return;
-    }
-    tracker.expandedDays.delete(date);
-    showDeletedRow(toDelete.map(e=>e.id), date, row);
+// Imported entry IDs are opaque and can look like dates or former group keys.
+async function deleteJournalEntry(id, row) {
+  const entry = tracker.entries.find(item => item.id === id);
+  if (!entry || entry.deletedAt) return;
+  entry.deletedAt = entry.updatedAt = Date.now();
+  if (!await persistEntry(entry)) return;
+  tracker.expandedEntries.delete(id);
+  showDeletedRow(id, entry.date, row);
+}
+
+async function deleteJournalDay(date, row) {
+  const entries = activeEntries().filter(entry => entry.date === date);
+  if (!entries.length) return;
+  const now = Date.now();
+  for (const entry of entries) entry.deletedAt = entry.updatedAt = now;
+  if (!await persistEntries(entries)) {
+    showToast('Не удалось сохранить удаление.', 'error');
     return;
   }
-  const entry=tracker.entries.find(e=>e.id===id);
-  if(!entry||entry.deletedAt)return;
-  entry.deletedAt=Date.now();entry.updatedAt=Date.now();
-  tracker.expandedEntries.delete(id);
-  if (!await persistEntry(entry)) return;
-  showDeletedRow(id, entry.date, row);
+  for (const entry of entries) tracker.expandedEntries.delete(entry.id);
+  tracker.expandedDays.delete(date);
+  showDeletedRow(entries.map(entry => entry.id), date, row);
 }
 
 function restoreFromTrash(id) {
