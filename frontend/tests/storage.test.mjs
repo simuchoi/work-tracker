@@ -83,6 +83,7 @@ test('Malformed and partially damaged imports never offer replacement', async t 
   await page.evaluate(() => handleAddEntry());
   const before = await snapshot(page);
   for (const data of ['{', [], { ...example, count: 3 }, { ...example, schemaVersion: 99 },
+    { ...example, settings: { undoSeconds: 2 } },
     { ...example, settings: { autoCleanTrashDays: -1 } },
     [example.entries[0], example.entries[0]], [{ date: '2026-02-30' }], [{ date: ['2026-12-01'] }],
     [example.entries[0], { date: '2026-01-02', start: '27:85', end: 'bad' }]]) {
@@ -128,6 +129,22 @@ test('Save errors roll back edits, settings and failed deletion', async t => {
   assert.deepEqual(await snapshot(page), before);
   await reload(page);
   assert.deepEqual(await snapshot(page), before);
+});
+
+test('Deletion time defaults to five seconds and survives reload and backup import', async t => {
+  const page = await openApp(t);
+  await page.evaluate(() => switchView('settings'));
+  const select = page.getByLabel('Время удаления', { exact: true });
+  assert.equal(await select.inputValue(), '5');
+  assert.deepEqual(await select.locator('option').allTextContents(), ['Нет', '1 с', '3 с', '5 с', '10 с']);
+  for (const seconds of [1, 3, 5, 10, 0]) {
+    await select.selectOption(String(seconds));
+    await page.evaluate(() => flushWrites());
+    assert.equal(await page.evaluate(() => readBackup(wtMakeSnapshot()).settings.undoSeconds), seconds);
+  }
+  await reload(page);
+  await page.evaluate(() => switchView('settings'));
+  assert.equal(await select.inputValue(), '0');
 });
 
 test('Website Save downloads a readable JSON snapshot, including an empty journal', async t => {

@@ -75,6 +75,10 @@ function bindSettingsControls() {
     await persistSettings();
     maybeShowBackupReminder();
   });
+  $('undoSecondsSelect').addEventListener('change', event => {
+    tracker.settings.undoSeconds = Number(event.target.value);
+    return persistSettings();
+  });
   $('autoCleanTrashSelect').addEventListener('change', async event => {
     tracker.settings.autoCleanTrashDays = Number(event.target.value);
     if (await persistSettings()) await autoCleanTrashIfNeeded();

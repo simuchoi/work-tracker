@@ -401,8 +401,8 @@ test('Swiping a day replaces it in place until undo expires, including reduced m
       ['15', 'undo', '13']);
     assert.equal(await page.locator('.wt-messages #undoBar').count(), 0);
     assert.equal(await slot.evaluate(el => getComputedStyle(el).height), height);
-    for (const seconds of [3, 2, 1]) {
-      if (seconds < 3) await page.clock.fastForward(1000);
+    for (const seconds of [5, 4, 3, 2, 1]) {
+      if (seconds < 5) await page.clock.fastForward(1000);
       assert.equal(await slot.locator('.undo-countdown').textContent(), seconds + ' с');
     }
     assert.equal(await slot.locator('#undoBar').evaluate(el => getComputedStyle(el).height), height);
@@ -482,7 +482,7 @@ test('Undo needs a second left swipe and only pauses the touched countdown', asy
   assert.equal(await cards.count(), 2);
   assert.deepEqual(await page.evaluate(() => [tracker.currentView, activeEntries().length]), ['main', 0]);
 
-  await page.clock.fastForward(2050);
+  await page.clock.fastForward(4050);
   await dragSummary(page, current, 135);
   await page.clock.runFor(32);
   await current.locator('.undo-action').waitFor();
@@ -510,7 +510,7 @@ test('Cancelling a touch resumes the remaining undo time above the dock', async 
     }
   });
   assert.equal(await surface.evaluate(el => el.style.transform), '');
-  await page.clock.fastForward(2000);
+  await page.clock.fastForward(4000);
   assert.ok(await surface.isHidden());
   assert.equal(await page.evaluate(() => activeEntries().length), 0);
 });

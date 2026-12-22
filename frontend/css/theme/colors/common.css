@@ -2,6 +2,9 @@
 :root {
   --wt-action-bg: #365fbd;
   --wt-on-action: #fff;
+  --wt-undo-bg: #a9d8ff;
+  --wt-undo-ready-bg: #83c5ff;
+  --wt-undo-ink: #123759;
   --wt-delete-bg: #d72e45;
   --wt-delete-ready-bg: #bf2630;
   --wt-switch-thumb: #fff;

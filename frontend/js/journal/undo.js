@@ -1,6 +1,5 @@
 "use strict";
 
-const UNDO_SECONDS = 3;
 const undoSlots = new Set();
 const undoBar = $('undoBar');
 const messageStack = undoBar.parentElement;
@@ -72,6 +71,8 @@ function resetUndoSwipe(bar) {
 }
 
 function showUndoDelete(id, row, location = {}) {
+  const { undoSeconds } = tracker.settings;
+  if (undoSeconds === 0) return;
   const busy = [...undoSlots].some(slot => slot.bar === undoBar);
   const bar = busy ? undoBar.cloneNode(true) : undoBar;
   if (bar !== undoBar) {
@@ -95,8 +96,8 @@ function showUndoDelete(id, row, location = {}) {
     if (event.detail === 0) void undoDelete(slot);
   };
   const timer = bar.querySelector('.undo-countdown');
-  timer.textContent = UNDO_SECONDS + ' с';
-  wtShowMessage(bar, UNDO_SECONDS * 1000, () => expireUndo(slot), seconds => {
+  timer.textContent = undoSeconds + ' с';
+  wtShowMessage(bar, undoSeconds * 1000, () => expireUndo(slot), seconds => {
     timer.textContent = seconds + ' с';
   });
   syncUndoLocation();

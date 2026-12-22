@@ -66,8 +66,9 @@
 }
 
 .undo-action {
-  --wt-delete-bg: color-mix(in srgb, var(--wt-action-confirmed) 88%, white);
-  --wt-delete-ready-bg: var(--wt-action-confirmed);
+  --wt-delete-bg: var(--wt-undo-bg);
+  --wt-delete-ready-bg: var(--wt-undo-ready-bg);
+  --wt-on-action: var(--wt-undo-ink);
 }
 
 .wt-journal-list .undo-text {
@@ -76,10 +77,23 @@
   border-color: var(--wt-mini-border);
 }
 
-.wt-journal-list .undo-hint {
-  color: var(--wt-hours-ink);
-  background: var(--wt-hours-bg);
-  border-color: var(--wt-hours-edge);
+.undo-copy .entry-summary-metrics {
+  container-type: inline-size;
+}
+
+@container (max-width: 290px) {
+  .undo-copy .entry-chip {
+    padding-inline: 5px;
+    font: var(--wt-weight-strong) var(--wt-text-label)/var(--wt-leading-tight) var(--wt-body-font);
+  }
+}
+
+.undo-copy .entry-chip.undo-hint {
+  color: var(--wt-on-action);
+  background: var(--wt-delete-ready-bg);
+  border-color: var(--wt-delete-ready-bg);
+  font-family: var(--wt-body-font);
+  white-space: normal;
 }
 
 .undo-countdown {

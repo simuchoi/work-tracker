@@ -25,6 +25,9 @@
 :root {
   --wt-action-bg: #365fbd;
   --wt-on-action: #fff;
+  --wt-undo-bg: #a9d8ff;
+  --wt-undo-ready-bg: #83c5ff;
+  --wt-undo-ink: #123759;
   --wt-delete-bg: #d72e45;
   --wt-delete-ready-bg: #bf2630;
   --wt-switch-thumb: #fff;
@@ -4058,8 +4061,9 @@ input.wt-confirm-input {
 }
 
 .undo-action {
-  --wt-delete-bg: color-mix(in srgb, var(--wt-action-confirmed) 88%, white);
-  --wt-delete-ready-bg: var(--wt-action-confirmed);
+  --wt-delete-bg: var(--wt-undo-bg);
+  --wt-delete-ready-bg: var(--wt-undo-ready-bg);
+  --wt-on-action: var(--wt-undo-ink);
 }
 
 .wt-journal-list .undo-text {
@@ -4068,10 +4072,23 @@ input.wt-confirm-input {
   border-color: var(--wt-mini-border);
 }
 
-.wt-journal-list .undo-hint {
-  color: var(--wt-hours-ink);
-  background: var(--wt-hours-bg);
-  border-color: var(--wt-hours-edge);
+.undo-copy .entry-summary-metrics {
+  container-type: inline-size;
+}
+
+@container (max-width: 290px) {
+  .undo-copy .entry-chip {
+    padding-inline: 5px;
+    font: var(--wt-weight-strong) var(--wt-text-label)/var(--wt-leading-tight) var(--wt-body-font);
+  }
+}
+
+.undo-copy .entry-chip.undo-hint {
+  color: var(--wt-on-action);
+  background: var(--wt-delete-ready-bg);
+  border-color: var(--wt-delete-ready-bg);
+  font-family: var(--wt-body-font);
+  white-space: normal;
 }
 
 .undo-countdown {
@@ -4415,7 +4432,7 @@ input.wt-confirm-input {
 
   <div class="wt-app-chrome">
     <header class="top-header">
-      <div class="app-brand"><div class="app-title" role="heading" aria-level="1">Work Tracker <span class="version-mark">6.108</span></div></div>
+      <div class="app-brand"><div class="app-title" role="heading" aria-level="1">Work Tracker <span class="version-mark">6.109</span></div></div>
       <div class="save-pill save-pill-ok" id="saveIndicator" role="status" aria-live="polite">Загрузка…</div>
     </header>
 
@@ -4718,6 +4735,17 @@ input.wt-confirm-input {
       </div>
 
       <div class="settings-inline-row">
+        <label class="field-label" for="undoSecondsSelect">Время удаления</label>
+        <select id="undoSecondsSelect">
+          <option value="0">Нет</option>
+          <option value="1">1 с</option>
+          <option value="3">3 с</option>
+          <option value="5">5 с</option>
+          <option value="10">10 с</option>
+        </select>
+      </div>
+
+      <div class="settings-inline-row">
         <label class="field-label" for="autoCleanTrashSelect">Очистка корзины</label>
         <select id="autoCleanTrashSelect">
           <option value="0">Выключено</option>
@@ -4771,7 +4799,7 @@ input.wt-confirm-input {
       <p class="wt-help-text"><b>Поэтому регулярно делайте экспорт JSON-бэкапа</b> — это единственный способ гарантированно не потерять данные при переустановке, смене телефона или сбросе.</p>
     </details>
 
-    <div class="footer-note">Версия 6.108 · Shortcuts · Локальный JSON</div>
+    <div class="footer-note">Версия 6.109 · Shortcuts · Локальный JSON</div>
   </div>
 
 </div>
@@ -4795,7 +4823,7 @@ input.wt-confirm-input {
         <span class="undo-heading"></span>
         <span class="entry-summary-metrics">
           <span class="entry-chip undo-text" id="undoText"></span>
-          <span class="entry-chip undo-hint">← Отмена свайпом</span>
+          <span class="entry-chip undo-hint">Свайп влево для отмены</span>
         </span>
       </button>
     </div>
@@ -4838,6 +4866,7 @@ function defaultSettings() {
     workDaysPerWeek: DEFAULT_WORK_DAYS,
     salaryPeriodUnit: /** @type {SalaryUnit} */ ('all'),
     backupReminderDays: 0,
+    undoSeconds: 5,
     autoCleanTrashDays: 0,
     /** @type {number | null} */
     lastBackupAt: null
@@ -5715,6 +5744,7 @@ function readBackupSettings(raw) {
     currency: Object.keys(WT_CURRENCY_SYMBOLS),
     salaryPeriodUnit: SALARY_UNITS,
     backupReminderDays: [0, 7, 14, 30],
+    undoSeconds: [0, 1, 3, 5, 10],
     autoCleanTrashDays: [0, 1, 3, 7, 14, 30]
   };
   for (const [key, initial] of Object.entries(defaults)) {
@@ -8788,7 +8818,6 @@ function renderMain(...dates) {
 </script>
 <script>"use strict";
 
-const UNDO_SECONDS = 3;
 const undoSlots = new Set();
 const undoBar = $('undoBar');
 const messageStack = undoBar.parentElement;
@@ -8860,6 +8889,8 @@ function resetUndoSwipe(bar) {
 }
 
 function showUndoDelete(id, row, location = {}) {
+  const { undoSeconds } = tracker.settings;
+  if (undoSeconds === 0) return;
   const busy = [...undoSlots].some(slot => slot.bar === undoBar);
   const bar = busy ? undoBar.cloneNode(true) : undoBar;
   if (bar !== undoBar) {
@@ -8883,8 +8914,8 @@ function showUndoDelete(id, row, location = {}) {
     if (event.detail === 0) void undoDelete(slot);
   };
   const timer = bar.querySelector('.undo-countdown');
-  timer.textContent = UNDO_SECONDS + ' с';
-  wtShowMessage(bar, UNDO_SECONDS * 1000, () => expireUndo(slot), seconds => {
+  timer.textContent = undoSeconds + ' с';
+  wtShowMessage(bar, undoSeconds * 1000, () => expireUndo(slot), seconds => {
     timer.textContent = seconds + ' с';
   });
   syncUndoLocation();
@@ -9463,6 +9494,7 @@ function renderSettings() {
   $('orderShiftsHint').hidden=tracker.settings.orderShiftsEnabled===false;
   wtRenderRarityEditor();
   $('backupReminderSelect').value = String(tracker.settings.backupReminderDays);
+  $('undoSecondsSelect').value = String(tracker.settings.undoSeconds);
   $('autoCleanTrashSelect').value = String(tracker.settings.autoCleanTrashDays);
   renderTrashCount();
 
@@ -9741,6 +9773,10 @@ function bindSettingsControls() {
     tracker.settings.backupReminderDays = Number(event.target.value);
     await persistSettings();
     maybeShowBackupReminder();
+  });
+  $('undoSecondsSelect').addEventListener('change', event => {
+    tracker.settings.undoSeconds = Number(event.target.value);
+    return persistSettings();
   });
   $('autoCleanTrashSelect').addEventListener('change', async event => {
     tracker.settings.autoCleanTrashDays = Number(event.target.value);

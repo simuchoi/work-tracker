@@ -35,6 +35,7 @@ function defaultSettings() {
     workDaysPerWeek: DEFAULT_WORK_DAYS,
     salaryPeriodUnit: /** @type {SalaryUnit} */ ('all'),
     backupReminderDays: 0,
+    undoSeconds: 5,
     autoCleanTrashDays: 0,
     /** @type {number | null} */
     lastBackupAt: null

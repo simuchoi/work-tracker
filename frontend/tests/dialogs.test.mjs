@@ -102,7 +102,7 @@ test('Dialogs pause undo and defer new notices until the final dismissal', async
   await page.clock.fastForward(1000);
   assert.ok(await page.locator('#wtNotice').isHidden());
   assert.ok(await page.locator('#undoBar').isVisible());
-  await page.clock.fastForward(2000);
+  await page.clock.fastForward(4000);
   assert.ok(await page.locator('#undoBar').isHidden());
 });
 
@@ -301,6 +301,33 @@ test('Only the current backdrop dismisses a replacement sheet', async t => {
   assert.equal(await page.locator('.container').evaluate(el => el.inert), false);
 });
 
+test('Changing deletion time affects only new cards and zero still uses the trash', async t => {
+  const page = await openApp(t, { standalone: true, seed: { settings: { undoSeconds: 10 },
+    entries: [13, 14, 15].map(day => ({ id: String(day), date: '2026-03-' + day }))
+  } });
+  await page.clock.install();
+  const remove = id => page.locator('[data-entry-id="' + id + '"]').evaluate(el => handleSoftDelete(el.dataset.entryId, el));
+  const select = async seconds => {
+    await page.evaluate(() => switchView('settings'));
+    await page.locator('#undoSecondsSelect').selectOption(seconds);
+    await page.evaluate(() => switchView('main'));
+  };
+  const timers = page.locator('.wt-undo-slot .undo-countdown');
+  await remove('15');
+  assert.equal(await timers.textContent(), '10 с');
+  assert.equal(await page.locator('.wt-undo-slot .undo-hint').textContent(), 'Свайп влево для отмены');
+  await select('1');
+  await remove('14');
+  assert.deepEqual(await timers.allTextContents(), ['10 с', '1 с']);
+  await page.clock.fastForward(1100);
+  assert.deepEqual(await timers.allTextContents(), ['9 с']);
+  await select('0');
+  await remove('13');
+  assert.equal(await timers.count(), 1);
+  assert.equal(await page.evaluate(() => trashEntries().length), 3);
+  assert.equal(await page.locator('[data-entry-id="13"]').count(), 0);
+});
+
 test('Two shifts keep independent undo clocks even when the last shift is deleted', async t => {
   const page = await openApp(t, { standalone: true, seed: { entries: [
     { id: 'early', date: '2026-03-15', start: '08:00', end: '10:00' },
@@ -313,8 +340,8 @@ test('Two shifts keep independent undo clocks even when the last shift is delete
     if (id === 'early') await page.clock.fastForward(1100);
   }
   const slots = page.locator('#daysListContainer .wt-undo-slot');
-  assert.deepEqual(await slots.locator('.undo-countdown').allTextContents(), ['2 с', '3 с']);
-  await page.clock.fastForward(2000);
+  assert.deepEqual(await slots.locator('.undo-countdown').allTextContents(), ['4 с', '5 с']);
+  await page.clock.fastForward(4000);
   assert.deepEqual(await slots.locator('.undo-countdown').allTextContents(), ['1 с']);
   await slots.locator('.undo-copy').press('Space');
   assert.deepEqual(await page.evaluate(() => activeEntries().map(e => e.id)), ['late']);
@@ -337,7 +364,7 @@ test('Confirmed period removal offers in-place undo in every report', async t =>
     await card.evaluate(row => wtConfirmAggregateDelete(row.dataset.aggKind, row.dataset.aggKey));
     await page.click('#confirmYesBtn');
     const slot = page.locator('.wt-period-list .wt-undo-slot:visible');
-    assert.equal(await slot.locator('.undo-countdown').textContent(), '3 с');
+    assert.equal(await slot.locator('.undo-countdown').textContent(), '5 с');
     assert.equal(await slot.evaluate(el => getComputedStyle(el).height), height);
     assert.equal(await slot.locator('.wt-period-tier-name').textContent(), tier);
     assert.equal(await slot.locator('.wt-card-time-value').textContent(), range);

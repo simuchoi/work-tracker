@@ -45,6 +45,7 @@ function renderSettings() {
   $('orderShiftsHint').hidden=tracker.settings.orderShiftsEnabled===false;
   wtRenderRarityEditor();
   $('backupReminderSelect').value = String(tracker.settings.backupReminderDays);
+  $('undoSecondsSelect').value = String(tracker.settings.undoSeconds);
   $('autoCleanTrashSelect').value = String(tracker.settings.autoCleanTrashDays);
   renderTrashCount();
 

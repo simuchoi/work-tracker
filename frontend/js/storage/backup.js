@@ -129,6 +129,7 @@ function readBackupSettings(raw) {
     currency: Object.keys(WT_CURRENCY_SYMBOLS),
     salaryPeriodUnit: SALARY_UNITS,
     backupReminderDays: [0, 7, 14, 30],
+    undoSeconds: [0, 1, 3, 5, 10],
     autoCleanTrashDays: [0, 1, 3, 7, 14, 30]
   };
   for (const [key, initial] of Object.entries(defaults)) {
