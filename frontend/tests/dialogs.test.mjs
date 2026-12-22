@@ -73,7 +73,7 @@ test('Stacked messages clear the dock and keep undo and navigation tappable', as
     const dock = await page.locator('.bottom-dock').boundingBox();
     assert.ok(notice.y >= 0 && notice.y + notice.height <= undo.y - 8);
     assert.equal(dock.y - undo.y - undo.height, 8);
-    for (const selector of ['#undoDeleteBtn', '#dockActions', '#wtSaveShortcutBtn']) {
+    for (const selector of ['#undoSurface', '#dockActions', '#wtSaveShortcutBtn']) {
       assert.ok(await page.locator(selector).evaluate(el => {
         const { x, y, width, height } = el.getBoundingClientRect();
         return el.contains(document.elementFromPoint(x + width / 2, y + height / 2));
@@ -131,7 +131,7 @@ test('Closing sheets block taps through to undo and the dock until the animation
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   assert.ok(await page.evaluate(() => {
     showUndoDelete('one');
-    const buttons = ['undoDeleteBtn', 'dockActions'].map(id => document.getElementById(id));
+    const buttons = ['undoSurface', 'dockActions'].map(id => document.getElementById(id));
     const points = buttons.map(el => {
       const { x, y, width, height } = el.getBoundingClientRect();
       return [x + width / 2, y + height / 2];
@@ -143,7 +143,7 @@ test('Closing sheets block taps through to undo and the dock until the animation
     return covered && blocked();
   }));
   await page.locator('.modal-overlay').waitFor({ state: 'detached' });
-  await page.locator('#undoDeleteBtn').click({ trial: true });
+  await page.locator('#undoSurface').click({ trial: true });
   await page.locator('#dockActions').click({ trial: true });
 });
 
@@ -276,7 +276,7 @@ test('Undo restores every shift in the deleted day and leaves older trash alone'
   const group = page.locator('#daysListContainer .wt-day-group');
   await group.evaluate(row => handleSoftDelete(row.dataset.entryId));
   assert.equal(await group.count(), 0);
-  await page.click('#undoDeleteBtn');
+  await page.locator('#undoSurface').press('Enter');
   await group.waitFor();
   assert.deepEqual(await page.evaluate(() => trashEntries().map(entry => entry.id)), ['older']);
   await page.reload();
@@ -316,7 +316,7 @@ test('Two shifts keep independent undo clocks even when the last shift is delete
   assert.deepEqual(await slots.locator('.undo-countdown').allTextContents(), ['2 с', '3 с']);
   await page.clock.fastForward(2000);
   assert.deepEqual(await slots.locator('.undo-countdown').allTextContents(), ['1 с']);
-  await slots.locator('button').click();
+  await slots.locator('.undo-copy').press('Space');
   assert.deepEqual(await page.evaluate(() => activeEntries().map(e => e.id)), ['late']);
   assert.deepEqual(await page.evaluate(() => trashEntries().map(e => e.id)), ['early']);
 });
@@ -339,7 +339,13 @@ test('Confirmed period removal offers in-place undo in every report', async t =>
     assert.equal(await slot.locator('.day-date-text').textContent(), title);
     const target = { weekly: 'неделю', monthly: 'месяц', yearly: 'год', alltime: 'все записи' }[period];
     assert.equal(await slot.locator('.undo-text').textContent(), 'Удалить ' + target + '?');
-    await slot.locator('button').click();
+    await slot.scrollIntoViewIfNeeded();
+    const box = await slot.boundingBox();
+    const y = box.y + box.height / 2;
+    await page.mouse.move(box.x + box.width * .75, y);
+    await page.mouse.down();
+    await page.mouse.move(box.x + box.width * .35, y, { steps: 4 });
+    await page.mouse.up();
     await card.waitFor();
     assert.equal(await page.evaluate(() => activeEntries().length), 1);
   }

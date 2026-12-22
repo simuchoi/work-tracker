@@ -95,7 +95,7 @@ test('Day, period and nested cards press and rebound as a single unit', async t 
 });
 
 async function dragSummary(page, row, distance) {
-  const summary = row.locator(':scope > .day-card > .entry-summary');
+  const summary = row.locator(':scope > .day-card > .entry-summary, :scope > .undo-copy');
   await summary.evaluate(el => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
   const rect = await summary.boundingBox();
   const x = rect.x + rect.width * .75;
@@ -156,7 +156,8 @@ test('A nested swipe keeps the parent still and deletes only the selected entry'
   assert.deepEqual(await timings.jsonValue(), { dismiss: 360, frame: '0.36s' });
   assert.ok(await page.locator('.wt-day-group-inner > .wt-undo-slot #undoBar').isVisible());
   assert.deepEqual(await page.evaluate(() => activeEntries().map(entry => entry.id)), ['late']);
-  await page.locator('#undoDeleteBtn').click();
+  await dragSummary(page, page.locator('#undoBar'), 160);
+  await page.mouse.up();
   await page.waitForFunction(() => activeEntries().length === 2);
   await row.waitFor();
   const motion = await row.locator('.day-card').evaluate(el => el.getAnimations().find(a =>
@@ -349,27 +350,14 @@ test('Swiping a day replaces it in place until undo expires, including reduced m
     await page.mouse.up();
     const slot = list.locator('.wt-undo-slot');
     await slot.waitFor();
-    const button = slot.locator('#undoDeleteBtn');
-    assert.ok(await button.isVisible());
+    const face = slot.locator('.undo-copy');
+    assert.match(await face.getAttribute('aria-label'), /^Отменить удаление/);
     assert.equal(await slot.locator('.entry-summary-date').innerText(), header);
     assert.equal(await slot.locator('.undo-text').textContent(), 'Удалить запись?');
     assert.equal(await slot.locator('.undo-bar').evaluate(el => getComputedStyle(el).backgroundColor), surface);
-    const geometry = await button.evaluate(el => {
-      el.classList.add('wt-pressed');
-      const box = el.getBoundingClientRect();
-      const card = el.parentElement.getBoundingClientRect();
-      const style = getComputedStyle(el);
-      const overlay = getComputedStyle(el, '::after');
-      const result = {
-        gaps: [box.top - card.top, card.right - box.right, card.bottom - box.bottom],
-        rounded: parseFloat(style.borderTopRightRadius) > parseFloat(style.borderTopLeftRadius) &&
-          parseFloat(style.borderTopLeftRadius) > 0 && overlay.borderRadius === style.borderRadius
-      };
-      el.classList.remove('wt-pressed');
-      return result;
-    });
-    assert.ok(geometry.rounded);
-    assert.ok(geometry.gaps.every(gap => gap > 0 && Math.abs(gap - geometry.gaps[0]) < 0.1));
+    assert.ok(await slot.locator('.undo-hint').isVisible());
+    assert.ok(await slot.locator('.undo-action').isHidden());
+    assert.equal(await face.evaluate(el => el.offsetWidth === el.parentElement.clientWidth), true);
     assert.deepEqual(await list.evaluate(el => [...el.children].map(c => c.dataset.entryId || 'undo')),
       ['15', 'undo', '13']);
     assert.equal(await page.locator('.wt-messages #undoBar').count(), 0);
@@ -407,6 +395,59 @@ test('Reversing a section swipe past its origin keeps the active tab and closes 
     assert.equal(await page.evaluate(() => tracker.currentView), 'main');
     assert.equal(await page.locator('.wt-section-pane:visible').count(), 1);
   }
+});
+
+test('Undo needs a second left swipe and only pauses the touched countdown', async t => {
+  const page = await openApp(t, { standalone: true, seed: { entries: [14, 15].map(day => ({
+    id: String(day), date: '2026-03-' + day, start: '08:00', end: '12:00'
+  })) } });
+  await page.setViewportSize({ width: 320, height: 844 });
+  await page.clock.install();
+  for (const id of ['15', '14']) {
+    await page.locator('[data-entry-id="' + id + '"]').evaluate(row => handleSoftDelete(row.dataset.entryId, row));
+  }
+  const cards = page.locator('.wt-undo-slot .undo-bar');
+  const current = cards.last();
+  const face = current.locator('.undo-copy');
+  await face.tap();
+  await dragSummary(page, current, -40);
+  await page.mouse.up();
+  await dragSummary(page, current, 50);
+  await page.mouse.up();
+  assert.equal(await cards.count(), 2);
+  assert.deepEqual(await page.evaluate(() => [tracker.currentView, activeEntries().length]), ['main', 0]);
+
+  await page.clock.fastForward(2050);
+  await dragSummary(page, current, 135);
+  await page.clock.runFor(32);
+  await current.locator('.undo-action').waitFor();
+  assert.ok(await current.evaluate(el => el.classList.contains('swipe-ready')));
+  await page.clock.fastForward(1500);
+  assert.equal(await cards.count(), 1);
+  assert.equal(await current.locator('.undo-countdown').textContent(), '1 с');
+  await page.mouse.up();
+  await page.locator('[data-entry-id="14"]').waitFor();
+  assert.deepEqual(await page.evaluate(() => trashEntries().map(entry => entry.id)), ['15']);
+});
+
+test('Cancelling a touch resumes the remaining undo time above the dock', async t => {
+  const page = await openApp(t, { standalone: true, seed: example });
+  await page.clock.install();
+  await page.evaluate(() => handleSoftDelete('night'));
+  await page.clock.fastForward(1100);
+  const surface = page.locator('.wt-messages .undo-copy');
+  await surface.evaluate(el => {
+    const start = { identifier: 1, clientX: 310, clientY: 100 };
+    const moved = { ...start, clientX: 100 };
+    for (const [type, point] of [['touchstart', start], ['touchmove', moved], ['touchcancel', moved]]) {
+      const event = new Event(type, { bubbles: true, cancelable: true });
+      el.dispatchEvent(Object.assign(event, { touches: type === 'touchcancel' ? [] : [point], changedTouches: [point] }));
+    }
+  });
+  assert.equal(await surface.evaluate(el => el.style.transform), '');
+  await page.clock.fastForward(2000);
+  assert.ok(await surface.isHidden());
+  assert.equal(await page.evaluate(() => activeEntries().length), 0);
 });
 
 test('A second touch outside the list cancels a ready swipe in both views', async t => {

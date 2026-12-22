@@ -394,7 +394,7 @@ test('Shared dimensions propagate without coupling message and form spacing', as
       document.querySelector('.entry-summary-caret').offsetWidth,
       undo.top - $('wtNotice').getBoundingClientRect().bottom,
       document.querySelector('.bottom-dock').getBoundingClientRect().top - undo.bottom,
-      $('undoDeleteBtn').offsetHeight, getComputedStyle(document.querySelector('.time-stepper')).columnGap
+      parseFloat(getComputedStyle($('undoSurface')).minHeight), getComputedStyle(document.querySelector('.time-stepper')).columnGap
     ];
   });
   assert.deepEqual(result, [55, 55, 55, 35, 13, 13, 47, '10px']);

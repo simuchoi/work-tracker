@@ -40,31 +40,40 @@ function createCardSwipes() {
   let frame = 0;
 
   function start(x, y, target, touch) {
-    const row = target.closest('.swipe-row');
+    const row = target.closest('.undo-bar, .swipe-row');
     if (!row) return;
     // A new contact is not the synthetic click following the previous swipe.
     suppressed.delete(row);
-    if (row.matches('.wt-swipe-returning,.swipe-completing,[data-deleting]') || target.closest(controls)) return;
+    if (row.matches('.wt-swipe-returning,.swipe-completing,[data-deleting]')) return;
+    let undo;
     const period = row.classList.contains('wt-agg-swipe');
-    if (period) {
-      if (target.closest('.wt-period-days') || !target.closest('.wt-agg-swipe-card')) return;
-    } else if (!journal.contains(row)) return;
-    const card = row.querySelector(':scope > .day-card');
+    if (row.matches('.undo-bar')) {
+      undo = [...undoSlots].find(slot => slot.bar === row);
+      if (!undo?.ids.length) return;
+    } else {
+      if (target.closest(controls)) return;
+      if (period) {
+        if (target.closest('.wt-period-days') || !target.closest('.wt-agg-swipe-card')) return;
+      } else if (!journal.contains(row)) return;
+    }
+    const card = row.querySelector(undo ? '.undo-copy' : ':scope > .day-card');
     if (!card) return;
+    if (undo) wtHoldMessage(row, true);
     const width = row.getBoundingClientRect().width;
-    gesture = { row, card, period, touch, id: row.dataset.entryId, x, y, width,
+    gesture = { row, card, period, undo, touch, id: row.dataset.entryId, x, y, width,
       threshold: width / 3, targetDx: 0, dragging: false, ready: false };
   }
 
   function draw() {
     frame = 0;
+    if (gesture.undo && !undoSlots.has(gesture.undo)) return;
     setSwipeOffset(gesture.card, gesture.targetDx);
     gesture.row.classList.toggle('swipe-ready', gesture.ready);
   }
 
   function move(x, y, event) {
     const g = gesture;
-    if (!g) return;
+    if (!g || (g.undo && !undoSlots.has(g.undo))) return;
     const dx = x - g.x, dy = Math.abs(y - g.y);
     if (!g.dragging) {
       if (Math.abs(dx) < 10 && dy < 10) return;
@@ -86,10 +95,21 @@ function createCardSwipes() {
   function end(commit) {
     const g = gesture;
     gesture = null;
-    if (!g?.dragging) return;
+    if (!g) return;
     cancelAnimationFrame(frame);
     frame = 0;
     const ready = commit && g.ready && g.row.isConnected;
+    if (g.undo) {
+      // The same bar can be reused for a different deletion during a gesture.
+      if (!undoSlots.has(g.undo)) return;
+      if (ready) void undoDelete(g.undo);
+      else {
+        if (g.dragging) returnSwipeCard(g);
+        wtHoldMessage(g.row, false);
+      }
+      return;
+    }
+    if (!g.dragging) return;
     suppressed.set(g.row, Date.now() + (g.period ? 600 : 800));
     if (ready && !g.period) {
       setSwipeOffset(g.card, g.targetDx);

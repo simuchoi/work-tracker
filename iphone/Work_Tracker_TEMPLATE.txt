@@ -2596,7 +2596,7 @@ button:not(:disabled)::after,
 
   /* Return the frame and face together, without crossing their resting edges. */
   .swipe-row.wt-swipe-returning,
-  .wt-swipe-returning > .day-card {
+  .wt-swipe-returning > :is(.day-card, .undo-copy) {
     transition: transform var(--wt-press-out) var(--wt-decel);
   }
 
@@ -3996,15 +3996,15 @@ input.wt-confirm-input {
 }
 
 .undo-bar {
-  --undo-inset: 6px;
-  --undo-radius: calc(var(--radius) - var(--undo-inset) - var(--wt-stroke-width));
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  touch-action: pan-y pinch-zoom;
   pointer-events: auto;
   width: calc(100% - 2 * max(15px, var(--safe-side)));
   max-width: 510px;
   display: flex;
-  align-items: center;
-  gap: var(--wt-item-gap);
-  padding: var(--undo-inset);
+  align-items: stretch;
   border: var(--wt-stroke-width) solid var(--wt-tier-edge, var(--border));
   border-radius: var(--radius);
   background: var(--wt-solid-tier, var(--card));
@@ -4018,9 +4018,45 @@ input.wt-confirm-input {
 .undo-copy {
   flex: 1;
   min-width: 0;
-  padding-left: calc(var(--wt-card-inset) - var(--undo-inset));
+  min-height: var(--wt-touch-size);
+  padding: 6px var(--wt-card-inset);
+  border: 0;
+  border-radius: calc(var(--radius) - var(--wt-stroke-width));
+  background: inherit;
+  color: inherit;
+  font: inherit;
+  text-align: left;
   display: grid;
+  align-content: center;
   gap: 4px;
+  cursor: grab;
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+  -webkit-touch-callout: none;
+  --wt-focus-offset: var(--wt-inset-focus-offset);
+}
+
+.undo-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px var(--wt-item-gap);
+}
+
+.undo-hint {
+  font-size: var(--wt-text-caption);
+  color: var(--primary);
+}
+
+.undo-bar > .undo-action {
+  padding-right: var(--wt-card-inset);
+  background: var(--wt-action-confirmed);
+  font-size: var(--wt-text-caption);
+  opacity: .7;
+}
+
+.undo-bar.swipe-ready > .undo-action {
+  opacity: 1;
 }
 
 .undo-text {
@@ -4075,21 +4111,6 @@ input.wt-confirm-input {
   width: 100%;
   max-width: none;
   box-shadow: none;
-}
-
-.undo-bar button {
-  flex: none;
-  align-self: stretch;
-  min-height: var(--wt-touch-size);
-  padding: 6px 12px;
-  border-radius: 6px var(--undo-radius) var(--undo-radius) 6px;
-  overflow: hidden;
-  color: var(--wt-on-action);
-  background: var(--wt-action-bg);
-  border: 0;
-  font: inherit;
-  font-weight: var(--wt-weight-extra-bold);
-  cursor: pointer;
 }
 
 .wt-notice {
@@ -4403,7 +4424,7 @@ input.wt-confirm-input {
 
   <div class="wt-app-chrome">
     <header class="top-header">
-      <div class="app-brand"><div class="app-title" role="heading" aria-level="1">Work Tracker <span class="version-mark">6.105</span></div></div>
+      <div class="app-brand"><div class="app-title" role="heading" aria-level="1">Work Tracker <span class="version-mark">6.106</span></div></div>
       <div class="save-pill save-pill-ok" id="saveIndicator" role="status" aria-live="polite">Загрузка…</div>
     </header>
 
@@ -4759,7 +4780,7 @@ input.wt-confirm-input {
       <p class="wt-help-text"><b>Поэтому регулярно делайте экспорт JSON-бэкапа</b> — это единственный способ гарантированно не потерять данные при переустановке, смене телефона или сбросе.</p>
     </details>
 
-    <div class="footer-note">Версия 6.105 · Shortcuts · Локальный JSON</div>
+    <div class="footer-note">Версия 6.106 · Shortcuts · Локальный JSON</div>
   </div>
 
 </div>
@@ -4777,12 +4798,15 @@ input.wt-confirm-input {
   <div class="wt-messages">
     <div id="wtNotice" class="wt-notice" hidden role="status" aria-live="polite"></div>
     <div id="undoBar" class="undo-bar" hidden role="status" aria-live="polite">
-      <div class="undo-copy">
-        <div class="undo-heading"></div>
-        <span class="undo-text" id="undoText"></span>
-        <span class="undo-deadline">В корзину через <span class="undo-countdown" role="timer" aria-live="off"></span></span>
-      </div>
-      <button type="button" id="undoDeleteBtn">Отменить</button>
+      <span class="swipe-back undo-action" aria-hidden="true">Отменить</span>
+      <button type="button" class="undo-copy" id="undoSurface">
+        <span class="undo-heading"></span>
+        <span class="undo-status">
+          <span class="undo-text" id="undoText"></span>
+          <span class="undo-deadline">В корзину через <span class="undo-countdown" role="timer" aria-live="off"></span></span>
+        </span>
+        <span class="undo-hint">← Смахните влево для отмены</span>
+      </button>
     </div>
   </div>
 
@@ -6583,20 +6607,30 @@ function showNotice(message,kind='success',duration=3200){
 // Count only the time a message is available outside a modal session.
 const wtActiveMessages=new Map();
 
-function wtPauseMessages(){
-  const now=performance.now();
-  for(const state of wtActiveMessages.values()){
-    if(state.timer===null)continue;
-    clearTimeout(state.timer);
-    state.remaining=Math.max(0,state.remaining-(now-state.started));
-    state.timer=null;
-  }
+function pauseMessage(state) {
+  if (state.timer === null) return;
+  clearTimeout(state.timer);
+  state.remaining = Math.max(0, state.remaining - (performance.now() - state.started));
+  state.timer = null;
+}
+
+function wtPauseMessages() {
+  for (const state of wtActiveMessages.values()) pauseMessage(state);
+}
+
+// Holding one undo card must not stop other countdowns or notices.
+function wtHoldMessage(element, held) {
+  const state = wtActiveMessages.get(element);
+  if (!state) return;
+  state.held = held;
+  if (held) pauseMessage(state);
+  else wtResumeMessages();
 }
 
 function wtResumeMessages(){
   if(wtSheetSession)return;
   for(const [element,state] of wtActiveMessages){
-    if(state.timer!==null)continue;
+    if(state.held || state.timer!==null)continue;
     state.started = performance.now();
     const tick = () => {
       const remaining = state.remaining - (performance.now() - state.started);
@@ -7498,31 +7532,40 @@ function createCardSwipes() {
   let frame = 0;
 
   function start(x, y, target, touch) {
-    const row = target.closest('.swipe-row');
+    const row = target.closest('.undo-bar, .swipe-row');
     if (!row) return;
     // A new contact is not the synthetic click following the previous swipe.
     suppressed.delete(row);
-    if (row.matches('.wt-swipe-returning,.swipe-completing,[data-deleting]') || target.closest(controls)) return;
+    if (row.matches('.wt-swipe-returning,.swipe-completing,[data-deleting]')) return;
+    let undo;
     const period = row.classList.contains('wt-agg-swipe');
-    if (period) {
-      if (target.closest('.wt-period-days') || !target.closest('.wt-agg-swipe-card')) return;
-    } else if (!journal.contains(row)) return;
-    const card = row.querySelector(':scope > .day-card');
+    if (row.matches('.undo-bar')) {
+      undo = [...undoSlots].find(slot => slot.bar === row);
+      if (!undo?.ids.length) return;
+    } else {
+      if (target.closest(controls)) return;
+      if (period) {
+        if (target.closest('.wt-period-days') || !target.closest('.wt-agg-swipe-card')) return;
+      } else if (!journal.contains(row)) return;
+    }
+    const card = row.querySelector(undo ? '.undo-copy' : ':scope > .day-card');
     if (!card) return;
+    if (undo) wtHoldMessage(row, true);
     const width = row.getBoundingClientRect().width;
-    gesture = { row, card, period, touch, id: row.dataset.entryId, x, y, width,
+    gesture = { row, card, period, undo, touch, id: row.dataset.entryId, x, y, width,
       threshold: width / 3, targetDx: 0, dragging: false, ready: false };
   }
 
   function draw() {
     frame = 0;
+    if (gesture.undo && !undoSlots.has(gesture.undo)) return;
     setSwipeOffset(gesture.card, gesture.targetDx);
     gesture.row.classList.toggle('swipe-ready', gesture.ready);
   }
 
   function move(x, y, event) {
     const g = gesture;
-    if (!g) return;
+    if (!g || (g.undo && !undoSlots.has(g.undo))) return;
     const dx = x - g.x, dy = Math.abs(y - g.y);
     if (!g.dragging) {
       if (Math.abs(dx) < 10 && dy < 10) return;
@@ -7544,10 +7587,21 @@ function createCardSwipes() {
   function end(commit) {
     const g = gesture;
     gesture = null;
-    if (!g?.dragging) return;
+    if (!g) return;
     cancelAnimationFrame(frame);
     frame = 0;
     const ready = commit && g.ready && g.row.isConnected;
+    if (g.undo) {
+      // The same bar can be reused for a different deletion during a gesture.
+      if (!undoSlots.has(g.undo)) return;
+      if (ready) void undoDelete(g.undo);
+      else {
+        if (g.dragging) returnSwipeCard(g);
+        wtHoldMessage(g.row, false);
+      }
+      return;
+    }
+    if (!g.dragging) return;
     suppressed.set(g.row, Date.now() + (g.period ? 600 : 800));
     if (ready && !g.period) {
       setSwipeOffset(g.card, g.targetDx);
@@ -8802,7 +8856,12 @@ function showUndoDelete(id, row, location = {}) {
   if (row?.offsetHeight) prepareUndoCard(slot, row);
   undoSlots.add(slot);
   updateUndoText(slot);
-  bar.querySelector('button').onclick = () => undoDelete(slot);
+  const surface = bar.querySelector('.undo-copy');
+  surface.setAttribute('aria-label', 'Отменить удаление. ' + bar.querySelector('.undo-heading').textContent.trim());
+  // Native keyboard and assistive activation have no pointer click count.
+  surface.onclick = event => {
+    if (event.detail === 0) void undoDelete(slot);
+  };
   const timer = bar.querySelector('.undo-countdown');
   timer.textContent = UNDO_SECONDS + ' с';
   wtShowMessage(bar, UNDO_SECONDS * 1000, () => expireUndo(slot), seconds => {
@@ -8816,7 +8875,10 @@ function discardUndo(slot, refresh = true) {
   const { bar, date, kind, element } = slot;
   if (!refresh && element?.offsetHeight) element.style.height = getComputedStyle(element).height;
   bar.hidden = true;
-  bar.querySelector('button').onclick = null;
+  const surface = bar.querySelector('.undo-copy');
+  surface.onclick = null;
+  surface.style.removeProperty('transform');
+  bar.classList.remove('is-swiping', 'swipe-ready', 'wt-swipe-returning');
   wtHideMessage(bar);
   if (bar === undoBar) messageStack.append(bar);
   else bar.remove();
@@ -8884,7 +8946,7 @@ function animateRestoredRow(slot, ids) {
 
 async function undoDelete(slot) {
   const { ids } = slot;
-  if (!ids.length) return;
+  if (!ids.length || !undoSlots.has(slot)) return;
   const inline = slot.element === slot.bar.parentElement;
   discardUndo(slot, false);
   const restoring = new Set(ids);

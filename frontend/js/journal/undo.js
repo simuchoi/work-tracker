@@ -57,7 +57,12 @@ function showUndoDelete(id, row, location = {}) {
   if (row?.offsetHeight) prepareUndoCard(slot, row);
   undoSlots.add(slot);
   updateUndoText(slot);
-  bar.querySelector('button').onclick = () => undoDelete(slot);
+  const surface = bar.querySelector('.undo-copy');
+  surface.setAttribute('aria-label', 'Отменить удаление. ' + bar.querySelector('.undo-heading').textContent.trim());
+  // Native keyboard and assistive activation have no pointer click count.
+  surface.onclick = event => {
+    if (event.detail === 0) void undoDelete(slot);
+  };
   const timer = bar.querySelector('.undo-countdown');
   timer.textContent = UNDO_SECONDS + ' с';
   wtShowMessage(bar, UNDO_SECONDS * 1000, () => expireUndo(slot), seconds => {
@@ -71,7 +76,10 @@ function discardUndo(slot, refresh = true) {
   const { bar, date, kind, element } = slot;
   if (!refresh && element?.offsetHeight) element.style.height = getComputedStyle(element).height;
   bar.hidden = true;
-  bar.querySelector('button').onclick = null;
+  const surface = bar.querySelector('.undo-copy');
+  surface.onclick = null;
+  surface.style.removeProperty('transform');
+  bar.classList.remove('is-swiping', 'swipe-ready', 'wt-swipe-returning');
   wtHideMessage(bar);
   if (bar === undoBar) messageStack.append(bar);
   else bar.remove();
@@ -139,7 +147,7 @@ function animateRestoredRow(slot, ids) {
 
 async function undoDelete(slot) {
   const { ids } = slot;
-  if (!ids.length) return;
+  if (!ids.length || !undoSlots.has(slot)) return;
   const inline = slot.element === slot.bar.parentElement;
   discardUndo(slot, false);
   const restoring = new Set(ids);

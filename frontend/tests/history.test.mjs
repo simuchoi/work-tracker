@@ -268,7 +268,7 @@ test('Moving, grouping, deleting and restoring entries preserves date order and 
     const split = [dates(), other.isConnected, !!root.querySelector('.wt-day-group')];
     await handleSoftDelete('a');
     const afterDelete = dates();
-    $('undoDeleteBtn').click();
+    $('undoSurface').click();
     await writeQueue;
     await new Promise(resolve => requestAnimationFrame(resolve));
     const restored = dates();

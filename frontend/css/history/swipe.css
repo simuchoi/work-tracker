@@ -125,7 +125,7 @@
 
   /* Return the frame and face together, without crossing their resting edges. */
   .swipe-row.wt-swipe-returning,
-  .wt-swipe-returning > .day-card {
+  .wt-swipe-returning > :is(.day-card, .undo-copy) {
     transition: transform var(--wt-press-out) var(--wt-decel);
   }
 
